@@ -1,0 +1,156 @@
+{
+ "B_rosetta_class_h1000": {
+  "all_years": {
+   "n": 263,
+   "rmse": 35.1,
+   "bias": -22.2,
+   "r_all": 0.21,
+   "r_between_sites": 0.26,
+   "r_within_site": 0.21,
+   "water_loss_%": 24.4
+  },
+  "test_2021_25": {
+   "n": 137,
+   "rmse": 37.1,
+   "bias": -26.4,
+   "r_all": 0.19,
+   "r_between_sites": 0.29,
+   "r_within_site": 0.07,
+   "water_loss_%": 24.4
+  },
+  "test_rmse_site_mean_baseline": 23.5,
+  "test_rmse_model_bias_corrected": 27.4
+ },
+ "H1_hypres_h500": {
+  "all_years": {
+   "n": 263,
+   "rmse": 35.6,
+   "bias": -20.0,
+   "r_all": 0.11,
+   "r_between_sites": -0.02,
+   "r_within_site": 0.26,
+   "water_loss_%": 22.2
+  },
+  "test_2021_25": {
+   "n": 137,
+   "rmse": 36.5,
+   "bias": -23.5,
+   "r_all": 0.11,
+   "r_between_sites": -0.02,
+   "r_within_site": 0.19,
+   "water_loss_%": 21.6
+  },
+  "test_rmse_site_mean_baseline": 23.5,
+  "test_rmse_model_bias_corrected": 28.8
+ },
+ "H2_hypres_h1000": {
+  "all_years": {
+   "n": 263,
+   "rmse": 35.5,
+   "bias": -19.4,
+   "r_all": 0.11,
+   "r_between_sites": -0.02,
+   "r_within_site": 0.26,
+   "water_loss_%": 21.6
+  },
+  "test_2021_25": {
+   "n": 137,
+   "rmse": 36.2,
+   "bias": -22.8,
+   "r_all": 0.11,
+   "r_between_sites": -0.03,
+   "r_within_site": 0.18,
+   "water_loss_%": 20.9
+  },
+  "test_rmse_site_mean_baseline": 23.5,
+  "test_rmse_model_bias_corrected": 29.1
+ },
+ "H3_hypres_TAripening": {
+  "all_years": {
+   "n": 263,
+   "rmse": 35.1,
+   "bias": -17.5,
+   "r_all": 0.11,
+   "r_between_sites": -0.03,
+   "r_within_site": 0.26,
+   "water_loss_%": 19.7
+  },
+  "test_2021_25": {
+   "n": 137,
+   "rmse": 35.5,
+   "bias": -20.7,
+   "r_all": 0.11,
+   "r_between_sites": -0.03,
+   "r_within_site": 0.19,
+   "water_loss_%": 18.9
+  },
+  "test_rmse_site_mean_baseline": 23.5,
+  "test_rmse_model_bias_corrected": 29.7
+ },
+ "H4_classhypres_h1000": {
+  "all_years": {
+   "n": 263,
+   "rmse": 31.7,
+   "bias": -14.8,
+   "r_all": 0.19,
+   "r_between_sites": 0.12,
+   "r_within_site": 0.25,
+   "water_loss_%": 17.0
+  },
+  "test_2021_25": {
+   "n": 137,
+   "rmse": 31.5,
+   "bias": -17.8,
+   "r_all": 0.22,
+   "r_between_sites": 0.18,
+   "r_within_site": 0.18,
+   "water_loss_%": 16.0
+  },
+  "test_rmse_site_mean_baseline": 23.5,
+  "test_rmse_model_bias_corrected": 26.7
+ },
+ "H5_rosetta_TAripening": {
+  "all_years": {
+   "n": 263,
+   "rmse": 37.3,
+   "bias": -21.7,
+   "r_all": 0.13,
+   "r_between_sites": 0.08,
+   "r_within_site": 0.21,
+   "water_loss_%": 23.9
+  },
+  "test_2021_25": {
+   "n": 137,
+   "rmse": 38.9,
+   "bias": -25.4,
+   "r_all": 0.09,
+   "r_between_sites": 0.1,
+   "r_within_site": 0.05,
+   "water_loss_%": 23.5
+  },
+  "test_rmse_site_mean_baseline": 23.5,
+  "test_rmse_model_bias_corrected": 30.5
+ },
+ "H6_classhypres_TAripening": {
+  "all_years": {
+   "n": 263,
+   "rmse": 31.2,
+   "bias": -12.2,
+   "r_all": 0.19,
+   "r_between_sites": 0.11,
+   "r_within_site": 0.25,
+   "water_loss_%": 14.4
+  },
+  "test_2021_25": {
+   "n": 137,
+   "rmse": 30.5,
+   "bias": -15.0,
+   "r_all": 0.23,
+   "r_between_sites": 0.18,
+   "r_within_site": 0.18,
+   "water_loss_%": 13.4
+  },
+  "test_rmse_site_mean_baseline": 23.5,
+  "test_rmse_model_bias_corrected": 27.2
+ }
+}

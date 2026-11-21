@@ -16,3 +16,11 @@ data/swap/tmp*/
 
 # local secrets
 .env
+data/coboru/runs/
+data/coboru/tmp/
+data/coboru/geocode/
+data/ndvi/s2/
+data/ndvi/stac/
+data/crops/raw/
+data/coboru/inputs/
+data/raw/wtd/
