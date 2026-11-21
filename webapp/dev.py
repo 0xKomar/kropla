@@ -45,6 +45,8 @@ def prepared_env(data_root: Path | None) -> dict[str, str]:
         origin = static_base.rstrip("/")
         env.setdefault("PARCELS_BDOT_PACKS", f"{origin}/bdot")
         env.setdefault("KOWR_NMT_COG_BASE_URL", f"{origin}/nmt")
+        env.setdefault("PARCELS_EGIB_PACKS", f"{origin}/egib")
+        env.setdefault("PARCELS_SWI_STATIC_URL", f"{origin}/swi")
     if data_root is not None:
         root = data_root.resolve(strict=True)
         if not root.is_dir():
