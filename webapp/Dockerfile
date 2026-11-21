@@ -11,11 +11,9 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev
 COPY webapp/backend/pyproject.toml webapp/backend/uv.lock webapp/backend/
 RUN uv sync --project webapp/backend --locked --no-dev
-COPY dzialki/ dzialki/
-COPY prepare_imgw.py ./
+COPY . .
 RUN --mount=type=cache,target=/app/data/cache .venv/bin/python prepare_imgw.py --all-stations --report-lookback 0 --workers 8 --output /opt/imgw
 ENV PARCELS_IMGW_PREPARED=/opt/imgw
-COPY . .
 RUN .venv/bin/python -c "import parcel_report"
 COPY --from=frontend /ui/dist /app/webapp/frontend/dist
 ENV PYTHONPATH=/app/webapp/backend PARCELS_PYTHON=/app/.venv/bin/python
