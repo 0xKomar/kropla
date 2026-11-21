@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: parcels-water
+    runtime: docker
+    region: frankfurt
+    plan: standard
+    dockerfilePath: ./webapp/Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: PARCELS_ARCHIVE_CACHE
+        value: /var/data/archives
+    disk:
+      name: source-data
+      mountPath: /var/data
+      sizeGB: 5

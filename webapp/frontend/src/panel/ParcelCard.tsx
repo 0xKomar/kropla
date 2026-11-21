@@ -109,6 +109,22 @@ export function ParcelCard({
         </select>
       </label>
 
+      <label className="field">
+        <span className="field-label">
+          <input
+            type="checkbox"
+            checked={terrainMode === "native"}
+            onChange={(event) =>
+              onTerrainModeChange(event.target.checked ? "native" : "overview")
+            }
+          />{" "}
+          Sprawdź miejsca na zbiornik (dokładny model 1 m)
+        </span>
+        <span className="field-hint">
+          Domyślnie raport korzysta z siatki 5 m. Analiza 1 m trwa dłużej.
+        </span>
+      </label>
+
       <Disclosure
         summary="Więcej opcji"
         className="disclosure options"
@@ -128,24 +144,6 @@ export function ParcelCard({
           />
           <span className="field-hint">
             Domyślnie dzisiaj. Możesz cofnąć się do 10 lat wstecz.
-          </span>
-        </label>
-        <label className="field">
-          <span className="field-label">
-            <input
-              type="checkbox"
-              checked={terrainMode === "overview"}
-              onChange={(event) =>
-                onTerrainModeChange(
-                  event.target.checked ? "overview" : "native",
-                )
-              }
-            />{" "}
-            Użyj poglądowego modelu terenu (siatka 5 m)
-          </span>
-          <span className="field-hint">
-            Bilans pozostaje dostępny. Raport pomija lokalizacje budowy i
-            szczegółowe mapy ryzyka.
           </span>
         </label>
       </Disclosure>

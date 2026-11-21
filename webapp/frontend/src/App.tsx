@@ -122,7 +122,7 @@ export function App() {
   const [crop, setCrop] = useState<CropCode>(DEFAULT_CROP);
   const [date, setDate] = useState(() => isoDay(new Date()));
   const [dateOptionsOpen, setDateOptionsOpen] = useState(false);
-  const [terrainMode, setTerrainMode] = useState<TerrainMode>("native");
+  const [terrainMode, setTerrainMode] = useState<TerrainMode>("overview");
   const [parcel, setParcel] = useState<ParcelSummary | null>(null);
   const [report, setReport] = useState<ParcelReport | null>(null);
   const [lookupPending, setLookupPending] = useState(false);
