@@ -24,13 +24,15 @@ class TerrainProgressTests(TestCase):
             "parcel_id": info["id"], "elev_min_max_m": [121.0, 125.0], "mean_slope_deg": 1.5,
             "inflow_from_upslope_ha": 0.0, "total_area_leaving_parcel_ha": 0.0,
             "closed_depressions_in_parcel": {}, "storm_runoff_mm_CN78": {"35mm": 4.6},
-            "search_radius_m": 150, "inflow_points": [], "pond_candidates": [],
+            "search_radius_m": 150, "inflow_points": [{"x": 700805, "y": 587205, "contributing_area_ha": 0.6}],
+            "pond_candidates": [],
             "weir_candidates": [], "bdot10k": {"excluded_share_of_search_zone": 0.0},
             "timing_s": {},
         }
         terrain = {
             "stats": stats, "geom": geom, "view": geom, "search": geom.buffer(150),
             "grid": {
+                "x0": 700805, "ytop": 587205, "cell": 1,
                 "rec": np.full((2, 2), -1), "pmask": np.full((2, 2), True),
                 "area_m2": np.ones((2, 2)), "wc": np.full((2, 2), False),
             },
@@ -57,6 +59,7 @@ class TerrainProgressTests(TestCase):
                 patch("parcel_report.imgw.wind_rose", return_value=(None, None, [], [])),
                 patch("parcel_report.bdot.prepare"),
                 patch("parcel_terrain.analyze", return_value=terrain),
+                patch("parcel_terrain.sources.parcel_at", side_effect=ValueError("bad ULDK record")),
                 patch("parcel_report.risk.zones", return_value=zones),
                 patch("parcel_report.waterhistory.history", side_effect=weather),
             ):
@@ -72,3 +75,6 @@ class TerrainProgressTests(TestCase):
         self.assertEqual(partial["layers"]["parcel"], final["layers"]["parcel"])
         self.assertEqual(final["water"]["status"], "available")
         self.assertIsNone(final["windbreak"])
+        self.assertTrue(partial["neighbour_cadastre_incomplete"])
+        self.assertTrue(final["neighbour_cadastre_incomplete"])
+        self.assertNotIn("from_parcel", final["inflow_points"][0])

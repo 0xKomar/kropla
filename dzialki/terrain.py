@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import heapq
 import json
+import math
 import os
 from pathlib import Path
 import tempfile
@@ -112,11 +113,99 @@ def _rank_sheets(sheets):
     return list(best.values())
 
 
+MAX_ARCHIVE_ALTERNATES = 2
+
+
+class CorruptNmtArchive(ValueError):
+    """A native ASCII grid with structurally inconsistent numeric data."""
+
+    def __init__(self, message, header=None):
+        super().__init__(message)
+        self.header = header
+
+
+def _archive_choices(primary, sheets):
+    """Keep only strictly older candidates for the same indexed native grid."""
+    keys = ("godlo", "uklad_xy", "uklad_h")
+    if (primary.get("uklad_xy") != "PL-1992"
+            or primary.get("uklad_h") != "PL-EVRF2007-NH"
+            or "geometry" not in primary):
+        return primary
+    geometry = shape(primary["geometry"])
+    resolution = _sheet_rank(primary)[0]
+    alternatives = [
+        sheet for sheet in sheets
+        if sheet["year"] < primary["year"]
+        and sheet["url_do_pobrania"] != primary["url_do_pobrania"]
+        and all(sheet.get(key) == primary.get(key) for key in keys)
+        and sheet.get("zrodlo_danych")
+        and _sheet_rank(sheet)[0] == resolution
+        and "geometry" in sheet and shape(sheet["geometry"]).equals(geometry)
+    ]
+    unique = {}
+    for sheet in sorted(alternatives, key=lambda sheet: -sheet["year"]):
+        unique.setdefault(sheet["url_do_pobrania"], sheet)
+    return {**primary, "archive_alternates": list(unique.values())[:MAX_ARCHIVE_ALTERNATES]}
+
+
+def _same_lattice(primary_header, alternative_header, spacing):
+    if primary_header is None:
+        return False
+
+    def center(hdr, axis):
+        if f"{axis}llcenter" in hdr:
+            return hdr[f"{axis}llcenter"]
+        return hdr[f"{axis}llcorner"] + spacing / 2
+
+    try:
+        return all(
+            math.isclose(
+                math.remainder(center(primary_header, axis) - center(alternative_header, axis), spacing),
+                0, rel_tol=0, abs_tol=1e-5,
+            )
+            for axis in ("x", "y")
+        ) and all(math.isclose(header["cellsize"], spacing) for header in (
+            primary_header, alternative_header,
+        ))
+    except (KeyError, ValueError):
+        return False
+
+
+def _read_archive_choice(primary, *, raw=None, local_only=False):
+    """Return the raster and the actual source used. Network errors do not select a prior vintage."""
+    try:
+        header, grid = _read_sheet(primary, raw=raw, local_only=local_only)
+        return {k: v for k, v in primary.items() if k != "archive_alternates"}, header, grid
+    except CorruptNmtArchive as error:
+        if error.header is None:
+            raise
+        for alternative in primary.get("archive_alternates", []):
+            try:
+                header, grid = _read_sheet(
+                    alternative, raw=RAW if raw is None else raw, local_only=local_only,
+                )
+            except CorruptNmtArchive:
+                continue
+            if _same_lattice(error.header, header, _sheet_rank(primary)[0]):
+                used = {
+                    **alternative,
+                    "archive_fallback": {
+                        "reason": "corrupt_native_archive",
+                        "rejected_year": primary["year"],
+                        "rejected_url": primary["url_do_pobrania"],
+                        "detail": str(error),
+                    },
+                }
+                return used, header, grid
+        raise
+
+
 def find_sheets(bounds, years=INDEX_YEARS) -> list[dict]:
     """Best (finest, LiDAR-preferred, newest) NMT sheets intersecting bounds (EPSG:2180)."""
     with ThreadPoolExecutor(max_workers=4) as workers:
-        year_groups = list(workers.map(lambda year: _index_sheets(bounds, year), years))
-    return _rank_sheets(sheet for group in year_groups for sheet in group)
+        year_groups = list(workers.map(lambda year: _index_sheets(bounds, year, regional=True), years))
+    sheets = [sheet for group in year_groups for sheet in group]
+    return [_archive_choices(primary, sheets) for primary in _rank_sheets(sheets)]
 
 
 def _region_sheets(directory, bounds):
@@ -153,15 +242,27 @@ def _assemble_dem(area, sheets, *, raw=None, local_only=False):
     cell = max(1.0, min(float(s["char_przestrz"].split()[0]) for s in sheets))
     nx, ny = int(round((x1 - x0) / cell)), int(round((y1 - y0) / cell))
     z = np.full((ny, nx), np.nan)
+    used = []
+    used_alternate = False
     with ThreadPoolExecutor(max_workers=4) as workers:
-        grids = workers.map(lambda s: _read_sheet(s, raw=raw, local_only=local_only), sheets)
-        for hdr, arr in grids:
-            _paste_sheet(z, hdr, arr, x0, y1, cell)
-    meta = {"sheets": [(s["godlo"], s["year"], s["zrodlo_danych"], s["char_przestrz"]) for s in sheets],
-            "sheets_info": [{"sheet": s["godlo"], "year": s["year"], "source": s.get("zrodlo_danych"),
-                             "resolution": s.get("char_przestrz"), "url": s.get("url_do_pobrania"),
-                             "registration": s.get("nr_zglosz"),
-                             "vertical_error_m": s.get("blad_sr_wys")} for s in sheets]}
+        grids = workers.map(lambda sheet: _read_archive_choice(
+            sheet, raw=raw, local_only=local_only,
+        ), sheets)
+        for sheet, hdr, arr in grids:
+            used_alternate |= "archive_fallback" in sheet
+            if _paste_sheet(z, hdr, arr, x0, y1, cell):
+                used.append(sheet)
+    if used_alternate and not np.isfinite(z).all():
+        raise CorruptNmtArchive("The earlier native grid cannot cover the complete analysis window")
+    meta = {
+        "sheets": [(s["godlo"], s["year"], s["zrodlo_danych"], s["char_przestrz"]) for s in used],
+        "sheets_info": [{
+            "sheet": s["godlo"], "year": s["year"], "source": s.get("zrodlo_danych"),
+            "resolution": s.get("char_przestrz"), "url": s.get("url_do_pobrania"),
+            "registration": s.get("nr_zglosz"), "vertical_error_m": s.get("blad_sr_wys"),
+            **({"archive_fallback": s["archive_fallback"]} if "archive_fallback" in s else {}),
+        } for s in used],
+    }
     return z, x0, y1, cell, meta
 
 
@@ -180,14 +281,16 @@ def _paste_sheet(window, hdr, grid, x0, north, cell):
     rs = slice(max(row, 0), min(row + window.shape[0], grid.shape[0] * repeat))
     cs = slice(max(col, 0), min(col + window.shape[1], grid.shape[1] * repeat))
     if rs.stop <= rs.start or cs.stop <= cs.start:
-        return
+        return False
     if repeat == 1:
         source = grid[rs, cs]
     else:
         source = grid[np.ix_(np.arange(rs.start, rs.stop) // repeat,
                             np.arange(cs.start, cs.stop) // repeat)]
     target = window[rs.start-row:rs.stop-row, cs.start-col:cs.stop-col]
-    np.copyto(target, source, where=np.isnan(target))
+    filled = np.isnan(target) & np.isfinite(source)
+    np.copyto(target, source, where=filled)
+    return bool(filled.any())
 
 
 def _read_sheet(s: dict, *, raw=None, local_only=False):
@@ -215,13 +318,28 @@ def _read_sheet(s: dict, *, raw=None, local_only=False):
         content = sources.cached_get(s["url_do_pobrania"], binary=True, timeout=300)
         _replace_file(path, lambda fh: fh.write(content))
     with path.open() as fh:
-        hdr = {}
-        for _ in range(6):
+        first = fh.readline().split()
+        if len(first) != 2 or first[0].lower() != "ncols":
+            raise ValueError(f"Not a native NMT ASCII grid: {path.name}")
+        hdr = {"ncols": float(first[1])}
+        for _ in range(5):
             k, v = fh.readline().split()
             hdr[k.lower()] = float(v)
-        arr = np.loadtxt(fh, dtype=np.float32, ndmin=2)
-    if arr.shape != (int(hdr["nrows"]), int(hdr["ncols"])):
-        raise ValueError(f"Incomplete NMT archive sheet {path.name}")
+        dimensions = (hdr["nrows"], hdr["ncols"])
+        if not all(value.is_integer() and value > 0 for value in dimensions):
+            raise CorruptNmtArchive(f"Invalid dimensions in NMT archive {path.name}", hdr)
+        expected = (int(dimensions[0]), int(dimensions[1]))
+        try:
+            arr = np.loadtxt(fh, dtype=np.float32, ndmin=2)
+        except ValueError as error:
+            raise CorruptNmtArchive(f"Invalid cell values in NMT archive {path.name}", hdr) from error
+    if arr.shape != expected:
+        raise CorruptNmtArchive(
+            f"NMT archive {path.name} declares {expected[0]} × {expected[1]} cells "
+            f"but contains {arr.shape[0]} × {arr.shape[1]}", hdr,
+        )
+    if not np.isfinite(arr).all():
+        raise CorruptNmtArchive(f"Non-finite cell values in NMT archive {path.name}", hdr)
     arr[arr == hdr["nodata_value"]] = np.nan
     hdr["source_url"] = s["url_do_pobrania"]
     _replace_file(npy, lambda fh: np.save(fh, arr))

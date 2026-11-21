@@ -178,7 +178,7 @@ const markers = {};
 const pondG = L.layerGroup(D.ponds.map(p => {
   const b = p.basin;
   const m = L.marker(p.latlng, {icon:icon(p.id,"b-pond")}).bindPopup(
-    `<b>Staw ${p.id}</b> ${p.in_parcel ? "(na działce)" : `(działka ${p.on_parcel}, ${fmt(p.distance_to_parcel_m)} m od granicy)`}<br>
+    `<b>Staw ${p.id}</b> ${p.in_parcel ? "(na działce)" : `(działka ${p.on_parcel || "nieustalona"}, ${fmt(p.distance_to_parcel_m)} m od granicy)`}<br>
      Zlewnia: <b>${fmt(p.contributing_area_ha,2)} ha</b>, spadek ${fmt(p.local_slope_deg,1)}°<br>
      Spływ po deszczu 20 / 35 / 50 mm: ${fmt(p.storm_runoff_m3["20mm"])} / ${fmt(p.storm_runoff_m3["35mm"])} / ${fmt(p.storm_runoff_m3["50mm"])} m³<br>
      Pojemność niecki (grobla 1 / 1,5 / 2 m): ${b.map(x=>fmt(x.volume_m3)).join(" / ")} m³<br>

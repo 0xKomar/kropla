@@ -499,6 +499,8 @@ def pond_actions(ctx: Ctx) -> list[ActionDraft]:
         into = bool(p.get("drains_into_parcel"))
         share_here = f(p, "parcel_share_draining_here_pct")
         on_parcel = str(p.get("on_parcel") or "")
+        if not own and not on_parcel:
+            continue
         on_number = str(p.get("on_parcel_number") or on_parcel.rsplit(".", 1)[-1])
         dist = f(p, "distance_to_parcel_m")
         near = [str(x) for x in p.get("near", [])]
@@ -600,7 +602,7 @@ def pond_actions(ctx: Ctx) -> list[ActionDraft]:
                 f"W tym miejscu zbiega się woda z okolicy, teren jest łagodny i leży poza drogami, "
                 f"budynkami, lasem i wodami. {fill_txt}",
                 facts,
-                "Model terenu NMT 1 m (skaning laserowy) z wypełnieniem zagłębień (priority-flood) "
+                "Model terenu NMT z wypełnieniem zagłębień (priority-flood) "
                 "i kierunkami spływu D8; rowy i cieki z BDOT10k wpalone w teren. Spływ po deszczu: "
                 f"metoda SCS-CN, CN {int(f(ctx.raw, 'scs_cn', default=78))} (uprawy rzędowe, gleby "
                 "grupy B/C). Pojemność: komórki powyżej grobli niższe od jej korony, do 60 m od "
@@ -1684,6 +1686,9 @@ def build_sources(ctx: Ctx) -> list[Source]:
             extra.append("stacje: " + ", ".join(str(x) for x in s["stations"]))
         if s.get("source") and s.get("resolution"):
             extra.append(f"{str(s['source']).lower()}, {s['resolution']}")
+        if s.get("archive_fallback") and s.get("vertical_error_m"):
+            error = str(s["vertical_error_m"]).replace(".", ",")
+            extra.append(f"średni błąd wysokości wg GUGiK {error} m")
         out.append(
             Source(
                 id=str(s.get("id")),
@@ -1706,6 +1711,12 @@ def build_limitations(ctx: Ctx) -> list[str]:
         "Przepisy (Prawo wodne, Prawo budowlane) podajemy orientacyjnie; wymagania potwierdź "
         "w Wodach Polskich i w starostwie.",
     ]
+    if ctx.raw.get("neighbour_cadastre_incomplete"):
+        out.append(
+            "Nie udało się ustalić wszystkich działek sąsiednich przy punktach analizy. "
+            "Mapa pokazuje modelowany spływ wody. "
+            "Raport pomija zalecenia budowy zbiornika tam, gdzie numer działki jest nieustalony."
+        )
     st = g(ctx.water, "stations", default=[])
     if st:
         d = [f(s, "distance_km") for s in st]
@@ -1742,6 +1753,13 @@ def build_limitations(ctx: Ctx) -> list[str]:
             f"Dane IMGW z bieżącego roku publikowane są z opóźnieniem – ostatni dzień w danych: "
             f"{date_pl(date.fromisoformat(str(until)))}."
         )
+    for source in ctx.raw.get("sources", []):
+        failure = source.get("archive_fallback") or {}
+        if failure.get("reason") == "corrupt_native_archive":
+            out.append(
+                f"{source['name']} z {failure['rejected_year']} r. miał uszkodzony plik. "
+                f"Analiza korzysta z wcześniejszego zgodnego arkusza z {source['data_date']} r."
+            )
     years = [
         str(s.get("data_date"))
         for s in ctx.raw.get("sources", [])
