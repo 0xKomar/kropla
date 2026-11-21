@@ -1,0 +1,31 @@
+{
+ "parcel_id": "260305_5.0010.417/2",
+ "crop": "vegetables",
+ "soil": [
+  [
+   "płi",
+   0,
+   250
+  ]
+ ],
+ "groundwater_flow_toward_deg": 18,
+ "head_gradient_m_per_km": 9.5,
+ "depth_to_water_under_parcel_m": 21.4,
+ "depth_range_under_parcel_m": [
+  16.1,
+  27.5
+ ],
+ "water_table_smoothing_m": 500.0,
+ "recharge_mm_per_year": {
+  "mean": 201,
+  "min": 28,
+  "max": 446
+ },
+ "recharge_share_of_rain_%": 30.1,
+ "recharge_Nov_Mar_share_%": 62,
+ "weather": [
+  "Kraków-Balice",
+  "Tarnów",
+  "Kielce-Suków"
+ ]
+}

@@ -236,7 +236,7 @@ def inflow_points(area_m2, rec, pmask, x0, ytop, cell, n=3, min_ha=0.3, min_sep=
 
 
 def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdot: bool = False,
-            wind=None, *, polygon=None) -> dict:
+            wind=None, geom=None) -> dict:
     """Run the whole terrain analysis without writing files.
 
     Returns {"stats": JSON-ready numbers (what the CLI writes to <parcel>.json), and the
@@ -244,14 +244,13 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     flow arrays, BDOT10k features, pond basins, wind rose}.
     `wind`: optional callable returning (rose, mean_speed, station names, observed years), e.g. a download
     already started in another thread; by default the two nearest IMGW stations are read.
-    `polygon`: EPSG:2180 parcel geometry already resolved by the caller."""
+    `geom`: EPSG:2180 parcel geometry already resolved by the caller."""
     t0 = time.time()
-    if polygon is None:
+    if geom is None:                     # geometry (EPSG:2180) may be passed in to avoid a ULDK call
         rows = sources._uldk({"request": "GetParcelById", "id": parcel_id, "result": "geom_wkt", "srid": "2180"})
         if not rows:
             raise LookupError(f"parcel {parcel_id} not found in ULDK")
-        polygon = wkt.loads(rows[0].split(";", 1)[1])
-    geom = polygon
+        geom = wkt.loads(rows[0].split(";", 1)[1])
     lon, lat = TO_WGS.transform(geom.centroid.x, geom.centroid.y)
     z, x0, ytop, cell, meta = terrain.load_dem(geom.bounds, buffer)
     ny, nx = z.shape

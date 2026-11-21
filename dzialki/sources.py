@@ -86,8 +86,18 @@ def cached_get(url: str, params: dict | None = None, *, binary=False,
 ULDK = "https://uldk.gugik.gov.pl/"
 
 
+# GUGiK services sometimes answer with status 0 plus a junk WKB point at (90, 90) instead of data
+GUGIK_JUNK = b"0101000020E6100000000000000080564000000000008056400101"
+
+
+def not_junk(raw: bytes) -> bool:
+    return GUGIK_JUNK not in raw[:400]
+
+
 def _uldk(params: dict) -> list[str]:
-    txt = cached_get(ULDK, params, min_interval=0.15)
+    txt = cached_get(ULDK, params, min_interval=0.15, validate=not_junk, retries=3)
+    if not not_junk(txt.encode() if isinstance(txt, str) else txt):
+        return []                       # throttled / junk answer: treat as "not found"
     lines = [l for l in txt.strip().splitlines() if l.strip()]
     if not lines or lines[0].strip() != "0":
         return []

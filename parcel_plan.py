@@ -1,0 +1,260 @@
+"""One map per parcel: where water flows and where a pond, a well and a windbreak could go,
+with how much each would help in a dry year (from the drought and pond models).
+
+    uv run --no-sync python parcel_plan.py [parcel_id]          # default: vegetables on Skalbmierz loess
+
+Layers: LiDAR hillshade and flow lines, BDOT10k roads/buildings/forest/water, LiDAR pond basins
+(1.5 m dam) and the recommended DUG pond sized by pond_supply.py, a well site at the smallest modelled
+depth to groundwater inside the parcel (head model on the LiDAR grid; nearby PIG-PIB monitoring wells
+listed), and a windbreak on the edge facing the strongest growing-season wind with its sheltered strip.
+Every number on the map says how much it can be trusted.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from shapely.geometry import Point, box
+
+from dzialki import groundwater as gw, terrain
+import parcel_terrain as pt
+import pond_supply as ps
+
+OUT = Path("data/plan"); OUT.mkdir(parents=True, exist_ok=True)
+DEFAULT = "260305_5.0010.417/2"
+IRR_DAYS = 90                      # peak irrigation window for the daily well rate
+ORDINARY_USE_M3_D = 5.0            # Polish water law: 'zwykłe korzystanie z wód' limit (above -> permit)
+
+
+def pond_result(pid):
+    f = Path("data/ponds/pond_supply.json")
+    if f.exists():
+        for r in json.loads(f.read_text()):
+            if r["parcel"]["parcel_id"] == pid:
+                return r
+    r, _ = ps.evaluate(pid)
+    return {**r, "ponds": [{k: v for k, v in p.items() if k != "_daily"} for p in r["ponds"]]}
+
+
+def groundwater_grid(terr):
+    """Depth to groundwater [m] around the parcel from the smoothed water table (500 m)."""
+    X, Y, Z, Hs, D = gw.smoothed_water_table(terr["geom"].bounds)
+    return X, Y, D
+
+
+def well_site(terr, X, Y, D, inset=8.0):
+    inner = terr["geom"].buffer(-inset)
+    best = None
+    for x, y, d in zip(X.ravel(), Y.ravel(), D.ravel()):
+        if np.isfinite(d) and inner.contains(Point(x, y)) and (best is None or d < best[2]):
+            best = (x, y, d)
+    return best
+
+
+def monitoring_wells(geom, n=3, max_km=25):
+    u = pd.read_csv("data/groundwater/wells_heads_loo.csv")
+    c = geom.centroid
+    u["km"] = np.hypot(u.e - c.x, u.n - c.y) / 1000
+    u = u[u.km <= max_km].sort_values("km").head(n)
+    return [{"place": r.MIEJSCOWOSC, "km": round(r.km, 1), "depth_m": round(r.obs, 1),
+             "aquifer_top_m": None if pd.isna(r.GLEBOKOSC_W_OD) else round(r.GLEBOKOSC_W_OD, 1)}
+            for r in u.itertuples()]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("parcel", nargs="?", default=DEFAULT)
+    a = ap.parse_args()
+    pid = a.parcel
+    terr = pt.analyze(pid, geom=ps.known_geometry(pid))
+    st, geom = terr["stats"], terr["geom"]
+    pr = pond_result(pid)
+    dro = None
+    for f in Path("data/drought").glob("*/parcels.csv"):
+        d = pd.read_csv(f)
+        if (d.parcel_id == pid).any():
+            dro = d[d.parcel_id == pid].iloc[0]
+    X, Y, D = groundwater_grid(terr)
+    well = well_site(terr, X, Y, D)
+    mon = monitoring_wells(geom)
+    deficit_m3 = pr["dry_year_deficit_m3"]
+    plan = {"parcel_id": pid, "area_ha": round(geom.area / 1e4, 2), "crop": pr["parcel"]["crop_code"],
+            "soil": pr["parcel"]["layers"], "dry_year_deficit_mm": pr["dry_year_deficit_mm"],
+            "dry_year_deficit_m3": deficit_m3}
+    # recommended dug pond: smallest size covering >= 50 % (central), else the largest tested
+    sz = pr.get("sizing")
+    rec_pond = None
+    if sz:
+        rows = sz["rows"]
+        pick = next((r for r in rows if r["covered_%"]["central"] >= 50), rows[-1])
+        site = next(p for p in st["pond_candidates"] if p["id"] == sz["site"])
+        rec_pond = {"site": sz["site"], "x": site["x"], "y": site["y"], "volume_m3": pick["volume_m3"],
+                    "surface_m2": pick["surface_m2"], "covered_%": pick["covered_%"],
+                    "distance_to_parcel_m": site["distance_to_parcel_m"], "catchment_ha": sz["catchment_ha"]}
+    plan["dug_pond"] = rec_pond
+    plan["lidar_pond_sites"] = [{"id": p["id"], "volume_m3": p["volume_m3"], "catchment_ha": p["catchment_ha"],
+                                 "covered_%": p["central"]["share_of_dry_year_deficit_covered_%"],
+                                 "distance_to_parcel_m": p["distance_to_parcel_m"]} for p in pr["ponds"]]
+    if well:
+        need_m3_d = deficit_m3 / IRR_DAYS
+        inner = [d for x, y, d in zip(X.ravel(), Y.ravel(), D.ravel()) if np.isfinite(d) and geom.contains(Point(x, y))]
+        plan["well"] = {"x": round(well[0], 1), "y": round(well[1], 1), "depth_to_water_m": round(float(well[2]), 1),
+                        "depth_range_in_parcel_m": [round(float(min(inner)), 1), round(float(max(inner)), 1)],
+                        "uncertainty_m": 2.1, "dry_year_need_m3": deficit_m3, "rate_m3_per_day": round(need_m3_d, 1),
+                        "permit_needed": need_m3_d > ORDINARY_USE_M3_D, "monitoring_wells": mon}
+    wb, shelter = terr["windbreak"], terr["shelter"]
+    if wb is not None:
+        sh_share = geom.intersection(shelter).area / geom.area
+        plan["windbreak"] = {"from_deg": terr["prev_deg"], "length_m": round(wb.length),
+                             "sheltered_share_of_parcel_%": round(100 * sh_share),
+                             "field_wide_gain_mm_hypothesis": None if dro is None else round(float(dro.gain_shelterbelt_mm), 1)}
+    (OUT / f"{pid.replace('/', '_')}.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False, default=float))
+    print(json.dumps(plan, indent=1, ensure_ascii=False, default=float))
+    figure(terr, plan, X, Y, D, OUT / f"{pid.replace('/', '_')}.png")
+
+
+def figure(terr, plan, X, Y, D, png):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LinearSegmentedColormap, LogNorm
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch, Rectangle
+    from scipy.ndimage import maximum_filter
+    g = terr["grid"]; z, x0, ytop, cell = g["z"], g["x0"], g["ytop"], g["cell"]
+    ny, nx = z.shape
+    ext = [x0, x0 + nx * cell, ytop - ny * cell, ytop]
+    geom, vb = terr["geom"], terr["view"].bounds
+    fig = plt.figure(figsize=(17, 10))
+    ax = fig.add_axes([0.02, 0.05, 0.56, 0.86])
+    ax.imshow(terrain.hillshade(z, cell), cmap="gray", extent=ext, vmin=0.2, vmax=1.0)
+    ax.imshow(z, cmap="terrain", alpha=0.3, extent=ext)
+    cs = ax.contour(np.flipud(z), levels=np.arange(np.floor(np.nanmin(z)), np.nanmax(z), 2.0), extent=ext,
+                    colors="k", linewidths=0.3, alpha=0.4, origin="lower")
+    ax.clabel(cs, cs.levels[::3], fontsize=6, fmt="%.0f m")
+    for f in terr["feats"]:
+        colr = {"road": "#444", "rail": "#000", "ditch": "#1f77b4", "stream": "#08519c", "canal": "#08519c",
+                "building": "#8B0000", "forest": "#2E7D32", "water": "#1E88E5", "builtup": "#999"}.get(f["kind"], "#666")
+        for gg in getattr(f["geom"], "geoms", [f["geom"]]):
+            if gg.geom_type == "LineString":
+                ax.plot(*gg.xy, color=colr, lw=1.4, ls="--" if f["kind"] == "ditch" else "-")
+            elif gg.geom_type == "Polygon":
+                ax.fill(*gg.exterior.xy, color=colr, alpha=0.3, lw=0)
+    area = g["area_m2"]
+    flow = np.ma.masked_less(maximum_filter(area, size=3), 2000)
+    ax.imshow(flow, cmap=LinearSegmentedColormap.from_list("f", ["#9ECAE1", "#08306B"]),
+              norm=LogNorm(2000, max(area.max(), 1e4)), extent=ext, alpha=0.85)
+    # windbreak + shelter
+    if terr["windbreak"] is not None:
+        sh = terr["shelter"]
+        ax.fill(*sh.exterior.xy, color="#2CA02C", alpha=0.13, lw=0)
+        ax.plot(*terr["windbreak"].xy, color="#1B7F1B", lw=7, solid_capstyle="round")
+        wbp = plan["windbreak"]
+        mx, my = terr["windbreak"].interpolate(0.5, normalized=True).coords[0]
+        ax.annotate(f"WINDBREAK {wbp['length_m']} m (10 m trees)\nwind from {wbp['from_deg']:.0f}°, shelters "
+                    f"{wbp['sheltered_share_of_parcel_%']} % of the field\neffect: hypothesis (~{wbp['field_wide_gain_mm_hypothesis']} mm field-wide)",
+                    (mx, my), xytext=(-235, -10), textcoords="offset points", fontsize=8, color="#145214",
+                    arrowprops=dict(arrowstyle="-", color="#1B7F1B", lw=0.8),
+                    bbox=dict(boxstyle="round", fc="white", alpha=0.85))
+    # LiDAR pond basins
+    sites = {p["id"]: p for p in plan["lidar_pond_sites"]}
+    for pid_, poly in terr["basins"]:
+        if poly is not None:
+            for gg in getattr(poly, "geoms", [poly]):
+                ax.fill(*gg.exterior.xy, color="#1E88E5", alpha=0.6, lw=0.5, ec="#0D47A1")
+    for p in terr["stats"]["pond_candidates"]:
+        s = sites.get(p["id"], {})
+        ax.plot(p["x"], p["y"], "o", ms=8, color="#1E88E5", mec="k")
+        off = {"P1": (10, -32), "P2": (-150, -40), "P3": (10, -26)}.get(p["id"], (8, -22))
+        ax.annotate(f"{p['id']}: natural hollow {s.get('volume_m3', 0):.0f} m³\ncovers {s.get('covered_%')} % of dry-year need",
+                    (p["x"], p["y"]), xytext=off, textcoords="offset points", fontsize=7,
+                    arrowprops=dict(arrowstyle="-", color="#1E88E5", lw=0.6),
+                    bbox=dict(boxstyle="round", fc="#E3F2FD", alpha=0.85))
+    # recommended dug pond
+    dp = plan.get("dug_pond")
+    if dp:
+        side = math.sqrt(dp["surface_m2"])
+        ax.add_patch(Rectangle((dp["x"] - side / 2, dp["y"] - side / 2), side, side, fc="#0D47A1", ec="white",
+                               lw=2, alpha=0.85, zorder=5))
+        c = dp["covered_%"]
+        ax.annotate(f"POND (dug, 2 m deep) {dp['volume_m3']} m³, {dp['surface_m2']:.0f} m²\n"
+                    f"fed by {dp['catchment_ha']} ha of runoff\ncovers ~{c['central']} % ({c['low']}–{c['high']} %) "
+                    f"of the dry-year need", (dp["x"], dp["y"]), xytext=(14, 18), textcoords="offset points",
+                    fontsize=8.5, weight="bold", color="#0D47A1", zorder=6,
+                    bbox=dict(boxstyle="round", fc="white", ec="#0D47A1", alpha=0.92))
+    # well
+    w = plan.get("well")
+    if w:
+        ax.plot(w["x"], w["y"], marker="v", ms=15, color="#FF8F00", mec="k", zorder=6)
+        ax.annotate(f"WELL: water ~{w['depth_to_water_m']:.0f} m (field {w['depth_range_in_parcel_m'][0]:.0f}–"
+                    f"{w['depth_range_in_parcel_m'][1]:.0f} m)\n"
+                    f"needs ~{w['rate_m3_per_day']:.0f} m³/day in a dry summer"
+                    f"{' → water-law permit' if w['permit_needed'] else ''}",
+                    (w["x"], w["y"]), xytext=(-215, 30), textcoords="offset points", fontsize=8, color="#8A4B00",
+                    arrowprops=dict(arrowstyle="-", color="#FF8F00", lw=0.8),
+                    zorder=6, bbox=dict(boxstyle="round", fc="white", ec="#FF8F00", alpha=0.92))
+    for gg in getattr(geom, "geoms", [geom]):
+        ax.plot(*gg.exterior.xy, color="#D62728", lw=2.6, zorder=4)
+    ax.set_xlim(vb[0], vb[2]); ax.set_ylim(vb[1], vb[3]); ax.set_aspect("equal")
+    ax.set_xticks([]); ax.set_yticks([])
+    sb = 100
+    ax.plot([vb[0] + 20, vb[0] + 20 + sb], [vb[1] + 20] * 2, color="k", lw=3)
+    ax.text(vb[0] + 20 + sb / 2, vb[1] + 28, "100 m", ha="center", fontsize=8)
+    ax.legend(handles=[Line2D([], [], color="#D62728", lw=2.6, label="parcel"),
+                       Patch(color="#08306B", alpha=0.8, label="water flow paths (LiDAR)"),
+                       Patch(color="#1E88E5", alpha=0.6, label="natural hollow behind a 1.5 m dam"),
+                       Patch(color="#0D47A1", label="recommended dug pond"),
+                       Line2D([], [], color="#1B7F1B", lw=6, label="windbreak"),
+                       Patch(color="#2CA02C", alpha=0.2, label="sheltered strip (15× tree height)"),
+                       Line2D([], [], marker="v", color="#FF8F00", ls="", ms=10, mec="k", label="well site")],
+              loc="upper left", fontsize=8, framealpha=0.9)
+    ax.set_title(f"Parcel {plan['parcel_id']} — {plan['crop']} on loess ({plan['soil']}), {plan['area_ha']} ha: "
+                 f"dry-year shortfall {plan['dry_year_deficit_mm']:.0f} mm ≈ {plan['dry_year_deficit_m3']:.0f} m³",
+                 loc="left", fontsize=11)
+    # wind rose (growing season) - why the windbreak sits on that edge
+    rose = terr["rose"]
+    ax2 = fig.add_axes([0.62, 0.53, 0.30, 0.37], projection="polar")
+    if rose is not None and len(rose):
+        th = np.radians(rose.index.to_numpy(float) * 22.5)
+        ax2.bar(th, rose.power.to_numpy(float) / rose.power.sum(), width=np.radians(20), color="#1B7F1B", alpha=0.75)
+        ax2.set_theta_zero_location("N"); ax2.set_theta_direction(-1); ax2.set_yticklabels([])
+        ax2.set_title(f"Drying wind, Apr–Jul ({', '.join(terr['wind_stations'] or [])}):\n"
+                      f"share of wind power by direction it comes from", fontsize=9, loc="left")
+    # text panel
+    ax3 = fig.add_axes([0.61, 0.04, 0.37, 0.42]); ax3.axis("off")
+    lines = ["WHAT EACH OPTION WOULD DO IN A DRY YEAR", ""]
+    if dp:
+        lines += [f"Pond (dug {dp['volume_m3']} m³, {dp['distance_to_parcel_m']:.0f} m from the field):",
+                  f"   covers ~{dp['covered_%']['central']} % of the shortfall (range {dp['covered_%']['low']}–{dp['covered_%']['high']} %)",
+                  "   trust: runoff checked vs a measured loess catchment; pond not validated", ""]
+    lines += ["Natural hollows (1.5 m dam): " + ", ".join(f"{s['id']} {s['volume_m3']:.0f} m³ → {s['covered_%']} %"
+                                                       for s in plan["lidar_pond_sites"]), "   too small on their own", ""]
+    if w:
+        mw = "; ".join(f"{m['place']} {m['km']} km: {m['depth_m']} m" for m in w["monitoring_wells"])
+        lines += [f"Well: water ~{w['depth_to_water_m']:.0f} m below ground at the marked (lowest) spot;",
+                  f"   {w['depth_range_in_parcel_m'][0]:.0f}–{w['depth_range_in_parcel_m'][1]:.0f} m across the field "
+                  "(smoothed water table; uncertain under ridges)",
+                  f"   dry-year need {w['dry_year_need_m3']:.0f} m³ ≈ {w['rate_m3_per_day']:.0f} m³/day over {IRR_DAYS} days",
+                  f"   {'> 5 m³/day: needs a water-law permit (check with Wody Polskie)' if w['permit_needed'] else 'within ordinary use'}",
+                  f"   nearest monitoring wells: {mw}",
+                  "   (those wells lie lower, in valleys, where groundwater is shallow)",
+                  "   trust: depth = main aquifer; how much water it yields is unknown", ""]
+    if "windbreak" in plan:
+        wbp = plan["windbreak"]
+        lines += [f"Windbreak: {wbp['length_m']} m on the edge facing {wbp['from_deg']:.0f}° winds",
+                  f"   shelters ~{wbp['sheltered_share_of_parcel_%']} % of the field (up to 150 m behind)",
+                  f"   water effect ~{wbp['field_wide_gain_mm_hypothesis']} mm: HYPOTHESIS (−5 % evaporation assumed)",
+                  "   also: less erosion and snow drift", ""]
+    lines += ["Cheapest effective step on this field: crop choice (main cause: crop).",
+              "Positions are screening suggestions; check ownership, permits and soil on site."]
+    ax3.text(0, 1, "\n".join(lines), va="top", fontsize=8.6, family="DejaVu Sans")
+    fig.savefig(png, dpi=120)
+    print("figure:", png)
+
+
+if __name__ == "__main__":
+    main()

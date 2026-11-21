@@ -46,16 +46,16 @@
   "4: heavy (gs/gc/iły): weakly susceptible": 0.008
  },
  "dry_year_deficit_mm_area_weighted": {
-  "central": 26.8,
-  "low": 18.3,
-  "high": 41.5
+  "central": 26.1,
+  "low": 18.0,
+  "high": 39.0
  },
  "dry_year_cause_split_mm_area_weighted": {
   "climate": 0.0,
-  "soil": -6.3,
-  "runoff": 0.6,
-  "groundwater": -6.5,
-  "crop": 38.9
+  "soil": -6.2,
+  "runoff": 0.2,
+  "groundwater": -6.4,
+  "crop": 38.5
  },
  "climate_baseline_mm": {
   "mean_all_years": 0.0,
@@ -74,9 +74,9 @@
  },
  "measure_gain_dry_year_mm_area_weighted": {
   "soil_organic_matter": 1.8,
-  "retain_runoff": 1.1,
+  "retain_runoff": 0.4,
   "raise_water_table_30cm": 0.6,
-  "shelterbelt": 5.3
+  "shelterbelt": 5.1
  },
  "residual_after_all_retention_mm": 18.5,
  "checks": {

@@ -362,7 +362,7 @@ def run(
     t = time.perf_counter()
     try:
         r = parcel_terrain.analyze(
-            info["id"], radius, buffer, wind=lambda: (None, None, [], []), polygon=geom,
+            info["id"], radius, buffer, wind=lambda: (None, None, [], []), geom=geom,
         )
     except LookupError:
         ex.shutdown(wait=False, cancel_futures=True)
