@@ -66,11 +66,11 @@ Dla okna poza regionem, brakującego arkusza, błędu serwera lub niepełnej sia
 Każdy pełny region wyeksportuj do podkatalogu w wersjonowanym wydaniu. Zachowaj zapas miejsca przez `--min-free-gib`, jeśli eksport działa na współdzielonym wolumenie. `--integer-centimetres` używa 16-bitowej reprezentacji tylko wtedy, gdy odtwarza każdą wartość Float32 i maskę źródłową. Dla innych wartości zachowuje Float32. Po przerwaniu eksportu gotowe pliki są ponownie sprawdzane względem pełnego źródła i wykorzystywane przy wznowieniu.
 
 ```sh
-uv run --locked python -m dzialki.nmt_cog /srv/native/west /srv/nmt/v1/west \
+uv run --locked python -m dzialki.nmt_cog /srv/native/west /srv/release/v1/nmt/west \
   --min-free-gib 20 --integer-centimetres
-uv run --locked python -m dzialki.nmt_cog /srv/native/east /srv/nmt/v1/east \
+uv run --locked python -m dzialki.nmt_cog /srv/native/east /srv/release/v1/nmt/east \
   --min-free-gib 20 --integer-centimetres
-uv run --locked python -m dzialki.nmt_cog_catalog /srv/nmt/v1
+uv run --locked python -m dzialki.nmt_cog_catalog /srv/release/v1/nmt
 export PARCELS_STATIC_DATA_URL=https://geodata.example.org/parcels/v1
 uv run --no-project --python 3.12 python webapp/dev.py
 ```
@@ -82,8 +82,8 @@ Polecenie katalogu sprawdza rozmiary i SHA-256 wszystkich COG przed publikacją 
 Przygotuj następujące składniki w tym samym wydaniu, żeby czysty checkout potrzebował tylko adresu.
 
 ```sh
-uv run --no-project --python 3.12 python -m webapp.imgw_release /srv/parcels/imgw /srv/release/imgw
-uv run --locked python prepare_soilgrids.py /srv/release/soilgrids/retention.tif \
+uv run --no-project --python 3.12 python -m webapp.imgw_release /srv/parcels/imgw /srv/release/v1/imgw
+uv run --locked python prepare_soilgrids.py /srv/release/v1/soilgrids/retention.tif \
   --from-prepared /srv/parcels/soilgrids-retention.tif
 ```
 
