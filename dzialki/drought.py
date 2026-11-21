@@ -186,7 +186,11 @@ CR_MAX_MM_D = 4.0     # capillary rise when the water table touches the root zon
 # nodes: (start, end of initial, end of development, end of mid, harvest) as (month, day)
 # ------------------------------------------------------------------------------------------
 CROPS = {
-    "winter_cereal": dict(nodes=[(3, 1), (4, 10), (5, 15), (6, 25), (7, 20)], kc=(0.7, 1.15, 0.4),
+    # winter cereal: Kc ini 0.4 (dormant early spring, FAO-56 Table 12), senescence from 15 Jun, end 12 Jul
+    # (COBORU wax ripeness, median 11 Jul). Chosen on IUNG probes (obs_experiments.py): model stress
+    # days 47 -> 26 vs 25 measured, daily r 0.485 -> 0.497; the old curve (0.7/1.15/0.4, 25 Jun, 20 Jul)
+    # over-stressed by ~2x
+    "winter_cereal": dict(nodes=[(3, 1), (4, 10), (5, 10), (6, 15), (7, 12)], kc=(0.4, 1.10, 0.3),
                           root_cm=150, p=0.55, ky=1.05, cover="small_grain", name="winter cereal"),
     "winter_barley": dict(nodes=[(3, 1), (4, 5), (5, 10), (6, 15), (7, 5)], kc=(0.7, 1.15, 0.3),
                           root_cm=130, p=0.55, ky=1.0, cover="small_grain", name="winter barley"),
@@ -243,6 +247,26 @@ def kc_matrix(groups: list[str], dates: pd.DatetimeIndex) -> tuple[np.ndarray, n
     return kc, season
 
 
+ROOT_START_CM = {"winter_cereal": 50, "winter_barley": 50, "winter_rapeseed": 50, "grass": 60}   # established in autumn
+ROOT_DEFAULT_START_CM, ROOT_OFFSEASON_CM = 20, 30
+
+
+def root_depth_matrix(groups: list[str], dates: pd.DatetimeIndex) -> np.ndarray:
+    """Rooting depth [cm, n_groups x n_days]: linear from the start depth at season start to the
+    maximum at the end of crop development (FAO-56), held to harvest; 30 cm off-season."""
+    zr = np.full((len(groups), len(dates)), float(ROOT_OFFSEASON_CM))
+    for g, name in enumerate(groups):
+        c = CROPS[name]
+        z0 = ROOT_START_CM.get(name, ROOT_DEFAULT_START_CM)
+        for yr in np.unique(dates.year):
+            xs = [pd.Timestamp(yr, m, d) for m, d in c["nodes"]]
+            sel = (dates >= xs[0]) & (dates <= xs[-1])
+            t = ((dates[sel] - xs[0]) / pd.Timedelta(days=1)).to_numpy(float)
+            t_full = (xs[2] - xs[0]) / pd.Timedelta(days=1)
+            zr[g, sel] = z0 + (c["root_cm"] - z0) * np.clip(t / t_full, 0, 1)
+    return zr
+
+
 def cn_slope(cn2: np.ndarray, slope: np.ndarray) -> np.ndarray:
     """Williams (1995) slope adjustment of CN II (slope in m/m; tables assume ~5 %)."""
     cn3 = cn2 * np.exp(0.00673 * (100 - cn2))
@@ -257,36 +281,62 @@ def _cn1_cn3(cn2):
 
 def simulate(P: np.ndarray, et0: np.ndarray, years: np.ndarray, kc: np.ndarray, season: np.ndarray,
              taw: np.ndarray, p: np.ndarray, cn2: np.ndarray | None, cr_pot: np.ndarray | None,
-             year_list: list[int]) -> dict[str, np.ndarray]:
+             year_list: list[int], record: bool = False, frac: np.ndarray | None = None) -> dict[str, np.ndarray]:
     """Vectorised daily bucket for M runs at once.
 
     P, et0, years: [n_days]; kc, season: [M, n_days]; taw, p, cn2, cr_pot: [M] (cn2/cr_pot may hold
     NaN = process switched off). Returns per-run, per-year season sums [M, n_years] of
     etc, eta, deficit, runoff, capillary rise, plus stress days.
+
+    frac [M, n_days] (optional) = share of the profile's TAW inside the CURRENT root zone (root growth,
+    FAO-56 ch. 8). Two reservoirs: the crop draws only on the root zone; water draining from it
+    recharges the subsoil reservoir; when roots deepen they take over that reservoir's share of
+    water (and depletion). Without frac the whole TAW is available from day 1 (one reservoir).
     """
     M, T = kc.shape
     yi = np.searchsorted(year_list, years)
     out = {k: np.zeros((M, len(year_list))) for k in ("etc", "eta", "runoff", "cr", "stress_days", "rain")}
     dr = 0.5 * taw                                  # spin-up start: half depleted
+    if frac is not None:
+        f_prev = frac[:, 0].copy()
+        dl = dr * (1 - f_prev)                      # subsoil-reservoir depletion
+        dr = dr * f_prev                            # root-zone depletion
     use_q = ~np.isnan(cn2) if cn2 is not None else np.zeros(M, bool)
     cn1, cn3 = _cn1_cn3(np.nan_to_num(cn2 if cn2 is not None else np.full(M, 70.0), nan=70.0))
     crp = np.nan_to_num(cr_pot if cr_pot is not None else np.zeros(M), nan=0.0)
+    if record:                                   # daily state for validation against probes
+        out["dr_daily"] = np.zeros((M, T)); out["ks_daily"] = np.zeros((M, T))
     for t in range(T):
+        if frac is not None:                     # move water/depletion between reservoirs as roots change
+            f = frac[:, t]
+            grow = f > f_prev
+            moved = np.where(grow, dl * (f - f_prev) / np.maximum(1 - f_prev, 1e-6),
+                             -dr * (f_prev - f) / np.maximum(f_prev, 1e-6))
+            dr = dr + moved; dl = dl - moved; f_prev = f
+            tu = np.maximum(taw * f, 1e-6)
+        else:
+            tu = taw
         etc = kc[:, t] * et0[t]
         pt = np.clip(p + 0.04 * (5 - etc), 0.1, 0.8)          # FAO-56 p adjustment
-        raw = pt * taw
-        ks = np.where(dr <= raw, 1.0, np.clip((taw - dr) / np.maximum((1 - pt) * taw, 1e-6), 0, 1))
+        raw = pt * tu
+        ks = np.where(dr <= raw, 1.0, np.clip((tu - dr) / np.maximum((1 - pt) * tu, 1e-6), 0, 1))
         eta = ks * etc
         rain = P[t]
         if rain > 0 and use_q.any():
-            wet = 1 - dr / np.maximum(taw, 1e-6)              # 1 = field capacity
+            wet = 1 - dr / np.maximum(tu, 1e-6)               # 1 = field capacity
             cn = cn1 + (cn3 - cn1) * wet
             s = 25400 / cn - 254
             q = np.where(rain > 0.2 * s, (rain - 0.2 * s) ** 2 / (rain + 0.8 * s), 0.0) * use_q
         else:
             q = np.zeros(M)
-        cr = crp * dr / np.maximum(taw, 1e-6)                 # more upward flux when the root zone is drier
-        dr = np.clip(dr - (rain - q) - cr + eta, 0, taw)
+        cr = crp * dr / np.maximum(tu, 1e-6)                  # more upward flux when the root zone is drier
+        new = dr - (rain - q) - cr + eta
+        if frac is not None:                     # surplus drains into the subsoil reservoir
+            dl = np.clip(dl - np.maximum(-new, 0), 0, taw * (1 - f_prev))
+        dr = np.clip(new, 0, tu)
+        if record:
+            out["dr_daily"][:, t] = dr + (dl if frac is not None else 0)
+            out["ks_daily"][:, t] = ks
         s_on = season[:, t]
         j = yi[t]
         out["etc"][:, j] += etc * s_on
@@ -353,22 +403,35 @@ def build_runs(parcels: pd.DataFrame, dates: pd.DatetimeIndex, scenario: dict | 
                 crp = CR_MAX_MM_D * math.exp(-gap / capillary_lambda_m(layers, c["root_cm"]))
             else:
                 crp = 0.0
-            rows.append((pi, mask, gi[crop], taw, c["p"], cn2, crp, c["ky"]))
-    idx = pd.DataFrame(rows, columns=["parcel", "mask", "g", "taw", "p", "cn2", "crp", "ky"])
+            rows.append((pi, mask, gi[crop], taw, c["p"], cn2, crp, c["ky"], tuple(map(tuple, layers))))
+    idx = pd.DataFrame(rows, columns=["parcel", "mask", "g", "taw", "p", "cn2", "crp", "ky", "layers"])
     kc = kc_all[idx.g.to_numpy()]
     season = season_all[idx.g.to_numpy()]
-    return idx, kc, season
+    frac = None
+    if sc.get("root_growth"):
+        zr_all = root_depth_matrix(groups, dates)
+        frac = np.empty_like(kc)
+        cache = {}
+        for i, (g, L) in enumerate(zip(idx.g, idx.layers)):
+            zmax = CROPS[groups[g]]["root_cm"]
+            key = (g, L)
+            if key not in cache:
+                depths = np.arange(0, zmax + 1, 5.0)
+                tg = np.array([taw_mm(L, d, sc.get("fc_h", FC_H_CM)) for d in depths])
+                cache[key] = np.interp(np.minimum(zr_all[g], zmax), depths, tg) / max(tg[-1], 1e-6)
+            frac[i] = cache[key]
+    return idx, kc, season, frac
 
 
 def run_decomposition(parcels: pd.DataFrame, weather: pd.DataFrame, year_list: list[int],
                       scenario: dict | None = None):
     """Per parcel x year: actual deficit, climate baseline and Shapley contributions [mm]."""
     dates = weather.index
-    idx, kc, season = build_runs(parcels, dates, scenario)
+    idx, kc, season, frac = build_runs(parcels, dates, scenario)
     et0 = weather.et0.to_numpy(float) * (scenario or {}).get("et0_scale", 1.0)
     res = simulate(weather.precip.to_numpy(float), et0, dates.year.to_numpy(),
                    kc, season, idx.taw.to_numpy(), idx.p.to_numpy(), idx.cn2.to_numpy(),
-                   idx.crp.to_numpy(), year_list)
+                   idx.crp.to_numpy(), year_list, frac=frac)
     n, Y = len(parcels), len(year_list)
     full = 2 ** len(FACTORS) - 1
     D = res["deficit"].reshape(n, 2 ** len(FACTORS), Y)            # rows are ordered parcel-major
@@ -393,3 +456,19 @@ def kbw_61d(weather: pd.DataFrame, year: int, start=(4, 1), end=(9, 30)) -> pd.S
     soil-category and crop-specific drought thresholds; we use PM ET0 instead of their ETP formula."""
     w = (weather.precip - weather.et0).rolling(61).sum()
     return w.loc[pd.Timestamp(year, *start):pd.Timestamp(year, *end)]
+
+
+def daily_states(parcels: pd.DataFrame, weather: pd.DataFrame, scenario: dict | None = None) -> dict:
+    """Daily root-zone state of the ACTUAL parcels (no decomposition): available water [mm],
+    depletion, TAW and the stress coefficient Ks. Arrays [parcel, day] aligned to weather.index."""
+    dates = weather.index
+    idx, kc, season, frac = build_runs(parcels, dates, scenario)
+    full = idx["mask"].to_numpy() == 2 ** len(FACTORS) - 1
+    et0 = weather.et0.to_numpy(float) * (scenario or {}).get("et0_scale", 1.0)
+    years = sorted(set(dates.year))
+    r = simulate(weather.precip.to_numpy(float), et0, dates.year.to_numpy(), kc[full], season[full],
+                 idx.taw.to_numpy()[full], idx.p.to_numpy()[full], idx.cn2.to_numpy()[full],
+                 idx.crp.to_numpy()[full], years, record=True,
+                 frac=frac[full] if frac is not None else None)
+    taw = idx.taw.to_numpy()[full][:, None]
+    return {"aw": taw - r["dr_daily"], "dr": r["dr_daily"], "ks": r["ks_daily"], "taw": taw[:, 0]}

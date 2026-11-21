@@ -131,8 +131,10 @@ def recommend(r) -> list[dict]:
 
 def why_text(r) -> str:
     parts = [f"Dry-year deficit {r.dry_deficit_mm:.0f} mm (range {r.dry_deficit_low_mm:.0f}-"
-             f"{r.dry_deficit_high_mm:.0f}); water-limited yield loss ~{100 * r.dry_rel_yield_loss:.0f} % "
-             f"for {r.crop_group.replace('_', ' ')}."]
+             f"{r.dry_deficit_high_mm:.0f}) = {100 * r.dry_rel_et_deficit:.0f} % of the crop's water demand "
+             f"({r.crop_group.replace('_', ' ')}). This is a water-stress index, not a yield loss: observed "
+             f"drought-year losses of Polish winter wheat are ~6-8 % regionally (Oleksiak et al. 2022); the "
+             f"FAO-33 single-Ky translation ({100 * r.dry_rel_yield_loss:.0f} %) is a scenario upper bound."]
     parts.append(f"A well-buffered reference parcel would still lack {r.c_climate:.0f} mm (weather).")
     soil_desc = "/".join(f"{t}" for t, _, _ in r.layers)
     terms = {"soil": f"soil {soil_desc} holds {r.taw_mm:.0f} mm in the root zone vs "
@@ -220,7 +222,8 @@ def main():
     d["dry_deficit_mm"] = dry_mean(C["deficit"])
     d["dry_deficit_low_mm"] = dry_mean(res["hi"]["deficit"])
     d["dry_deficit_high_mm"] = dry_mean(res["lo"]["deficit"])
-    d["dry_rel_yield_loss"] = dry_mean(C["rel_yield_loss"])
+    d["dry_rel_yield_loss"] = dry_mean(C["rel_yield_loss"])          # FAO-33 single-Ky scenario only
+    d["dry_rel_et_deficit"] = dry_mean(C["deficit"]) / np.maximum(dry_mean(C["sum_etc"]), 1e-6)
     d["p_loss_gt_20pct"] = (C["rel_yield_loss"] > 0.2).mean(axis=1)
     d["dry_runoff_mm"] = dry_mean(C["sum_runoff"])
     d["dry_cr_mm"] = dry_mean(C["sum_cr"])

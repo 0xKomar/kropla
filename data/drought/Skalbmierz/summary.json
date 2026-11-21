@@ -48,30 +48,29 @@
  "dry_year_deficit_mm_area_weighted": {
   "central": 26.8,
   "low": 18.3,
-  "high": 41.9
+  "high": 41.5
  },
  "dry_year_cause_split_mm_area_weighted": {
-  "climate": 3.2,
-  "soil": -8.2,
-  "runoff": 1.1,
-  "groundwater": -7.0,
-  "crop": 37.7
+  "climate": 0.0,
+  "soil": -6.3,
+  "runoff": 0.6,
+  "groundwater": -6.5,
+  "crop": 38.9
  },
  "climate_baseline_mm": {
-  "mean_all_years": 2.1,
-  "mean_dry_years": 3.2,
+  "mean_all_years": 0.0,
+  "mean_dry_years": 0.0,
   "note": "deficit a well-buffered reference parcel (deep medium loam, no runoff, winter cereal) would still have under this weather"
  },
  "main_cause_area_share": {
-  "climate": 0.397,
-  "crop": 0.587,
-  "soil": 0.016
- },
- "main_cause_robust_area_share": 0.984,
- "main_fixable_cause_area_share": {
-  "crop": 0.587,
-  "none significant": 0.405,
+  "climate": 0.317,
+  "crop": 0.675,
   "soil": 0.008
+ },
+ "main_cause_robust_area_share": 0.992,
+ "main_fixable_cause_area_share": {
+  "crop": 0.595,
+  "none significant": 0.405
  },
  "measure_gain_dry_year_mm_area_weighted": {
   "soil_organic_matter": 1.8,
@@ -85,8 +84,8 @@
   "regional_yield": {
    "target": "GUS świętokrzyskie wheat yield (BDL 4332), quadratic trend removed",
    "n_years": 21,
-   "r_deficit_vs_detrended_yield": 0.01,
-   "loo_skill_vs_trend_%": -9.0,
+   "r_deficit_vs_detrended_yield": NaN,
+   "loo_skill_vs_trend_%": 0.0,
    "note": "gmina weather vs a whole-voivodeship yield: a consistency check of the deficit metric, not a test of the per-parcel cause split"
   }
  },

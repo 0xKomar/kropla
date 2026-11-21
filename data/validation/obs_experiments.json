@@ -1,0 +1,116 @@
+{
+ "benchmarks_median_r": {
+  "kbw61": 0.524,
+  "rain30": 0.198,
+  "kbw61_within_year": 0.569
+ },
+ "variants": {
+  "base": {
+   "median_r_daily": 0.485,
+   "median_r_90ci": [
+    0.43,
+    0.54
+   ],
+   "median_r_within_year": 0.467,
+   "beats_kbw_%": 40,
+   "beats_kbw_within_year_%": 38,
+   "stress_days_mean_model_vs_obs": [
+    47.3,
+    24.7
+   ],
+   "stress_r_year_to_year": 0.14
+  },
+  "E3_tail": {
+   "median_r_daily": 0.497,
+   "median_r_90ci": [
+    0.45,
+    0.54
+   ],
+   "median_r_within_year": 0.472,
+   "beats_kbw_%": 50,
+   "beats_kbw_within_year_%": 38,
+   "stress_days_mean_model_vs_obs": [
+    37.3,
+    24.7
+   ],
+   "stress_r_year_to_year": 0.15
+  },
+  "E3_ini04": {
+   "median_r_daily": 0.478,
+   "median_r_90ci": [
+    0.45,
+    0.52
+   ],
+   "median_r_within_year": 0.492,
+   "beats_kbw_%": 40,
+   "beats_kbw_within_year_%": 33,
+   "stress_days_mean_model_vs_obs": [
+    36.5,
+    24.7
+   ],
+   "stress_r_year_to_year": 0.19
+  },
+  "E7_roots": {
+   "median_r_daily": 0.48,
+   "median_r_90ci": [
+    0.42,
+    0.51
+   ],
+   "median_r_within_year": 0.468,
+   "beats_kbw_%": 42,
+   "beats_kbw_within_year_%": 31,
+   "stress_days_mean_model_vs_obs": [
+    48.6,
+    24.7
+   ],
+   "stress_r_year_to_year": 0.13
+  },
+  "E3+E7": {
+   "median_r_daily": 0.482,
+   "median_r_90ci": [
+    0.42,
+    0.53
+   ],
+   "median_r_within_year": 0.461,
+   "beats_kbw_%": 48,
+   "beats_kbw_within_year_%": 33,
+   "stress_days_mean_model_vs_obs": [
+    38.9,
+    24.7
+   ],
+   "stress_r_year_to_year": 0.13
+  },
+  "root100": {
+   "median_r_daily": 0.474,
+   "median_r_90ci": [
+    0.39,
+    0.51
+   ],
+   "median_r_within_year": 0.476,
+   "beats_kbw_%": 40,
+   "beats_kbw_within_year_%": 27,
+   "stress_days_mean_model_vs_obs": [
+    59.2,
+    24.7
+   ],
+   "stress_r_year_to_year": 0.18
+  },
+  "E3_tail+ini04": {
+   "median_r_daily": 0.497,
+   "median_r_90ci": [
+    0.44,
+    0.53
+   ],
+   "median_r_within_year": 0.469,
+   "beats_kbw_%": 52,
+   "beats_kbw_within_year_%": 35,
+   "stress_days_mean_model_vs_obs": [
+    26.3,
+    24.7
+   ],
+   "stress_r_year_to_year": 0.14
+  }
+ },
+ "n_stations": 14,
+ "note": "winter cereal assumed on every probe point (crop unknown)"
+}
