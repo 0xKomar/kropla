@@ -38,6 +38,8 @@ Per-parcel screening of farmland in Poland from open data: cadastral parcels, th
 - `parcel_terrain.py`: LiDAR flow accumulation, pond and windbreak *screening*. The results are not fed back into the water balance.
 - `parcel_report.py <parcel_id> --date YYYY-MM-DD --crop <code>` runs the live web report analysis and emits one JSON object. Its terrain screening combines NMT and BDOT10k data. See the [web app guide](webapp/README.md) for the API, data limits and local setup.
 - `yield_links.py`: weather indicators vs regional GUS yields in 8 regions.
+- `farm_economics.py` + `dzialki/economics.py`: yield response to water deficit fitted on GUS yields of 9 crops, revenue and gross margin per parcel at GUS prices and ODR costs, and the money value (NPV, payback, worst/best season) of irrigation, retention measures and a crop change ([docs](docs/farm_economics.md)).
+- `irrigation_plan.py` + `dzialki/irrigation_layout.py`: hose-reel lane layout for a parcel (spacing vs wind, direction, setback, hydrants, reel speed, runoff and capacity checks), compared with the rule of thumb ([docs](docs/irrigation_placement.md)).
 - `coboru_validate.py`, `coboru_calibrate.py`, `four_tests.py`: trial-level validation, calibration (2016–20 train / 2021–25 test) and cause diagnosis.
 - `dzialki/`:
   - `sources.py`: cached API clients

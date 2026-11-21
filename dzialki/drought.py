@@ -294,7 +294,8 @@ def _cn1_cn3(cn2):
 
 def simulate(P: np.ndarray, et0: np.ndarray, years: np.ndarray, kc: np.ndarray, season: np.ndarray,
              taw: np.ndarray, p: np.ndarray, cn2: np.ndarray | None, cr_pot: np.ndarray | None,
-             year_list: list[int], record: bool = False, frac: np.ndarray | None = None) -> dict[str, np.ndarray]:
+             year_list: list[int], record: bool = False, frac: np.ndarray | None = None,
+             irrigation: dict | None = None) -> dict[str, np.ndarray]:
     """Vectorised daily bucket for M runs at once.
 
     P, et0, years: [n_days]; kc, season: [M, n_days]; taw, p, cn2, cr_pot: [M] (cn2/cr_pot may hold
@@ -305,10 +306,23 @@ def simulate(P: np.ndarray, et0: np.ndarray, years: np.ndarray, kc: np.ndarray, 
     FAO-56 ch. 8). Two reservoirs: the crop draws only on the root zone; water draining from it
     recharges the subsoil reservoir; when roots deepen they take over that reservoir's share of
     water (and depletion). Without frac the whole TAW is available from day 1 (one reservoir).
+
+    irrigation (optional) = {"dose_mm": net max per event, "min_interval_d": machine return time}:
+    inside the crop season, when the root-zone depletion passes RAW (the FAO-56 / Polish 'keep
+    readily available water' trigger), the bucket is refilled by min(Dr, dose) at most once every
+    min_interval_d days. "refill_frac" (default 0) leaves that share of RAW depleted so that rain
+    after a pass is not lost to drainage (practice: stop at ~80-90 % of field capacity).
+    Adds per-year sums "irr" [mm net] and "irr_events".
     """
     M, T = kc.shape
     yi = np.searchsorted(year_list, years)
-    out = {k: np.zeros((M, len(year_list))) for k in ("etc", "eta", "runoff", "cr", "stress_days", "rain")}
+    out = {k: np.zeros((M, len(year_list))) for k in ("etc", "eta", "runoff", "cr", "stress_days", "rain",
+                                                      "irr", "irr_events")}
+    if irrigation:
+        dose = float(irrigation.get("dose_mm", 30.0))
+        gap_d = int(irrigation.get("min_interval_d", 5))
+        keep = float(irrigation.get("refill_frac", 0.0))
+        last = np.full(M, -10 ** 6)
     dr = 0.5 * taw                                  # spin-up start: half depleted
     if frac is not None:
         f_prev = frac[:, 0].copy()
@@ -333,6 +347,13 @@ def simulate(P: np.ndarray, et0: np.ndarray, years: np.ndarray, kc: np.ndarray, 
         etc = kc[:, t] * et0[t]
         pt = np.clip(p + 0.04 * (5 - etc), 0.1, 0.8)          # FAO-56 p adjustment
         raw = pt * tu
+        if irrigation:
+            on = (season[:, t] > 0) & (dr > raw) & (t - last >= gap_d)
+            add = np.where(on, np.minimum(dr - keep * raw, dose), 0.0)
+            dr = dr - add
+            last = np.where(on, t, last)
+            out["irr"][:, yi[t]] += add
+            out["irr_events"][:, yi[t]] += on
         ks = np.where(dr <= raw, 1.0, np.clip((tu - dr) / np.maximum((1 - pt) * tu, 1e-6), 0, 1))
         eta = ks * etc
         rain = P[t]
@@ -502,5 +523,6 @@ def actual_deficit(parcels: pd.DataFrame, weather: pd.DataFrame, year_list: list
     et0 = weather.et0.to_numpy(float) * (scenario or {}).get("et0_scale", 1.0)
     r = simulate(weather.precip.to_numpy(float), et0, dates.year.to_numpy(), kc[full], season[full],
                  idx.taw.to_numpy()[full], idx.p.to_numpy()[full], idx.cn2.to_numpy()[full],
-                 idx.crp.to_numpy()[full], year_list, frac=frac[full] if frac is not None else None)
-    return {k: r[k] for k in ("deficit", "etc", "eta", "runoff", "rain")}
+                 idx.crp.to_numpy()[full], year_list, frac=frac[full] if frac is not None else None,
+                 irrigation=(scenario or {}).get("irrigation"))
+    return {k: r[k] for k in ("deficit", "etc", "eta", "runoff", "rain", "irr", "irr_events")}
