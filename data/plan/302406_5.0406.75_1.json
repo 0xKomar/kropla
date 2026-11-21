@@ -1,0 +1,76 @@
+{
+ "parcel_id": "302406_5.0406.75/1",
+ "area_ha": 4.02,
+ "crop": "grassland",
+ "soil": "pl:0-250",
+ "dry_year_deficit_mm": 407.1,
+ "dry_year_deficit_m3": 16385,
+ "soil_words": "loose sand",
+ "main_cause": "crop",
+ "main_fixable_cause": "crop",
+ "gain_som_mm": 14.1,
+ "dug_pond": {
+  "site": "P1",
+  "x": 314420.1,
+  "y": 521713.5,
+  "volume_m3": 4000,
+  "surface_m2": 2000.0,
+  "covered_%": {
+   "central": 1,
+   "low": 1,
+   "high": 2
+  },
+  "distance_to_parcel_m": 44.7,
+  "catchment_ha": 16.89
+ },
+ "lidar_pond_sites": [
+  {
+   "id": "P1",
+   "volume_m3": 4156.9,
+   "catchment_ha": 16.89,
+   "covered_%": 1,
+   "distance_to_parcel_m": 44.7
+  },
+  {
+   "id": "P2",
+   "volume_m3": 1075.6,
+   "catchment_ha": 12.91,
+   "covered_%": 1,
+   "distance_to_parcel_m": 70.1
+  },
+  {
+   "id": "P3",
+   "volume_m3": 3452.7,
+   "catchment_ha": 12.71,
+   "covered_%": 1,
+   "distance_to_parcel_m": 39.1
+  }
+ ],
+ "well": {
+  "x": 314499.1,
+  "y": 521800.5,
+  "depth_to_water_m": 7.3,
+  "depth_range_in_parcel_m": [
+   6.3,
+   12.1
+  ],
+  "uncertainty_m": 2.1,
+  "dry_year_need_m3": 16385,
+  "rate_m3_per_day": 182.1,
+  "permit_needed": true,
+  "monitoring_wells": [
+   {
+    "place": "Kaźmierz",
+    "km": 22.1,
+    "depth_m": 3.3,
+    "aquifer_top_m": 22.0
+   }
+  ]
+ },
+ "windbreak": {
+  "from_deg": 292.5,
+  "length_m": 451,
+  "sheltered_share_of_parcel_%": 78,
+  "field_wide_gain_mm_hypothesis": 36.4
+ }
+}

@@ -30,6 +30,37 @@ IRR_DAYS = 90                      # peak irrigation window for the daily well r
 ORDINARY_USE_M3_D = 5.0            # Polish water law: 'zwykłe korzystanie z wód' limit (above -> permit)
 
 
+WORDS = {"pl": "loose sand", "ps": "sand", "pgl": "loamy sand", "pgm": "loamy sand", "gp": "sandy loam",
+         "gl": "loam", "gpl": "loam", "gs": "clay loam", "gc": "clay", "i": "clay", "ip": "clay", "płg": "silt (loess)",
+         "pł": "silt (loess)", "płi": "silt (loess)", "org": "organic soil"}
+
+
+def soil_words(layers_txt: str) -> str:
+    parts = []
+    for t in (x.split(":")[0] for x in layers_txt.split(";")):
+        w = WORDS.get(t, t)
+        if w not in parts:
+            parts.append(w)
+    return " over ".join(parts)
+
+
+def advice(plan) -> list[str]:
+    if plan["dry_year_deficit_mm"] < 5:
+        return ["No dry-year water shortfall for this crop on this soil:", "no water measures needed."]
+    fix = plan.get("main_fixable_cause")
+    if fix == "crop" and plan["crop"] in ("grassland", "temporary_grass", "fodder_legumes"):
+        return ["Grassland on this soil runs short every dry summer. Ploughing permanent grassland is",
+                "restricted (CAP), so: drought-tolerant mixes (e.g. with tall fescue, cocksfoot, lucerne),",
+                "fewer cuts / lower stocking in dry years, and keep it as grassland (protects the sand)."]
+    if fix == "crop":
+        return [f"Cheapest effective step: a winter crop instead of {plan['crop'].replace('_', ' ')}",
+                "(crop water demand is the largest fixable cause)."]
+    if fix == "soil":
+        return ["Cheapest effective step: build soil water storage (organic matter, cover crops,",
+                f"less tillage; ~{plan['gain_som_mm']} mm per +1 % SOM): low storage is the largest fixable cause."]
+    return ["Shortfall is mostly weather-driven: store water (pond/well) and irrigate in dry years."]
+
+
 def pond_result(pid):
     f = Path("data/ponds/pond_supply.json")
     if f.exists():
@@ -84,7 +115,11 @@ def main():
     deficit_m3 = pr["dry_year_deficit_m3"]
     plan = {"parcel_id": pid, "area_ha": round(geom.area / 1e4, 2), "crop": pr["parcel"]["crop_code"],
             "soil": pr["parcel"]["layers"], "dry_year_deficit_mm": pr["dry_year_deficit_mm"],
-            "dry_year_deficit_m3": deficit_m3}
+            "dry_year_deficit_m3": deficit_m3,
+            "soil_words": soil_words(pr["parcel"]["layers"]),
+            "main_cause": None if dro is None else dro.main_cause,
+            "main_fixable_cause": None if dro is None else dro.main_fixable_cause,
+            "gain_som_mm": None if dro is None else round(float(dro.gain_soil_organic_matter_mm), 1)}
     # recommended dug pond: smallest size covering >= 50 % (central), else the largest tested
     sz = pr.get("sizing")
     rec_pond = None
@@ -155,8 +190,10 @@ def figure(terr, plan, X, Y, D, png):
         ax.plot(*terr["windbreak"].xy, color="#1B7F1B", lw=7, solid_capstyle="round")
         wbp = plan["windbreak"]
         mx, my = terr["windbreak"].interpolate(0.5, normalized=True).coords[0]
+        eff = ("" if wbp["field_wide_gain_mm_hypothesis"] is None
+               else f"\neffect: hypothesis (~{wbp['field_wide_gain_mm_hypothesis']} mm field-wide)")
         ax.annotate(f"WINDBREAK {wbp['length_m']} m (10 m trees)\nwind from {wbp['from_deg']:.0f}°, shelters "
-                    f"{wbp['sheltered_share_of_parcel_%']} % of the field\neffect: hypothesis (~{wbp['field_wide_gain_mm_hypothesis']} mm field-wide)",
+                    f"{wbp['sheltered_share_of_parcel_%']} % of the field" + eff,
                     (mx, my), xytext=(-235, -10), textcoords="offset points", fontsize=8, color="#145214",
                     arrowprops=dict(arrowstyle="-", color="#1B7F1B", lw=0.8),
                     bbox=dict(boxstyle="round", fc="white", alpha=0.85))
@@ -170,13 +207,15 @@ def figure(terr, plan, X, Y, D, png):
         s = sites.get(p["id"], {})
         ax.plot(p["x"], p["y"], "o", ms=8, color="#1E88E5", mec="k")
         off = {"P1": (10, -32), "P2": (-150, -40), "P3": (10, -26)}.get(p["id"], (8, -22))
-        ax.annotate(f"{p['id']}: natural hollow {s.get('volume_m3', 0):.0f} m³\ncovers {s.get('covered_%')} % of dry-year need",
+        cov = s.get("covered_%")
+        ax.annotate(f"{p['id']}: natural hollow {s.get('volume_m3', 0):.0f} m³\n"
+                    + ("no dry-year need" if cov is None else f"covers {cov} % of dry-year need"),
                     (p["x"], p["y"]), xytext=off, textcoords="offset points", fontsize=7,
                     arrowprops=dict(arrowstyle="-", color="#1E88E5", lw=0.6),
                     bbox=dict(boxstyle="round", fc="#E3F2FD", alpha=0.85))
     # recommended dug pond
     dp = plan.get("dug_pond")
-    if dp:
+    if dp and dp["covered_%"]["central"] >= 10:          # draw only ponds that would actually help
         side = math.sqrt(dp["surface_m2"])
         ax.add_patch(Rectangle((dp["x"] - side / 2, dp["y"] - side / 2), side, side, fc="#0D47A1", ec="white",
                                lw=2, alpha=0.85, zorder=5))
@@ -212,7 +251,7 @@ def figure(terr, plan, X, Y, D, png):
                        Patch(color="#2CA02C", alpha=0.2, label="sheltered strip (15× tree height)"),
                        Line2D([], [], marker="v", color="#FF8F00", ls="", ms=10, mec="k", label="well site")],
               loc="upper left", fontsize=8, framealpha=0.9)
-    ax.set_title(f"Parcel {plan['parcel_id']} — {plan['crop']} on loess ({plan['soil']}), {plan['area_ha']} ha: "
+    ax.set_title(f"Parcel {plan['parcel_id']} — {plan['crop'].replace('_', ' ')} on {plan['soil_words']}, {plan['area_ha']} ha: "
                  f"dry-year shortfall {plan['dry_year_deficit_mm']:.0f} mm ≈ {plan['dry_year_deficit_m3']:.0f} m³",
                  loc="left", fontsize=11)
     # wind rose (growing season) - why the windbreak sits on that edge
@@ -227,12 +266,20 @@ def figure(terr, plan, X, Y, D, png):
     # text panel
     ax3 = fig.add_axes([0.61, 0.04, 0.37, 0.42]); ax3.axis("off")
     lines = ["WHAT EACH OPTION WOULD DO IN A DRY YEAR", ""]
-    if dp:
+    if dp and dp["covered_%"]["central"] < 10:
+        lines += [f"Pond: even a dug {dp['volume_m3']} m³ pond covers only ~{dp['covered_%']['central']} % —",
+                  "   too little runoff reaches it (rain soaks into this soil); a pond would",
+                  "   only work if dug down to shallow groundwater (not mapped here)", ""]
+    elif dp:
         lines += [f"Pond (dug {dp['volume_m3']} m³, {dp['distance_to_parcel_m']:.0f} m from the field):",
                   f"   covers ~{dp['covered_%']['central']} % of the shortfall (range {dp['covered_%']['low']}–{dp['covered_%']['high']} %)",
                   "   trust: runoff checked vs a measured loess catchment; pond not validated", ""]
-    lines += ["Natural hollows (1.5 m dam): " + ", ".join(f"{s['id']} {s['volume_m3']:.0f} m³ → {s['covered_%']} %"
-                                                       for s in plan["lidar_pond_sites"]), "   too small on their own", ""]
+    if plan["dry_year_deficit_mm"] >= 5:
+        lines += ["Natural hollows (1.5 m dam): " + ", ".join(f"{s['id']} {s['volume_m3']:.0f} m³ → {s['covered_%']} %"
+                                                           for s in plan["lidar_pond_sites"]), "   too small on their own", ""]
+    else:
+        lines += ["Natural hollows (1.5 m dam): " + ", ".join(f"{s['id']} {s['volume_m3']:.0f} m³" for s in plan["lidar_pond_sites"]),
+                  "   could store runoff (erosion control, wildlife) but no irrigation need here", ""]
     if w:
         mw = "; ".join(f"{m['place']} {m['km']} km: {m['depth_m']} m" for m in w["monitoring_wells"])
         lines += [f"Well: water ~{w['depth_to_water_m']:.0f} m below ground at the marked (lowest) spot;",
@@ -247,10 +294,10 @@ def figure(terr, plan, X, Y, D, png):
         wbp = plan["windbreak"]
         lines += [f"Windbreak: {wbp['length_m']} m on the edge facing {wbp['from_deg']:.0f}° winds",
                   f"   shelters ~{wbp['sheltered_share_of_parcel_%']} % of the field (up to 150 m behind)",
-                  f"   water effect ~{wbp['field_wide_gain_mm_hypothesis']} mm: HYPOTHESIS (−5 % evaporation assumed)",
+                  (f"   water effect ~{wbp['field_wide_gain_mm_hypothesis']} mm: HYPOTHESIS (−5 % evaporation assumed)"
+                   if wbp["field_wide_gain_mm_hypothesis"] is not None else "   water effect: not modelled for this parcel"),
                   "   also: less erosion and snow drift", ""]
-    lines += ["Cheapest effective step on this field: crop choice (main cause: crop).",
-              "Positions are screening suggestions; check ownership, permits and soil on site."]
+    lines += advice(plan) + ["Positions are screening suggestions; check ownership, permits and soil on site."]
     ax3.text(0, 1, "\n".join(lines), va="top", fontsize=8.6, family="DejaVu Sans")
     fig.savefig(png, dpi=120)
     print("figure:", png)
