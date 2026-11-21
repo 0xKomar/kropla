@@ -130,7 +130,7 @@ def get_report(
     parcel_id: Annotated[str, Query(min_length=3, max_length=80)],
     crop: CropCode = "winter_wheat",
     analysis_date: Annotated[date | None, Query(alias="date")] = None,
-    terrain_mode: TerrainMode = "native",
+    terrain_mode: TerrainMode = "overview",
 ) -> ParcelReport | Response:
     parcel_id = parcel_id.strip()
     if not uldk.TERYT_RE.fullmatch(parcel_id):

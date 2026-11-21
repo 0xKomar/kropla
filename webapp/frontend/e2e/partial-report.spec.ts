@@ -98,9 +98,9 @@ test("a mobile user can view available terrain and wait for a full report", asyn
     .selectOption("maize");
   await page.getByRole("button", { name: "Więcej opcji" }).click();
   await page.locator('input[type="date"]').fill("2025-06-10");
-  await page
-    .getByRole("checkbox", { name: /poglądowego modelu terenu/ })
-    .check();
+  await expect(
+    page.getByRole("checkbox", { name: /miejsca na zbiornik/ }),
+  ).not.toBeChecked();
   await page
     .getByRole("button", { name: "Sprawdź wodę na tej działce" })
     .click();

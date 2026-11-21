@@ -2475,7 +2475,7 @@
             "name": "terrain_mode",
             "required": false,
             "schema": {
-              "default": "native",
+              "default": "overview",
               "enum": [
                 "native",
                 "overview"

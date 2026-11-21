@@ -45,7 +45,7 @@ Opcjonalne dane regionalne przygotuj według [instrukcji NMT, BDOT10k i IMGW](..
 
 Wspólny, opcjonalny katalog danych można wskazać przez `--data-root /srv/parcels`. Launcher rozpoznaje `egib.sqlite3`, `bdot.sqlite3`, `imgw/`, `swi.sqlite3` i `nmt/`. Zmienne środowiskowe mają pierwszeństwo. Bazy i partycje służą jako dane wejściowe. Raport powstaje na żądanie dla działki, daty i uprawy.
 
-Tryb domyślny korzysta z natywnego NMT. Opcja „Użyj poglądowego modelu terenu (siatka 5 m)” pobiera okno WCS i zachowuje bilans wody oraz zalecenia oparte na dostępnych danych sezonowych. Nie wyznacza miejsc budowy ani szczegółowych stref erozji, przesychania i podmakania. Niedostępność WCS kończy ten tryb komunikatem o braku źródła.
+Raport domyślnie korzysta z poglądowej siatki 5 m. W „Więcej opcji” zaznacz „Sprawdź miejsca na zbiornik (dokładny model 1 m)”, aby przeanalizować lokalizację zbiornika. API przyjmuje wtedy `terrain_mode=native`.
 
 ## Interfejs
 
@@ -89,3 +89,7 @@ pnpm --dir webapp/frontend api:generate
 Zapisz razem zmiany w modelach i trasach oraz wygenerowane `webapp/frontend/openapi.json` i `webapp/frontend/src/api/schema.d.ts`. CI sprawdza zgodność obu plików ze źródłem.
 
 Układ katalogów i połączenie serwisów opisuje [architektura](docs/architecture.md). Punktem odniesienia dla interfejsu jest [wstępnie wybrany kierunek Atlas](docs/atlas-design.md).
+
+### Wdrożenie na Render
+
+W Render wybierz **New → Blueprint**, połącz repozytorium i wybierz gałąź z plikiem `render.yaml`. Przed zatwierdzeniem sprawdź koszt planu Standard i dysku 5 GB. Jedna usługa we Frankfurcie udostępnia frontend i API pod tym samym adresem. Render buduje obraz z obu lockfile’i Pythona i gotowymi plikami strony. Kolejne zmiany na wybranej gałęzi uruchamiają deploy. Adres `/api/health` sprawdza działanie API. Dysk przechowuje pobrane archiwa źródłowe. Przygotowane indeksy regionalne są opcjonalne i wymagają osobnego dostarczenia.

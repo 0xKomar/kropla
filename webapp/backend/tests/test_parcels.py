@@ -57,7 +57,7 @@ def test_report_uses_runner_and_builds(client: TestClient, monkeypatch: pytest.M
     assert response.headers["Server-Timing"] == (
         "report;dur=6300.0, terrain;dur=4500.0, bdot;dur=120.0, nmt;dur=3400.0, flow;dur=800.0"
     )
-    assert calls == [("260305_5.0022.271/2", date.today(), "winter_wheat", "native")]
+    assert calls == [("260305_5.0022.271/2", date.today(), "winter_wheat", "overview")]
 
 
 def test_overview_report_keeps_water_and_omits_unreliable_local_advice(

@@ -1,0 +1,38 @@
+name: Cold agricultural reports
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/overview-default-hosted]
+    paths:
+      - 'webapp/**'
+      - 'dzialki/**'
+      - '.github/workflows/cold-overview.yml'
+permissions:
+  contents: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        # ARiMR 2024 declarations sampled in Wielkopolskie (seed 2026112202).
+        # Interior points matched to EGiB, one parcel per distinct county.
+        parcel: ['301708_2.0004.37/5', '301906_2.0063.12', '300705_5.0009.145']
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build and run the deployment image with empty caches
+        run: |
+          docker build -f webapp/Dockerfile -t parcels .
+          docker run -d --name backend -p 8000:8000 parcels
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://localhost:8000/api/health
+      - name: Time a real Chromium selection through to the visible report
+        working-directory: webapp/bench
+        env:
+          PARCEL: ${{ matrix.parcel }}
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
+          node cold-report.mjs http://localhost:8000 "$PARCEL"
+      - if: always()
+        run: docker logs backend || true

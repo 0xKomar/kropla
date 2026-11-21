@@ -134,18 +134,17 @@ export function ParcelCard({
           <span className="field-label">
             <input
               type="checkbox"
-              checked={terrainMode === "overview"}
+              checked={terrainMode === "native"}
               onChange={(event) =>
                 onTerrainModeChange(
-                  event.target.checked ? "overview" : "native",
+                  event.target.checked ? "native" : "overview",
                 )
               }
             />{" "}
-            Użyj poglądowego modelu terenu (siatka 5 m)
+            Sprawdź miejsca na zbiornik (dokładny model 1 m)
           </span>
           <span className="field-hint">
-            Bilans pozostaje dostępny. Raport pomija lokalizacje budowy i
-            szczegółowe mapy ryzyka.
+            Domyślnie raport korzysta z siatki 5 m. Analiza 1 m trwa dłużej.
           </span>
         </label>
       </Disclosure>
