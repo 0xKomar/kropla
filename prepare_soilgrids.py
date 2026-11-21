@@ -3,6 +3,8 @@
 from concurrent.futures import ThreadPoolExecutor
 from itertools import chain
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from rasterio.shutil import copy as copy_raster
 from rasterio.warp import transform_bounds
 from rasterio.windows import from_bounds, Window
 import argparse
@@ -12,7 +14,7 @@ import rasterio
 import time
 import numpy as np
 
-from dzialki.soilgrids import DEPTHS, PROPERTIES, SOURCE_RECORDS
+from dzialki.soilgrids import BANDS, DEPTHS, PROPERTIES, SOURCE_RECORDS
 
 CLOUD = "https://storage.googleapis.com/isric-share-soilgrids/pre-release"
 BOUNDS = (13.9, 48.95, 24.25, 55.05)
@@ -39,14 +41,43 @@ def read_layer(layer):
                               "valid_cells":int(np.count_nonzero(values != profile["nodata"]))})
 
 
+def export_cog(prepared: Path, destination: Path) -> Path:
+    """Publish a byte-range-readable copy with an exact native 250 m grid."""
+    with TemporaryDirectory(dir=destination.parent) as workspace:
+        staged = Path(workspace) / "retention.tif"
+        with rasterio.open(prepared) as source:
+            if source.descriptions != BANDS or source.res != (250, 250) or source.nodata != -32768:
+                raise ValueError("Expected the prepared 250 m SoilGrids retention raster")
+            copy_raster(source, staged, driver="COG", COMPRESS="ZSTD",
+                        PREDICTOR="STANDARD", BLOCKSIZE=256, OVERVIEWS="NONE")
+            with rasterio.open(staged) as ready:
+                if (
+                    ready.crs != source.crs or ready.shape != source.shape
+                    or ready.transform != source.transform or ready.nodata != source.nodata
+                    or ready.descriptions != source.descriptions
+                    or ready.dtypes != source.dtypes
+                    or ready.tags(ns="IMAGE_STRUCTURE").get("LAYOUT") != "COG"
+                ):
+                    raise ValueError("COG changed SoilGrids metadata")
+                for _, window in ready.block_windows(1):
+                    if not np.array_equal(ready.read(window=window), source.read(window=window)):
+                        raise ValueError("COG changed native SoilGrids cells")
+        staged.replace(destination)
+    return destination
+
+
 def main():
     parser = argparse.ArgumentParser(description="Clip native ISRIC SoilGrids 250 m retention means to Poland")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--from-prepared", type=Path, help="Export an existing 250 m raster as a COG")
     args = parser.parse_args()
     destination = args.output
     if destination.exists():
         raise SystemExit(f"Destination exists: {destination}")
     destination.parent.mkdir(parents=True, exist_ok=True)
+    if args.from_prepared:
+        print(export_cog(args.from_prepared, destination))
+        return
     started = time.monotonic()
     layers = [(prop, depth) for prop in PROPERTIES for depth, _ in DEPTHS]
     metadata = []

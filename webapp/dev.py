@@ -8,6 +8,12 @@ import time
 from pathlib import Path
 from urllib.error import URLError
 from urllib.request import urlopen
+from zipfile import BadZipFile
+
+if __package__:
+    from . import imgw_release
+else:
+    import imgw_release
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "webapp" / "backend"
@@ -47,6 +53,8 @@ def prepared_env(data_root: Path | None) -> dict[str, str]:
         env.setdefault("KOWR_NMT_COG_BASE_URL", f"{origin}/nmt")
         env.setdefault("PARCELS_EGIB_PACKS", f"{origin}/egib")
         env.setdefault("PARCELS_SWI_STATIC_URL", f"{origin}/swi")
+        env.setdefault("PARCELS_IMGW_STATIC_URL", f"{origin}/imgw")
+        env.setdefault("PARCELS_SOILGRIDS_STATIC_URL", f"{origin}/soilgrids/retention.tif")
     if data_root is not None:
         root = data_root.resolve(strict=True)
         if not root.is_dir():
@@ -60,6 +68,13 @@ def prepared_env(data_root: Path | None) -> dict[str, str]:
 
 def start(api_port: int, web_port: int, data_root: Path | None = None) -> int:
     env = prepared_env(data_root)
+    imgw_url = env.get("PARCELS_IMGW_STATIC_URL")
+    if imgw_url and not env.get("PARCELS_IMGW_PREPARED"):
+        try:
+            imgw = imgw_release.bootstrap(imgw_url, ROOT / "data" / "prepared-release" / "imgw")
+            env["PARCELS_IMGW_PREPARED"] = str(imgw)
+        except (OSError, ValueError, TypeError, KeyError, BadZipFile) as exc:
+            print(f"Pakiet IMGW jest niedostępny. Aplikacja spróbuje użyć danych publicznych ({exc}).")
     tools = {name: shutil.which(name) for name in ("uv", "node", "pnpm")}
     for name, path in tools.items():
         if path is None:

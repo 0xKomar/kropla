@@ -75,7 +75,19 @@ export PARCELS_STATIC_DATA_URL=https://geodata.example.org/parcels/v1
 uv run --no-project --python 3.12 python webapp/dev.py
 ```
 
-Polecenie katalogu sprawdza rozmiary i SHA-256 wszystkich COG przed publikacją katalogu. Udostępnij katalog jako osobne wydanie statyczne po weryfikacji plików. Z jednego adresu wersji launcher korzysta z `nmt/catalog.json`, `bdot/manifest.json` i opcjonalnych katalogów `egib/` oraz `swi/`. Lokalne, jawnie przygotowane bazy EGiB, BDOT i SWI zachowują pierwszeństwo. Aplikacja pobiera mały katalog NMT oraz jedynie manifesty regionów potrzebne do pokrycia całego okna analizy. Lokalny katalog to opcjonalny wariant operatora. Każdy pobrany manifest ma kontrolowaną długość i sumę SHA-256. W przypadku luki, niezgodnych arkuszy na styku albo braku połączenia dalej działa źródłowa ścieżka NMT. `--data-root` wykrywa także `nmt-cog/catalog.json`. Wersje regionów w katalogu powinny pochodzić z tego samego przygotowania, w tym z takiego samego kodowania COG dla powtarzających się arkuszy.
+Polecenie katalogu sprawdza rozmiary i SHA-256 wszystkich COG przed publikacją katalogu. Udostępnij katalog jako osobne wydanie statyczne po weryfikacji plików. Z jednego adresu wersji launcher korzysta z `nmt/catalog.json`, `bdot/manifest.json`, opcjonalnych `egib/` i `swi/`, pakietu `imgw/` oraz `soilgrids/retention.tif`. Jawnie skonfigurowane pliki lokalne zachowują pierwszeństwo. Aplikacja pobiera mały katalog NMT oraz jedynie manifesty regionów potrzebne do pokrycia całego okna analizy. Lokalny katalog to opcjonalny wariant operatora. Każdy pobrany manifest ma kontrolowaną długość i sumę SHA-256. W przypadku luki, niezgodnych arkuszy na styku albo braku połączenia dalej działa źródłowa ścieżka NMT. `--data-root` wykrywa także `nmt-cog/catalog.json`. Wersje regionów w katalogu powinny pochodzić z tego samego przygotowania, w tym z takiego samego kodowania COG dla powtarzających się arkuszy.
+
+### Pogoda IMGW i punktowe okno SoilGrids
+
+Przygotuj następujące składniki w tym samym wydaniu, żeby czysty checkout potrzebował tylko adresu.
+
+```sh
+uv run --no-project --python 3.12 python -m webapp.imgw_release /srv/parcels/imgw /srv/release/imgw
+uv run --locked python prepare_soilgrids.py /srv/release/soilgrids/retention.tif \
+  --from-prepared /srv/parcels/soilgrids-retention.tif
+```
+
+Launcher weryfikuje długość i SHA-256 pakietu IMGW, po czym instaluje go atomowo do lokalnej pamięci danych. Kolejne uruchomienie tej wersji korzysta z gotowych partycji. SoilGrids jest używany wtedy, gdy polska mapa glebowa wymaga uzupełnienia. Serwer obsługuje HEAD i zakresy HTTP 206. Odczyt pobiera niewielkie okno z rastra 250 m, którego wartości sprawdzono względem źródła.
 
 ## Licencje
 
