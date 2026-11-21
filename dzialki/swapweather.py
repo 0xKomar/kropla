@@ -24,11 +24,14 @@ def imgw_daily_full(station: int, year: int) -> pd.DataFrame:
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         name = [n for n in z.namelist() if n.startswith("s_d_") and "_t_" not in n][0]
         df = pd.read_csv(z.open(name), header=None, encoding="cp1250")
-    df = df.iloc[:, [2, 3, 4, 5, 7, 13, 20]]
-    df.columns = ["y", "m", "d", "tmax", "tmin", "precip", "sun_h"]
+    df = df.iloc[:, [2, 3, 4, 5, 7, 13, 16, 20, 21]]
+    df.columns = ["y", "m", "d", "tmax", "tmin", "precip", "snow_cm", "sun_h", "w_sun"]
+    # IMGW status '9' = phenomenon did not occur -> 0 h of sunshine (not missing!)
+    df.loc[df.sun_h.isna() & (pd.to_numeric(df.w_sun, errors="coerce") == 9), "sun_h"] = 0.0
     df.index = pd.to_datetime(dict(year=df.y, month=df.m, day=df.d))
     df["precip"] = df.precip.fillna(0.0)
-    return df[["tmax", "tmin", "precip", "sun_h"]]
+    df["snow_cm"] = pd.to_numeric(df.snow_cm, errors="coerce").fillna(0.0)
+    return df[["tmax", "tmin", "precip", "snow_cm", "sun_h"]]
 
 
 HOURLY = ("https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/"
