@@ -4,10 +4,22 @@ on:
   push:
     paths:
       - "webapp/**"
+      - "dzialki/**"
+      - "parcel_report.py"
+      - "parcel_terrain.py"
+      - "tests/**"
+      - "pyproject.toml"
+      - "uv.lock"
       - ".github/workflows/kowr-webapp-ci.yml"
   pull_request:
     paths:
       - "webapp/**"
+      - "dzialki/**"
+      - "parcel_report.py"
+      - "parcel_terrain.py"
+      - "tests/**"
+      - "pyproject.toml"
+      - "uv.lock"
       - ".github/workflows/kowr-webapp-ci.yml"
 
 permissions:
@@ -63,3 +75,18 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm test:e2e
+
+  analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.11.13"
+          cache-dependency-glob: uv.lock
+      - name: Test the analysis environment
+        run: |
+          uv sync --locked
+          uv run --locked python -m unittest discover -s tests
+          uv run --locked python -m compileall -q dzialki parcel_report.py parcel_terrain.py

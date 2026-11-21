@@ -1,35 +1,52 @@
 import { expect, test } from "@playwright/test";
 
-test("starter używa palety grafit jako domyślnej", async ({ page }) => {
+test("Atlas uses Grafit regardless of the browser theme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
 
   await expect(page.locator("html")).toHaveAttribute("data-palette", "grafit");
-  await expect(page.getByRole("status")).toHaveCSS(
+  await expect(page.locator(".search-field")).toHaveCSS(
+    "background-color",
+    "rgb(28, 28, 30)",
+  );
+  await expect(page.locator(".map-status")).toHaveCSS(
     "background-color",
     "rgba(20, 20, 22, 0.94)",
   );
+  await expect(page.getByRole("application")).toHaveCSS(
+    "height",
+    `${page.viewportSize()?.height}px`,
+  );
 });
 
-test("jasna zmienia kolory globalnie, a nieznana paleta wraca do grafitu", async ({
+test("Jasna changes the whole Atlas, including the map outline and legend", async ({
   page,
 }) => {
-  await page.goto("/?paleta=jasna");
+  await page.goto("/?paleta=jasna&mock=1&delay=0");
 
   await expect(page.locator("html")).toHaveAttribute("data-palette", "jasna");
-  await expect(page.locator("html")).toHaveCSS(
+  await expect(page.locator(".search-field")).toHaveCSS(
     "background-color",
-    "rgb(238, 240, 242)",
+    "rgb(255, 255, 255)",
   );
-  await expect(page.getByRole("status")).toHaveCSS(
+  await expect(page.locator(".map-status")).toHaveCSS(
     "background-color",
     "rgba(255, 255, 255, 0.94)",
   );
+  await page
+    .getByRole("searchbox", { name: "Numer działki" })
+    .fill("Zakrzów 271/2");
+  await page.getByRole("button", { name: "Szukaj działki" }).click();
+  await expect(
+    page.locator(
+      '.leaflet-parcel-pane path[stroke="var(--color-parcel-stroke)"]',
+    ),
+  ).toHaveCSS("stroke", "rgb(228, 0, 43)");
 
   await page.goto("/?paleta=nieznana");
-
   await expect(page.locator("html")).toHaveAttribute("data-palette", "grafit");
-  await expect(page.locator("html")).toHaveCSS(
+  await expect(page.locator(".search-field")).toHaveCSS(
     "background-color",
-    "rgb(220, 220, 222)",
+    "rgb(28, 28, 30)",
   );
 });

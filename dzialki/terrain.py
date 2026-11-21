@@ -8,6 +8,8 @@ Pipeline (numpy only, no GIS binaries):
 from __future__ import annotations
 
 import heapq
+import json
+import os
 import re
 
 import numpy as np
@@ -53,23 +55,24 @@ def load_dem(bounds, buffer=300.0):
     sheets = find_sheets((x0, y0, x1, y1))
     if not sheets:
         raise RuntimeError("no NMT sheet found")
-    cell = float(sheets[0]["char_przestrz"].split()[0])
+    # work on a 1 m grid: finer sheets (0.5 m) are decimated, coarser ones repeated, so mixed
+    # sheets paste together and the Python-level flow routing stays ~1 s per km²
+    cell = max(1.0, min(float(s["char_przestrz"].split()[0]) for s in sheets))
     nx, ny = int(round((x1 - x0) / cell)), int(round((y1 - y0) / cell))
     z = np.full((ny, nx), np.nan)
-    for s in sheets:
-        path = RAW / f"{s['godlo']}_{s['year']}.asc"
-        if not path.exists():
-            path.write_bytes(sources.cached_get(s["url_do_pobrania"], binary=True))
-        with open(path) as fh:
-            hdr = {}
-            for _ in range(6):
-                k, v = fh.readline().split()
-                hdr[k.lower()] = float(v)
-            arr = np.loadtxt(fh, dtype=np.float32)
-        arr[arr == hdr["nodata_value"]] = np.nan
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=4) as ex:      # first use: sheets download in parallel
+        grids = list(ex.map(_read_sheet, sheets))
+    for s, (hdr, arr) in zip(sheets, grids):
         c = hdr["cellsize"]
         sx0 = hdr.get("xllcenter", hdr.get("xllcorner", 0) + c / 2) - c / 2
         sy_top = hdr.get("yllcenter", hdr.get("yllcorner", 0) + c / 2) - c / 2 + hdr["nrows"] * c
+        if c < cell * 0.99:
+            k = int(round(cell / c))
+            arr, c = arr[::k, ::k], cell
+        elif c > cell * 1.01:
+            k = int(round(c / cell))
+            arr, c = np.repeat(np.repeat(arr, k, 0), k, 1), cell
         # paste overlapping part (same 1 m grid assumed)
         ci0, ri0 = int(round((x0 - sx0) / c)), int(round((sy_top - y1) / c))
         rs, cs = slice(max(ri0, 0), min(ri0 + ny, arr.shape[0])), slice(max(ci0, 0), min(ci0 + nx, arr.shape[1]))
@@ -77,8 +80,37 @@ def load_dem(bounds, buffer=300.0):
         dr, dc = rs.start - ri0, cs.start - ci0
         tgt = z[dr:dr + sub.shape[0], dc:dc + sub.shape[1]]
         np.copyto(tgt, sub, where=np.isnan(tgt))
-    meta = {"sheets": [(s["godlo"], s["year"], s["zrodlo_danych"], s["char_przestrz"]) for s in sheets]}
+    meta = {"sheets": [(s["godlo"], s["year"], s["zrodlo_danych"], s["char_przestrz"]) for s in sheets],
+            "sheets_info": [{"sheet": s["godlo"], "year": s["year"], "source": s.get("zrodlo_danych"),
+                             "resolution": s.get("char_przestrz"), "url": s.get("url_do_pobrania"),
+                             "registration": s.get("nr_zglosz"),
+                             "vertical_error_m": s.get("blad_sr_wys")} for s in sheets]}
     return z, x0, y1, cell, meta
+
+
+def _read_sheet(s: dict):
+    """ASCII grid sheet -> (header, float32 array with NaN). The parsed grid is cached next to
+    the .asc as .npy (np.loadtxt of a 2000x2000 sheet takes ~1 s, np.load ~20 ms)."""
+    path = RAW / f"{s['godlo']}_{s['year']}.asc"
+    npy, hdr_path = path.with_suffix(".npy"), path.with_suffix(".hdr.json")
+    if npy.exists() and hdr_path.exists():
+        return json.loads(hdr_path.read_text()), np.load(npy)
+    if not path.exists():
+        tmp = path.with_suffix(f".{os.getpid()}.part")
+        tmp.write_bytes(sources.cached_get(s["url_do_pobrania"], binary=True, timeout=300))
+        tmp.replace(path)
+    with open(path) as fh:
+        hdr = {}
+        for _ in range(6):
+            k, v = fh.readline().split()
+            hdr[k.lower()] = float(v)
+        arr = np.loadtxt(fh, dtype=np.float32)
+    arr[arr == hdr["nodata_value"]] = np.nan
+    tmp = npy.with_suffix(f".{os.getpid()}.tmp.npy")
+    np.save(tmp, arr)
+    tmp.replace(npy)
+    hdr_path.write_text(json.dumps(hdr))
+    return hdr, arr
 
 
 def priority_flood(z: np.ndarray, eps=1e-4) -> np.ndarray:

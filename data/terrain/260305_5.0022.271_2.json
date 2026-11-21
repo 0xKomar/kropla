@@ -16,65 +16,245 @@
   "mean_slope_deg": 5.0,
   "inflow_from_upslope_ha": 22.04,
   "total_area_leaving_parcel_ha": 23.03,
+  "inflow_points": [
+    {
+      "x": 598756.5,
+      "y": 271140.8,
+      "contributing_area_ha": 14.92
+    },
+    {
+      "x": 598795.5,
+      "y": 271155.8,
+      "contributing_area_ha": 0.62
+    },
+    {
+      "x": 598818.5,
+      "y": 271191.8,
+      "contributing_area_ha": 0.43
+    }
+  ],
   "closed_depressions_in_parcel": {
-    "cells_m2": 119,
-    "volume_m3": 11.1,
-    "max_depth_m": 0.83
+    "cells_m2": 98,
+    "volume_m3": 5.0,
+    "max_depth_m": 0.14
   },
   "storm_runoff_mm_CN78": {
     "20mm": 0.4,
     "35mm": 4.6,
     "50mm": 11.9
   },
+  "search_radius_m": 150.0,
+  "bdot10k": {
+    "features_in_window": 84,
+    "within_radius": {
+      "budynek": {
+        "count": 11,
+        "nearest_m": 39.3
+      },
+      "zabudowa": {
+        "count": 5,
+        "nearest_m": 18.7
+      },
+      "las": {
+        "count": 2,
+        "nearest_m": 1.2
+      },
+      "droga": {
+        "count": 7,
+        "nearest_m": 2.4
+      },
+      "rzeka / strumień": {
+        "count": 1,
+        "nearest_m": 0.0
+      }
+    },
+    "excluded_share_of_search_zone": 0.2
+  },
   "pond_candidates": [
     {
       "id": "P1",
-      "x": 598758.5,
-      "y": 271140.8,
-      "contributing_area_ha": 14.92,
+      "x": 598581.5,
+      "y": 271214.8,
+      "contributing_area_ha": 8.81,
       "storm_runoff_m3": {
-        "20mm": 62.1,
-        "35mm": 690.8,
-        "50mm": 1769.5
+        "20mm": 36.7,
+        "35mm": 407.8,
+        "50mm": 1044.7
       },
-      "local_slope_deg": 5.7,
-      "in_parcel": false
+      "local_slope_deg": 5.3,
+      "basin": [
+        {
+          "dam_h_m": 1.0,
+          "area_m2": 494,
+          "volume_m3": 201.4
+        },
+        {
+          "dam_h_m": 1.5,
+          "area_m2": 789,
+          "volume_m3": 520.5
+        },
+        {
+          "dam_h_m": 2.0,
+          "area_m2": 1167,
+          "volume_m3": 1008.0
+        }
+      ],
+      "fills_at_35mm_pct": {
+        "1.0m": 202,
+        "1.5m": 78,
+        "2.0m": 40
+      },
+      "in_parcel": false,
+      "on_parcel": "260305_5.0022.174/1",
+      "distance_to_parcel_m": 125.1,
+      "near": [
+        "droga",
+        "zabudowa"
+      ]
     },
     {
       "id": "P2",
-      "x": 598759.5,
-      "y": 271266.8,
-      "contributing_area_ha": 0.96,
+      "x": 598892.5,
+      "y": 271168.8,
+      "contributing_area_ha": 4.53,
       "storm_runoff_m3": {
-        "20mm": 4.0,
-        "35mm": 44.6,
-        "50mm": 114.2
+        "20mm": 18.9,
+        "35mm": 209.9,
+        "50mm": 537.7
       },
-      "local_slope_deg": 6.0,
-      "in_parcel": false
+      "local_slope_deg": 4.2,
+      "basin": [
+        {
+          "dam_h_m": 1.0,
+          "area_m2": 730,
+          "volume_m3": 326.3
+        },
+        {
+          "dam_h_m": 1.5,
+          "area_m2": 1307,
+          "volume_m3": 829.6
+        },
+        {
+          "dam_h_m": 2.0,
+          "area_m2": 2144,
+          "volume_m3": 1688.4
+        }
+      ],
+      "fills_at_35mm_pct": {
+        "1.0m": 64,
+        "1.5m": 25,
+        "2.0m": 12
+      },
+      "in_parcel": false,
+      "on_parcel": "260305_5.0022.220/2",
+      "distance_to_parcel_m": 67.0,
+      "near": [
+        "las",
+        "rzeka / strumień"
+      ]
     },
     {
       "id": "P3",
-      "x": 598817.5,
-      "y": 271154.8,
-      "contributing_area_ha": 0.92,
+      "x": 598615.5,
+      "y": 271264.8,
+      "contributing_area_ha": 2.53,
       "storm_runoff_m3": {
-        "20mm": 3.8,
-        "35mm": 42.6,
-        "50mm": 109.0
+        "20mm": 10.5,
+        "35mm": 117.1,
+        "50mm": 299.8
       },
-      "local_slope_deg": 5.3,
-      "in_parcel": false
+      "local_slope_deg": 2.5,
+      "basin": [
+        {
+          "dam_h_m": 1.0,
+          "area_m2": 42,
+          "volume_m3": 22.2
+        },
+        {
+          "dam_h_m": 1.5,
+          "area_m2": 60,
+          "volume_m3": 47.9
+        },
+        {
+          "dam_h_m": 2.0,
+          "area_m2": 77,
+          "volume_m3": 82.3
+        }
+      ],
+      "fills_at_35mm_pct": {
+        "1.0m": 527,
+        "1.5m": 244,
+        "2.0m": 142
+      },
+      "in_parcel": false,
+      "on_parcel": "260305_5.0022.173",
+      "distance_to_parcel_m": 98.1,
+      "near": []
+    }
+  ],
+  "weir_candidates": [
+    {
+      "x": 598620.4,
+      "y": 271111.5,
+      "contributing_area_ha": 19.5,
+      "bed_slope_pct": 1.96,
+      "backwater_m": 31,
+      "storage_m3": 14,
+      "watercourse": "rzeka / strumień",
+      "name": null,
+      "id": "Z1",
+      "in_parcel": false,
+      "distance_to_parcel_m": 114.0
+    },
+    {
+      "x": 598726.2,
+      "y": 271136.0,
+      "contributing_area_ha": 14.96,
+      "bed_slope_pct": 5.18,
+      "backwater_m": 12,
+      "storage_m3": 5,
+      "watercourse": "rzeka / strumień",
+      "name": null,
+      "id": "Z2",
+      "in_parcel": false,
+      "distance_to_parcel_m": 5.6
+    },
+    {
+      "x": 598826.3,
+      "y": 271137.3,
+      "contributing_area_ha": 13.51,
+      "bed_slope_pct": 4.73,
+      "backwater_m": 13,
+      "storage_m3": 6,
+      "watercourse": "rzeka / strumień",
+      "name": null,
+      "id": "Z3",
+      "in_parcel": false,
+      "distance_to_parcel_m": 28.5
+    },
+    {
+      "x": 598902.3,
+      "y": 271207.7,
+      "contributing_area_ha": 7.27,
+      "bed_slope_pct": 4.4,
+      "backwater_m": 14,
+      "storage_m3": 6,
+      "watercourse": "rzeka / strumień",
+      "name": null,
+      "id": "Z4",
+      "in_parcel": false,
+      "distance_to_parcel_m": 85.0
     }
   ],
   "wind_growing_season": {
     "prevailing_from_deg": 247.5,
-    "mean_speed_ms": 2.8,
-    "stations": "Kraków-Balice, Kielce-Suków 2023-25 Apr-Jul"
+    "mean_speed_ms": 2.78,
+    "stations": "Kraków-Balice, Tarnów 2023-25 Apr-Jul"
   },
   "timing_s": {
-    "data": 0.3,
-    "flow": 2.0,
-    "wind+rest": 0.7
+    "dem": 0.0,
+    "data": 0.9,
+    "flow": 1.9,
+    "rest": 0.6
   }
 }

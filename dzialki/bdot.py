@@ -1,0 +1,149 @@
+"""BDOT10k topographic objects around a parcel: roads, railways, ditches, streams,
+water bodies, buildings, built-up areas and forests (GUGiK open data, EPSG:2180).
+
+Data: one shapefile zip per powiat from
+  https://opendata.geoportal.gov.pl/bdot10k/schemat2021/SHP/<woj>/<powiat>_SHP.zip
+(~20-60 MB, cached in data/raw/bdot). Only the layers below are read, and only the
+features whose bounding box intersects the analysis window.
+
+The layers are turned into
+  * an exclusion zone where no pond can go (buildings + safety distance, road and rail
+    corridors, forests, existing water, built-up land),
+  * watercourse lines that are "burnt" into the terrain model, so that simulated flow
+    follows real ditches and passes road culverts instead of running along embankments,
+  * candidate ditches for weirs (zastawki), which hold water back in the drainage network.
+"""
+from __future__ import annotations
+
+import os
+import threading
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import shapefile
+from shapely.geometry import box, shape
+from shapely.ops import unary_union
+
+from . import sources
+
+RAW = sources.ROOT / "data" / "raw" / "bdot"
+RAW.mkdir(parents=True, exist_ok=True)
+URL = "https://opendata.geoportal.gov.pl/bdot10k/schemat2021/SHP/{woj}/{pow}_SHP.zip"
+
+# layer code -> (kind, exclusion buffer around it [m], human label)
+LAYERS = {
+    "BUBD_A": ("building", 20.0, "budynek"),
+    "PTZB_A": ("builtup", 0.0, "zabudowa"),
+    "PTLZ_A": ("forest", 0.0, "las"),
+    "PTWP_A": ("water", 5.0, "woda powierzchniowa"),
+    "SKDR_L": ("road", 6.0, "droga"),
+    "SKTR_L": ("rail", 15.0, "tor kolejowy"),
+    "SWRM_L": ("ditch", 0.0, "rów melioracyjny"),
+    "SWRS_L": ("stream", 0.0, "rzeka / strumień"),
+    "SWKN_L": ("canal", 0.0, "kanał"),
+}
+WATERCOURSE = ("ditch", "stream", "canal")
+
+
+_zip_locks: dict[str, threading.Lock] = {}
+_zip_guard = threading.Lock()
+
+
+def powiat_zip(teryt_powiat: str) -> Path:
+    """Local copy of the powiat zip; threads asking for the same powiat wait for one download."""
+    path = RAW / f"{teryt_powiat}_SHP.zip"
+    with _zip_guard:
+        lock = _zip_locks.setdefault(teryt_powiat, threading.Lock())
+    with lock:
+        if not path.exists():
+            data = sources.cached_get(URL.format(woj=teryt_powiat[:2], pow=teryt_powiat), binary=True,
+                                      timeout=600)
+            tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.part")
+            tmp.write_bytes(data)
+            tmp.replace(path)
+    return path
+
+
+def _member(z: zipfile.ZipFile, code: str, ext: str) -> str | None:
+    for n in z.namelist():
+        if n.upper().endswith(f"OT_{code}.{ext}".upper()):
+            return n
+    return None
+
+
+def load(teryt_powiat: str, window) -> list[dict]:
+    """Features of LAYERS intersecting `window` (shapely geometry or bounds, EPSG:2180)."""
+    win = window if hasattr(window, "bounds") else box(*window)
+    feats = []
+    with zipfile.ZipFile(powiat_zip(teryt_powiat)) as z:
+        for code, (kind, buf, label) in LAYERS.items():
+            names = {e: _member(z, code, e) for e in ("shp", "shx", "dbf")}
+            if not all(names.values()):
+                continue
+            with z.open(names["shp"]) as shp, z.open(names["shx"]) as shx, z.open(names["dbf"]) as dbf:
+                r = shapefile.Reader(shp=shp, shx=shx, dbf=dbf, encoding="utf-8")
+                fields = [f[0] for f in r.fields[1:]]
+                for sr in r.iterShapeRecords(bbox=win.bounds):
+                    g = shape(sr.shape.__geo_interface__)
+                    if g.is_empty or not g.intersects(win):
+                        continue
+                    rec = dict(zip(fields, sr.record))
+                    b = buf
+                    if kind == "road":       # half the paved width + 4 m verge
+                        try:
+                            b = max(buf, float(rec.get("SZER_NAWIE") or 0) / 2 + 4)
+                        except ValueError:
+                            pass
+                    feats.append({"layer": code, "kind": kind, "label": label, "buffer": b,
+                                  "geom": g.intersection(win.buffer(50)),
+                                  "name": rec.get("NAZWA") or rec.get("NAZWA_DROG") or None,
+                                  "version": _version_date(rec.get("POCZ_WERSJ")),
+                                  "attrs": {ATTR[k]: rec[k] for k in ATTR
+                                            if k in rec and rec[k] not in ("", None, 0, 0.0)}})
+    return feats
+
+
+def _version_date(v) -> str | None:
+    """POCZ_WERSJ (start of the object version) as YYYY-MM-DD; pyshp gives str or date."""
+    if not v:
+        return None
+    if hasattr(v, "isoformat"):
+        return v.isoformat()[:10]
+    s = "".join(ch for ch in str(v) if ch.isdigit())
+    return f"{s[:4]}-{s[4:6]}-{s[6:8]}" if len(s) >= 8 else None
+
+
+ATTR = {"KAT_ZARZAD": "zarządca", "KLASA_DROG": "klasa drogi", "MATE_NAWIE": "nawierzchnia",
+        "SZER_NAWIE": "szerokość [m]", "NUMER_DROG": "nr drogi", "SZEROKOSC": "szerokość [m]",
+        "FOBUD": "funkcja budynku", "ZRO_DANYCH": "źródło danych", "RODZAJ": "rodzaj"}
+
+
+def exclusion(feats: list[dict]):
+    """Union of everything a pond must stay clear of."""
+    parts = [f["geom"].buffer(f["buffer"]) if f["buffer"] else f["geom"]
+             for f in feats if f["kind"] not in WATERCOURSE and f["geom"].area + f["geom"].length > 0]
+    parts = [p for p in parts if p.area > 0]
+    return unary_union(parts) if parts else None
+
+
+def watercourses(feats: list[dict]):
+    return [f for f in feats if f["kind"] in WATERCOURSE]
+
+
+def rasterize(geoms, x0: float, ytop: float, cell: float, shape_: tuple[int, int],
+              all_touched=False) -> np.ndarray:
+    from rasterio.features import rasterize as _r
+    from rasterio.transform import from_origin
+    geoms = [g for g in geoms if g is not None and not g.is_empty]
+    if not geoms:
+        return np.zeros(shape_, bool)
+    return _r(((g, 1) for g in geoms), out_shape=shape_, transform=from_origin(x0, ytop, cell, cell),
+              fill=0, all_touched=all_touched, dtype="uint8").astype(bool)
+
+
+def burn(z: np.ndarray, lines_mask: np.ndarray, depth: float = 1.0) -> np.ndarray:
+    """Lower the terrain along mapped watercourses (classic 'stream burning')."""
+    out = z.copy()
+    out[lines_mask & ~np.isnan(out)] -= depth
+    return out

@@ -59,3 +59,29 @@
   --color-link-text: #1f5fbf;
   --color-brand-accent: #0a9cff;
 }
+
+/* Additional live report roles. Shared inks and fills follow the active palette. */
+:root {
+  --color-water: #006d97;
+  --color-vegetation: #32704d;
+  --color-erosion: #a33827;
+  --color-drying: #955600;
+  --color-map-context: #48484b;
+  --color-map-highlight: var(--color-depression);
+  --color-location: var(--color-link-text);
+  --color-positive-text: #285f3e;
+  --color-warning-text: #804300;
+  --color-error-text: #a1261e;
+  --color-chart-wet: var(--color-water);
+  --color-chart-normal: #a3a3a8;
+  --color-chart-dry: #ba6800;
+  --color-chart-very-dry: var(--color-erosion);
+}
+
+:root[data-palette="jasna"] {
+  --color-water: #1f5fbf;
+  --color-vegetation: #286c58;
+  --color-erosion: #a92b19;
+  --color-drying: #955200;
+  --color-map-context: var(--color-muted-text);
+}

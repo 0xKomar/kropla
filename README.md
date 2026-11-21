@@ -32,6 +32,7 @@ Per-parcel screening of farmland in Poland from open data: cadastral parcels, th
   - `summary.json` carries a `limitations` block.
 - `swap_parcel.py`: SWAP + WOFOST season simulation for one parcel. It simulates **winter wheat only** and warns when the declared crop differs. Options: water table (`gwl`), rooting depth, TSUM1, drought thresholds.
 - `parcel_terrain.py`: LiDAR flow accumulation, pond and windbreak *screening*. The results are not fed back into the water balance.
+- `parcel_report.py <parcel_id> --date YYYY-MM-DD --crop <code>` runs the live web report analysis and emits one JSON object. Its terrain screening combines NMT and BDOT10k data. See the [web app guide](webapp/README.md) for the API, data limits and local setup.
 - `yield_links.py`: weather indicators vs regional GUS yields in 8 regions.
 - `coboru_validate.py`, `coboru_calibrate.py`, `four_tests.py`: trial-level validation, calibration (2016–20 train / 2021–25 test) and cause diagnosis.
 - `dzialki/`:

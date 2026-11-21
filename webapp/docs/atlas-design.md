@@ -1,6 +1,6 @@
 # Atlas „Woda na polu” w palecie grafit
 
-Wstępnie wybrany kierunek interfejsu to **Atlas**, wariant `mapa-portal.html?paleta=grafit` z prototypu Claude. Poniższe zrzuty pokazują działający prototyp odniesienia z danymi działki 271/2 w Zakrzowie. W aplikacji React wprowadziliśmy wspólne tokeny kolorów na ekranie stanu API. Wdrożenie interaktywnej mapy obejmuje osobne [zgłoszenie #5](https://github.com/NeonFeline/Parcels/issues/5).
+Wstępnie wybrany kierunek interfejsu to **Atlas**, wariant `mapa-portal.html?paleta=grafit` z prototypu Claude. Poniższe zrzuty pokazują działający prototyp odniesienia z danymi działki 271/2 w Zakrzowie. Aplikacja React wykorzystuje ten układ i wspólne tokeny na pełnoekranowej mapie Leaflet oraz w panelach działki i raportu. [Zgłoszenie #5](https://github.com/NeonFeline/Parcels/issues/5) opisuje zakres mapy.
 
 ## Komputer i telefon
 
@@ -25,4 +25,13 @@ Wstępnie wybrany kierunek interfejsu to **Atlas**, wariant `mapa-portal.html?pa
 
 ## Paleta w aplikacji
 
-[Tokeny kolorów](../frontend/src/palette.css) są wspólnym źródłem dla aplikacji. `grafit` jest domyślny. Jedno ustawienie `data-palette` na elemencie `html` zmienia paletę w całej aplikacji. W widoku startowym można porównać `/?paleta=grafit` z `/?paleta=jasna`. Używaj tokenów według ich roli, także dla stanów fokusu, zaznaczenia oraz poszczególnych warstw.
+[Tokeny kolorów](../frontend/src/palette.css) są wspólnym źródłem dla aplikacji. `grafit` jest domyślny. Jedno ustawienie `data-palette` na elemencie `html` zmienia paletę w całej aplikacji. W aplikacji można porównać `/?paleta=grafit` z `/?paleta=jasna`. Używaj tokenów według ich roli, także dla stanów fokusu, zaznaczenia oraz poszczególnych warstw.
+
+
+## Mapa z raportem na żywo
+
+W aplikacji startujemy od widoku Polski. Po wyszukaniu lub kliknięciu działki otwiera się panel z uprawą i datą. Panel raportu można schować, zachowując działkę i warstwy na mapie. Nagłówek, narzędzia, legenda, warstwy, raport i szkic w wydruku korzystają z tych samych ról kolorów.
+
+Pasek mapy pokazuje obliczoną skalę, współrzędne kursora w WGS84 oraz rzeczywiste źródło podkładu. Przykładowe odczyty wysokości i wybór trzech scenariuszy w prototypie zależą od jego rastrów. Aplikacja pokazuje wartości scenariuszy i modelowane obserwacje tylko wtedy, gdy zwraca je raport dla wybranej działki.
+
+Po upływie 30 sekund serwer może zwrócić częściowy raport. Widoczna pozostaje działka oraz dostępne warstwy i obserwacje. Rolnik może wybrać „Czekaj na pełny raport” lub wrócić do działki. Gdy brakuje oceny wody, widoczne są przyczyna i obserwacje do sprawdzenia w terenie. Zalecenia wymagają wystarczającej oceny.

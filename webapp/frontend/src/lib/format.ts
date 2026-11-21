@@ -1,0 +1,160 @@
+import type {
+  Action,
+  CropCode,
+  LayerGroup,
+  Level,
+  Partner,
+  Risk,
+  SeasonRating,
+  Source,
+  Tone,
+} from "../api/types";
+
+const numberFormats = new Map<number, Intl.NumberFormat>();
+
+/** Polish number with a fixed number of decimals, e.g. 0,99. */
+export function formatNumber(value: number, decimals = 0): string {
+  let format = numberFormats.get(decimals);
+  if (!format) {
+    format = new Intl.NumberFormat("pl-PL", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    numberFormats.set(decimals, format);
+  }
+  return format.format(value);
+}
+
+export function formatHectares(areaHa: number): string {
+  return `${formatNumber(areaHa, areaHa < 10 ? 2 : 1)} ha`;
+}
+
+/** "15 czerwca 2026" from an ISO date (YYYY-MM-DD) without timezone drift. */
+export function formatDate(isoDate: string): string {
+  const [year, month, day] = isoDate.slice(0, 10).split("-").map(Number);
+  if (!year || !month || !day) return isoDate;
+  return new Intl.DateTimeFormat("pl-PL", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+export function formatSeconds(seconds: number): string {
+  return `${formatNumber(seconds, seconds < 10 ? 1 : 0)} s`;
+}
+
+/** Local date as YYYY-MM-DD. */
+export function isoDay(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Earliest analysis date allowed: the same day 10 years ago. */
+export function minAnalysisDay(today: Date): string {
+  const earliest = new Date(today);
+  earliest.setFullYear(today.getFullYear() - 10);
+  return isoDay(earliest);
+}
+
+export const cropFallbackLabels: Record<CropCode, string> = {
+  winter_wheat: "Pszenica ozima",
+  winter_rapeseed: "Rzepak ozimy",
+  spring_barley: "Jęczmień jary",
+  maize: "Kukurydza",
+  potato: "Ziemniaki",
+  sugar_beet: "Burak cukrowy",
+  grassland: "Łąka lub pastwisko",
+};
+
+export const levelLabels: Record<Level, string> = {
+  low: "niskie",
+  medium: "średnie",
+  high: "wysokie",
+};
+
+export const effortLabels: Record<Level, string> = {
+  low: "Mały wysiłek",
+  medium: "Średni wysiłek",
+  high: "Duży wysiłek",
+};
+
+export const effortDots: Record<Level, number> = { low: 1, medium: 2, high: 3 };
+
+export const toneLabels: Record<Tone, string> = {
+  good: "Dobra wiadomość",
+  info: "Dla informacji",
+  warning: "Uwaga",
+  alert: "Ważne",
+};
+
+export const ratingLabels: Record<SeasonRating, string> = {
+  wet: "Mokry",
+  normal: "Normalny",
+  dry: "Suchy",
+  very_dry: "Bardzo suchy",
+};
+
+export const layerGroupLabels: Record<LayerGroup, string> = {
+  water: "Woda",
+  retention: "Retencja",
+  risk: "Zagrożenia",
+  context: "Otoczenie",
+};
+
+export const actionKindLabels: Record<Action["kind"], string> = {
+  pond: "Zbiornik",
+  weir: "Zastawka",
+  windbreak: "Pas drzew",
+  depression: "Zagłębienie",
+  soil: "Uprawa",
+  drainage: "Odwodnienie",
+};
+
+export const partnerKindLabels: Record<Partner["kind"], string> = {
+  neighbour: "Sąsiad",
+  road_manager: "Zarządca drogi",
+  forest: "Lasy Państwowe",
+  railway: "Zarządca kolei",
+  water_authority: "Wody Polskie",
+  kowr: "KOWR",
+};
+
+export const riskKindLabels: Record<Risk["kind"], string> = {
+  erosion: "Erozja",
+  waterlogging: "Stojąca woda",
+  drying: "Przesychanie",
+  wind: "Wiatr",
+  inflow: "Napływ wody",
+  drought: "Susza",
+};
+
+/** Resolves source ids to their names, skipping unknown ids. */
+export function sourceNames(ids: string[], sources: Source[]): string[] {
+  return ids.flatMap((id) => {
+    const source = sources.find((s) => s.id === id);
+    return source ? [source.name] : [];
+  });
+}
+
+/** "6 z 10 sezonów" with the right Polish plural of the noun. */
+export function pluralize(
+  count: number,
+  one: string,
+  few: string,
+  many: string,
+): string {
+  if (count === 1) return one;
+  const lastTwo = count % 100;
+  const last = count % 10;
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return few;
+  return many;
+}
+
+const TERYT_ID = /^\d{6}_\d\.\d{4}\.\S+$/;
+
+/** True when the query already is a full TERYT parcel id. */
+export function isTerytId(query: string): boolean {
+  return TERYT_ID.test(query.trim());
+}
