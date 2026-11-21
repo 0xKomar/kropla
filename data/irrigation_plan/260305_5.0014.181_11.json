@@ -1,0 +1,382 @@
+{
+ "parcel_id": "260305_5.0014.181/11",
+ "area_ha": 14.9,
+ "machine": {
+  "flow_m3h": 40.0,
+  "radius_m": 38.0,
+  "hose_m": 350.0,
+  "sector_deg": 240.0,
+  "speed_min_mh": 10.0,
+  "speed_max_mh": 100.0,
+  "efficiency": 0.75,
+  "gun_pressure_bar": 5.0
+ },
+ "wind": {
+  "design_ms_at_gun": 1.7,
+  "prevailing_from_deg": 247.5,
+  "stations": [
+   "Tarnów",
+   "Kraków-Balice"
+  ],
+  "years": [
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "months": "VI-VIII"
+ },
+ "soil_top_texture": "pł",
+ "slope_%": null,
+ "intake_mm_h": 9.0,
+ "nrcs_spacing_share": 0.6,
+ "candidate_directions_deg": {
+  "long axis": 177,
+  "short axis": 87,
+  "across the wind": 112
+ },
+ "layouts_tried": 129,
+ "best": {
+  "name": "short axis",
+  "theta_deg": 87.46212782478739,
+  "spacing_m": 53.199999999999996,
+  "offset_m": 0.0,
+  "setback_m": 13.299999999999999,
+  "runs": [
+   [
+    [
+     601781.0,
+     272057.6
+    ],
+    [
+     601796.5,
+     272406.5
+    ]
+   ],
+   [
+    [
+     601727.9,
+     272059.9
+    ],
+    [
+     601735.6,
+     272234.9
+    ]
+   ],
+   [
+    [
+     601735.6,
+     272234.9
+    ],
+    [
+     601743.4,
+     272409.8
+    ]
+   ],
+   [
+    [
+     601674.7,
+     272062.3
+    ],
+    [
+     601682.5,
+     272237.7
+    ]
+   ],
+   [
+    [
+     601682.5,
+     272237.7
+    ],
+    [
+     601690.3,
+     272413.2
+    ]
+   ],
+   [
+    [
+     601621.6,
+     272064.7
+    ],
+    [
+     601629.4,
+     272240.6
+    ]
+   ],
+   [
+    [
+     601629.4,
+     272240.6
+    ],
+    [
+     601637.2,
+     272416.5
+    ]
+   ],
+   [
+    [
+     601568.5,
+     272067.1
+    ],
+    [
+     601576.3,
+     272243.5
+    ]
+   ],
+   [
+    [
+     601576.3,
+     272243.5
+    ],
+    [
+     601584.1,
+     272419.9
+    ]
+   ],
+   [
+    [
+     601515.3,
+     272069.5
+    ],
+    [
+     601523.1,
+     272246.3
+    ]
+   ],
+   [
+    [
+     601523.1,
+     272246.3
+    ],
+    [
+     601531.0,
+     272423.2
+    ]
+   ],
+   [
+    [
+     601464.7,
+     272128.5
+    ],
+    [
+     601477.9,
+     272426.6
+    ]
+   ]
+  ],
+  "metrics": {
+   "cu_%": 74.0,
+   "du_lq_%": 48.0,
+   "mean_depth_mm": 21.4,
+   "under_80pct_target_share_%": 21.1,
+   "off_parcel_share_%": 1.1,
+   "useful_share_%": 90.8
+  },
+  "speed_mh": 22.55639097744361
+ },
+ "rule_of_thumb": {
+  "name": "rule of thumb: long axis, 80 % of D, first lane at S/2",
+  "theta_deg": 177.4621278247874,
+  "spacing_m": 60.800000000000004,
+  "offset_m": 30.400000000000002,
+  "setback_m": 0.0,
+  "runs": [
+   [
+    [
+     601832.8,
+     272394.5
+    ],
+    [
+     601636.3,
+     272403.2
+    ]
+   ],
+   [
+    [
+     601636.3,
+     272403.2
+    ],
+    [
+     601439.8,
+     272411.9
+    ]
+   ],
+   [
+    [
+     601835.3,
+     272333.5
+    ],
+    [
+     601638.8,
+     272342.2
+    ]
+   ],
+   [
+    [
+     601638.8,
+     272342.2
+    ],
+    [
+     601442.3,
+     272350.9
+    ]
+   ],
+   [
+    [
+     601837.8,
+     272272.5
+    ],
+    [
+     601641.3,
+     272281.2
+    ]
+   ],
+   [
+    [
+     601641.3,
+     272281.2
+    ],
+    [
+     601444.8,
+     272289.9
+    ]
+   ],
+   [
+    [
+     601840.3,
+     272211.5
+    ],
+    [
+     601643.8,
+     272220.3
+    ]
+   ],
+   [
+    [
+     601643.8,
+     272220.3
+    ],
+    [
+     601447.3,
+     272229.0
+    ]
+   ],
+   [
+    [
+     601842.9,
+     272150.6
+    ],
+    [
+     601646.3,
+     272159.3
+    ]
+   ],
+   [
+    [
+     601646.3,
+     272159.3
+    ],
+    [
+     601449.8,
+     272168.0
+    ]
+   ],
+   [
+    [
+     601845.4,
+     272089.6
+    ],
+    [
+     601648.8,
+     272098.3
+    ]
+   ],
+   [
+    [
+     601648.8,
+     272098.3
+    ],
+    [
+     601452.2,
+     272107.0
+    ]
+   ]
+  ],
+  "metrics": {
+   "cu_%": 71.8,
+   "du_lq_%": 51.8,
+   "mean_depth_mm": 23.2,
+   "under_80pct_target_share_%": 32.1,
+   "off_parcel_share_%": 4.2,
+   "useful_share_%": 77.9
+  },
+  "speed_mh": 19.736842105263158
+ },
+ "schedule": {
+  "runs": [
+   {
+    "length_m": 349,
+    "hours": 16.2
+   },
+   {
+    "length_m": 175,
+    "hours": 8.5
+   },
+   {
+    "length_m": 175,
+    "hours": 8.5
+   },
+   {
+    "length_m": 176,
+    "hours": 8.5
+   },
+   {
+    "length_m": 176,
+    "hours": 8.5
+   },
+   {
+    "length_m": 176,
+    "hours": 8.6
+   },
+   {
+    "length_m": 176,
+    "hours": 8.6
+   },
+   {
+    "length_m": 177,
+    "hours": 8.6
+   },
+   {
+    "length_m": 177,
+    "hours": 8.6
+   },
+   {
+    "length_m": 177,
+    "hours": 8.6
+   },
+   {
+    "length_m": 177,
+    "hours": 8.6
+   },
+   {
+    "length_m": 298,
+    "hours": 14.0
+   }
+  ],
+  "hours_per_pass": 115.8,
+  "days_per_pass_at_20h": 5.8,
+  "m3_per_pass": 4271,
+  "gross_mm_on_parcel": 28.7,
+  "net_target_mm": 25.0,
+  "speed_mh": 23,
+  "avg_rate_mm_h": 13.2
+ },
+ "advice": [
+  "Lanes short axis (87° from east), 53 m apart (70 % of the wetted diameter), first lane 13 m in from the edge.",
+  "Reel speed ~23 m/h for 25 mm net; one pass 115.8 h (5.8 days at 20 h/day), 4271 m3.",
+  "Water landing usefully on the crop: 90.8 % vs 77.9 % with the rule-of-thumb layout (+12.9 points); CU 74.0 % vs 71.8 %.",
+  "Runoff risk: the gun's average rate 13.2 mm/h is above the soil's intake ~9 mm/h (pł, slope unknown (LiDAR not reached)): use a smaller nozzle / lower pressure, two lighter passes or a boom.",
+  "Irrigate at night or early morning when wind < 2-3 m/s: drift and evaporation losses roughly halve (Playán et al. 2005: 15.4 % day vs 8.5 % night, solid sets)."
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "parcel_id": "260305_5.0010.417/2",
+ "area_ha": 1.7,
+ "machine": {
+  "flow_m3h": 40.0,
+  "radius_m": 38.0,
+  "hose_m": 350.0,
+  "sector_deg": 240.0,
+  "speed_min_mh": 10.0,
+  "speed_max_mh": 100.0,
+  "efficiency": 0.75,
+  "gun_pressure_bar": 5.0
+ },
+ "wind": {
+  "design_ms_at_gun": 1.7,
+  "prevailing_from_deg": 247.5,
+  "stations": [
+   "Kraków-Balice",
+   "Tarnów"
+  ],
+  "years": [
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "months": "VI-VIII"
+ },
+ "soil_top_texture": "płi",
+ "slope_%": null,
+ "intake_mm_h": 8.0,
+ "nrcs_spacing_share": 0.6,
+ "candidate_directions_deg": {
+  "long axis": 100,
+  "short axis": 10,
+  "across the wind": 112
+ },
+ "layouts_tried": 97,
+ "best": {
+  "name": "long axis",
+  "theta_deg": 99.62183099423768,
+  "spacing_m": 60.800000000000004,
+  "offset_m": 22.8,
+  "setback_m": 13.299999999999999,
+  "runs": [
+   [
+    [
+     598398.1,
+     267940.9
+    ],
+    [
+     598360.9,
+     268160.5
+    ]
+   ]
+  ],
+  "metrics": {
+   "cu_%": 55.4,
+   "du_lq_%": 25.6,
+   "mean_depth_mm": 19.6,
+   "under_80pct_target_share_%": 44.6,
+   "off_parcel_share_%": 2.4,
+   "useful_share_%": 75.8
+  },
+  "speed_mh": 19.736842105263158
+ },
+ "rule_of_thumb": {
+  "name": "rule of thumb: long axis, 80 % of D, first lane at S/2",
+  "theta_deg": 99.62183099423768,
+  "spacing_m": 60.800000000000004,
+  "offset_m": 30.400000000000002,
+  "setback_m": 0.0,
+  "runs": [
+   [
+    [
+     598405.9,
+     267928.8
+    ],
+    [
+     598364.3,
+     268174.4
+    ]
+   ]
+  ],
+  "metrics": {
+   "cu_%": 54.6,
+   "du_lq_%": 18.1,
+   "mean_depth_mm": 20.0,
+   "under_80pct_target_share_%": 38.6,
+   "off_parcel_share_%": 10.4,
+   "useful_share_%": 75.3
+  },
+  "speed_mh": 19.736842105263158
+ },
+ "schedule": {
+  "runs": [
+   {
+    "length_m": 223,
+    "hours": 12.0
+   }
+  ],
+  "hours_per_pass": 12.0,
+  "days_per_pass_at_20h": 0.6,
+  "m3_per_pass": 451,
+  "gross_mm_on_parcel": 26.5,
+  "net_target_mm": 25.0,
+  "speed_mh": 20,
+  "avg_rate_mm_h": 13.2
+ },
+ "advice": [
+  "Lanes long axis (100° from east), 61 m apart (80 % of the wetted diameter), first lane 13 m in from the edge.",
+  "Reel speed ~20 m/h for 25 mm net; one pass 12.0 h (0.6 days at 20 h/day), 451 m3.",
+  "Water landing usefully on the crop: 75.8 % vs 75.3 % with the rule-of-thumb layout (+0.5 points); CU 55.4 % vs 54.6 %.",
+  "Runoff risk: the gun's average rate 13.2 mm/h is above the soil's intake ~8 mm/h (płi, slope 0.0 %): use a smaller nozzle / lower pressure, two lighter passes or a boom.",
+  "Irrigate at night or early morning when wind < 2-3 m/s: drift and evaporation losses roughly halve (Playán et al. 2005: 15.4 % day vs 8.5 % night, solid sets)."
+ ]
+}
