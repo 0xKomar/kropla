@@ -1,0 +1,95 @@
+{
+ "gmina": "Skalbmierz",
+ "commune_id": "260305_3",
+ "years": "2005-2025",
+ "dry_years": [
+  2006,
+  2013,
+  2015,
+  2019,
+  2022,
+  2024,
+  2025
+ ],
+ "weather_stations": [
+  "Kraków-Balice",
+  "Tarnów",
+  "Kielce-Suków"
+ ],
+ "crop_declarations": "ARiMR GSA 2025",
+ "sample": {
+  "points": 160,
+  "parcels": 158,
+  "modelled": 124
+ },
+ "crop_groups_area_share": {
+  "grass": 0.024,
+  "maize": 0.155,
+  "potato": 0.068,
+  "spring_cereal": 0.055,
+  "sugar_beet": 0.002,
+  "vegetables": 0.197,
+  "winter_barley": 0.012,
+  "winter_cereal": 0.385,
+  "winter_rapeseed": 0.1
+ },
+ "smsr_soil_category_area_share": {
+  "2: light (pgl/pgm): drought-susceptible": 0.015,
+  "3: medium (gl/pyły): moderately susceptible": 0.977,
+  "4: heavy (gs/gc/iły): weakly susceptible": 0.008
+ },
+ "dry_year_deficit_mm_area_weighted": {
+  "central": 24.6,
+  "low": 18.0,
+  "high": 36.6
+ },
+ "dry_year_cause_split_mm_area_weighted": {
+  "climate": 3.2,
+  "soil": -7.9,
+  "runoff": 1.2,
+  "groundwater": -4.8,
+  "crop": 33.0
+ },
+ "climate_baseline_mm": {
+  "mean_all_years": 2.1,
+  "mean_dry_years": 3.2,
+  "note": "deficit a well-buffered reference parcel (deep medium loam, no runoff, winter cereal) would still have under this weather"
+ },
+ "main_cause_area_share": {
+  "climate": 0.495,
+  "crop": 0.494,
+  "soil": 0.011
+ },
+ "main_cause_robust_area_share": 0.986,
+ "main_fixable_cause_area_share": {
+  "crop": 0.494,
+  "none significant": 0.497,
+  "soil": 0.009
+ },
+ "measure_gain_dry_year_mm_area_weighted": {
+  "soil_organic_matter": 1.7,
+  "retain_runoff": 1.1,
+  "raise_water_table_30cm": 0.5,
+  "shelterbelt": 4.9
+ },
+ "residual_after_all_retention_mm": 16.9,
+ "checks": {
+  "r_gmina_deficit_vs_kbw61_min (SMSR-style, NOT independent)": -0.73,
+  "regional_yield": {
+   "target": "GUS świętokrzyskie wheat yield (BDL 4332), quadratic trend removed",
+   "n_years": 21,
+   "r_deficit_vs_detrended_yield": 0.01,
+   "loo_skill_vs_trend_%": -9.0,
+   "note": "gmina weather vs a whole-voivodeship yield: a consistency check of the deficit metric, not a test of the per-parcel cause split"
+  }
+ },
+ "limitations": [
+  "Single-bucket FAO-56 water balance (no Richards flow); capillary rise is an exponential approximation; runoff is SCS-CN on daily rain (no rainfall intensity, no run-on between parcels).",
+  "The 2025 declared crop is applied to every year 2005-2025 (rotation history not used).",
+  "Soil water from the 1960s-70s 1:5000 soil-map texture codes via assumed sand/silt/clay per code and Rosetta 3; texture purity of the map is 5-79% in field checks (Stępień et al. 2024).",
+  "Water-table depth from the head model (median abs error 2.1 m on held-out wells); drains and ditches are not represented.",
+  "Weather: inverse-distance mix of the 3 nearest IMGW synop stations; local convective rain is missed.",
+  "Cause shares are model attributions, not observations: no open dataset measures them per parcel.",
+  "Measure effects are screening hypotheses (literature rules of thumb), not calibrated predictions."
+ ]
+}

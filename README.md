@@ -30,6 +30,10 @@ Per-parcel screening of farmland in Poland from open data: cadastral parcels, th
   - Water balance: FAO-56 with Penman-Monteith ET0.
   - Validates against regional GUS yields: quadratic trend, calibration year excluded, leave-one-year-out skill against a trend-only benchmark.
   - `summary.json` carries a `limitations` block.
+- `drought_causes.py` + `dzialki/drought.py`: **drought risk and its causes per parcel** (KOWR sequence: assess → causes → retention → agrotechnics → irrigation).
+  - Daily FAO-56 balance for 2004–2025 with runoff (SCS-CN, LiDAR slope) and capillary rise (head-model water table), for the declared crop and the soil-map texture by depth.
+  - The deficit is split exactly (Shapley) into climate baseline + soil + runoff + groundwater + crop, with an uncertainty band and a check of whether the main cause is robust.
+  - Each parcel gets screening estimates for measures, a `why` text and an ordered recommendation list. Pniewy vs Skalbmierz results and the validation plan are in `docs/drought_causes.md`.
 - `swap_parcel.py`: SWAP + WOFOST season simulation for one parcel. It simulates **winter wheat only** and warns when the declared crop differs. Options: water table (`gwl`), rooting depth, TSUM1, drought thresholds.
 - `parcel_terrain.py`: LiDAR flow accumulation, pond and windbreak *screening*. The results are not fed back into the water balance.
 - `yield_links.py`: weather indicators vs regional GUS yields in 8 regions.
@@ -40,6 +44,7 @@ Per-parcel screening of farmland in Poland from open data: cadastral parcels, th
   - `crops.py`: declared crops
   - `swapweather.py`: IMGW → SWAP weather
   - `model.py`: bucket and Penman-Monteith
+  - `drought.py`: deficit engine, soil-map textures, crop calendars, Shapley cause split
   - `coboru.py`: report parser
   - `terrain.py`: flow routing
   - `stations.py`: station table

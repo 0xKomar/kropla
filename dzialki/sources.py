@@ -34,14 +34,19 @@ def _throttle(host: str, min_interval: float) -> None:
 
 
 def cached_get(url: str, params: dict | None = None, *, binary=False,
-               min_interval=0.2, retries=6) -> bytes | str:
+               min_interval=0.2, retries=6, validate=None) -> bytes | str:
+    """GET with a disk cache. ``validate(bytes) -> bool``: a cached or fresh answer that fails it
+    is not trusted - refetched (a few quick retries) and never cached; the last answer is returned."""
     key = hashlib.sha1((url + json.dumps(params or {}, sort_keys=True)).encode()).hexdigest()
     path = CACHE / key
     if path.exists():
         data = path.read_bytes()
-        return data if binary else data.decode("utf-8")
+        if validate is None or validate(data):
+            return data if binary else data.decode("utf-8")
+        path.unlink()
     host = requests.utils.urlparse(url).netloc
     delay = 15.0
+    bad = None
     for attempt in range(retries):
         _throttle(host, min_interval)
         try:
@@ -49,11 +54,17 @@ def cached_get(url: str, params: dict | None = None, *, binary=False,
         except requests.RequestException:
             time.sleep(delay); delay *= 2; continue
         if r.status_code == 200 and b"Przekroczono limit" not in r.content[:300]:
+            if validate is not None and not validate(r.content):
+                bad = r                      # intermittent junk answer: retry soon, don't cache
+                time.sleep(1.0 + attempt)
+                continue
             path.write_bytes(r.content)
             return r.content if binary else r.text
         if r.status_code in (429, 500, 502, 503, 504) or b"Przekroczono limit" in r.content[:300]:
             time.sleep(delay); delay = min(delay * 2, 300); continue
         r.raise_for_status()
+    if bad is not None:
+        return bad.content if binary else bad.text
     raise RuntimeError(f"giving up on {url} {params}")
 
 
@@ -108,8 +119,13 @@ def soil_at(x: float, y: float) -> dict | None:
     for el in root.iter():
         if el.tag.endswith("FIELDS"):
             a = el.attrib
-            return {"kompleks": a.get("KOMPLEKS"), "typ": a.get("TYPPODTYP"),
-                    "podloze": a.get("PODLOZE1")}
+            nul = lambda v: None if v in (None, "Null", "missing", "") else v
+            # PODLOZE1..5 = texture by depth slot (0-25, 25-50, 50-100, 100-150, >150 cm);
+            # MIAZSZOSC1..5 = depth markers ('.' shallow / ':' deep underlay)
+            return {"kompleks": nul(a.get("KOMPLEKS")), "typ": nul(a.get("TYPPODTYP")),
+                    "podloze": nul(a.get("PODLOZE1")),
+                    "textures": [nul(a.get(f"PODLOZE{i}")) for i in range(1, 6)],
+                    "markers": [nul(a.get(f"MIAZSZOSC{i}")) for i in range(1, 6)]}
     return None
 
 
