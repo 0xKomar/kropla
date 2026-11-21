@@ -82,7 +82,14 @@ def weather_for_swap(stations_w: list[tuple[int, float]], years: list[int], lat:
     measured=True uses IMGW hourly vapour pressure and wind; gaps fall back to FAO-56."""
     frames, hourly = [], []
     for yr in years:
-        parts = [(imgw_daily_full(s, yr), w) for s, w in stations_w]
+        parts = []
+        for s, w in stations_w:                 # skip stations without a file for this year
+            try:
+                parts.append((imgw_daily_full(s, yr), w))
+            except Exception as e:
+                print(f"  ! daily IMGW {s} {yr}: {str(e)[:80]}")
+        if not parts:
+            raise RuntimeError(f"no IMGW daily data for {yr} at stations {[s for s, _ in stations_w]}")
         frames.append(_weighted(parts, ["tmax", "tmin", "precip", "sun_h"])
                       .interpolate(limit_direction="both"))
         if measured:
@@ -95,6 +102,8 @@ def weather_for_swap(stations_w: list[tuple[int, float]], years: list[int], lat:
             if hp:
                 hourly.append(_weighted(hp, ["wind10", "vp_kpa"]))
     df = pd.concat(frames)
+    # SWAP needs every calendar day: fill rows missing from the station files
+    df = df.reindex(pd.date_range(df.index.min(), df.index.max(), freq="D")).interpolate(limit_direction="both")
     hr = pd.concat(hourly).reindex(df.index) if hourly else pd.DataFrame(index=df.index,
                                                                           columns=["wind10", "vp_kpa"])
     doy = df.index.dayofyear.values

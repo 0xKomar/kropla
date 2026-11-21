@@ -71,7 +71,9 @@ def gather(parcel_id: str, season: int, measured: bool = True) -> dict:
 
 
 # ---------------------------------------------------------------- model
-def build_model(d: dict, season: int, alt=250.0):
+def build_model(d: dict, season: int, alt=250.0, sowing: date | None = None,
+                harvest: date | None = None, variety: str = "Winter_wheat_104",
+                tsum1_add: float = 0.0, rdc: float = 120.0, hlim3h: float = -500.0, hlim3l: float = -900.0):
     import pyswap as psp
     from pyswap.core.defaults import VALIDATIONRULES
     from pyswap.db import WOFOSTCropDB
@@ -115,14 +117,16 @@ def build_model(d: dict, season: int, alt=250.0):
 
     # --- crop: WOFOST winter wheat
     db = WOFOSTCropDB()
-    variety = db.load_crop_file("wheat").get_variety("Winter_wheat_104")
+    variety = db.load_crop_file("wheat").get_variety(variety)
     dev = psp.components.crop.CropDevelopmentSettingsWOFOST(
         wofost_variety=variety, swcf=2,
         chtb=psp.components.crop.CHTB.create({"DVS": [0.0, 1.0, 2.0], "CH": [1.0, 90.0, 90.0]}),
         idsl=2, albedo=0.23, laiem=0.0007, ssa=0.0, kdif=0.6, rsc=70.0, rsw=0.0, kdir=0.75,
-        eff=0.45, swrd=2, rdc=120.0, swdmi2rd=1,
+        eff=0.45, swrd=2, rdc=float(rdc), swdmi2rd=1,
         rdctb=psp.components.crop.RDCTB.create({"RRD": [0.0, 1.0], "RDENS": [1.0, 0.0]}))
     dev.update_from_wofost()
+    if tsum1_add:
+        dev.tsum1 = float(dev.tsum1) + tsum1_add       # later flowering (calibration)
     wheat = psp.components.crop.CropFile(
         name="wwheat",
         prep=psp.components.crop.Preparation(swprep=0, swsow=0, swgerm=0, dvsend=2.0, swharv=0),
@@ -130,13 +134,14 @@ def build_model(d: dict, season: int, alt=250.0):
         oxygenstress=psp.components.crop.OxygenStress(
             swoxygen=1, swwrtnonox=0, aeratecrit=0.5, hlim1=-10.0, hlim2u=-25.0, hlim2l=-25.0),
         droughtstress=psp.components.crop.DroughtStress(
-            swdrought=1, hlim3h=-500.0, hlim3l=-900.0, hlim4=-16000.0, adcrh=0.5, adcrl=0.1),
+            swdrought=1, hlim3h=float(hlim3h), hlim3l=float(hlim3l), hlim4=-16000.0, adcrh=0.5, adcrl=0.1),
         interception=psp.components.crop.Interception(swinter=1, cofab=0.25),
         scheduledirrigation=psp.components.irrigation.ScheduledIrrigation(schedule=0))
     ml.crop = psp.components.crop.Crop(
         swcrop=1, rds=200.0,
         croprotation=psp.components.crop.CROPROTATION.create({
-            "CROPSTART": [date(season - 1, 10, 10)], "CROPEND": [date(season, 8, 15)],
+            "CROPSTART": [sowing or date(season - 1, 10, 10)],
+            "CROPEND": [harvest or date(season, 8, 15)],
             "CROPFIL": ["'wwheat'"], "CROPTYPE": [2]}),
         cropfiles={"wwheat": wheat})
 

@@ -1,0 +1,183 @@
+{
+  "świętokrzyskie": {
+    "awc_mm": 138,
+    "stations": [
+      "Kielce-Suków",
+      "Sandomierz"
+    ],
+    "n_years": 21,
+    "r_with_detrended_yield": {
+      "deficit_mm": -0.23,
+      "winterkill_d": -0.04,
+      "spring_frost_d": -0.09,
+      "heat_d": -0.34,
+      "harvest_rain_mm": 0.03
+    },
+    "loo_rmse_trend_only": 4.21,
+    "loo_skill_trend+deficit_mm_%": 0.5,
+    "loo_skill_trend+winterkill_d_%": -11.8,
+    "loo_skill_trend+spring_frost_d_%": -6.3,
+    "loo_skill_trend+heat_d_%": 2.2,
+    "loo_skill_trend+harvest_rain_mm_%": -2.0,
+    "loo_skill_trend+all_%": -21.0
+  },
+  "wielkopolskie": {
+    "awc_mm": 114,
+    "stations": [
+      "Poznań",
+      "Leszno",
+      "Kalisz",
+      "Koło",
+      "Piła"
+    ],
+    "n_years": 18,
+    "r_with_detrended_yield": {
+      "deficit_mm": -0.62,
+      "winterkill_d": -0.15,
+      "spring_frost_d": 0.01,
+      "heat_d": -0.47,
+      "harvest_rain_mm": -0.06
+    },
+    "loo_rmse_trend_only": 5.39,
+    "loo_skill_trend+deficit_mm_%": 16.9,
+    "loo_skill_trend+winterkill_d_%": -1.6,
+    "loo_skill_trend+spring_frost_d_%": -4.3,
+    "loo_skill_trend+heat_d_%": 10.0,
+    "loo_skill_trend+harvest_rain_mm_%": -4.2,
+    "loo_skill_trend+all_%": 26.5
+  },
+  "lubuskie": {
+    "awc_mm": 107,
+    "stations": [
+      "Gorzów",
+      "Słubice",
+      "Zielona Góra"
+    ],
+    "n_years": 21,
+    "r_with_detrended_yield": {
+      "deficit_mm": -0.62,
+      "winterkill_d": 0.11,
+      "spring_frost_d": 0.11,
+      "heat_d": -0.42,
+      "harvest_rain_mm": 0.15
+    },
+    "loo_rmse_trend_only": 7.45,
+    "loo_skill_trend+deficit_mm_%": 22.4,
+    "loo_skill_trend+winterkill_d_%": -3.9,
+    "loo_skill_trend+spring_frost_d_%": -3.4,
+    "loo_skill_trend+heat_d_%": 9.6,
+    "loo_skill_trend+harvest_rain_mm_%": -4.7,
+    "loo_skill_trend+all_%": 7.0
+  },
+  "lubelskie": {
+    "awc_mm": 158,
+    "stations": [
+      "Lublin",
+      "Włodawa",
+      "Zamość"
+    ],
+    "n_years": 10,
+    "r_with_detrended_yield": {
+      "deficit_mm": -0.73,
+      "winterkill_d": 0.07,
+      "spring_frost_d": 0.57,
+      "heat_d": -0.58,
+      "harvest_rain_mm": -0.11
+    },
+    "loo_rmse_trend_only": 3.42,
+    "loo_skill_trend+deficit_mm_%": 25.2,
+    "loo_skill_trend+winterkill_d_%": -426.1,
+    "loo_skill_trend+spring_frost_d_%": -41.2,
+    "loo_skill_trend+heat_d_%": 3.6,
+    "loo_skill_trend+harvest_rain_mm_%": -24.4,
+    "loo_skill_trend+all_%": -494.6
+  },
+  "mazowiecki regionalny": {
+    "awc_mm": 113,
+    "stations": [
+      "Mława",
+      "Płock",
+      "Siedlce",
+      "Kozienice"
+    ],
+    "n_years": 21,
+    "r_with_detrended_yield": {
+      "deficit_mm": 0.17,
+      "winterkill_d": 0.12,
+      "spring_frost_d": 0.02,
+      "heat_d": 0.12,
+      "harvest_rain_mm": -0.11
+    },
+    "loo_rmse_trend_only": 9.64,
+    "loo_skill_trend+deficit_mm_%": -3.9,
+    "loo_skill_trend+winterkill_d_%": -20.5,
+    "loo_skill_trend+spring_frost_d_%": -8.4,
+    "loo_skill_trend+heat_d_%": -6.0,
+    "loo_skill_trend+harvest_rain_mm_%": -5.3,
+    "loo_skill_trend+all_%": -52.6
+  },
+  "dolnośląskie": {
+    "awc_mm": 142,
+    "stations": [
+      "Wrocław",
+      "Legnica"
+    ],
+    "n_years": 21,
+    "r_with_detrended_yield": {
+      "deficit_mm": -0.5,
+      "winterkill_d": -0.23,
+      "spring_frost_d": 0.26,
+      "heat_d": -0.49,
+      "harvest_rain_mm": -0.16
+    },
+    "loo_rmse_trend_only": 4.32,
+    "loo_skill_trend+deficit_mm_%": 12.3,
+    "loo_skill_trend+winterkill_d_%": 0.5,
+    "loo_skill_trend+spring_frost_d_%": -5.2,
+    "loo_skill_trend+heat_d_%": 18.9,
+    "loo_skill_trend+harvest_rain_mm_%": -7.8,
+    "loo_skill_trend+all_%": 16.7
+  },
+  "kujawsko-pomorskie": {
+    "awc_mm": 119,
+    "stations": [
+      "Toruń"
+    ],
+    "n_years": 21,
+    "r_with_detrended_yield": {
+      "deficit_mm": -0.59,
+      "winterkill_d": -0.36,
+      "spring_frost_d": 0.24,
+      "heat_d": -0.28,
+      "harvest_rain_mm": -0.13
+    },
+    "loo_rmse_trend_only": 4.33,
+    "loo_skill_trend+deficit_mm_%": 13.3,
+    "loo_skill_trend+winterkill_d_%": -8.6,
+    "loo_skill_trend+spring_frost_d_%": -0.3,
+    "loo_skill_trend+heat_d_%": -0.4,
+    "loo_skill_trend+harvest_rain_mm_%": -5.3,
+    "loo_skill_trend+all_%": 18.2
+  },
+  "podlaskie": {
+    "awc_mm": 106,
+    "stations": [
+      "Białystok"
+    ],
+    "n_years": 21,
+    "r_with_detrended_yield": {
+      "deficit_mm": -0.68,
+      "winterkill_d": -0.41,
+      "spring_frost_d": 0.17,
+      "heat_d": -0.39,
+      "harvest_rain_mm": -0.35
+    },
+    "loo_rmse_trend_only": 3.57,
+    "loo_skill_trend+deficit_mm_%": 36.1,
+    "loo_skill_trend+winterkill_d_%": 1.1,
+    "loo_skill_trend+spring_frost_d_%": -2.6,
+    "loo_skill_trend+heat_d_%": 3.8,
+    "loo_skill_trend+harvest_rain_mm_%": -0.4,
+    "loo_skill_trend+all_%": 31.4
+  }
+}
