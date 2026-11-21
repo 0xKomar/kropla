@@ -254,7 +254,10 @@ def sources_used(info, r, soil, water, bdot_version, today) -> list[dict]:
         out.append({"id": f"nmt_{s['sheet']}", "name": f"Numeryczny Model Terenu, arkusz {s['sheet']}",
                     "provider": "GUGiK", "url": s.get("url") or "https://www.geoportal.gov.pl/",
                     "data_date": str(s["year"]), "source": s.get("source"), "resolution": s.get("resolution"),
-                    "registration": s.get("registration"), "used_for": "terrain"})
+                    "registration": s.get("registration"), "used_for": "terrain",
+                    **({"archive_fallback": s["archive_fallback"],
+                        "vertical_error_m": s.get("vertical_error_m")}
+                       if "archive_fallback" in s else {})})
     out.append({"id": "bdot10k", "name": f"BDOT10k, powiat {info['id'][:4]}", "provider": "GUGiK",
                 "url": bdot.URL.format(woj=info["id"][:2], pow=info["id"][:4]),
                 "data_date": bdot_version or "", "used_for": "roads, ditches, forest, buildings"})

@@ -1,0 +1,132 @@
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+import requests
+from shapely.geometry import box
+
+from dzialki import terrain
+from dzialki.nmt_region import prepare_region
+from parcel_report import sources_used
+
+
+def sheet(year, **overrides):
+    return {
+        "godlo": "test",
+        "year": year,
+        "geometry": box(0, 0, 4, 4).__geo_interface__,
+        "char_przestrz": "1.00 m",
+        "zrodlo_danych": "Skaning laserowy",
+        "uklad_xy": "PL-1992",
+        "uklad_h": "PL-EVRF2007-NH",
+        "url_do_pobrania": f"https://example.test/test-{year}.asc",
+    } | overrides
+
+
+def ascii_grid(rows=4, declared=4, x=0, fill=20):
+    return (
+        f"ncols 4\nnrows {declared}\nxllcorner {x}\nyllcorner 0\ncellsize 1\nnodata_value -9999\n"
+        + f"{fill} {fill} {fill} {fill}\n" * rows
+    ).encode()
+
+
+def test_resolves_same_grid_after_corrupt_native_archive_and_exposes_provenance(tmp_path, monkeypatch):
+    primary, older = sheet(2024), sheet(2022)
+    previous = sheet(2023, zrodlo_danych="Zdj. lotnicze", blad_sr_wys="0.50")
+    attempts = []
+
+    def fetch(url, **_):
+        attempts.append(url)
+        return ascii_grid(declared=3) if url == primary["url_do_pobrania"] else ascii_grid()
+
+    monkeypatch.setattr(terrain, "RAW", tmp_path)
+    monkeypatch.setattr(terrain.sources, "cached_get", fetch)
+    chosen = terrain._archive_choices(primary, [older, previous])
+    z, _, _, _, meta = terrain._assemble_dem((0, 0, 4, 4), [chosen])
+    assert np.all(z == 20)
+    assert attempts == [primary["url_do_pobrania"], previous["url_do_pobrania"]]
+    used = meta["sheets_info"][0]
+    assert used["year"] == 2023
+    assert used["url"] == previous["url_do_pobrania"]
+    assert used["archive_fallback"] == {
+        "reason": "corrupt_native_archive",
+        "rejected_year": 2024,
+        "rejected_url": primary["url_do_pobrania"],
+        "detail": "NMT archive test_2024.asc declares 3 × 4 cells but contains 4 × 4",
+    }
+    src = sources_used({"id": "302100"}, {"dem_meta": meta}, {}, {}, None, "2024-07-18")[1]
+    assert src["data_date"] == "2023"
+    assert src["archive_fallback"] == used["archive_fallback"]
+    assert src["source"] == "Zdj. lotnicze"
+    assert src["vertical_error_m"] == "0.50"
+    assert not (tmp_path / "test_2024.npy").exists()
+
+
+def test_only_two_strictly_older_compatible_footprints_are_eligible():
+    primary = sheet(2024)
+    choices = terrain._archive_choices(primary, [
+        sheet(2025),
+        sheet(2023, char_przestrz="5.00 m"),
+        sheet(2023, uklad_h="PL-KRON86-NH"),
+        sheet(2023, uklad_xy="PL-2000:S6"),
+        sheet(2023, geometry=box(0, 0, 3, 3).__geo_interface__),
+        sheet(2023), sheet(2022), sheet(2021),
+    ])
+    assert [candidate["year"] for candidate in choices["archive_alternates"]] == [2023, 2022]
+
+
+@pytest.mark.parametrize("broken_response", [False, True])
+def test_provider_failure_does_not_downgrade(tmp_path, monkeypatch, broken_response):
+    primary = terrain._archive_choices(sheet(2024), [sheet(2023)])
+    attempts = []
+
+    def fetch(url, **_):
+        attempts.append(url)
+        if broken_response:
+            return b"<html>Service unavailable</html>"
+        raise requests.Timeout()
+
+    monkeypatch.setattr(terrain, "RAW", tmp_path)
+    monkeypatch.setattr(terrain.sources, "cached_get", fetch)
+    with pytest.raises(ValueError if broken_response else requests.Timeout):
+        terrain._read_archive_choice(primary)
+    assert attempts == [primary["url_do_pobrania"]]
+
+
+@pytest.mark.parametrize(("offset", "message"), [(0.5, "declares"), (1, "complete analysis window")])
+def test_disallows_half_shift_and_incomplete_earlier_window(tmp_path, monkeypatch, offset, message):
+    newest, older = sheet(2024), sheet(2023)
+    primary = terrain._archive_choices(newest, [older])
+    monkeypatch.setattr(terrain, "RAW", tmp_path)
+    monkeypatch.setattr(
+        terrain.sources, "cached_get",
+        lambda url, **_: ascii_grid(declared=3) if url == newest["url_do_pobrania"]
+        else ascii_grid(x=offset),
+    )
+    with pytest.raises(terrain.CorruptNmtArchive, match=message):
+        terrain._assemble_dem((0, 0, 4, 4), [primary])
+
+
+def test_preparation_publishes_the_actual_earlier_grid_and_then_loads_offline(tmp_path, monkeypatch):
+    newest, older = sheet(2024), sheet(2023)
+    monkeypatch.setattr(
+        terrain, "_index_sheets",
+        lambda _bounds, year, **_: [item for item in (newest, older) if item["year"] == year],
+    )
+    attempts = []
+
+    def fetch(url, **_):
+        attempts.append(url)
+        return ascii_grid(declared=3) if url == newest["url_do_pobrania"] else ascii_grid()
+
+    monkeypatch.setattr(terrain.sources, "cached_get", fetch)
+    prepare_region((0, 0, 4, 4), tmp_path)
+    manifest = json.loads((Path(tmp_path) / "index.json").read_text())
+    assert manifest["sheets"][0]["year"] == 2023
+    assert manifest["sheets"][0]["archive_fallback"]["rejected_year"] == 2024
+    monkeypatch.setenv("KOWR_NMT_REGION", str(tmp_path))
+    z, *_, meta = terrain.load_dem((0, 0, 4, 4), 0)
+    assert np.all(z == 20)
+    assert meta["sheets_info"][0]["year"] == 2023
+    assert attempts == [newest["url_do_pobrania"], older["url_do_pobrania"]]

@@ -1679,6 +1679,9 @@ def build_sources(ctx: Ctx) -> list[Source]:
             extra.append("stacje: " + ", ".join(str(x) for x in s["stations"]))
         if s.get("source") and s.get("resolution"):
             extra.append(f"{str(s['source']).lower()}, {s['resolution']}")
+        if s.get("archive_fallback") and s.get("vertical_error_m"):
+            error = str(s["vertical_error_m"]).replace(".", ",")
+            extra.append(f"średni błąd wysokości wg GUGiK {error} m")
         out.append(
             Source(
                 id=str(s.get("id")),
@@ -1739,6 +1742,13 @@ def build_limitations(ctx: Ctx) -> list[str]:
             f"Dane IMGW z bieżącego roku publikowane są z opóźnieniem – ostatni dzień w danych: "
             f"{date_pl(date.fromisoformat(str(until)))}."
         )
+    for source in ctx.raw.get("sources", []):
+        failure = source.get("archive_fallback") or {}
+        if failure.get("reason") == "corrupt_native_archive":
+            out.append(
+                f"{source['name']} z {failure['rejected_year']} r. miał uszkodzony plik. "
+                f"Analiza korzysta z wcześniejszego zgodnego arkusza z {source['data_date']} r."
+            )
     years = [
         str(s.get("data_date"))
         for s in ctx.raw.get("sources", [])

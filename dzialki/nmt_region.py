@@ -26,22 +26,25 @@ def prepare_region(bounds: tuple[float, float, float, float], directory: Path) -
     with ThreadPoolExecutor(max_workers=4) as workers:
         groups = list(workers.map(lambda year: terrain._index_sheets(bounds, year, regional=True),
                                   terrain.INDEX_YEARS))
+    candidates = sorted((sheet for group in groups for sheet in group), key=terrain._sheet_rank)
     sheets = []
     footprints = {}
-    for sheet in sorted((sheet for group in groups for sheet in group), key=terrain._sheet_rank):
+    for sheet in candidates:
         footprint = shape(sheet["geometry"])
         same_name = footprints.setdefault(sheet["godlo"], [])
         if any(prior.covers(footprint) for prior in same_name):
             continue
         same_name.append(footprint)
-        sheets.append(sheet)
+        sheets.append(terrain._archive_choices(sheet, candidates))
     if not sheets:
         raise ValueError("No NMT archive sheets intersect this region")
     with ThreadPoolExecutor(max_workers=4) as workers:
-        list(workers.map(lambda sheet: terrain._read_sheet(sheet, raw=directory), sheets))
+        selected = [used for used, _, _ in workers.map(
+            lambda sheet: terrain._read_archive_choice(sheet, raw=directory), sheets,
+        )]
     # Full offline queries only use this manifest once every selected array is ready.
     manifest = {"version": 1, "prepared_utc": datetime.now(UTC).isoformat(),
-                "bounds": bounds, "index_source": terrain.NMT_INDEX, "sheets": sheets}
+                "bounds": bounds, "index_source": terrain.NMT_INDEX, "sheets": selected}
     terrain._replace_file(directory / "index.json", lambda fh: fh.write(json.dumps(manifest).encode()))
     return manifest
 

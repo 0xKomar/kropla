@@ -139,3 +139,25 @@ def test_example_fixture_matches_contract() -> None:
     report = ParcelReport.model_validate_json(fixture.read_bytes())
     assert report.parcel.id == "260305_5.0022.271/2"
     assert report.layers and report.actions
+
+
+def test_terrain_archive_note_discloses_earlier_method_year_and_vertical_error() -> None:
+    raw = raw_report()
+    source = next(row for row in raw["sources"] if row["id"].startswith("nmt"))
+    source.update(
+        data_date="2023",
+        source="Zdj. lotnicze",
+        resolution="1.00 m",
+        vertical_error_m="0.50",
+        url="https://example.org/terrain-2023.asc",
+        archive_fallback={"reason": "corrupt_native_archive", "rejected_year": 2024},
+    )
+
+    report = build_report(raw, 1.0)
+    terrain = next(entry for entry in report.sources if entry.id == source["id"])
+    assert terrain.data_date == "2023"
+    assert terrain.url.endswith("terrain-2023.asc")
+    assert "zdj. lotnicze, 1.00 m" in terrain.name
+    assert "błąd wysokości wg GUGiK 0,50 m" in terrain.name
+    assert any("2024 r. miał uszkodzony plik" in limit and "2023 r." in limit
+               for limit in report.limitations)
