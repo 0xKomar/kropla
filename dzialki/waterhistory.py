@@ -183,7 +183,8 @@ def history(
     et0, measured = daily_et0(w, lat, alt)
     valid = np.isfinite(w.precip) & (w.precip >= 0) & np.isfinite(et0)
     kc = kc_daily(w.index, crop)
-    taw = (awc_mm() if callable(awc_mm) else awc_mm) * min(c["zr"], 1.0)
+    awc_mm = awc_mm() if callable(awc_mm) else awc_mm
+    taw = awc_mm * min(c["zr"], 1.0)
     data_until = w.index.max().date()
 
     seasons, raw_rows, omitted_years = [], [], []
