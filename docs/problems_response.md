@@ -59,3 +59,26 @@ All variants use the calibrated crop (rooting 200 cm, drought thresholds −1000
 - Crops other than winter wheat in SWAP/WOFOST (maize, rapeseed, barley, potato). The bucket model is wheat-only.
 - Validation of soil moisture itself (ISMN needs registration; Copernicus SWI) and the field NDVI test (`ndvi_fields.py` written, not run).
 - Area-weighted soil-complex fractions per parcel instead of a 3-point majority.
+
+## Update: groundwater depth from open data (`dzialki/groundwater.py`, `groundwater_test.py`)
+Sources found:
+- **PIG-PIB monitoring wells (MWP).** Public ArcGIS REST service `hydrogeologia/mwp`, no registration. 3,502 wells, 2,815 with a water level (static level, plus the latest measured depth and date for 1,253). Too sparse for field-level use: only 3 wells near Skalbmierz, none with a recent reading.
+- **PIG-PIB borehole database (CBDH).** The public layer has no water level. The first-aquifer map (MHP PPW-WH, depth to the water table, 1:50k) is **not published as an open service**; it must be requested from PIG-PIB.
+- **Fan et al. (2013/2017) global equilibrium water-table depth, about 1 km.** Open, served by the authors' THREDDS server via OPeNDAP. The Poland window downloads in about 2 minutes.
+
+Check of the Fan map against 1,013 shallow unconfined PIG-PIB wells:
+- Spearman r = **0.34**; medians 4.6 m (wells) vs 4.2 m (map).
+- Same depth class 32 %, within one class 73 %.
+- Where the map says under 3 m, wells measure 3.3 m; where it says over 10 m, wells measure 7.8 m.
+- Conclusion: the regional pattern is right, but per site it is off by about 4 m.
+
+Site-specific water table from the Fan map in the COBORU simulations (244 site-years):
+- RMSE **46.3** dt/ha, against 35 with the soil class and free drainage, and about 30 with a uniform 1.5 m water table.
+- Sites that improved with a uniform 1.5 m table do **not** coincide with shallow water tables on the map (r = 0.10).
+
+**Conclusion.** A 1 km modelled depth cannot place trial plots, whose positions we only know to the village, in valleys or on uplands. The gain from the uniform 1.5 m table may partly be "extra water" compensating for water stress that is too strong elsewhere in the model (Rosetta retention, WOFOST root uptake), rather than real groundwater.
+
+Next options:
+- Request the MHP PPW map from PIG-PIB.
+- Derive a local shallow-groundwater indicator from the 1 m LiDAR terrain (height above the nearest drainage line) together with hydromorphic soil types on the 1:5000 soil map.
+- Use exact trial plot coordinates, from COBORU on request.

@@ -1,0 +1,42 @@
+{
+ "B_class_free": {
+  "n": 244,
+  "rmse": 34.7,
+  "bias": -22.3,
+  "r_all": 0.22,
+  "r_between_sites": 0.25,
+  "r_within_site": 0.22,
+  "water_loss_%": 23.7
+ },
+ "C_soilgrids_gw150": {
+  "n": 244,
+  "rmse": 30.2,
+  "bias": -11.4,
+  "r_all": 0.14,
+  "r_between_sites": -0.01,
+  "r_within_site": 0.21,
+  "water_loss_%": 12.8
+ },
+ "E_class_fanwtd": {
+  "n": 244,
+  "rmse": 46.3,
+  "bias": -32.2,
+  "r_all": 0.14,
+  "r_between_sites": 0.0,
+  "r_within_site": 0.24,
+  "water_loss_%": 33.6
+ },
+ "r(improvement from 1.5 m GW, Fan depth)": 0.1,
+ "sites_by_fan_class": {
+  "size": {
+   "<2 m": 8,
+   "2-4 m": 5,
+   ">4 m": 34
+  },
+  "mean": {
+   "<2 m": 1.0,
+   "2-4 m": 16.4,
+   ">4 m": 8.5
+  }
+ }
+}
