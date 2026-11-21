@@ -76,10 +76,18 @@ def slope_and_z(e, n, step=25.0):
     return np.array(slope), np.array(zc)
 
 
-def weather_series(lat, lon, years, alt):
+def weather_series(lat, lon, years, alt, rain="synop"):
+    """IMGW synop weather (3 nearest stations). rain="gauges": daily rain from the 4 nearest IMGW rain
+    gauges within 25 km (dzialki/raingauges.py; leave-one-out season-rain error 42 mm vs 64 mm from synop),
+    falling back to synop where no gauge reports."""
     m = swapweather.weather_for_swap(nearest(lat, lon, 3), list(years), lat, measured=True)
     w = pd.DataFrame({"tmax": m.TMAX, "tmin": m.TMIN, "rs_mj": m.RAD / 1000, "ea_kpa": m.HUM,
                       "wind": m.WIND, "precip": m.RAIN})
+    if rain == "gauges":
+        from dzialki import raingauges as rg
+        D = rg.daily(list(range(2005, 2026)))
+        g = rg.idw_rain(D, rg.gauge_positions(rg.names()), lat, lon).reindex(w.index)
+        w["precip"] = g.where(g.notna(), w.precip)
     w["et0"] = model.et0_penman_monteith(w, lat, alt=alt)
     return w, [STATIONS[c][0] for c, _ in nearest(lat, lon, 3)]
 
@@ -162,12 +170,14 @@ def main():
     ap.add_argument("--first", type=int, default=2005)
     ap.add_argument("--last", type=int, default=2025)
     ap.add_argument("--crop-year", type=int, default=2025)
+    ap.add_argument("--rain", choices=["synop", "gauges"], default="synop",
+                    help="daily rain from synop stations (default) or the dense IMGW rain-gauge network")
     a = ap.parse_args()
     years = list(range(a.first, a.last + 1))
 
     commune, cname = sources.commune_geometry(a.commune)
     cname = a.name or cname or KNOWN.get(a.commune, a.commune)
-    out = Path("data/drought") / (cname or a.commune).replace(" ", "_"); out.mkdir(parents=True, exist_ok=True)
+    out = Path("data/drought") / ((cname or a.commune).replace(" ", "_") + ("_gauge_rain" if a.rain == "gauges" else "")); out.mkdir(parents=True, exist_ok=True)
     print(f"Gmina {cname}: {commune.area / 1e4:,.0f} ha")
     pts, parcels = runmod.sample_parcels(commune, a.points, a.seed)
 
@@ -205,7 +215,7 @@ def main():
     c_lon, c_lat = TO_WGS.transform(commune.centroid.x, commune.centroid.y)
     alt = float(np.nanmedian(d.z_m)) if d.z_m.notna().any() else 150.0
     print(f"LiDAR heights found for {int(d.z_m.notna().sum())}/{len(d)} parcels")
-    w, st_names = weather_series(c_lat, c_lon, [a.first - 1] + years, alt)
+    w, st_names = weather_series(c_lat, c_lon, [a.first - 1] + years, alt, rain=a.rain)
     print(f"Weather {a.first - 1}-{a.last}: {', '.join(st_names)}; alt {alt:.0f} m")
 
     # --- decompositions: central, low-water, high-water -------------------------------------

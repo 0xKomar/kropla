@@ -195,22 +195,26 @@ CR_MAX_MM_D = 4.0     # capillary rise when the water table touches the root zon
 # nodes: (start, end of initial, end of development, end of mid, harvest) as (month, day)
 # ------------------------------------------------------------------------------------------
 CROPS = {
-    # winter cereal: Kc ini 0.4 (dormant early spring, FAO-56 Table 12), senescence from 15 Jun, end 12 Jul
-    # (COBORU wax ripeness, median 11 Jul). Chosen on IUNG probes (obs_experiments.py): model stress
-    # days 47 -> 26 vs 25 measured, daily r 0.485 -> 0.497; the old curve (0.7/1.15/0.4, 25 Jun, 20 Jul)
-    # over-stressed by ~2x
-    "winter_cereal": dict(nodes=[(3, 1), (4, 10), (5, 10), (6, 15), (7, 12)], kc=(0.4, 1.10, 0.3),
+    # winter cereal: Kc ini 0.4 (dormant early spring, FAO-56 Table 12); first calibrated on IUNG probes
+    # (obs_experiments.py: old curve 0.7/1.15/0.4 to 20 Jul over-stressed ~2x), then
+    # (2026-11-21, crop_yield_calibration.py) hybrid: keeps the IUNG fit (stress days 31 vs 25 obs, daily
+    # r 0.493) and improves regional yield skill (wheat 13 -> 16 %, triticale 7 -> 11 %): senescence from 20 Jun,
+    # end 20 Jul
+    "winter_cereal": dict(nodes=[(3, 1), (4, 10), (5, 10), (6, 20), (7, 20)], kc=(0.4, 1.10, 0.3),
                           root_cm=150, p=0.55, ky=1.05, cover="small_grain", name="winter cereal"),
     "winter_barley": dict(nodes=[(3, 1), (4, 5), (5, 10), (6, 15), (7, 5)], kc=(0.7, 1.15, 0.3),
                           root_cm=130, p=0.55, ky=1.0, cover="small_grain", name="winter barley"),
-    "spring_cereal": dict(nodes=[(4, 1), (4, 25), (5, 25), (7, 5), (7, 31)], kc=(0.3, 1.15, 0.25),
+    # GUS regional yields 2005-25: Kc ini 0.4, end 20 Jul -> barley skill 18 -> 20 %, oats 18 -> 25 %
+    "spring_cereal": dict(nodes=[(4, 1), (4, 25), (5, 25), (6, 30), (7, 20)], kc=(0.4, 1.15, 0.25),
                           root_cm=100, p=0.55, ky=1.0, cover="small_grain", name="spring cereal"),
-    "maize": dict(nodes=[(5, 1), (5, 31), (7, 5), (8, 25), (9, 30)], kc=(0.3, 1.2, 0.5),
+    # GUS grain-maize yields: Kc mid 1.15, maturity 15 Sep -> skill 12 -> 22 %
+    "maize": dict(nodes=[(5, 1), (5, 31), (7, 5), (8, 20), (9, 15)], kc=(0.3, 1.15, 0.5),
                   root_cm=120, p=0.55, ky=1.25, cover="row", name="maize"),
     "winter_rapeseed": dict(nodes=[(3, 1), (3, 25), (4, 25), (6, 20), (7, 15)], kc=(0.7, 1.1, 0.35),
                             root_cm=150, p=0.6, ky=1.0, cover="small_grain", name="winter rapeseed"),
-    "sugar_beet": dict(nodes=[(4, 10), (5, 15), (6, 30), (9, 10), (10, 15)], kc=(0.35, 1.2, 0.7),
-                       root_cm=120, p=0.55, ky=1.1, cover="row", name="sugar beet"),
+    # GUS sugar-beet yields: Kc mid 1.1, roots 150 cm -> skill -1 -> 6 %
+    "sugar_beet": dict(nodes=[(4, 10), (5, 15), (6, 30), (9, 10), (10, 15)], kc=(0.35, 1.1, 0.7),
+                       root_cm=150, p=0.55, ky=1.1, cover="row", name="sugar beet"),
     "potato": dict(nodes=[(4, 25), (5, 20), (6, 25), (8, 5), (9, 5)], kc=(0.5, 1.15, 0.75),
                    root_cm=60, p=0.35, ky=1.1, cover="row", name="potato"),
     "pulses": dict(nodes=[(4, 1), (4, 25), (5, 25), (7, 5), (7, 31)], kc=(0.4, 1.1, 0.35),
@@ -486,3 +490,17 @@ def daily_states(parcels: pd.DataFrame, weather: pd.DataFrame, scenario: dict | 
     taw = idx.taw.to_numpy()[full][:, None]
     return {"aw": taw - r["dr_daily"], "dr": r["dr_daily"], "ks": r["ks_daily"], "taw": taw[:, 0],
             "drain": r["drain_daily"], "eta": r["eta_daily"], "runoff": r["q_daily"], "cr": r["cr_daily"]}
+
+
+def actual_deficit(parcels: pd.DataFrame, weather: pd.DataFrame, year_list: list[int],
+                   scenario: dict | None = None) -> dict:
+    """Season sums for the ACTUAL parcel states only (no cause decomposition, 16x cheaper):
+    deficit, etc, eta, runoff, rain [n_parcels, n_years]."""
+    dates = weather.index
+    idx, kc, season, frac = build_runs(parcels, dates, scenario)
+    full = idx["mask"].to_numpy() == 2 ** len(FACTORS) - 1
+    et0 = weather.et0.to_numpy(float) * (scenario or {}).get("et0_scale", 1.0)
+    r = simulate(weather.precip.to_numpy(float), et0, dates.year.to_numpy(), kc[full], season[full],
+                 idx.taw.to_numpy()[full], idx.p.to_numpy()[full], idx.cn2.to_numpy()[full],
+                 idx.crp.to_numpy()[full], year_list, frac=frac[full] if frac is not None else None)
+    return {k: r[k] for k in ("deficit", "etc", "eta", "runoff", "rain")}

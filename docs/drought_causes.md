@@ -66,6 +66,10 @@ gain is the reduction in dry-year deficit.
 > main cause weather 35 % / crop 34 % / soil 31 %; regional yield check r −0.66, LOO +16 %.
 > Skalbmierz 27 mm, crop 68 %. The table below is the earlier calibration.
 
+> **Update 2 (crop curves calibrated on GUS yields of 9 crops, `docs/calibration_sources.md`):** Pniewy dry-year
+> shortfall 151 mm (134–184); weather 61, soil 49, crop 42 mm; regional yield check r −0.67, LOO +18 %. With rain from the
+> dense gauge network (`--rain gauges`): 123 mm, soil the largest cause. Skalbmierz 25 mm, crop 67 %.
+
 ## Results (dry-year means over sampled declared field parcels)
 
 Weights: random points sample the gmina by area, so each point counts once. Parcels are weighted by
