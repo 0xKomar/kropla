@@ -100,11 +100,19 @@ def simulate(row: dict, variant: dict | None = None) -> dict:
     if key.exists():
         return json.loads(key.read_text())
     lat, lon = row["lat"], row["lon"]
-    prof = village_soil(soilhydro, lat, lon)
+    import pickle
+    inp = OUT / "inputs" / f"{row['loc'].split(' (')[0]}_{yr}.pkl".replace("/", "_")
+    if inp.exists():                                   # soil + weather identical for all variants
+        prof, met = pickle.loads(inp.read_bytes())
+    else:
+        prof = village_soil(soilhydro, lat, lon)
+        met = (swapweather.weather_for_swap(nearest(lat, lon, 3), [yr - 1, yr], lat, measured=True)
+               if prof is not None else None)
+        inp.parent.mkdir(parents=True, exist_ok=True)
+        inp.write_bytes(pickle.dumps((prof, met)))
     if prof is None:
         res = {**row, "error": "no soil data"}
     else:
-        met = swapweather.weather_for_swap(nearest(lat, lon, 3), [yr - 1, yr], lat, measured=True)
         import unicodedata
         ascii_id = unicodedata.normalize("NFKD", row["loc"]).encode("ascii", "ignore").decode()[:40]
         d = {"parcel_id": ascii_id, "lat": lat, "lon": lon, "profile": prof, "met": met}

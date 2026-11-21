@@ -26,7 +26,7 @@ GRID = [{"tsum1_add": t, "rdc": r, "hlim3h": h3h, "hlim3l": h3l}
         for t, r, (h3h, h3l) in itertools.product([0, 100], [120, 160, 200], [(-500, -900), (-1000, -2000)])]
 
 
-def run(rows, variant, workers=4):
+def run(rows, variant, workers=10):
     out = []
     with ProcessPoolExecutor(workers) as ex:
         futs = [ex.submit(cv.simulate, r, variant) for r in rows]

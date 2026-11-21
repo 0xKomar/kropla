@@ -1,0 +1,44 @@
+{
+  "best_params": {
+    "tsum1_add": 0.0,
+    "rdc": 200.0,
+    "hlim3h": -1000.0,
+    "hlim3l": -2000.0
+  },
+  "test_2021_2025_baseline": {
+    "n": 170,
+    "rmse": 52.6,
+    "bias": -44.1,
+    "r": 0.09,
+    "r_within_site": 0.07,
+    "water_loss_%": 41.9,
+    "anthesis_err_d": -10.3
+  },
+  "cal_2016_2020_baseline": {
+    "n": 135.0,
+    "rmse": 43.1,
+    "bias": -32.3,
+    "r": 0.14,
+    "r_within_site": 0.36,
+    "water_loss_%": 38.7,
+    "anthesis_err_d": -11.0
+  },
+  "test_2021_2025_calibrated": {
+    "n": 170,
+    "rmse": 39.9,
+    "bias": -28.0,
+    "r": 0.11,
+    "r_within_site": 0.1,
+    "water_loss_%": 26.5,
+    "anthesis_err_d": -10.3
+  },
+  "cal_2016_2020_calibrated": {
+    "n": 135.0,
+    "rmse": 36.0,
+    "bias": -20.1,
+    "r": 0.13,
+    "r_within_site": 0.33,
+    "water_loss_%": 26.0,
+    "anthesis_err_d": -11.0
+  }
+}
