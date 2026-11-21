@@ -40,21 +40,27 @@ IND = ["deficit_mm", "winterkill_d", "spring_frost_d", "heat_d", "harvest_rain_m
 
 
 def region_awc(stations) -> float:
-    """Median plant-available water 0-100 cm (mm) over a box around the stations."""
+    """Median plant-available water 0-200 cm (mm) over a box around the stations."""
     lats = [STATIONS[s][1] for s in stations]; lons = [STATIONS[s][2] for s in stations]
     g_lat = np.linspace(min(lats) - 0.25, max(lats) + 0.25, 7)
     g_lon = np.linspace(min(lons) - 0.35, max(lons) + 0.35, 7)
     LO, LA = np.meshgrid(g_lon, g_lat)
     t = soilhydro.profiles_for_points(LO.ravel(), LA.ravel(), pad=0.01)
-    awc = t[t.bot_cm <= 100].groupby("pt").awc_mm.sum(min_count=5)
+    awc = t.groupby("pt").awc_mm.sum(min_count=6)        # 0-200 cm root zone, as run.py / SWAP calibration
     return float(awc.median())
 
 
 def indicators(stations, lat, year, awc) -> dict:
     st_w = [(s, 1.0) for s in stations]                       # equal weights inside region
     m = swapweather.weather_for_swap(st_w, [year - 1, year], lat, measured=True)
-    snow = pd.concat([swapweather.imgw_daily_full(s, y).snow_cm for s in stations
-                      for y in (year - 1, year)]).groupby(level=0).mean().reindex(m.index)
+    snows = []
+    for s_ in stations:
+        for y in (year - 1, year):
+            try:
+                snows.append(swapweather.imgw_daily_full(s_, y).snow_cm)
+            except Exception:
+                pass                                          # station file missing that year
+    snow = pd.concat(snows).groupby(level=0).mean().reindex(m.index)
     w = pd.DataFrame({"tmax": m.TMAX, "tmin": m.TMIN, "precip": m.RAIN, "rs_mj": m.RAD / 1000,
                       "ea_kpa": m.HUM, "wind": m.WIND, "snow": snow.fillna(0)})
     win = w.loc[f"{year-1}-12-01":f"{year}-03-31"]
@@ -119,7 +125,7 @@ def main():
         summary[name] = {"awc_mm": round(awc), "stations": [STATIONS[s][0] for s in stations],
                          **analyse(df)}
         s = summary[name]
-        print(f"{name:22s} AWC {awc:4.0f} mm | r(detrended yield): " +
+        print(f"{name:22s} n={len(df):2d} AWC {awc:4.0f} mm | r(detrended yield): " +
               " ".join(f"{k.split('_')[0]}={v:+.2f}" for k, v in s["r_with_detrended_yield"].items() if v is not None)
               + f" | LOO skill all {s['loo_skill_trend+all_%']:+.0f}%")
     pd.concat(allrows).round(2).to_csv(OUT / "indicators_by_region_year.csv", index=False)

@@ -66,6 +66,13 @@ def assign(cells, anchors, label_end):
     return {k: " ".join(v) for k, v in out.items()}
 
 
+def _num(pair):
+    """First (a1) value of an (a1, a2) pair -> float, '-' -> NaN."""
+    if not pair or pair[0] == "-":
+        return np.nan
+    return float(pair[0].replace(",", "."))
+
+
 def parse_report(path: Path) -> pd.DataFrame:
     year = int(path.name.split("_")[1])
     L = pdf_text(path)
@@ -122,6 +129,13 @@ def parse_report(path: Path) -> pd.DataFrame:
             cells = cells[-2 * n:]
             return {k: (cells[2 * k][2], cells[2 * k + 1][2]) for k in range(n)}
         res["yield"] = pairs(r"Plon ziarna", NUM)
+        VAL = re.compile(r"(?<![\S])(\d{1,3},\d|\d{1,3}|-)(?![\S])")
+        for key, pat in (("winter_state", r"Stan ro[sś]lin po zimie"), ("dead_pct", r"Martwe ro[sś]liny"),
+                         ("lodging", r"Wyleganie ro[sś]lin przed zbiorem"), ("brown_rust", r"Rdza brunatna"),
+                         ("yellow_rust", r"Rdza [zż][oó][lł]ta"), ("septoria", r"Septorioz"),
+                         ("tan_spot", r"Brunatna plamisto"), ("mildew", r"M[aą]czniak"),
+                         ("fusarium", r"Fuzarioz"), ("eyespot", r"[lL]amliwo[sś][cć] podstawy|podstawy [zź]d[zź]b")):
+            res[key] = pairs(pat, VAL)
         res["heading"] = pairs(r"Termin k[lł]oszenia", DATE)
         res["wax"] = pairs(r"dojrza[lł]o[sś]ci woskowej", DATE)
     rows = []
@@ -137,6 +151,9 @@ def parse_report(path: Path) -> pd.DataFrame:
             "harvest": to_date(harvest[k], year) if k in harvest else pd.NaT,
             "heading_a1": to_date(hd[0], year) if hd else pd.NaT,
             "wax_a1": to_date(wx[0], year) if wx else pd.NaT,
+            **{f"{k}_a1": _num(res.get(k, {}).get(k_)) for k, k_ in
+               [(x, k) for x in ("winter_state", "dead_pct", "lodging", "brown_rust", "yellow_rust",
+                                 "septoria", "tan_spot", "mildew", "fusarium", "eyespot")]},
             "yield_a1": float(y[0].replace(",", ".")) if y else np.nan,
             "yield_a2": float(y[1].replace(",", ".")) if y else np.nan,
         })

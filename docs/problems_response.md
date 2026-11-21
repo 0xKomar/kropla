@@ -1,0 +1,61 @@
+# Response to `docs/problems.md` (2026-11-21)
+
+Status of each point. **Fixed** = changed in code and re-run. **Tested** = an experiment answers the point. **Open** = not yet addressed. Numbers come from `data/out/summary.json`, `data/yield_links/summary.json` and `data/coboru/four_tests/summary.json`.
+
+## Executive-summary points
+
+| # | Point | Status | What changed / what we found |
+|---|---|---|---|
+| 1 | Main model is a calibrated suitability index, not a yield model | **Agreed, fixed labelling** | Output renamed `yield_dt_ha` → `wheat_index_dt_ha`. `summary.json` now has a `limitations` block, and the README opens with the status. |
+| 2 | Variance is almost all the assumed soil factor | **Agreed, now reported** | `share_of_index_variance_from_assumed_soil_factor` = **0.996** for the 35 declared-wheat parcels. The mechanical Spearman table (`correlations_spearman.csv`) was removed. |
+| 3 | Validation has no skill | **Agreed, benchmarks added** | `run.py` validation now uses a quadratic trend, region stations, excludes the calibration year, and compares leave-one-year-out skill against a trend-only benchmark. For świętokrzyskie: r = −0.19, skill **−1.2 %** (none). For COBORU, constant and site-mean baselines are reported (`VALIDATION.md`). The model loses to both. |
+| 4 | Crop declarations unused | **Fixed** | `run.py` calls `crops.crop_for_parcels`. Declared shares on arable land (2025, 148 parcels): wheat **42.5 %**, maize 19.7 %, vegetables 14 %, rapeseed 7.7 %, potato 6.7 %. The bucket runs only on the **35 declared winter-wheat parcels**. The gmina scenario uses the wheat area (3,113 ha) instead of all arable land (7,325 ha). `swap_parcel.py` now says "SIMULATED: winter wheat" and warns when the declared crop differs. |
+| 5 | Soil-water parameterisations disagree | **Fixed (harmonised), uncertainty reported** | All analyses use SoilGrids + Rosetta over 0–200 cm (`run.py --root-cm 200` by default; `yield_links` changed to match). The SoilGrids `wv` estimate is kept as an uncertainty band. On the wheat parcels: Rosetta 147 mm vs wv 170 mm (0–100 cm), r = 0.36. The 2025 unmet demand is 11.5 mm with Rosetta and 0.8 mm with wv. |
+| 6 | Cannot evaluate retention / melioration | **Partly addressed** | `swap_parcel.build_model` now accepts a groundwater level (`gwl`), rooting depth, TSUM1 and drought thresholds. The groundwater test (below) shows water-table depth is the single most important missing input. Drains, weirs, runoff routing and soil-organic-matter changes are still **open**. Terrain results are labelled "screening only" in the README. |
+
+## Section 3.5 data-quality points
+
+| Point | Status |
+|---|---|
+| BDL zeros (`attrId=4`) treated as real yields | **Fixed.** `sources.bdl_values` drops attrId 4, 14, 15, 50 and 91 (BDL's codes for "not available"). Mazowiecki regionalny now has n = 8. Its earlier positive correlation was an artefact of the zeros. |
+| Regional series of unequal length | **Fixed.** Lubelskie had lost years because one station (Zamość) was missing; missing stations are now skipped. All regions except mazowiecki have 21 years. |
+| PM vs Hargreaves not justified | **Answered.** On 2018–25 data Hargreaves runs 12–31 % above PM, with an error that depends on wind and humidity (`VALIDATION.md`). PM is the FAO-56 standard and is used everywhere. Hargreaves remains available as `--et0 hargreaves` for sensitivity checks. |
+| Stations about 50 km away | **Tested (test 3), not the main limit.** COBORU skill is no better for trials within 20 km of a station (within-site r 0.15) than for those over 40 km away (0.33). |
+| COBORU dropped / messy rows | **Partly fixed.** The weather fixes recover more site-years: 305 simulated, 263 common to all variants. Soil class labels are normalised (`norm_class`). The garbled-name list is still a manual step. |
+| `wheat_area_ha` loaded but unused | **Superseded** by declared crops from ARiMR. |
+| IMGW sunshine gaps | **Fixed (found during review).** IMGW status "9" means 0 h of sunshine. Before the fix, about 69 overcast days per year were interpolated, which overstated radiation. |
+
+## Section 5 recommendations: four diagnostic tests (`four_tests.py`)
+
+All variants use the calibrated crop (rooting 200 cm, drought thresholds −1000/−2000 cm) and the same 263 site-years.
+
+| Variant | RMSE vs a2 | Bias | r | r between sites | r within site | Simulated water loss |
+|---|---|---|---|---|---|---|
+| A SoilGrids soil, free drainage | 38.6 | −25.2 | 0.14 | 0.10 | 0.21 | 27 % |
+| B **reported soil class**, free drainage | 35.1 | −22.2 | **0.21** | **0.26** | 0.21 | 24 % |
+| C SoilGrids soil, **water table 1.5 m** | **30.0** | **−10.6** | 0.14 | 0.01 | 0.22 | 13 % |
+| D soil class + water table 1.5 m | 30.0 | −10.6 | 0.14 | 0.02 | 0.22 | 13 % |
+| *baseline: each site's own mean* | *24.3 (2021–25)* | | | | | |
+
+1. **Soil: confirmed, a moderate effect.**
+   - Measured yields follow the reported soil class (r = −0.32; better class, higher yield). SoilGrids water capacity hardly tracks the class at all (r = −0.12).
+   - Using the class improves RMSE (38.6 → 35.1) and the ranking of sites (between-site r 0.10 → 0.26).
+   - **Next:** a parcel-level soil source (the 1:5000 soil map and the land-register soil class) rather than 250 m SoilGrids.
+2. **Groundwater: confirmed, the largest effect.**
+   - A 1.5 m water table halves the bias (−25 → −11 dt/ha), cuts the simulated water loss from 27 % to a plausible 13 %, and improves 30 of 47 sites.
+   - The biggest gains are at lowland Wielkopolska sites (Wójtostwo, Smolice, Nagradowice, Choryń) and at Lisewo.
+   - One uniform depth, however, erases the differences between sites (between-site r 0.01).
+   - **Next:** a site-specific water-table depth from the PIG-PIB hydrogeological map (first aquifer) or from IMGW/PSH monitoring wells.
+3. **Weather distance: not confirmed.** Skill does not get better closer to a station (table above), so distance is not the limiting factor.
+4. **Non-water factors: inconclusive, with little data.**
+   - Disease, lodging and winter-damage scores exist for only 35–64 site-years. None of them, and not the simulated water stress either, predicts the within-site yield anomaly (leave-one-out R² < 0).
+   - Breaking the a2 yield variance down: site means explain **44 %**, year means 18 %, and site×year and residual 38 %.
+   - The site component is the largest, and it is what soil and groundwater control. This supports concentrating on tests 1–2.
+   - The a2 − a1 input-level gap averages only 9.2 dt/ha, so management intensity cannot explain the −25 dt/ha bias.
+
+## Still open
+- Site-specific groundwater depth (PIG-PIB MHP / monitoring wells) and parcel-level soil class. These are the next steps the tests point to.
+- Drains and controlled-drainage weirs in SWAP (`swdra`), runoff routing coupled to `parcel_terrain`, soil-organic-matter scenarios.
+- Crops other than winter wheat in SWAP/WOFOST (maize, rapeseed, barley, potato). The bucket model is wheat-only.
+- Validation of soil moisture itself (ISMN needs registration; Copernicus SWI) and the field NDVI test (`ndvi_fields.py` written, not run).
+- Area-weighted soil-complex fractions per parcel instead of a 3-point majority.

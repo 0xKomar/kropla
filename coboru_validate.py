@@ -86,6 +86,34 @@ def village_soil(soilhydro, lat, lon, r_km=1.5):
     return prof.sort_values("top_cm").reset_index(drop=True)
 
 
+# Typical texture per Polish soil-quality class of arable land (sand, silt, clay %, bulk density).
+# ASSUMPTION used to test whether the reported field class beats 250 m SoilGrids:
+# I-II deep loess / chernozem-like, IIIa-b loams, IVa-b light loams / loamy sands, V-VI sands.
+CLASS_TEXTURE = {"I": (10, 65, 25, 1.35), "II": (15, 63, 22, 1.40), "IIIA": (30, 50, 20, 1.45),
+                 "IIIB": (45, 38, 17, 1.50), "IVA": (60, 28, 12, 1.55), "IVB": (70, 22, 8, 1.58),
+                 "V": (82, 12, 6, 1.60), "VI": (90, 6, 4, 1.62)}
+
+
+def norm_class(k) -> str | None:
+    if not isinstance(k, str):
+        return None
+    k = k.upper().replace(" ", "").replace("Ⅲ", "III")
+    k = {"III": "IIIA", "IV": "IVA"}.get(k, k)
+    return k if k in CLASS_TEXTURE else None
+
+
+def class_soil(soilhydro, klasa):
+    """6-layer van Genuchten profile from the reported soil class (subsoil +0.1 g/cm3 denser)."""
+    k = norm_class(klasa)
+    if k is None:
+        return None
+    sa, si, cl, bd = CLASS_TEXTURE[k]
+    rows = [{"pt": 0, "depth": d, "top_cm": t, "bot_cm": b, "sand": sa, "silt": si, "clay": cl,
+             "bdod": bd + (0.1 if t >= 30 else 0.0), "cfvo": 0.0, "soc": 15.0 if t < 30 else 4.0}
+            for d, t, b in soilhydro.DEPTHS]
+    return soilhydro.van_genuchten(pd.DataFrame(rows))
+
+
 def simulate(row: dict, variant: dict | None = None) -> dict:
     """One site-year (runs in a worker process). variant = crop/soil-water parameters."""
     variant = variant or {}
@@ -110,6 +138,9 @@ def simulate(row: dict, variant: dict | None = None) -> dict:
                if prof is not None else None)
         inp.parent.mkdir(parents=True, exist_ok=True)
         inp.write_bytes(pickle.dumps((prof, met)))
+    model_kw = {k: v for k, v in variant.items() if k != "soil"}
+    if variant.get("soil") == "class":
+        prof = class_soil(soilhydro, row.get("klasa"))
     if prof is None:
         res = {**row, "error": "no soil data"}
     else:
@@ -119,7 +150,7 @@ def simulate(row: dict, variant: dict | None = None) -> dict:
         sow = pd.Timestamp(row["sowing"]).date()
         hv = pd.Timestamp(row["harvest"]).date() if pd.notna(row["harvest"]) else date(yr, 8, 20)
         hv = max(hv, date(yr, 7, 25))
-        ml = sp.build_model(d, yr, sowing=sow, harvest=hv, **variant)
+        ml = sp.build_model(d, yr, sowing=sow, harvest=hv, **model_kw)
         tmp = OUT / "tmp"; tmp.mkdir(parents=True, exist_ok=True)
         with contextlib.redirect_stdout(io.StringIO()):
             r = ml.run(tempfile.mkdtemp(dir=tmp), silence_warnings=True)

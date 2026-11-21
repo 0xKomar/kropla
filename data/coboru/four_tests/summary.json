@@ -1,0 +1,218 @@
+{
+ "A_soilgrids_free": {
+  "n": 305,
+  "rmse": 38.2,
+  "bias": -24.5,
+  "r_all": 0.15,
+  "r_between_sites": 0.13,
+  "r_within_site": 0.22,
+  "water_loss_%": 26.3
+ },
+ "B_class_free": {
+  "n": 263,
+  "rmse": 35.1,
+  "bias": -22.2,
+  "r_all": 0.21,
+  "r_between_sites": 0.26,
+  "r_within_site": 0.21,
+  "water_loss_%": 24.4
+ },
+ "C_soilgrids_gw150": {
+  "n": 305,
+  "rmse": 30.2,
+  "bias": -10.8,
+  "r_all": 0.15,
+  "r_between_sites": -0.0,
+  "r_within_site": 0.24,
+  "water_loss_%": 12.7
+ },
+ "D_class_gw150": {
+  "n": 263,
+  "rmse": 30.0,
+  "bias": -10.6,
+  "r_all": 0.14,
+  "r_between_sites": 0.02,
+  "r_within_site": 0.22,
+  "water_loss_%": 12.8
+ },
+ "A_soilgrids_free_common": {
+  "n": 263,
+  "rmse": 38.6,
+  "bias": -25.2,
+  "r_all": 0.14,
+  "r_between_sites": 0.1,
+  "r_within_site": 0.21,
+  "water_loss_%": 27.3
+ },
+ "B_class_free_common": {
+  "n": 263,
+  "rmse": 35.1,
+  "bias": -22.2,
+  "r_all": 0.21,
+  "r_between_sites": 0.26,
+  "r_within_site": 0.21,
+  "water_loss_%": 24.4
+ },
+ "C_soilgrids_gw150_common": {
+  "n": 263,
+  "rmse": 30.0,
+  "bias": -10.6,
+  "r_all": 0.14,
+  "r_between_sites": 0.01,
+  "r_within_site": 0.22,
+  "water_loss_%": 12.8
+ },
+ "D_class_gw150_common": {
+  "n": 263,
+  "rmse": 30.0,
+  "bias": -10.6,
+  "r_all": 0.14,
+  "r_between_sites": 0.02,
+  "r_within_site": 0.22,
+  "water_loss_%": 12.8
+ },
+ "test1_soil": {
+  "r(measured a2, class rank) [neg = better class higher yield]": -0.32,
+  "r(SoilGrids AWC, class rank)": -0.12,
+  "class_vs_soilgrids_common": {
+   "A_soilgrids_free": {
+    "n": 263,
+    "rmse": 38.6,
+    "bias": -25.2,
+    "r_all": 0.14,
+    "r_between_sites": 0.1,
+    "r_within_site": 0.21,
+    "water_loss_%": 27.3
+   },
+   "B_class_free": {
+    "n": 263,
+    "rmse": 35.1,
+    "bias": -22.2,
+    "r_all": 0.21,
+    "r_between_sites": 0.26,
+    "r_within_site": 0.21,
+    "water_loss_%": 24.4
+   }
+  }
+ },
+ "test2_groundwater": {
+  "sites_improved": 30,
+  "sites_total": 47,
+  "top5_improved": [
+   {
+    "loc": "Wójtostwo (poznański, wielkopolskie)",
+    "abs_err_free": 64.7,
+    "abs_err_gw": 18.5,
+    "improvement": 46.2
+   },
+   {
+    "loc": "Smolice (krotoszyński, wielkopolskie)",
+    "abs_err_free": 69.0,
+    "abs_err_gw": 29.6,
+    "improvement": 39.3
+   },
+   {
+    "loc": "Nagradowice (poznański, wielkopolskie)",
+    "abs_err_free": 47.6,
+    "abs_err_gw": 14.4,
+    "improvement": 33.2
+   },
+   {
+    "loc": "Choryń (kościański, wielkopolskie)",
+    "abs_err_free": 46.2,
+    "abs_err_gw": 15.7,
+    "improvement": 30.6
+   },
+   {
+    "loc": "Lisewo (człuchowski, pomorskie)",
+    "abs_err_free": 52.0,
+    "abs_err_gw": 23.1,
+    "improvement": 28.9
+   }
+  ],
+  "zulawy_sites(Dębina,Lisewo,Radostowo)": [
+   {
+    "loc": "Lisewo (człuchowski, pomorskie)",
+    "abs_err_free": 52.0,
+    "abs_err_gw": 23.1,
+    "improvement": 28.9
+   },
+   {
+    "loc": "Radostowo (tczewski, pomorskie)",
+    "abs_err_free": 27.0,
+    "abs_err_gw": 19.5,
+    "improvement": 7.5
+   },
+   {
+    "loc": "Dębina (malborski, pomorskie)",
+    "abs_err_free": 19.9,
+    "abs_err_gw": 19.7,
+    "improvement": 0.2
+   }
+  ]
+ },
+ "test3_weather_distance": {
+  "<20 km": {
+   "n": 69,
+   "rmse": 38.7,
+   "bias": -25.2,
+   "r_all": 0.04,
+   "r_between_sites": -0.04,
+   "r_within_site": 0.15,
+   "water_loss_%": 23.2
+  },
+  "20-40 km": {
+   "n": 106,
+   "rmse": 37.0,
+   "bias": -22.4,
+   "r_all": 0.09,
+   "r_between_sites": 0.09,
+   "r_within_site": 0.12,
+   "water_loss_%": 31.1
+  },
+  ">40 km": {
+   "n": 88,
+   "rmse": 40.3,
+   "bias": -28.5,
+   "r_all": 0.26,
+   "r_between_sites": 0.24,
+   "r_within_site": 0.33,
+   "water_loss_%": 25.4
+  }
+ },
+ "test4_non_water": {
+  "single_factor_r_with_yield_a1_anomaly": {
+   "water_stress": {
+    "r": 0.05,
+    "n": 263
+   },
+   "septoria_a1": {
+    "r": -0.18,
+    "n": 64
+   },
+   "brown_rust_a1": {
+    "r": -0.05,
+    "n": 56
+   },
+   "mildew_a1": {
+    "r": 0.0,
+    "n": 39
+   },
+   "lodging_a1": {
+    "r": 0.21,
+    "n": 47
+   }
+  },
+  "loo_R2_on_common_rows": {
+   "n": 35,
+   "water_stress_only": -0.06,
+   "diseases_only(septoria,brown rust,mildew)": -0.15,
+   "both": -0.11
+  },
+  "variance_share_of_a2_yield": {
+   "site_mean": 0.44,
+   "year_mean": 0.18
+  },
+  "a2_minus_a1_mean_dt": 9.2
+ }
+}
