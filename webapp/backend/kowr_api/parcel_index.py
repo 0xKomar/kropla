@@ -6,6 +6,7 @@ import json
 import math
 import os
 import sqlite3
+import zlib
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import replace
@@ -48,6 +49,10 @@ def _with_source(db: sqlite3.Connection, parcel: Parcel) -> Parcel:
     return replace(parcel, source_url=source) if isinstance(source, str) and source else parcel
 
 
+def _source_row(payload: str | bytes) -> str:
+    return zlib.decompress(payload).decode("utf-8") if isinstance(payload, bytes) else payload
+
+
 def by_id(parcel_id: str) -> Parcel | None:
     """Return a positive local ID match. Absence is left to the online provider."""
     from .uldk import UldkError, _parse_row
@@ -56,12 +61,14 @@ def by_id(parcel_id: str) -> Parcel | None:
         with _open() as db:
             if db is None:
                 return None
-            row = db.execute("SELECT source_row FROM parcels WHERE id = ?", (parcel_id,)).fetchone()
-            if row is not None:
-                parcel = _parse_row(row[0])
+            rows = db.execute(
+                "SELECT DISTINCT source_row FROM parcels WHERE id = ? LIMIT 2", (parcel_id,)
+            ).fetchall()
+            if rows and (len(rows) == 1 or rows[0] == rows[1]):
+                parcel = _parse_row(_source_row(rows[0][0]))
                 if parcel.id == parcel_id:
                     return _with_source(db, parcel)
-    except (sqlite3.Error, UldkError, ValueError, TypeError):
+    except (sqlite3.Error, UldkError, ValueError, TypeError, zlib.error):
         return None
     return None
 
@@ -106,7 +113,7 @@ def at_point(lon: float, lat: float) -> Parcel | None:
     # Match the existing ULDK request's coordinate precision.
     lon, lat = round(lon, 7), round(lat, 7)
     query = """SELECT p.source_row FROM parcel_bounds AS b
-               JOIN parcels AS p ON p.rowid = b.rowid
+               CROSS JOIN parcels AS p ON p.rowid = b.rowid
                WHERE b.min_lon <= ? AND b.max_lon >= ?
                  AND b.min_lat <= ? AND b.max_lat >= ?
                LIMIT ?"""
@@ -119,14 +126,14 @@ def at_point(lon: float, lat: float) -> Parcel | None:
                 return None
             found = None
             for row in rows:
-                parcel = _parse_row(row[0])
+                parcel = _parse_row(_source_row(row[0]))
                 position = _parcel_position(parcel, lon, lat)
                 if position == 2:
                     return None
                 if position == 1:
-                    if found is not None:
+                    if found is not None and found != parcel:
                         return None
                     found = parcel
             return _with_source(db, found) if found is not None else None
-    except (sqlite3.Error, UldkError, ValueError, TypeError):
+    except (sqlite3.Error, UldkError, ValueError, TypeError, zlib.error):
         return None

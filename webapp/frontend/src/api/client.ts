@@ -1,6 +1,12 @@
 import createClient from "openapi-fetch";
 import type { paths } from "./schema";
-import type { Crop, CropCode, ParcelSummary, ReportResult } from "./types";
+import type {
+  Crop,
+  CropCode,
+  ParcelSummary,
+  ReportResult,
+  TerrainMode,
+} from "./types";
 
 export type ApiErrorKind =
   | "not_found"
@@ -33,6 +39,7 @@ export interface ReportQuery {
   crop: CropCode;
   /** ISO date (YYYY-MM-DD); omitted means today. */
   date?: string;
+  terrainMode?: TerrainMode;
 }
 
 /** Everything the interface needs from the backend. */
@@ -116,11 +123,16 @@ export function createApiService(
         signal,
         true,
       ),
-    report: ({ parcelId, crop, date }, signal) =>
+    report: ({ parcelId, crop, date, terrainMode }, signal) =>
       unwrap<ReportResult>(
         client.GET("/api/report", {
           params: {
-            query: { parcel_id: parcelId, crop, ...(date ? { date } : {}) },
+            query: {
+              parcel_id: parcelId,
+              crop,
+              ...(date ? { date } : {}),
+              ...(terrainMode ? { terrain_mode: terrainMode } : {}),
+            },
           },
           signal: signal ?? null,
         }),

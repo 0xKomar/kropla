@@ -98,6 +98,8 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport);
+    // The report legend test does not require upstream tile or font traffic.
+    await page.route("https://**/*", (route) => route.abort());
     await page.goto("/?mock=1&delay=0");
     await page
       .getByRole("searchbox", { name: "Numer działki" })
@@ -130,15 +132,22 @@ for (const viewport of [
     await page.evaluate(async () => {
       await document.fonts.ready;
     });
-    await label.evaluate((element) => {
+    await toggle.evaluate(async (element) => {
       const pane = element.closest(".layers-panel");
-      if (!pane) throw new Error("Expected switch in the layer legend");
+      const row = element.closest(".switch-row");
+      if (!pane || !row) throw new Error("Expected switch in the layer legend");
+      const bounds = row.getBoundingClientRect();
       pane.scrollTop +=
-        element.getBoundingClientRect().top -
+        bounds.top +
+        bounds.height / 2 -
         pane.getBoundingClientRect().top -
-        pane.clientHeight / 3;
+        pane.clientHeight / 2;
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
     });
-    await expect(label).toBeInViewport();
+    await expect(toggle).toBeInViewport({ ratio: 1 });
+    await expect(label).toBeInViewport({ ratio: 1 });
     await expect(heading).toBeInViewport();
     const measure = () =>
       label.evaluate((element) => {

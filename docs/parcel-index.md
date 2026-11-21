@@ -35,3 +35,21 @@ Kompilacja zapisuje indeks, datę przygotowania, źródło i SHA-256, sprawdza i
 ## Pomiar
 
 Cztery rzeczywiste obszary testowe w powiatach 2007, 2603, 3021 i 3064 dały 1144 rekordy. Pobranie i zbudowanie pliku 0,80 MB trwało 16,16 s. W świeżym API od startu do odpowiedzi health upłynęło 168 ms. W pętli po 15 żądań każdego typu dla trzech potwierdzonych lokalnych trafień mediany po HTTP wyniosły 0,60–0,74 ms dla dokładnego ID oraz 0,63–1,00 ms dla punktu. Pierwsze trafienia zajęły 0,61–1,50 ms. Pomiary wykonano na localhost. Pierwotnie wybrany identyfikator z Zakrzowa pochodził z ULDK i nie wystąpił w przygotowanym WFS. Porównanie czasów lokalnych dotyczy potwierdzonych trafień, a brak w indeksie nadal wymaga zapytania ULDK. W niezależnym porównaniu bez indeksu trzy z sześciu prawdziwych odpowiedzi ULDK dotarły w 0,41–3,46 s. Trzy osiągnęły limit klienta 17 s. To pojedyncza seria, a zachowanie sieci może się zmieniać.
+
+## Oficjalny zrzut krajowy EGiB
+
+Przygotuj bazę raz na dysku współdzielonym z pracownikami API. Plik obejmuje dane dostarczone do publikacji przez powiatowe WFS. Manifest zapisuje liczbę wszystkich przeczytanych wierszy, odrzucone geometrie lub identyfikatory, rozbieżne wpisy oraz sumę SHA-256 źródła. Brak trafienia lub niejednoznaczne granice przechodzą do istniejących usług publicznych.
+
+```sh
+curl --fail --location \
+  --output 0_dzialki.parquet.part \
+  'https://opendata.geoportal.gov.pl/InneDane/latest_exports/eziudp_wfs/PARQUET/0_dzialki.parquet' &&
+mv 0_dzialki.parquet.part 0_dzialki.parquet
+uv run --locked --group national-prep python prepare_egib.py 0_dzialki.parquet \
+  --output /srv/parcels/egib.sqlite3
+uv run --no-project --python 3.12 python webapp/dev.py --data-root /srv/parcels
+```
+
+Po pobraniu można podać datę Last-Modified dostawcy przez `--source-modified`. Zapis publikuj jako wersję zapasową przed podmianą produkcyjną. Model zachowuje geometrię bieżącego zrzutu także dla analiz historycznych. Importer przelicza EPSG:2180 na EPSG:4326 i indeksuje poligony. Zrzuty, indeksy i regionalne partycje umieszczaj na wolumenie poza repozytorium.
+
+Źródło: Główny Urząd Geodezji i Kartografii (GUGiK), [dane powiatowe EGiB](https://www.gov.pl/web/gugik/nowa-usluga-dane-powiatowe-dostepna-w-serwisie-wwwgeoportalgovpl) i [warunki ponownego wykorzystania GUGiK](https://www.gov.pl/web/gugik/ponowne-wykorzystanie-informacji-sektora-publicznego).

@@ -14,6 +14,12 @@ import parcel_report
 
 class TerrainProgressTests(TestCase):
     def test_available_terrain_is_written_before_weather_finishes(self):
+        self._assert_terrain_progress("native")
+
+    def test_overview_preserves_water_and_suppresses_micrositing(self):
+        self._assert_terrain_progress("overview")
+
+    def _assert_terrain_progress(self, mode):
         geom = box(700800, 587200, 700810, 587210)
         info = {
             "id": "200702_2.0006.118", "geom": geom, "number": "118",
@@ -70,7 +76,7 @@ class TerrainProgressTests(TestCase):
                 patch("parcel_report.waterhistory.history", side_effect=weather),
             ):
                 status, final = parcel_report.run(
-                    info["id"], date(2024, 6, 15), "maize", 150, 300, progress, selection,
+                    info["id"], date(2024, 6, 15), "maize", 150, 300, progress, selection, mode,
                 )
             partial = json.loads(progress.read_text())
 
@@ -84,9 +90,20 @@ class TerrainProgressTests(TestCase):
         self.assertEqual(partial["layers"]["parcel"], final["layers"]["parcel"])
         self.assertEqual(final["water"]["status"], "available")
         self.assertIsNone(final["windbreak"])
-        self.assertTrue(partial["neighbour_cadastre_incomplete"])
-        self.assertTrue(final["neighbour_cadastre_incomplete"])
-        self.assertNotIn("from_parcel", final["inflow_points"][0])
+        if mode == "native":
+            self.assertTrue(partial["neighbour_cadastre_incomplete"])
+            self.assertTrue(final["neighbour_cadastre_incomplete"])
+            self.assertNotIn("from_parcel", final["inflow_points"][0])
+        else:
+            self.assertEqual(analyze.call_args.kwargs["terrain_mode"], "overview")
+            self.assertEqual(final["terrain_mode"], "overview")
+            self.assertEqual(final["risk"], {})
+            self.assertEqual(final["inflow_points"], [])
+            self.assertTrue({"flow", "ponds", "weirs", "depressions", "inflow_points",
+                             "risk_erosion", "windbreak"}.isdisjoint(final["layers"]))
+            source = next(value for value in final["sources"] if value["id"] == "nmt_wcs_5m")
+            self.assertEqual(source["resolution"], "5 m")
+            self.assertFalse(source["data_date"])
 
     def test_selected_geometry_preserves_multipart_boundaries_and_holes(self):
         first = box(21, 52, 21.01, 52.01)

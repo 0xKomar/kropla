@@ -46,6 +46,9 @@ class FeatureCollection(ApiModel):
 Tone = Literal["good", "info", "warning", "alert"]
 Level = Literal["low", "medium", "high"]
 
+TerrainMode = Literal["native", "overview"]
+
+
 CropCode = Literal[
     "winter_wheat",
     "winter_rapeseed",
@@ -319,6 +322,7 @@ class ParcelReport(ApiModel):
     limitations: list[str]
     compute_seconds: float
     regional_swi: RegionalSwi | None = None
+    terrain_mode: TerrainMode = "native"
 
 
 class ReportPending(ApiModel):

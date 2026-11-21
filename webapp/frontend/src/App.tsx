@@ -24,6 +24,7 @@ import type {
   Partner,
   ReportPending,
   Risk,
+  TerrainMode,
 } from "./api/types";
 import { cropFallbackLabels, isoDay } from "./lib/format";
 import type { BaseMapId, OverlayState } from "./map/baseLayers";
@@ -63,6 +64,7 @@ interface ReportRequest {
   parcel: ParcelSummary;
   crop: CropCode;
   day: string;
+  terrainMode: TerrainMode;
 }
 
 const DEFAULT_CROP: CropCode = "winter_wheat";
@@ -120,6 +122,7 @@ export function App() {
   const [crop, setCrop] = useState<CropCode>(DEFAULT_CROP);
   const [date, setDate] = useState(() => isoDay(new Date()));
   const [dateOptionsOpen, setDateOptionsOpen] = useState(false);
+  const [terrainMode, setTerrainMode] = useState<TerrainMode>("native");
   const [parcel, setParcel] = useState<ParcelSummary | null>(null);
   const [report, setReport] = useState<ParcelReport | null>(null);
   const [lookupPending, setLookupPending] = useState(false);
@@ -300,7 +303,7 @@ export function App() {
 
   function runReport(request: ReportRequest, keepWaiting = false) {
     const controller = startRequest();
-    const { parcel: target, crop: cropCode, day } = request;
+    const { parcel: target, crop: cropCode, day, terrainMode } = request;
     let shownPartial = keepWaiting && report !== null;
     let pollTimer: number | undefined;
 
@@ -337,6 +340,7 @@ export function App() {
             parcelId: target.id,
             crop: cropCode,
             date: day,
+            terrainMode,
           },
           controller.signal,
         );
@@ -528,10 +532,12 @@ export function App() {
             crop={crop}
             date={date}
             dateOptionsOpen={dateOptionsOpen}
+            terrainMode={terrainMode}
+            onTerrainModeChange={setTerrainMode}
             onDateOptionsChange={setDateOptionsOpen}
             onCropChange={setCrop}
             onDateChange={setDate}
-            onSubmit={() => runReport({ parcel, crop, day: date })}
+            onSubmit={() => runReport({ parcel, crop, day: date, terrainMode })}
             onClose={closePanel}
             onBackToReport={
               report

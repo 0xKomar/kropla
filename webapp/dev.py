@@ -13,6 +13,15 @@ ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "webapp" / "backend"
 FRONTEND = ROOT / "webapp" / "frontend"
 PYTHON = Path("Scripts/python.exe") if os.name == "nt" else Path("bin/python")
+PREPARED_DATA = {
+    "KOWR_PARCEL_INDEX": "egib.sqlite3",
+    "PARCELS_BDOT_INDEX": "bdot.sqlite3",
+    "PARCELS_IMGW_PREPARED": "imgw",
+    "KOWR_SWI_CACHE": "swi.sqlite3",
+    "KOWR_NMT_REGION": "nmt",
+    "KOWR_NMT_COG_MANIFEST": "nmt-cog/index.json",
+    "PARCELS_ARCHIVE_CACHE": "live-archives",
+}
 
 
 def wait_for(url: str, process: subprocess.Popen[bytes]) -> None:
@@ -27,7 +36,21 @@ def wait_for(url: str, process: subprocess.Popen[bytes]) -> None:
     raise RuntimeError(f"Usługa nie uruchomiła się pod {url}. Sprawdź komunikaty powyżej.")
 
 
-def start(api_port: int, web_port: int) -> int:
+def prepared_env(data_root: Path | None) -> dict[str, str]:
+    env = os.environ.copy()
+    if data_root is not None:
+        root = data_root.resolve(strict=True)
+        if not root.is_dir():
+            raise ValueError("Katalog przygotowanych danych musi być katalogiem.")
+        for key, name in PREPARED_DATA.items():
+            item = root / name
+            if item.exists():
+                env.setdefault(key, str(item))
+    return env
+
+
+def start(api_port: int, web_port: int, data_root: Path | None = None) -> int:
+    env = prepared_env(data_root)
     tools = {name: shutil.which(name) for name in ("uv", "node", "pnpm")}
     for name, path in tools.items():
         if path is None:
@@ -41,7 +64,7 @@ def start(api_port: int, web_port: int) -> int:
         raise RuntimeError(f"Aplikacja wymaga Node.js 24. Aktywna wersja główna to {major}.")
 
     uv = str(tools["uv"])
-    sync_env = os.environ.copy()
+    sync_env = env.copy()
     sync_env.pop("VIRTUAL_ENV", None)
     for project in (ROOT, BACKEND):
         subprocess.run(
@@ -73,8 +96,8 @@ def start(api_port: int, web_port: int) -> int:
             ],
             cwd=BACKEND,
             env={
-                **os.environ,
-                "PARCELS_PYTHON": os.environ.get("PARCELS_PYTHON", str(ROOT / ".venv" / PYTHON)),
+                **env,
+                "PARCELS_PYTHON": env.get("PARCELS_PYTHON", str(ROOT / ".venv" / PYTHON)),
             },
         )
         processes.append(api)
@@ -113,16 +136,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api-port", default=8000, type=int)
     parser.add_argument("--web-port", default=5173, type=int)
+    parser.add_argument("--data-root", type=Path, help="Wspólny katalog przygotowanych danych")
     arguments = parser.parse_args()
     if arguments.api_port == arguments.web_port or not all(
         1024 <= port <= 65535 for port in (arguments.api_port, arguments.web_port)
     ):
         parser.error("Podaj różne porty z zakresu 1024–65535.")
     try:
-        return start(arguments.api_port, arguments.web_port)
+        return start(arguments.api_port, arguments.web_port, arguments.data_root)
     except KeyboardInterrupt:
         return 0
-    except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"{exc}\n")
 
 

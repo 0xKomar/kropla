@@ -553,6 +553,12 @@ export interface components {
             risks: components["schemas"]["Risk"][];
             /** Sources */
             sources: components["schemas"]["Source"][];
+            /**
+             * Terrain Mode
+             * @default native
+             * @enum {string}
+             */
+            terrain_mode: "native" | "overview";
             water: components["schemas"]["WaterHistory"];
         };
         /** ParcelSummary */
@@ -1219,6 +1225,7 @@ export interface operations {
                 parcel_id: string;
                 crop?: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
                 date?: string | null;
+                terrain_mode?: "native" | "overview";
             };
             header?: never;
             path?: never;

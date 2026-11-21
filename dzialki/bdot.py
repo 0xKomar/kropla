@@ -27,9 +27,10 @@ import shapefile
 from shapely.geometry import box, shape
 from shapely.ops import unary_union
 
-from . import bdot_ranges, sources
+from . import archive_cache, bdot_index, bdot_ranges, sources
 
-RAW = sources.ROOT / "data" / "raw" / "bdot"
+PREPARED_ENV = "PARCELS_BDOT_INDEX"
+RAW = archive_cache.directory("bdot", sources.ROOT / "data" / "raw" / "bdot")
 RAW.mkdir(parents=True, exist_ok=True)
 URL = "https://opendata.geoportal.gov.pl/bdot10k/schemat2021/SHP/{woj}/{pow}_SHP.zip"
 
@@ -72,15 +73,25 @@ def _full_zip_locked(teryt_powiat: str, path: Path) -> Path:
 
 def powiat_zip(teryt_powiat: str) -> Path:
     """Local copy of the complete powiat ZIP."""
-    with _powiat_lock(teryt_powiat):
-        return _full_zip_locked(teryt_powiat, RAW / f"{teryt_powiat}_SHP.zip")
+    path = RAW / f"{teryt_powiat}_SHP.zip"
+    with _powiat_lock(teryt_powiat), archive_cache.writer_lock(path):
+        return _full_zip_locked(teryt_powiat, path)
 
 
 def prepare(teryt_powiat: str) -> Path:
-    """Use the complete local archive or acquire only members used by the report."""
+    """Use a prepared national index, local county archive, or bounded ZIP acquisition."""
+    configured = os.environ.get(PREPARED_ENV)
+    if configured:
+        path = Path(configured)
+        with bdot_index.open_index(path, tuple(LAYERS)):
+            return path
     full = RAW / f"{teryt_powiat}_SHP.zip"
     selected = RAW / f"{teryt_powiat}_SHP_selected_v1.zip"
-    with _powiat_lock(teryt_powiat):
+    if full.exists():
+        return full
+    if selected.exists():
+        return selected
+    with _powiat_lock(teryt_powiat), archive_cache.writer_lock(full):
         if full.exists():
             return full
         if not selected.exists():
@@ -103,6 +114,10 @@ def load(teryt_powiat: str, window) -> list[dict]:
     """Features of LAYERS intersecting `window` (shapely geometry or bounds, EPSG:2180)."""
     win = window if hasattr(window, "bounds") else box(*window)
     path = prepare(teryt_powiat)
+    if os.environ.get(PREPARED_ENV):
+        clip = win.buffer(50)
+        return [_feature(code, g, rec, clip)
+                for code, g, rec in bdot_index.search(path, tuple(LAYERS), win)]
     try:
         return _load_archive(path, win)
     except (zipfile.BadZipFile, EOFError):
@@ -113,8 +128,9 @@ def load(teryt_powiat: str, window) -> list[dict]:
 
 def _load_archive(path: Path, win) -> list[dict]:
     feats = []
+    clip = win.buffer(50)
     with zipfile.ZipFile(path) as z:
-        for code, (kind, buf, label) in LAYERS.items():
+        for code in LAYERS:
             names = {e: _member(z, code, e) for e in ("shp", "shx", "dbf")}
             if not all(names.values()):
                 continue
@@ -126,19 +142,24 @@ def _load_archive(path: Path, win) -> list[dict]:
                     if g.is_empty or not g.intersects(win):
                         continue
                     rec = dict(zip(fields, sr.record))
-                    b = buf
-                    if kind == "road":       # half the paved width + 4 m verge
-                        try:
-                            b = max(buf, float(rec.get("SZER_NAWIE") or 0) / 2 + 4)
-                        except ValueError:
-                            pass
-                    feats.append({"layer": code, "kind": kind, "label": label, "buffer": b,
-                                  "geom": g.intersection(win.buffer(50)),
-                                  "name": rec.get("NAZWA") or rec.get("NAZWA_DROG") or None,
-                                  "version": _version_date(rec.get("POCZ_WERSJ")),
-                                  "attrs": {ATTR[k]: rec[k] for k in ATTR
-                                            if k in rec and rec[k] not in ("", None, 0, 0.0)}})
+                    feats.append(_feature(code, g, rec, clip))
     return feats
+
+
+def _feature(code, geometry, rec, clip):
+    kind, buffer_m, label = LAYERS[code]
+    if kind == "road":  # Half the paved width and a 4 m verge.
+        try:
+            buffer_m = max(buffer_m, float(rec.get("SZER_NAWIE") or 0) / 2 + 4)
+        except (TypeError, ValueError):
+            pass
+    return {
+        "layer": code, "kind": kind, "label": label, "buffer": buffer_m,
+        "geom": geometry.intersection(clip),
+        "name": rec.get("NAZWA") or rec.get("NAZWA_DROG") or None,
+        "version": _version_date(rec.get("POCZ_WERSJ")),
+        "attrs": {ATTR[k]: rec[k] for k in ATTR if k in rec and rec[k] not in ("", None, 0, 0.0)},
+    }
 
 
 def _version_date(v) -> str | None:

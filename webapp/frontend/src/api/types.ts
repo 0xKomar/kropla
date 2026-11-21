@@ -26,3 +26,5 @@ export type SoilInfo = Schemas["SoilInfo"];
 export type Source = Schemas["Source"];
 export type Tone = Finding["tone"];
 export type WaterHistory = Schemas["WaterHistory"];
+
+export type TerrainMode = NonNullable<ParcelReport["terrain_mode"]>;

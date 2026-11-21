@@ -161,6 +161,12 @@ export function ReportPanel({
       </header>
 
       <p className="headline">{report.headline}</p>
+      {report.terrain_mode === "overview" ? (
+        <p className="assessment-notice">
+          Podgląd terenu 5 m. Raport pomija lokalizacje zbiorników, zastawek i
+          pasów drzew.
+        </p>
+      ) : null}
       {assessmentReason ? (
         <p className="assessment-notice">{assessmentReason}</p>
       ) : null}

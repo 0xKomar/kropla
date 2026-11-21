@@ -23,7 +23,7 @@ from shapely.errors import ShapelyError
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
-from dzialki import bdot, imgw, sources, terrain, webmap
+from dzialki import bdot, imgw, nmt_overview, sources, terrain, webmap
 
 OUT = Path("data/terrain")
 CN = 78            # SCS curve number: row crops, straight rows, hydrologic group B/C (loess)
@@ -245,7 +245,7 @@ def inflow_points(area_m2, rec, pmask, x0, ytop, cell, n=3, min_ha=0.3, min_sep=
 
 
 def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdot: bool = False,
-            wind=None, geom=None) -> dict:
+            wind=None, geom=None, terrain_mode="native") -> dict:
     """Run the whole terrain analysis without writing files.
 
     Returns {"stats": JSON-ready numbers (what the CLI writes to <parcel>.json), and the
@@ -261,7 +261,9 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
             raise LookupError(f"parcel {parcel_id} not found in ULDK")
         geom = wkt.loads(rows[0].split(";", 1)[1])
     lon, lat = TO_WGS.transform(geom.centroid.x, geom.centroid.y)
-    z, x0, ytop, cell, meta = terrain.load_dem(geom.bounds, buffer)
+    overview = terrain_mode == "overview"
+    load_dem = nmt_overview.load_dem if overview else terrain.load_dem
+    z, x0, ytop, cell, meta = load_dem(geom.bounds, buffer)
     ny, nx = z.shape
     window = box(x0, ytop - ny * cell, x0 + nx * cell, ytop)
     t_dem = time.time()
@@ -284,6 +286,8 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     area_m2 = acc * cell * cell
 
     pmask, X, Y = raster_mask(geom, x0, ytop, cell, z.shape)
+    if overview and not pmask.any():
+        raise ValueError("The parcel is smaller than the 5 m grid can represent")
     search = geom.buffer(radius)
     zone, _, _ = raster_mask(search, x0, ytop, cell, z.shape)
 
@@ -298,7 +302,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     from scipy.ndimage import minimum_filter, uniform_filter
     slope_s = uniform_filter(np.nan_to_num(slope), size=max(3, int(10 / cell)))
     allowed = zone & ~excl & ~wc
-    picks = pick_ponds(area_m2, allowed, X, Y, slope_s, rec)
+    picks = [] if overview else pick_ponds(area_m2, allowed, X, Y, slope_s, rec)
     points = [Point(x, y) for x, y, _ in picks]
     outside = [(x, y) for (x, y, _), point in zip(picks, points) if not geom.contains(point)]
     t_pond_uldk = time.monotonic()
@@ -335,7 +339,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
 
     # --- weirs on ditches ---------------------------------------------------------------
     zmin = minimum_filter(np.where(np.isnan(z), np.nanmax(z), z), size=3)
-    weirs = pick_weirs([f for f in wcs], search, area_m2, zmin, x0, ytop, cell)
+    weirs = [] if overview else pick_weirs(wcs, search, area_m2, zmin, x0, ytop, cell)
     for k, w in enumerate(weirs, 1):
         w["id"] = f"Z{k}"
         w["in_parcel"] = bool(geom.contains(Point(w["x"], w["y"])))
@@ -369,7 +373,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
         "mean_slope_deg": round(float(np.nanmean(slope[pmask])), 1),
         "inflow_from_upslope_ha": round(inflow_area_ha, 2),
         "total_area_leaving_parcel_ha": round(outflow_area_ha, 2),
-        "inflow_points": inflow_points(area_m2, rec, pmask, x0, ytop, cell),
+        "inflow_points": [] if overview else inflow_points(area_m2, rec, pmask, x0, ytop, cell),
         "closed_depressions_in_parcel": depression,
         "storm_runoff_mm_CN78": {f"{p}mm": round(terrain.scs_runoff_mm(p, CN), 1) for p in STORMS},
         "search_radius_m": radius,
@@ -391,11 +395,11 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     view = geom.buffer(radius + 100)
     keep, _, _ = raster_mask(view, x0, ytop, cell, z.shape)
     lines = []
-    for seg, k, amax in flow_lines(area_m2, rec, keep):
+    for seg, k, amax in ([] if overview else flow_lines(area_m2, rec, keep)):
         xy = cells_to_xy(seg, x0, ytop, cell, nx)
         ls = LineString(xy).simplify(0.8)
         lines.append((ls, k, amax))
-    dep_poly = mask_to_poly((dep > 0.05) & keep, x0, ytop, cell)
+    dep_poly = None if overview else mask_to_poly((dep > 0.05) & keep, x0, ytop, cell)
     basin_polys = [(pid, mask_to_poly(m, x0, ytop, cell)) for pid, m in basins]
     wb_geom, shelter_geom = None, None
     if prev_deg is not None:

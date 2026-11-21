@@ -60,6 +60,23 @@ class TestPreparedTerrain(unittest.TestCase):
             np.testing.assert_array_equal(baseline[0], result[0])
             self.assertEqual(baseline[1:], result[1:])
 
+    def test_archive_warmup_reuses_single_source_across_rectangles(self):
+        candidate = sheet("test", 2024)
+        with (
+            TemporaryDirectory() as tmp,
+            patch.object(
+                terrain, "_index_sheets",
+                side_effect=lambda bounds, year, regional: [candidate] if year == 2024 else [],
+            ),
+            patch.object(terrain.sources, "cached_get", return_value=ascii_grid()) as get,
+        ):
+            archive = Path(tmp)
+            for bounds in ((0, 0, 4, 4), (1, 1, 3, 3)):
+                manifest = prepare_region(bounds, archive, archives_only=True)
+                self.assertEqual(manifest["bounds"], bounds)
+            get.assert_called_once()
+            self.assertFalse((archive / "index.json").exists())
+
     def test_falls_back_on_missing_raster_outside_region_and_nodata(self):
         with TemporaryDirectory() as tmp:
             region = Path(tmp)

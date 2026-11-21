@@ -1057,6 +1057,15 @@
             "title": "Sources",
             "type": "array"
           },
+          "terrain_mode": {
+            "default": "native",
+            "enum": [
+              "native",
+              "overview"
+            ],
+            "title": "Terrain Mode",
+            "type": "string"
+          },
           "water": {
             "$ref": "#/components/schemas/WaterHistory"
           }
@@ -2459,6 +2468,20 @@
                 }
               ],
               "title": "Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "terrain_mode",
+            "required": false,
+            "schema": {
+              "default": "native",
+              "enum": [
+                "native",
+                "overview"
+              ],
+              "title": "Terrain Mode",
+              "type": "string"
             }
           }
         ],
