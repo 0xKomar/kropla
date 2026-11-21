@@ -62,6 +62,20 @@ describe("API service", () => {
     expect(error.message).not.toContain("upstream");
   });
 
+  it("shows the next step from the bounded parcel lookup", async () => {
+    const message =
+      "GUGiK zwrócił nieprawidłowe dane działki. Spróbuj ponownie.";
+    const request = vi.fn<typeof fetch>(() =>
+      Promise.resolve(Response.json({ detail: message }, { status: 502 })),
+    );
+    const api = createApiService(baseUrl, request);
+
+    await expect(api.parcelAt(22, 53)).rejects.toMatchObject({ message });
+    await expect(api.searchParcel("Czaplice 118")).rejects.toMatchObject({
+      message,
+    });
+  });
+
   it("reports a network failure", async () => {
     const request = vi.fn<typeof fetch>(() =>
       Promise.reject(new TypeError("Failed to fetch")),
