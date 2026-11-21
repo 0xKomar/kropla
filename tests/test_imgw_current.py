@@ -112,3 +112,17 @@ def test_archive_budget_keeps_cached_bytes_accessible(tmp_path, monkeypatch):
     ):
         assert imgw._get(url) == b"cached archive"
         assert imgw._get(url + "/missing") is None
+
+
+def test_report_build_rejects_missing_year_but_allows_individual_station_gaps():
+    from prepare_imgw import report_build_status
+
+    years = {"daily": [2024, 2025], "hourly": [2025]}
+    records = [
+        {"kind": "daily", "year": 2024, "status": "prepared"},
+        {"kind": "daily", "year": 2024, "status": "source_absent"},
+        {"kind": "hourly", "year": 2025, "status": "prepared"},
+    ]
+    assert report_build_status(records, years) == 1
+    records.append({"kind": "daily", "year": 2025, "status": "prepared"})
+    assert report_build_status(records, years) == 0
