@@ -128,6 +128,7 @@ SOURCE_USE = {
     "wind": "kierunek i siła wiatru w okresie wegetacji",
     "soil complex": "rodzaj gleby (kompleks przydatności rolniczej)",
     "soil water capacity": "ile wody zatrzymuje gleba (kontrola)",
+    "regional soil water capacity": "regionalny szacunek pojemności wodnej gleby",
 }
 TANKER_M3 = 10.0
 
@@ -1237,6 +1238,10 @@ def soil_info(ctx: Ctx) -> SoilInfo | None:
         if typ_name:
             plain += f", {typ_name}"
         plain += f". {hold.capitalize()}" if hold else "."
+    elif g(s, "soilgrids", "prepared"):
+        plain = "Pojemność wodną gleby oszacowano z regionalnego modelu SoilGrids 250 m."
+        if hold:
+            plain += f" Model wskazuje, że gleba {hold}"
     else:
         plain = "Brak danych mapy glebowej dla tej działki."
         if hold:
@@ -1738,7 +1743,7 @@ def build_sources(ctx: Ctx) -> list[Source]:
             extra.append("stacje: " + ", ".join(str(x) for x in s["stations"]))
         if s.get("source") and s.get("resolution"):
             extra.append(f"{str(s['source']).lower()}, {s['resolution']}")
-        if s.get("archive_fallback") and s.get("vertical_error_m"):
+        if source_id.startswith("nmt_") and s.get("vertical_error_m"):
             error = str(s["vertical_error_m"]).replace(".", ",")
             extra.append(f"średni błąd wysokości wg GUGiK {error} m")
         out.append(
@@ -1797,6 +1802,8 @@ def build_limitations(ctx: Ctx) -> list[str]:
             "Ilość wody, którą zatrzymuje gleba, oszacowano z kompleksu mapy glebowo-rolniczej "
             "(wartość typowa, nie pomiar na działce)."
         )
+    elif g(ctx.soil, "soilgrids", "prepared"):
+        out.append("Pojemność wodna gleby pochodzi z regionalnego modelu SoilGrids 250 m.")
     elif src == "default":
         out.append("Brak danych glebowych – przyjęto typową ilość wody w glebie (140 mm na 1 m).")
     until = ctx.water.get("data_until")
@@ -1817,6 +1824,11 @@ def build_limitations(ctx: Ctx) -> list[str]:
             out.append(
                 f"{source['name']} z {failure['rejected_year']} r. miał uszkodzony plik. "
                 f"Analiza korzysta z wcześniejszego zgodnego arkusza z {source['data_date']} r."
+            )
+        if failure.get("reason") == "native_archive_nodata":
+            out.append(
+                f"Luki w arkuszu z {failure['rejected_year']} r. uzupełniono "
+                f"zgodnymi komórkami z {source['data_date']} r."
             )
     years = [
         str(s.get("data_date"))

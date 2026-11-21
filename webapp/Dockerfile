@@ -13,4 +13,4 @@ RUN uv sync --project webapp/backend --locked --no-dev
 COPY . .
 COPY --from=frontend /ui/dist /app/webapp/frontend/dist
 ENV PYTHONPATH=/app/webapp/backend PARCELS_PYTHON=/app/.venv/bin/python
-CMD ["sh", "-c", "exec webapp/backend/.venv/bin/python -m uvicorn kowr_api.hosted:app --host 0.0.0.0 --port \"${PORT:-8000}\""]
+CMD ["webapp/backend/.venv/bin/python", "webapp/serve.py"]

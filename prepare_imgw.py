@@ -5,6 +5,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import re
+import tempfile
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -88,6 +91,40 @@ def prepare_current_daily(args, stations: list[int]) -> tuple[list[dict], list[d
     return partitions, [record for record, _ in months]
 
 
+
+def verify_missing(output: Path, records: list[dict]) -> None:
+    """Inventory an affected archive year once and mark only confirmed absent partitions."""
+    today = date.today()
+    missing = {
+        (row["kind"], row["year"]) for row in records
+        if row.get("status") == "source_unavailable" and row["year"] < today.year
+    }
+    for kind, year in sorted(missing):
+        base = imgw.DAILY if kind == "daily" else imgw.HOURLY
+        try:
+            with requests.get(f"{base}{year}/", timeout=(2, 5)) as response:
+                response.raise_for_status()
+                links = set(re.findall(r'href="(' + str(year) + r'_\d{2,3}_s\.zip)"', response.text))
+        except requests.RequestException:
+            continue
+        # An error page or a year still published in mixed-station months is inconclusive.
+        if not any(len(name.split("_")[1]) == 3 for name in links) or (
+            kind == "daily" and any(len(name.split("_")[1]) == 2 for name in links)
+        ):
+            continue
+        for row in records:
+            if (row["kind"], row["year"]) != (kind, year) or row.get("status") != "source_unavailable":
+                continue
+            code = row["station"]
+            if f"{year}_{code:03d}_s.zip" in links:
+                continue
+            path = imgw.prepared_path(output, kind, code, year).with_suffix(".absent")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False, encoding="ascii") as marker:
+                marker.write(today.isoformat() + "\n")
+            os.replace(marker.name, path)
+            row["status"] = "source_absent"
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
@@ -144,6 +181,8 @@ def main() -> int:
     started = time.perf_counter()
     with ThreadPoolExecutor(max_workers=args.workers) as executor:
         records = list(executor.map(prepare, jobs))
+    if args.archive_cache is None:
+        verify_missing(args.output, records)
     current_sources = []
     if args.daily_current:
         partitions, current_sources = prepare_current_daily(args, stations)

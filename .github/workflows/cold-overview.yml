@@ -2,7 +2,7 @@ name: Cold agricultural reports
 on:
   workflow_dispatch:
   push:
-    branches: [feat/overview-default-hosted]
+    branches: [feat/native-nmt-crs]
     paths:
       - 'webapp/**'
       - 'dzialki/**'
@@ -25,7 +25,7 @@ jobs:
         run: |
           docker build -f webapp/Dockerfile -t parcels .
           docker run -d --name backend -p 8000:8000 parcels
-          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://localhost:8000/api/health
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8000/api/health
       - name: Time a real Chromium selection through to the visible report
         working-directory: webapp/bench
         env:

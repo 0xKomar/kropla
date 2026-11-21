@@ -186,9 +186,20 @@ def _server_timing(raw: dict[str, object], elapsed_s: float) -> str:
         durations.update(
             (name, timing.get(key))
             for name, key in (
+                ("startup", "startup"),
+                ("model", "total"),
+                ("terrain_import", "terrain_import"),
                 ("terrain", "terrain"),
+                ("risk", "risk"),
+                ("layers", "layers"),
+                ("pond_relations", "pond_relations"),
+                ("weather_wait", "wait_water_soil_wind"),
                 ("bdot", "bdot_prepare"),
                 ("water", "water_including_soil_wait"),
+                ("soil_map", "soil_map"),
+                ("soilgrids", "soilgrids"),
+                ("imgw_daily", "imgw_daily"),
+                ("imgw_hourly", "wind"),
                 ("neighbours", "neighbours"),
                 ("swi", "regional_swi"),
             )
