@@ -101,9 +101,11 @@ def export_region(
     *,
     min_free_bytes: int = 0,
     integer_centimetres: bool = False,
+    manifest: dict | None = None,
 ) -> Path:
     """Convert the validated published region without reprojecting or resampling."""
-    manifest = json.loads((prepared / "index.json").read_text())
+    if manifest is None:
+        manifest = json.loads((prepared / "index.json").read_text())
     if manifest["version"] != 1 or not manifest["sheets"]:
         raise ValueError("Expected a nonempty regional NMT index version 1")
     sheets = manifest["sheets"]

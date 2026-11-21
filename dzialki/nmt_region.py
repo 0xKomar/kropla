@@ -20,7 +20,8 @@ from . import terrain
 
 def prepare_region(
     bounds: tuple[float, float, float, float], directory: Path, *,
-    archives_only: bool = False, verify_window: bool = False,
+    archives_only: bool = False, verify_window: bool = False, max_archives: int | None = None,
+    one_metre_only: bool = False,
 ) -> dict:
     west, south, east, north = bounds
     if not all(map(math.isfinite, bounds)) or west >= east or south >= north:
@@ -31,7 +32,11 @@ def prepare_region(
         groups = list(workers.map(lambda year: terrain._index_sheets(bounds, year, regional=True),
                                   terrain.INDEX_YEARS))
     candidates = sorted(
-        (sheet for group in groups for sheet in group if terrain._compatible_sheet(sheet)),
+        (
+            sheet for group in groups for sheet in group
+            if terrain._compatible_sheet(sheet)
+            and (not one_metre_only or terrain._sheet_rank(sheet)[0] == 1.0)
+        ),
         key=terrain._sheet_rank,
     )
     sheets = []
@@ -49,6 +54,15 @@ def prepare_region(
         if (east - west) * (north - south) > 16_000_000:
             raise ValueError("A verified native publication window must cover at most 16 km²")
         plan = [terrain._coverage_choices(sheet, candidates) for sheet in sheets]
+        if max_archives is not None:
+            urls = {
+                candidate["url_do_pobrania"] for sheet in plan for candidate in (
+                    sheet, *sheet.get("archive_alternates", []),
+                    *sheet.get("coverage_alternates", []),
+                )
+            }
+            if len(urls) > max_archives:
+                raise ValueError("Native grid cell exceeds its candidate archive budget")
         native, *_, selected = terrain._assemble_native(bounds, plan, raw=directory)
         if not native.size or not np.isfinite(native).all():
             raise terrain.NmtCoverageUnavailable("Native inputs leave gaps in the prepared region")
@@ -77,7 +91,39 @@ def main() -> None:
         "--verify-window", action="store_true",
         help="Require finite 1 m coverage for the supplied window, recovering gaps from compatible archives.",
     )
+    parser.add_argument(
+        "--fixed-grid", action="store_true",
+        help="Prepare verified COGs in fixed 1 km cells with a 300 m overlap",
+    )
+    parser.add_argument("--plan-grid", action="store_true", help="Print fixed cell IDs without source requests")
+    parser.add_argument("--scratch-dir", type=Path)
+    parser.add_argument("--grid-offset", type=int, default=0)
+    parser.add_argument("--max-grid-cells", type=int, default=4)
+    parser.add_argument(
+        "--reuse-archives", type=Path,
+        help="Reuse and fill this existing native source archive directory during fixed-grid preparation",
+    )
     args = parser.parse_args()
+    if args.fixed_grid or args.plan_grid:
+        from . import nmt_grid
+
+        if args.archives_only or args.verify_window:
+            parser.error("Fixed cells always verify and publish complete COGs")
+        if args.grid_offset < 0 or not 1 <= args.max_grid_cells <= 64:
+            parser.error("Use a nonnegative grid offset and 1–64 cells per run")
+        options = args.grid_offset, args.max_grid_cells
+        if args.plan_grid:
+            for number, tile in nmt_grid.plan(tuple(args.bounds), *options):
+                print(json.dumps({"offset": number, "cell": tile.name, "bounds": tile.bounds}))
+            return
+        output = nmt_grid.prepare_cells(
+            tuple(args.bounds), args.output_dir, *options,
+            scratch=args.scratch_dir, archive_cache=args.reuse_archives,
+        )
+        print(json.dumps(output))
+        if output["failed"]:
+            raise SystemExit(1)
+        return
     manifest = prepare_region(
         tuple(args.bounds), args.output_dir,
         archives_only=args.archives_only, verify_window=args.verify_window,

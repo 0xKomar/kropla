@@ -92,3 +92,39 @@ Launcher weryfikuje długość i SHA-256 pakietu IMGW, po czym instaluje go atom
 ## Licencje
 
 Dane EGiB w zakresie ID i geometrii, BDOT10k i NMT pochodzą z państwowego zasobu geodezyjnego. Zapisuj pełną nazwę dostawcy, źródło, daty i informację o przetworzeniu zgodnie z warunkami GUGiK. Zachowaj analogiczne informacje dla [IMGW-PIB](https://danepubliczne.imgw.pl/apiinfo) i odrębne warunki używanego produktu Copernicus. [Warunki ponownego wykorzystania GUGiK](https://www.gov.pl/web/gugik/ponowne-wykorzystanie-informacji-sektora-publicznego)
+
+### Przygotowanie według stałej siatki
+
+Wydanie może rosnąć według komórek o boku 1 km w EPSG:2180, niezależnie
+od wyboru działki. Każda komórka zawiera dodatkowy pas 300 m z każdej
+strony. Plan nie pobiera danych.
+
+```sh
+python -m dzialki.nmt_region 245100 416050 245150 417050 \
+  --plan-grid --output-dir /path/to/new-edition/nmt
+python -m dzialki.nmt_region 245100 416050 245150 417050 \
+  --fixed-grid --max-grid-cells 4 --scratch-dir /path/to/scratch \
+  --output-dir /path/to/new-edition/nmt
+python -m dzialki.nmt_cog_catalog /path/to/new-edition/nmt
+```
+
+Współrzędne są prostokątem wyboru komórek w kolejności zachód, południe,
+wschód, północ. Akwizycja działa po jednej komórce, z limitem 12
+kandydatów na arkusze i zapasem wolnego miejsca 1 GiB. Każda komórka
+musi przejść pełną kontrolę pokrycia bufora danymi PL-1992, EVRF2007,
+1 m przed zapisem katalogu. Dopiero kompletna komórka z zapisanymi
+sumami kontrolnymi zmienia nazwę na docelową. Wznowienie pomija
+zweryfikowane komórki, a wartość `next_offset` można przekazać jako
+`--grid-offset`, by przejść do kolejnej grupy. Nieudane komórki można
+ponowić z ich pozycją w planie. Wyraźnie wskazany przez operatora
+`--reuse-archives` zachowuje wcześniej pobrane źródła i oszczędza
+transfer sąsiednich arkuszy. Pliki tymczasowe komórki są usuwane po
+każdej próbie. Lokalny katalog `.objects` współdzieli gotowe,
+zweryfikowane COG jako dowiązania twarde. W wydaniu HTTP wymagane są
+tylko katalogi z komórkami i opublikowany katalog.
+
+Katalog publikacji jest niezmienny. Przygotuj całą planowaną grupę
+komórek przed jego publikacją. Limit metadanych 2 MiB oznacza, że pełny
+plan Polski wymaga podziału na katalogi regionalne. Plan siatki,
+publikacja wybranych katalogów i weryfikacja kompletności są odrębne
+od pobrania danych dla całego kraju.
