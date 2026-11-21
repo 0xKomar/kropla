@@ -42,19 +42,15 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 def regional_weather(lat, lon, year, n=3):
     """Inverse-distance-weighted daily weather from the n nearest stations."""
+    """Measured IMGW daily T/rain/sunshine + hourly vapour pressure/wind (see swapweather)."""
+    from dzialki import swapweather
     near = sorted(STATIONS.items(), key=lambda s: haversine_km(lat, lon, s[1][1], s[1][2]))[:n]
-    frames, weights = [], []
-    for code, (name, slat, slon) in near:
-        try:
-            frames.append(sources.imgw_daily(code, year))
-        except Exception as e:  # station missing that year
-            print(f"  ! IMGW {name} {year}: {e}")
-            continue
-        weights.append(1 / max(haversine_km(lat, lon, slat, slon), 1) ** 2)
-    cols = ["tmax", "tmin", "tmean", "precip"]
-    num = sum(f[cols].fillna(0) * wt for f, wt in zip(frames, weights))
-    den = sum(f[cols].notna() * wt for f, wt in zip(frames, weights))  # skip missing readings
-    w = (num / den.where(den > 0)).interpolate(limit_direction="both")
+    st_w = [(code, 1 / max(haversine_km(lat, lon, slat, slon), 1) ** 2)
+            for code, (name, slat, slon) in near]
+    m = swapweather.weather_for_swap(st_w, [year], lat, measured=True)
+    w = pd.DataFrame({"tmax": m.TMAX, "tmin": m.TMIN, "tmean": (m.TMAX + m.TMIN) / 2,
+                      "precip": m.RAIN, "rs_mj": m.RAD / 1000, "ea_kpa": m.HUM, "wind": m.WIND,
+                      "measured": (m.SRC_HUM == "measured") & (m.SRC_WIND == "measured")})
     return w, [STATIONS[c][0] for c, _ in near]
 
 
@@ -101,6 +97,8 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--validate-from", type=int, default=2005)
     ap.add_argument("--out", default="data/out")
+    ap.add_argument("--et0", choices=["pm", "hargreaves"], default="pm",
+                    help="reference ET: FAO-56 Penman-Monteith (measured humidity/wind) or Hargreaves")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
 
@@ -131,7 +129,7 @@ def main():
 
     # 3. weather + water balance + yield ---------------------------------
     weather, st_names = regional_weather(c_lat, c_lon, a.year)
-    w = model.season_weather(weather, a.year, c_lat)
+    w = model.season_weather(weather, a.year, c_lat, a.et0)
     print(f"Weather {a.year} ({', '.join(st_names)}): rain {w.precip.sum():.0f} mm, "
           f"ET0 {w.et0.sum():.0f} mm, ETc {w.etc.sum():.0f} mm (1 Mar-20 Jul)")
     ar = df[df.arable & df.awc_mm.notna()].copy()
@@ -159,6 +157,8 @@ def main():
     last = lambda d: (max(d), d[max(d)]) if d else (None, None)
     summary = {
         "gmina": cname or a.commune, "year": a.year, "weather_stations": st_names,
+        "et0_method": w.attrs.get("et0_method"),
+        "measured_humidity_wind_days_pct": round(100 * float(w.measured.mean()), 1),
         "sample": {"points": len(pts), "parcels": len(df), "arable_parcels_modelled": len(ar),
                    "arable_share_of_area": round(arable_share, 3)},
         "season_weather_mm": {"rain": round(w.precip.sum()), "et0": round(w.et0.sum()),
@@ -199,7 +199,8 @@ def main():
             wy, _ = regional_weather(c_lat, c_lon, yr)
         except Exception as e:
             print(f"  ! weather {yr}: {e}"); continue
-        r = model.water_balance(model.season_weather(wy, yr, c_lat), awc_med)
+        r = model.water_balance(model.season_weather(wy, yr, c_lat, a.et0), awc_med)
+        r["et0_mm"] = float(model.season_weather(wy, yr, c_lat, a.et0).et0.sum())
         val.append({"year": yr, "bdl_yield": bdl["wheat_yield_dt_ha"][yr], **r})
     val = pd.DataFrame(val)
     if len(val) > 4:
