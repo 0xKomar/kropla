@@ -12,13 +12,15 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
+import numpy as np
 from shapely.geometry import shape
 
 from . import terrain
 
 
 def prepare_region(
-    bounds: tuple[float, float, float, float], directory: Path, *, archives_only: bool = False,
+    bounds: tuple[float, float, float, float], directory: Path, *,
+    archives_only: bool = False, verify_window: bool = False,
 ) -> dict:
     west, south, east, north = bounds
     if not all(map(math.isfinite, bounds)) or west >= east or south >= north:
@@ -43,10 +45,18 @@ def prepare_region(
         sheets.append(terrain._archive_choices(sheet, candidates))
     if not sheets:
         raise ValueError("No compatible PL-1992/EVRF2007 NMT archive sheets intersect this region")
-    with ThreadPoolExecutor(max_workers=4) as workers:
-        selected = [used for used, _, _ in workers.map(
-            lambda sheet: terrain._read_archive_choice(sheet, raw=directory), sheets,
-        )]
+    if verify_window:
+        if (east - west) * (north - south) > 16_000_000:
+            raise ValueError("A verified native publication window must cover at most 16 km²")
+        plan = [terrain._coverage_choices(sheet, candidates) for sheet in sheets]
+        native, *_, selected = terrain._assemble_native(bounds, plan, raw=directory)
+        if not native.size or not np.isfinite(native).all():
+            raise terrain.NmtCoverageUnavailable("Native inputs leave gaps in the prepared region")
+    else:
+        with ThreadPoolExecutor(max_workers=4) as workers:
+            selected = [used for used, _, _ in workers.map(
+                lambda sheet: terrain._read_archive_choice(sheet, raw=directory), sheets,
+            )]
     # Full offline queries only use this manifest once every selected array is ready.
     manifest = {"version": 1, "prepared_utc": datetime.now(UTC).isoformat(),
                 "bounds": bounds, "index_source": terrain.NMT_INDEX, "sheets": selected}
@@ -63,8 +73,15 @@ def main() -> None:
         "--archives-only", action="store_true",
         help="Fill a shared archive directory without replacing or creating its regional index.",
     )
+    parser.add_argument(
+        "--verify-window", action="store_true",
+        help="Require finite 1 m coverage for the supplied window, recovering gaps from compatible archives.",
+    )
     args = parser.parse_args()
-    manifest = prepare_region(tuple(args.bounds), args.output_dir, archives_only=args.archives_only)
+    manifest = prepare_region(
+        tuple(args.bounds), args.output_dir,
+        archives_only=args.archives_only, verify_window=args.verify_window,
+    )
     print(json.dumps({"bounds": manifest["bounds"], "archive_sheets": len(manifest["sheets"]),
                       "prepared_utc": manifest["prepared_utc"]}))
 

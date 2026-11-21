@@ -292,8 +292,11 @@ def sources_used(info, r, soil, water, bdot_version, today, *, overview=False) -
             out.append({"id": "nmt_wcs_5m", "name": "Numeryczny Model Terenu (WCS), siatka eksportu 5 m",
                         "provider": "GUGiK", "url": nmt_overview.URL, "data_date": "",
                         "source": "PL-EVRF2007-NH", "resolution": "5 m", "used_for": "terrain_overview"})
-    for s in r["dem_meta"].get("sheets_info", []):
-        out.append({"id": f"nmt_{s['sheet']}", "name": f"Numeryczny Model Terenu, arkusz {s['sheet']}",
+    terrain_sources = r["dem_meta"].get("sheets_info", [])
+    counts = Counter(s["sheet"] for s in terrain_sources)
+    for index, s in enumerate(terrain_sources):
+        suffix = f"_{index + 1}" if counts[s["sheet"]] > 1 else ""
+        out.append({"id": f"nmt_{s['sheet']}{suffix}", "name": f"Numeryczny Model Terenu, arkusz {s['sheet']}",
                     "provider": "GUGiK", "url": s.get("url") or "https://www.geoportal.gov.pl/",
                     "data_date": str(s["year"]), "source": s.get("source"), "resolution": s.get("resolution"),
                     "registration": s.get("registration"), "used_for": "terrain",

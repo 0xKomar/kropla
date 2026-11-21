@@ -1825,6 +1825,11 @@ def build_limitations(ctx: Ctx) -> list[str]:
                 f"{source['name']} z {failure['rejected_year']} r. miał uszkodzony plik. "
                 f"Analiza korzysta z wcześniejszego zgodnego arkusza z {source['data_date']} r."
             )
+        if failure.get("reason") == "native_archive_nodata":
+            out.append(
+                f"Luki w arkuszu z {failure['rejected_year']} r. uzupełniono "
+                f"zgodnymi komórkami z {source['data_date']} r."
+            )
     years = [
         str(s.get("data_date"))
         for s in ctx.raw.get("sources", [])

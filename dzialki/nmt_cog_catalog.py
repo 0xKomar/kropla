@@ -197,13 +197,13 @@ def load_window(area, catalogue: Path | None, base_url: str):
                 continue
             key = sheet["url_do_pobrania"]
             previous = sources.setdefault(key, (sheet, url))
-            if previous[0] != sheet:
+            if (previous[0] | {"archive_fallback": None}) != (sheet | {"archive_fallback": None}):
                 raise nmt_cog.CogSourceError(
                     "Conflicting versions of the same native NMT object"
                 )
             selected.append(sheet)
-        selected_by_region.append(terrain._rank_sheets(selected))
-    ranked = terrain._rank_sheets(sheet for sheet, _ in sources.values())
+        selected_by_region.append(sorted(selected, key=terrain._sheet_rank))
+    ranked = sorted((sheet for sheet, _ in sources.values()), key=terrain._sheet_rank)
     best = {sheet["url_do_pobrania"] for sheet in ranked}
     orders = {
         tuple(

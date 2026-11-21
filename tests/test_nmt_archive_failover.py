@@ -156,3 +156,39 @@ def test_mismatched_coordinates_are_skipped_before_native_download(tmp_path, mon
     with pytest.raises(terrain.NmtCoverageUnavailable, match="No compatible"):
         terrain.load_dem((0, 0, 4, 4), 0)
     assert seen == [native["url_do_pobrania"]]
+
+
+def test_native_nodata_recovers_only_missing_cells_with_compatible_vintage(tmp_path, monkeypatch):
+    primary = sheet(2021)
+    coarse = sheet(2024, char_przestrz="5.00 m")
+    shifted = sheet(2026, zrodlo_danych="Zdj. lotnicze")
+    older = sheet(2025, zrodlo_danych="Zdj. lotnicze")
+    candidate = terrain._coverage_choices(primary, [coarse, shifted, older])
+    by_url = {
+        primary["url_do_pobrania"]: ascii_grid().replace(b"20 20 20 20", b"20 -9999 20 20"),
+        shifted["url_do_pobrania"]: ascii_grid(x=0.5, fill=100),
+        older["url_do_pobrania"]: ascii_grid(fill=21),
+    }
+    monkeypatch.setattr(terrain, "RAW", tmp_path)
+    monkeypatch.setattr(terrain.sources, "cached_get", lambda url, **_: by_url[url])
+    grid, *_spatial, meta = terrain._assemble_dem((0, 0, 4, 4), [candidate])
+    np.testing.assert_array_equal(grid, np.tile([20, 21, 20, 20], (4, 1)))
+    assert len(meta["sheets_info"]) == 2
+    assert meta["sheets_info"][-1]["archive_fallback"]["reason"] == "native_archive_nodata"
+    recorded = sources_used({"id": "302100"}, {"dem_meta": meta}, {}, {}, None, "2024-07-18")
+    assert len({item["id"] for item in recorded}) == len(recorded)
+    with pytest.raises(terrain.NmtCoverageUnavailable):
+        terrain._assemble_dem((0, 0, 4, 4), [primary, coarse])
+
+
+def test_official_xyz_archive_fills_a_native_grid_without_interpolation(tmp_path):
+    from zipfile import ZipFile
+
+    path = tmp_path / "native.xyz.zip"
+    with ZipFile(path, "w") as archive:
+        archive.writestr("sheet.xyz", "1 0 12\n0 1 13\n1 1 -9999\n0 0 14\n")
+    header, grid = terrain._parse_xyz(path, 1)
+    np.testing.assert_array_equal(grid, [[13, np.nan], [14, 12]])
+    assert terrain._sheet_origin(header) == (-0.5, 1.5)
+    with pytest.raises(ValueError, match="declared native lattice"):
+        terrain._parse_xyz(path, 0.75)

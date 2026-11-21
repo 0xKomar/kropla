@@ -167,6 +167,9 @@ def _run(
         if raw.get("error") == "terrain_coverage_unavailable":
             raise AnalysisError(
                 502,
+                "Brakuje zgodnego NMT o rozdzielczości 1 m lub lepszej dla całej działki "
+                "i bufora 300 m. Wybierz podgląd terenu 5 m, aby otrzymać ogólną ocenę wody."
+                if terrain_mode == "native" else
                 "Brakuje zgodnych danych wysokościowych dla całej działki i jej otoczenia.",
             )
         if raw.get("error") == "terrain_failed":
