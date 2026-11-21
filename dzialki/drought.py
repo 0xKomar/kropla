@@ -314,7 +314,8 @@ def simulate(P: np.ndarray, et0: np.ndarray, years: np.ndarray, kc: np.ndarray, 
     cn1, cn3 = _cn1_cn3(np.nan_to_num(cn2 if cn2 is not None else np.full(M, 70.0), nan=70.0))
     crp = np.nan_to_num(cr_pot if cr_pot is not None else np.zeros(M), nan=0.0)
     if record:                                   # daily state for validation against probes
-        out["dr_daily"] = np.zeros((M, T)); out["ks_daily"] = np.zeros((M, T))
+        for k in ("dr_daily", "ks_daily", "drain_daily", "eta_daily", "q_daily", "cr_daily"):
+            out[k] = np.zeros((M, T))
     for t in range(T):
         if frac is not None:                     # move water/depletion between reservoirs as roots change
             f = frac[:, t]
@@ -346,6 +347,9 @@ def simulate(P: np.ndarray, et0: np.ndarray, years: np.ndarray, kc: np.ndarray, 
         if record:
             out["dr_daily"][:, t] = dr + (dl if frac is not None else 0)
             out["ks_daily"][:, t] = ks
+            # water pushed below the root zone (rain beyond field capacity) = deep percolation
+            out["drain_daily"][:, t] = np.maximum(-new, 0) if frac is None else 0.0
+            out["eta_daily"][:, t] = eta; out["q_daily"][:, t] = q; out["cr_daily"][:, t] = cr
         s_on = season[:, t]
         j = yi[t]
         out["etc"][:, j] += etc * s_on
@@ -480,4 +484,5 @@ def daily_states(parcels: pd.DataFrame, weather: pd.DataFrame, scenario: dict | 
                  idx.crp.to_numpy()[full], years, record=True,
                  frac=frac[full] if frac is not None else None)
     taw = idx.taw.to_numpy()[full][:, None]
-    return {"aw": taw - r["dr_daily"], "dr": r["dr_daily"], "ks": r["ks_daily"], "taw": taw[:, 0]}
+    return {"aw": taw - r["dr_daily"], "dr": r["dr_daily"], "ks": r["ks_daily"], "taw": taw[:, 0],
+            "drain": r["drain_daily"], "eta": r["eta_daily"], "runoff": r["q_daily"], "cr": r["cr_daily"]}
