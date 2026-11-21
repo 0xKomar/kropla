@@ -1,0 +1,21 @@
+parcel_id,crop_code,crop_en,crop_pl,crop_declared_pl,share,declared_share,n_fields,second_crop,second_share,raster_class,raster_class_name,source,year
+260305_5.0005.55/1,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.772,0.772,1,,0.0,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0001.8/1,maize_grain,grain maize,kukurydza na ziarno,kukurydza zwyczajna,0.999,0.999,1,,0.0,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0021.1356,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.957,0.957,1,,0.0,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0021.423,grassland,permanent grassland,trwałe użytki zielone,TUZ,1.0,1.0,1,,0.0,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0020.245,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.997,0.997,3,vegetables,0.0,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0018.141,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.845,0.983,3,grassland,0.138,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0005.9/3,vegetables,vegetables,warzywa,marchew,0.999,0.999,1,,0.0,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0016.67/1,spring_barley,spring barley,jęczmień jary,jęczmień jary,0.497,0.984,2,winter_wheat,0.487,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0012.52/2,vegetables,vegetables,warzywa,pietruszka korzeniowa,0.999,0.999,1,,0.0,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0005.455/60,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.951,1.0,3,vegetables,0.049,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0005.455/65,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.492,0.997,7,winter_rapeseed,0.14,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0005.455/71,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.504,0.995,4,sugar_beet,0.489,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0004.20,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.974,0.974,2,,0.0,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0021.84,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.513,0.93,2,vegetables,0.417,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0005.275,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.94,0.94,1,,0.0,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0015.176/1,vegetables,vegetables,warzywa,marchew jadalna,0.594,0.937,7,winter_wheat,0.343,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0009.96/1,spring_wheat,spring wheat,pszenica jara,pszenica zwyczajna jara,0.991,0.997,2,oats,0.007,,,ARiMR GSA declarations (shapefile 2024),2024
+260305_5.0021.238,grassland,permanent grassland,trwałe użytki zielone,,0.556,0.0,0,,,500.0,grasslands,"JRC EUCROPMAP 2022 (10 m raster, zonal majority)",2022
+260305_5.0015.108,maize_grain,grain maize,kukurydza na ziarno,,0.478,0.0,0,,,216.0,maize,"JRC EUCROPMAP 2022 (10 m raster, zonal majority)",2022
+260305_5.0019.57/1,pulses,pulses / legumes,strączkowe / motylkowate,bobik,0.922,0.922,1,,0.0,,,ARiMR GSA declarations (shapefile 2024),2024

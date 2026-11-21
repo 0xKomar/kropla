@@ -1,0 +1,13 @@
+[project]
+name = "dzialki"
+version = "0.1.0"
+description = "Per-parcel soil water, crop and income modelling for Polish farmland"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pyswap",
+    "numpy", "pandas", "requests", "shapely", "pyproj",
+    "rasterio", "pyshp", "rosetta-soil", "scipy", "matplotlib",
+]
+
+[tool.uv]
+package = false

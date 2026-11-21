@@ -1,0 +1,56 @@
+{
+  "gmina": "260305_3",
+  "year": 2025,
+  "weather_stations": [
+    "Kraków-Balice",
+    "Tarnów",
+    "Kielce-Suków"
+  ],
+  "sample": {
+    "points": 150,
+    "parcels": 148,
+    "arable_parcels_modelled": 127,
+    "arable_share_of_area": 0.853
+  },
+  "season_weather_mm": {
+    "rain": 253,
+    "et0": 498,
+    "etc_wheat": 349
+  },
+  "official": {
+    "region_wheat_yield_dt_ha": 51.8,
+    "wheat_price_zl_dt": 82.91,
+    "gmina_ag_land_ha_2002": 7025.1,
+    "gmina_irrigation_abstraction_dam3_latest": [
+      2018,
+      0
+    ],
+    "gmina_agricultural_tax_zl_latest": [
+      2025,
+      1791744.24
+    ]
+  },
+  "calibration_factor_dt_ha": 54.42,
+  "per_ha_area_weighted": {
+    "awc_mm": 173.16,
+    "etc_mm": 348.59,
+    "eta_mm": 345.03,
+    "deficit_mm": 3.56,
+    "yield_dt_ha": 51.8,
+    "revenue_zl_ha": 4294.74,
+    "water_productivity_kg_m3": 1.5
+  },
+  "gmina_totals_if_all_arable_in_wheat": {
+    "arable_ha_estimate": 7325,
+    "crop_water_use_hm3": 25.27,
+    "unmet_water_demand_hm3": 0.26,
+    "production_t": 37945,
+    "revenue_mln_zl": 31.5
+  },
+  "validation": {
+    "years": "2005-2025",
+    "awc_mm_used": 167,
+    "pearson_r_rel_et_vs_detrended_yield": 0.01,
+    "pearson_r_deficit_vs_detrended_yield": -0.02
+  }
+}

@@ -1,0 +1,181 @@
+"""Clients for the public data sources, with an on-disk cache.
+
+All network calls go through `cached_get`, so re-running the pipeline is
+cheap and respects the rate limits (BDL: 100 req / 15 min anonymous,
+SoilGrids: fair-use ~5 req / min).
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import time
+import zipfile
+from pathlib import Path
+
+import requests
+from shapely import wkt
+
+ROOT = Path(__file__).resolve().parent.parent
+CACHE = ROOT / "data" / "cache"
+CACHE.mkdir(parents=True, exist_ok=True)
+
+SESSION = requests.Session()
+SESSION.headers["User-Agent"] = "dzialki-research/0.1"
+
+_last_call: dict[str, float] = {}
+
+
+def _throttle(host: str, min_interval: float) -> None:
+    wait = _last_call.get(host, 0) + min_interval - time.time()
+    if wait > 0:
+        time.sleep(wait)
+    _last_call[host] = time.time()
+
+
+def cached_get(url: str, params: dict | None = None, *, binary=False,
+               min_interval=0.2, retries=6) -> bytes | str:
+    key = hashlib.sha1((url + json.dumps(params or {}, sort_keys=True)).encode()).hexdigest()
+    path = CACHE / key
+    if path.exists():
+        data = path.read_bytes()
+        return data if binary else data.decode("utf-8")
+    host = requests.utils.urlparse(url).netloc
+    delay = 15.0
+    for attempt in range(retries):
+        _throttle(host, min_interval)
+        try:
+            r = SESSION.get(url, params=params, timeout=60)
+        except requests.RequestException:
+            time.sleep(delay); delay *= 2; continue
+        if r.status_code == 200 and b"Przekroczono limit" not in r.content[:300]:
+            path.write_bytes(r.content)
+            return r.content if binary else r.text
+        if r.status_code in (429, 500, 502, 503, 504) or b"Przekroczono limit" in r.content[:300]:
+            time.sleep(delay); delay = min(delay * 2, 300); continue
+        r.raise_for_status()
+    raise RuntimeError(f"giving up on {url} {params}")
+
+
+# ---------------------------------------------------------------- ULDK (GUGiK)
+ULDK = "https://uldk.gugik.gov.pl/"
+
+
+def _uldk(params: dict) -> list[str]:
+    txt = cached_get(ULDK, params, min_interval=0.15)
+    lines = [l for l in txt.strip().splitlines() if l.strip()]
+    if not lines or lines[0].strip() != "0":
+        return []
+    return lines[1:]
+
+
+def commune_geometry(commune_id: str):
+    rows = _uldk({"request": "GetCommuneById", "id": commune_id,
+                  "result": "geom_wkt,name", "srid": "2180"})
+    if not rows:
+        raise ValueError(f"ULDK: commune {commune_id} not found")
+    geom_txt, name = rows[0].split("|")[:2]
+    return wkt.loads(geom_txt.split(";", 1)[1]), name
+
+
+def parcel_at(x: float, y: float):
+    """Parcel (id, polygon in EPSG:2180) containing point x,y (EPSG:2180)."""
+    rows = _uldk({"request": "GetParcelByXY", "xy": f"{x:.1f},{y:.1f},2180",
+                  "result": "teryt,geom_wkt", "srid": "2180"})
+    if not rows:
+        return None
+    pid, geom_txt = rows[0].split("|")[:2]
+    return pid, wkt.loads(geom_txt.split(";", 1)[1])
+
+
+# ------------------------------------------------- Soil-agricultural map (WMS)
+SOIL_WMS = ("https://mapy.geoportal.gov.pl/wss/service/pub/guest/"
+            "MapaGlebowoRolnicza/MapServer/WMSServer")
+
+
+def soil_at(x: float, y: float) -> dict | None:
+    """Attributes of the 1:5000 soil-map contour at x,y (EPSG:2180).
+
+    WMS 1.3.0 with EPSG:2180 uses northing-first axis order, hence y,x."""
+    h = 10
+    params = {"SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetFeatureInfo",
+              "LAYERS": "0", "QUERY_LAYERS": "0", "CRS": "EPSG:2180", "STYLES": "",
+              "BBOX": f"{y-h},{x-h},{y+h},{x+h}", "WIDTH": 21, "HEIGHT": 21,
+              "I": 10, "J": 10, "INFO_FORMAT": "text/xml"}
+    txt = cached_get(SOIL_WMS, params, min_interval=0.15)
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(txt)
+    for el in root.iter():
+        if el.tag.endswith("FIELDS"):
+            a = el.attrib
+            return {"kompleks": a.get("KOMPLEKS"), "typ": a.get("TYPPODTYP"),
+                    "podloze": a.get("PODLOZE1")}
+    return None
+
+
+# ------------------------------------------------------------ SoilGrids (ISRIC)
+SOILGRIDS = "https://rest.isric.org/soilgrids/v2.0/properties/query"
+SG_DEPTHS = [("0-5cm", 50), ("5-15cm", 100), ("15-30cm", 150),
+             ("30-60cm", 300), ("60-100cm", 400)]
+
+
+def soilgrids_awc(lon: float, lat: float) -> dict | None:
+    """Plant-available water (mm) in 0-100 cm, from water content at
+    field capacity (33 kPa) minus wilting point (1500 kPa), plus texture."""
+    lon_r, lat_r = round(lon / 0.002) * 0.002, round(lat / 0.002) * 0.002  # ~250 m cell
+    params = {"lon": f"{lon_r:.4f}", "lat": f"{lat_r:.4f}", "value": "mean",
+              "property": ["wv0033", "wv1500", "clay", "sand", "soc"],
+              "depth": [d for d, _ in SG_DEPTHS]}
+    txt = cached_get(SOILGRIDS, params, min_interval=12.5)
+    layers = {l["name"]: {d["label"]: d["values"]["mean"] for d in l["depths"]}
+              for l in json.loads(txt)["properties"]["layers"]}
+    try:
+        awc = sum((layers["wv0033"][d] - layers["wv1500"][d]) / 1000 * mm
+                  for d, mm in SG_DEPTHS)
+    except TypeError:  # nodata (water bodies, urban)
+        return None
+    return {"awc_mm": awc,
+            "clay_pct": layers["clay"]["0-5cm"] / 10 if layers["clay"]["0-5cm"] else None,
+            "sand_pct": layers["sand"]["0-5cm"] / 10 if layers["sand"]["0-5cm"] else None,
+            "soc_gkg": layers["soc"]["0-5cm"] / 10 if layers["soc"]["0-5cm"] else None}
+
+
+# --------------------------------------------------------------- IMGW synop
+IMGW = ("https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/"
+        "dane_meteorologiczne/dobowe/synop/")
+
+
+def imgw_daily(station: int, year: int):
+    """Daily Tmax, Tmin, Tmean, precipitation for an IMGW synoptic station."""
+    import pandas as pd
+    raw = cached_get(f"{IMGW}{year}/{year}_{station}_s.zip", binary=True)
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        name = [n for n in z.namelist() if n.startswith("s_d_") and "_t_" not in n][0]
+        df = pd.read_csv(z.open(name), header=None, encoding="cp1250")
+    df = df.iloc[:, [0, 1, 2, 3, 4, 5, 7, 9, 13]]
+    df.columns = ["code", "station", "y", "m", "d", "tmax", "tmin", "tmean", "precip"]
+    df["date"] = pd.to_datetime(dict(year=df.y, month=df.m, day=df.d))
+    df["precip"] = df["precip"].fillna(0.0)
+    return df[["date", "tmax", "tmin", "tmean", "precip"]].set_index("date")
+
+
+# ------------------------------------------------------------------ GUS BDL
+BDL = "https://bdl.stat.gov.pl/api/v1/"
+
+
+def bdl_values(unit_id: str, var_id: int) -> dict[int, float]:
+    txt = cached_get(f"{BDL}data/by-unit/{unit_id}",
+                     {"var-id": var_id, "format": "json"}, min_interval=1.0)
+    res = json.loads(txt).get("results", [])
+    return {int(v["year"]): v["val"] for r in res for v in r["values"]} if res else {}
+
+
+def bdl_unit(unit_id: str) -> dict:
+    return json.loads(cached_get(f"{BDL}units/{unit_id}", {"format": "json"}, min_interval=1.0))
+
+
+def bdl_ancestor(unit_id: str, level: int) -> str:
+    u = bdl_unit(unit_id)
+    while u["level"] > level:
+        u = bdl_unit(u["parentId"])
+    return u["id"]

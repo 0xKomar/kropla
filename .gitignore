@@ -1,0 +1,18 @@
+# environments & caches
+.venv/
+__pycache__/
+*.pyc
+
+# large or re-downloadable data
+data/wheels/
+data/raw/
+data/cache/
+data/crops/raw/
+data/crops/cache/
+data/test/
+data/swap/*.pkl
+data/swap/tmp*/
+*.log
+
+# local secrets
+.env

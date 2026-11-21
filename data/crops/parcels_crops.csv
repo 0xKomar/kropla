@@ -1,0 +1,21 @@
+parcel_id,crop_code,crop_en,crop_pl,crop_declared_pl,share,declared_share,n_fields,second_crop,second_share,raster_class,raster_class_name,source,year
+260305_5.0005.55/1,spring_barley,spring barley,jęczmień jary,jęczmień jary,0.772,0.772,1,,0.0,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0001.8/1,maize_grain,grain maize,kukurydza na ziarno,kukurydza na ziarno,0.527,0.997,2,winter_wheat,0.469,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0021.1356,winter_barley,winter barley,jęczmień ozimy,jęczmień ozimy,0.957,0.957,1,,0.0,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0021.423,grassland,permanent grassland,trwałe użytki zielone,TUZ,1.0,1.0,1,,0.0,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0020.245,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.997,0.997,1,,0.0,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0018.141,vegetables,vegetables,warzywa,cebula zwyczajna,0.845,0.845,2,,0.0,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0005.9/3,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,1.0,1.0,1,,0.0,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0016.67/1,vegetables,vegetables,warzywa,pietruszka korzeniowa,0.987,0.987,1,,0.0,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0012.52/2,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.999,0.999,1,,0.0,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0005.455/60,vegetables,vegetables,warzywa,marchew jadalna,0.684,1.0,5,potato,0.316,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0005.455/65,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.278,0.998,9,sugar_beet,0.225,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0005.455/71,winter_rapeseed,winter rapeseed,rzepak ozimy,rzepak ozimy,0.503,0.995,4,winter_wheat,0.49,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0004.20,vegetables,vegetables,warzywa,pasternak zwyczajny,0.974,0.974,1,,0.0,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0021.84,vegetables,vegetables,warzywa,marchew,0.93,0.93,2,,0.0,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0005.275,winter_barley,winter barley,jęczmień ozimy,jęczmień ozimy,0.94,0.94,1,,0.0,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0015.176/1,vegetables,vegetables,warzywa,pasternak zwyczajny,0.625,0.937,6,potato,0.182,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0009.96/1,winter_rapeseed,winter rapeseed,rzepak ozimy,rzepak ozimy,0.991,0.997,2,oats,0.007,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
+260305_5.0021.238,grassland,permanent grassland,trwałe użytki zielone,,0.556,0.0,0,,,500.0,grasslands,"JRC EUCROPMAP 2022 (10 m raster, zonal majority)",2022
+260305_5.0015.108,maize_grain,grain maize,kukurydza na ziarno,,0.478,0.0,0,,,216.0,maize,"JRC EUCROPMAP 2022 (10 m raster, zonal majority)",2022
+260305_5.0019.57/1,winter_wheat,winter wheat,pszenica ozima,pszenica zwyczajna ozima,0.872,0.922,2,vegetables,0.05,,,ARiMR GSA declarations (WFS uprawy_rolne_2025),2025
