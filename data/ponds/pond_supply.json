@@ -1,0 +1,863 @@
+[
+ {
+  "parcel": {
+   "parcel_id": "260305_5.0022.271/2",
+   "crop_code": "winter_wheat",
+   "crop_group": "winter_cereal",
+   "slope": 0.08748866352592401,
+   "wtd_m": NaN,
+   "area_ha": 0.9918310149999999,
+   "smsr_category": 3,
+   "lon": 20.387196924051917,
+   "lat": 50.29966300920274,
+   "alt": 248.05,
+   "layers": "płi:0-250",
+   "weather": [
+    "Kraków-Balice",
+    "Tarnów",
+    "Kielce-Suków"
+   ]
+  },
+  "ponds": [
+   {
+    "id": "P1",
+    "on_parcel": "260305_5.0022.271/2",
+    "distance_to_parcel_m": 125.1,
+    "dam_h_m": 1.5,
+    "volume_m3": 520.5,
+    "surface_m2": 789,
+    "catchment_ha": 8.81,
+    "central": {
+     "catchment_runoff_coeff_%": 5.92,
+     "catchment_runoff_coeff_by_year_%": [
+      0.6,
+      4.6,
+      16.4
+     ],
+     "inflow_m3_per_year": 3472,
+     "evaporation_m3_per_year": 498,
+     "seepage_m3_per_year": 510,
+     "storage_1jun_dry_years_%V": 85.0,
+     "empty_by_august_%_of_years": 0,
+     "irrigation_dry_years_mm": 0.0,
+     "irrigation_dry_years_m3": 0,
+     "deficit_dry_years_without_mm": 0.0,
+     "deficit_dry_years_with_mm": 0.0,
+     "share_of_dry_year_deficit_covered_%": null,
+     "mass_balance_error_m3": -0.0,
+     "water_in_dry_years_m3": 5168,
+     "dry_year_deficit_m3": 0
+    },
+    "low": {
+     "catchment_runoff_coeff_%": 3.61,
+     "catchment_runoff_coeff_by_year_%": [
+      0.1,
+      2.4,
+      12.0
+     ],
+     "inflow_m3_per_year": 2121,
+     "evaporation_m3_per_year": 345,
+     "seepage_m3_per_year": 730,
+     "storage_1jun_dry_years_%V": 52.0,
+     "empty_by_august_%_of_years": 5,
+     "irrigation_dry_years_mm": 0.0,
+     "irrigation_dry_years_m3": 0,
+     "deficit_dry_years_without_mm": 0.0,
+     "deficit_dry_years_with_mm": 0.0,
+     "share_of_dry_year_deficit_covered_%": null,
+     "mass_balance_error_m3": -0.0,
+     "water_in_dry_years_m3": 3440,
+     "dry_year_deficit_m3": 0
+    },
+    "high": {
+     "catchment_runoff_coeff_%": 9.49,
+     "catchment_runoff_coeff_by_year_%": [
+      1.9,
+      8.5,
+      22.4
+     ],
+     "inflow_m3_per_year": 5571,
+     "evaporation_m3_per_year": 544,
+     "seepage_m3_per_year": 278,
+     "storage_1jun_dry_years_%V": 93.0,
+     "empty_by_august_%_of_years": 0,
+     "irrigation_dry_years_mm": 0.0,
+     "irrigation_dry_years_m3": 0,
+     "deficit_dry_years_without_mm": 0.0,
+     "deficit_dry_years_with_mm": 0.0,
+     "share_of_dry_year_deficit_covered_%": null,
+     "mass_balance_error_m3": -0.0,
+     "water_in_dry_years_m3": 7610,
+     "dry_year_deficit_m3": 0
+    }
+   },
+   {
+    "id": "P2",
+    "on_parcel": "260305_5.0022.271/2",
+    "distance_to_parcel_m": 67.0,
+    "dam_h_m": 1.5,
+    "volume_m3": 829.6,
+    "surface_m2": 1307,
+    "catchment_ha": 4.53,
+    "central": {
+     "catchment_runoff_coeff_%": 5.92,
+     "catchment_runoff_coeff_by_year_%": [
+      0.6,
+      4.6,
+      16.4
+     ],
+     "inflow_m3_per_year": 1785,
+     "evaporation_m3_per_year": 707,
+     "seepage_m3_per_year": 740,
+     "storage_1jun_dry_years_%V": 67.0,
+     "empty_by_august_%_of_years": 0,
+     "irrigation_dry_years_mm": 0.0,
+     "irrigation_dry_years_m3": 0,
+     "deficit_dry_years_without_mm": 0.0,
+     "deficit_dry_years_with_mm": 0.0,
+     "share_of_dry_year_deficit_covered_%": null,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 3151,
+     "dry_year_deficit_m3": 0
+    },
+    "low": {
+     "catchment_runoff_coeff_%": 3.61,
+     "catchment_runoff_coeff_by_year_%": [
+      0.1,
+      2.4,
+      12.0
+     ],
+     "inflow_m3_per_year": 1090,
+     "evaporation_m3_per_year": 331,
+     "seepage_m3_per_year": 740,
+     "storage_1jun_dry_years_%V": 24.0,
+     "empty_by_august_%_of_years": 33,
+     "irrigation_dry_years_mm": 0.0,
+     "irrigation_dry_years_m3": 0,
+     "deficit_dry_years_without_mm": 0.0,
+     "deficit_dry_years_with_mm": 0.0,
+     "share_of_dry_year_deficit_covered_%": null,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 1976,
+     "dry_year_deficit_m3": 0
+    },
+    "high": {
+     "catchment_runoff_coeff_%": 9.49,
+     "catchment_runoff_coeff_by_year_%": [
+      1.9,
+      8.5,
+      22.4
+     ],
+     "inflow_m3_per_year": 2864,
+     "evaporation_m3_per_year": 869,
+     "seepage_m3_per_year": 446,
+     "storage_1jun_dry_years_%V": 89.0,
+     "empty_by_august_%_of_years": 0,
+     "irrigation_dry_years_mm": 0.0,
+     "irrigation_dry_years_m3": 0,
+     "deficit_dry_years_without_mm": 0.0,
+     "deficit_dry_years_with_mm": 0.0,
+     "share_of_dry_year_deficit_covered_%": null,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 4525,
+     "dry_year_deficit_m3": 0
+    }
+   },
+   {
+    "id": "P3",
+    "on_parcel": "260305_5.0022.271/2",
+    "distance_to_parcel_m": 98.1,
+    "dam_h_m": 1.5,
+    "volume_m3": 47.9,
+    "surface_m2": 60,
+    "catchment_ha": 2.53,
+    "central": {
+     "catchment_runoff_coeff_%": 5.92,
+     "catchment_runoff_coeff_by_year_%": [
+      0.6,
+      4.6,
+      16.4
+     ],
+     "inflow_m3_per_year": 997,
+     "evaporation_m3_per_year": 40,
+     "seepage_m3_per_year": 41,
+     "storage_1jun_dry_years_%V": 90.0,
+     "empty_by_august_%_of_years": 0,
+     "irrigation_dry_years_mm": 0.0,
+     "irrigation_dry_years_m3": 0,
+     "deficit_dry_years_without_mm": 0.0,
+     "deficit_dry_years_with_mm": 0.0,
+     "share_of_dry_year_deficit_covered_%": null,
+     "mass_balance_error_m3": -0.0,
+     "water_in_dry_years_m3": 1376,
+     "dry_year_deficit_m3": 0
+    },
+    "low": {
+     "catchment_runoff_coeff_%": 3.61,
+     "catchment_runoff_coeff_by_year_%": [
+      0.1,
+      2.4,
+      12.0
+     ],
+     "inflow_m3_per_year": 609,
+     "evaporation_m3_per_year": 34,
+     "seepage_m3_per_year": 70,
+     "storage_1jun_dry_years_%V": 77.0,
+     "empty_by_august_%_of_years": 0,
+     "irrigation_dry_years_mm": 0.0,
+     "irrigation_dry_years_m3": 0,
+     "deficit_dry_years_without_mm": 0.0,
+     "deficit_dry_years_with_mm": 0.0,
+     "share_of_dry_year_deficit_covered_%": null,
+     "mass_balance_error_m3": -0.0,
+     "water_in_dry_years_m3": 913,
+     "dry_year_deficit_m3": 0
+    },
+    "high": {
+     "catchment_runoff_coeff_%": 9.49,
+     "catchment_runoff_coeff_by_year_%": [
+      1.9,
+      8.5,
+      22.4
+     ],
+     "inflow_m3_per_year": 1600,
+     "evaporation_m3_per_year": 42,
+     "seepage_m3_per_year": 21,
+     "storage_1jun_dry_years_%V": 96.0,
+     "empty_by_august_%_of_years": 0,
+     "irrigation_dry_years_mm": 0.0,
+     "irrigation_dry_years_m3": 0,
+     "deficit_dry_years_without_mm": 0.0,
+     "deficit_dry_years_with_mm": 0.0,
+     "share_of_dry_year_deficit_covered_%": null,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 2070,
+     "dry_year_deficit_m3": 0
+    }
+   }
+  ],
+  "dry_years": [
+   2005,
+   2006,
+   2007,
+   2008,
+   2009,
+   2010,
+   2011
+  ],
+  "dry_year_deficit_mm": 0.0,
+  "dry_year_deficit_m3": 0
+ },
+ {
+  "parcel": {
+   "parcel_id": "260305_5.0010.417/2",
+   "crop_code": "vegetables",
+   "crop_group": "vegetables",
+   "slope": 0.08924762236563138,
+   "wtd_m": NaN,
+   "area_ha": 1.6998119200057067,
+   "smsr_category": 3,
+   "lon": 20.3810705531822,
+   "lat": 50.27104062102756,
+   "alt": 270.1,
+   "layers": "płi:0-250",
+   "weather": [
+    "Kraków-Balice",
+    "Tarnów",
+    "Kielce-Suków"
+   ]
+  },
+  "ponds": [
+   {
+    "id": "P1",
+    "on_parcel": "260305_5.0010.417/2",
+    "distance_to_parcel_m": 115.2,
+    "dam_h_m": 1.5,
+    "volume_m3": 121.4,
+    "surface_m2": 243,
+    "catchment_ha": 6.92,
+    "central": {
+     "catchment_runoff_coeff_%": 4.21,
+     "catchment_runoff_coeff_by_year_%": [
+      0.3,
+      2.9,
+      13.4
+     ],
+     "inflow_m3_per_year": 1947,
+     "evaporation_m3_per_year": 99,
+     "seepage_m3_per_year": 108,
+     "storage_1jun_dry_years_%V": 88.0,
+     "empty_by_august_%_of_years": 76,
+     "irrigation_dry_years_mm": 5.2,
+     "irrigation_dry_years_m3": 88,
+     "deficit_dry_years_without_mm": 104.5,
+     "deficit_dry_years_with_mm": 100.3,
+     "share_of_dry_year_deficit_covered_%": 4,
+     "mass_balance_error_m3": -0.0,
+     "water_in_dry_years_m3": 1760,
+     "dry_year_deficit_m3": 1776
+    },
+    "low": {
+     "catchment_runoff_coeff_%": 2.56,
+     "catchment_runoff_coeff_by_year_%": [
+      0.1,
+      1.7,
+      9.8
+     ],
+     "inflow_m3_per_year": 1183,
+     "evaporation_m3_per_year": 73,
+     "seepage_m3_per_year": 153,
+     "storage_1jun_dry_years_%V": 66.0,
+     "empty_by_august_%_of_years": 76,
+     "irrigation_dry_years_mm": 4.1,
+     "irrigation_dry_years_m3": 70,
+     "deficit_dry_years_without_mm": 103.8,
+     "deficit_dry_years_with_mm": 100.5,
+     "share_of_dry_year_deficit_covered_%": 3,
+     "mass_balance_error_m3": -0.0,
+     "water_in_dry_years_m3": 1071,
+     "dry_year_deficit_m3": 1765
+    },
+    "high": {
+     "catchment_runoff_coeff_%": 6.85,
+     "catchment_runoff_coeff_by_year_%": [
+      1.1,
+      5.3,
+      18.1
+     ],
+     "inflow_m3_per_year": 3166,
+     "evaporation_m3_per_year": 110,
+     "seepage_m3_per_year": 62,
+     "storage_1jun_dry_years_%V": 95.0,
+     "empty_by_august_%_of_years": 71,
+     "irrigation_dry_years_mm": 6.6,
+     "irrigation_dry_years_m3": 113,
+     "deficit_dry_years_without_mm": 105.8,
+     "deficit_dry_years_with_mm": 100.6,
+     "share_of_dry_year_deficit_covered_%": 5,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 2833,
+     "dry_year_deficit_m3": 1799
+    }
+   },
+   {
+    "id": "P2",
+    "on_parcel": "260305_5.0010.417/2",
+    "distance_to_parcel_m": 56.3,
+    "dam_h_m": 1.5,
+    "volume_m3": 113.3,
+    "surface_m2": 276,
+    "catchment_ha": 5.93,
+    "central": {
+     "catchment_runoff_coeff_%": 4.21,
+     "catchment_runoff_coeff_by_year_%": [
+      0.3,
+      2.9,
+      13.4
+     ],
+     "inflow_m3_per_year": 1668,
+     "evaporation_m3_per_year": 109,
+     "seepage_m3_per_year": 119,
+     "storage_1jun_dry_years_%V": 85.0,
+     "empty_by_august_%_of_years": 76,
+     "irrigation_dry_years_mm": 4.6,
+     "irrigation_dry_years_m3": 78,
+     "deficit_dry_years_without_mm": 104.5,
+     "deficit_dry_years_with_mm": 100.9,
+     "share_of_dry_year_deficit_covered_%": 3,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 1526,
+     "dry_year_deficit_m3": 1776
+    },
+    "low": {
+     "catchment_runoff_coeff_%": 2.56,
+     "catchment_runoff_coeff_by_year_%": [
+      0.1,
+      1.7,
+      9.8
+     ],
+     "inflow_m3_per_year": 1014,
+     "evaporation_m3_per_year": 77,
+     "seepage_m3_per_year": 158,
+     "storage_1jun_dry_years_%V": 59.0,
+     "empty_by_august_%_of_years": 76,
+     "irrigation_dry_years_mm": 3.5,
+     "irrigation_dry_years_m3": 60,
+     "deficit_dry_years_without_mm": 103.8,
+     "deficit_dry_years_with_mm": 101.0,
+     "share_of_dry_year_deficit_covered_%": 3,
+     "mass_balance_error_m3": -0.0,
+     "water_in_dry_years_m3": 926,
+     "dry_year_deficit_m3": 1765
+    },
+    "high": {
+     "catchment_runoff_coeff_%": 6.85,
+     "catchment_runoff_coeff_by_year_%": [
+      1.1,
+      5.3,
+      18.1
+     ],
+     "inflow_m3_per_year": 2713,
+     "evaporation_m3_per_year": 123,
+     "seepage_m3_per_year": 69,
+     "storage_1jun_dry_years_%V": 93.0,
+     "empty_by_august_%_of_years": 71,
+     "irrigation_dry_years_mm": 5.9,
+     "irrigation_dry_years_m3": 100,
+     "deficit_dry_years_without_mm": 105.8,
+     "deficit_dry_years_with_mm": 101.2,
+     "share_of_dry_year_deficit_covered_%": 4,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 2450,
+     "dry_year_deficit_m3": 1799
+    }
+   },
+   {
+    "id": "P3",
+    "on_parcel": "260305_5.0010.417/2",
+    "distance_to_parcel_m": 14.3,
+    "dam_h_m": 1.5,
+    "volume_m3": 137.5,
+    "surface_m2": 261,
+    "catchment_ha": 1.12,
+    "central": {
+     "catchment_runoff_coeff_%": 4.21,
+     "catchment_runoff_coeff_by_year_%": [
+      0.3,
+      2.9,
+      13.4
+     ],
+     "inflow_m3_per_year": 315,
+     "evaporation_m3_per_year": 76,
+     "seepage_m3_per_year": 78,
+     "storage_1jun_dry_years_%V": 60.0,
+     "empty_by_august_%_of_years": 76,
+     "irrigation_dry_years_mm": 4.5,
+     "irrigation_dry_years_m3": 77,
+     "deficit_dry_years_without_mm": 104.5,
+     "deficit_dry_years_with_mm": 100.4,
+     "share_of_dry_year_deficit_covered_%": 4,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 324,
+     "dry_year_deficit_m3": 1776
+    },
+    "low": {
+     "catchment_runoff_coeff_%": 2.56,
+     "catchment_runoff_coeff_by_year_%": [
+      0.1,
+      1.7,
+      9.8
+     ],
+     "inflow_m3_per_year": 191,
+     "evaporation_m3_per_year": 41,
+     "seepage_m3_per_year": 85,
+     "storage_1jun_dry_years_%V": 36.0,
+     "empty_by_august_%_of_years": 81,
+     "irrigation_dry_years_mm": 2.4,
+     "irrigation_dry_years_m3": 40,
+     "deficit_dry_years_without_mm": 103.8,
+     "deficit_dry_years_with_mm": 101.7,
+     "share_of_dry_year_deficit_covered_%": 2,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 192,
+     "dry_year_deficit_m3": 1765
+    },
+    "high": {
+     "catchment_runoff_coeff_%": 6.85,
+     "catchment_runoff_coeff_by_year_%": [
+      1.1,
+      5.3,
+      18.1
+     ],
+     "inflow_m3_per_year": 512,
+     "evaporation_m3_per_year": 101,
+     "seepage_m3_per_year": 54,
+     "storage_1jun_dry_years_%V": 84.0,
+     "empty_by_august_%_of_years": 76,
+     "irrigation_dry_years_mm": 5.8,
+     "irrigation_dry_years_m3": 99,
+     "deficit_dry_years_without_mm": 105.8,
+     "deficit_dry_years_with_mm": 100.7,
+     "share_of_dry_year_deficit_covered_%": 5,
+     "mass_balance_error_m3": -0.0,
+     "water_in_dry_years_m3": 517,
+     "dry_year_deficit_m3": 1799
+    }
+   }
+  ],
+  "dry_years": [
+   2006,
+   2013,
+   2015,
+   2019,
+   2022,
+   2024,
+   2025
+  ],
+  "dry_year_deficit_mm": 104.5,
+  "dry_year_deficit_m3": 1776,
+  "sizing": {
+   "site": "P1",
+   "catchment_ha": 6.92,
+   "depth_m": 2.0,
+   "rows": [
+    {
+     "volume_m3": 250,
+     "surface_m2": 125.0,
+     "surface_share_of_parcel_%": 0.7,
+     "covered_%": {
+      "central": 10,
+      "low": 10,
+      "high": 11
+     }
+    },
+    {
+     "volume_m3": 500,
+     "surface_m2": 250.0,
+     "surface_share_of_parcel_%": 1.5,
+     "covered_%": {
+      "central": 20,
+      "low": 17,
+      "high": 21
+     }
+    },
+    {
+     "volume_m3": 1000,
+     "surface_m2": 500.0,
+     "surface_share_of_parcel_%": 2.9,
+     "covered_%": {
+      "central": 37,
+      "low": 26,
+      "high": 40
+     }
+    },
+    {
+     "volume_m3": 2000,
+     "surface_m2": 1000.0,
+     "surface_share_of_parcel_%": 5.9,
+     "covered_%": {
+      "central": 56,
+      "low": 35,
+      "high": 71
+     }
+    },
+    {
+     "volume_m3": 4000,
+     "surface_m2": 2000.0,
+     "surface_share_of_parcel_%": 11.8,
+     "covered_%": {
+      "central": 61,
+      "low": 33,
+      "high": 88
+     }
+    }
+   ]
+  }
+ },
+ {
+  "parcel": {
+   "parcel_id": "302406_5.0406.75/1",
+   "crop_code": "grassland",
+   "crop_group": "grass",
+   "slope": 0.05590867980926056,
+   "wtd_m": NaN,
+   "area_ha": 4.024895794197962,
+   "smsr_category": 1,
+   "lon": 16.264738859110718,
+   "lat": 52.53122605451113,
+   "alt": 101.35,
+   "layers": "pl:0-250",
+   "weather": [
+    "Poznań",
+    "Gorzów",
+    "Piła"
+   ]
+  },
+  "ponds": [
+   {
+    "id": "P1",
+    "on_parcel": "302406_5.0406.75/1",
+    "distance_to_parcel_m": 44.7,
+    "dam_h_m": 1.5,
+    "volume_m3": 4156.9,
+    "surface_m2": 3266,
+    "catchment_ha": 16.89,
+    "central": {
+     "catchment_runoff_coeff_%": 0.25,
+     "catchment_runoff_coeff_by_year_%": [
+      0.0,
+      0.1,
+      1.9
+     ],
+     "inflow_m3_per_year": 227,
+     "evaporation_m3_per_year": 17,
+     "seepage_m3_per_year": 113,
+     "storage_1jun_dry_years_%V": 0.0,
+     "empty_by_august_%_of_years": 100,
+     "irrigation_dry_years_mm": 4.3,
+     "irrigation_dry_years_m3": 174,
+     "deficit_dry_years_without_mm": 407.1,
+     "deficit_dry_years_with_mm": 403.5,
+     "share_of_dry_year_deficit_covered_%": 1,
+     "mass_balance_error_m3": -0.0,
+     "water_in_dry_years_m3": 378,
+     "dry_year_deficit_m3": 16387
+    },
+    "low": {
+     "catchment_runoff_coeff_%": 0.12,
+     "catchment_runoff_coeff_by_year_%": [
+      0.0,
+      0.0,
+      1.3
+     ],
+     "inflow_m3_per_year": 107,
+     "evaporation_m3_per_year": 6,
+     "seepage_m3_per_year": 60,
+     "storage_1jun_dry_years_%V": 0.0,
+     "empty_by_august_%_of_years": 100,
+     "irrigation_dry_years_mm": 2.5,
+     "irrigation_dry_years_m3": 99,
+     "deficit_dry_years_without_mm": 407.1,
+     "deficit_dry_years_with_mm": 404.7,
+     "share_of_dry_year_deficit_covered_%": 1,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 233,
+     "dry_year_deficit_m3": 16387
+    },
+    "high": {
+     "catchment_runoff_coeff_%": 0.49,
+     "catchment_runoff_coeff_by_year_%": [
+      0.0,
+      0.3,
+      2.6
+     ],
+     "inflow_m3_per_year": 454,
+     "evaporation_m3_per_year": 45,
+     "seepage_m3_per_year": 187,
+     "storage_1jun_dry_years_%V": 0.0,
+     "empty_by_august_%_of_years": 100,
+     "irrigation_dry_years_mm": 7.6,
+     "irrigation_dry_years_m3": 305,
+     "deficit_dry_years_without_mm": 407.1,
+     "deficit_dry_years_with_mm": 400.2,
+     "share_of_dry_year_deficit_covered_%": 2,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 639,
+     "dry_year_deficit_m3": 16387
+    }
+   },
+   {
+    "id": "P2",
+    "on_parcel": "302406_5.0406.75/1",
+    "distance_to_parcel_m": 70.1,
+    "dam_h_m": 1.5,
+    "volume_m3": 1075.6,
+    "surface_m2": 1687,
+    "catchment_ha": 12.91,
+    "central": {
+     "catchment_runoff_coeff_%": 0.25,
+     "catchment_runoff_coeff_by_year_%": [
+      0.0,
+      0.1,
+      1.9
+     ],
+     "inflow_m3_per_year": 174,
+     "evaporation_m3_per_year": 13,
+     "seepage_m3_per_year": 89,
+     "storage_1jun_dry_years_%V": 0.0,
+     "empty_by_august_%_of_years": 100,
+     "irrigation_dry_years_mm": 2.2,
+     "irrigation_dry_years_m3": 87,
+     "deficit_dry_years_without_mm": 407.1,
+     "deficit_dry_years_with_mm": 405.0,
+     "share_of_dry_year_deficit_covered_%": 1,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 288,
+     "dry_year_deficit_m3": 16387
+    },
+    "low": {
+     "catchment_runoff_coeff_%": 0.12,
+     "catchment_runoff_coeff_by_year_%": [
+      0.0,
+      0.0,
+      1.3
+     ],
+     "inflow_m3_per_year": 81,
+     "evaporation_m3_per_year": 5,
+     "seepage_m3_per_year": 47,
+     "storage_1jun_dry_years_%V": 0.0,
+     "empty_by_august_%_of_years": 100,
+     "irrigation_dry_years_mm": 1.7,
+     "irrigation_dry_years_m3": 70,
+     "deficit_dry_years_without_mm": 407.1,
+     "deficit_dry_years_with_mm": 405.4,
+     "share_of_dry_year_deficit_covered_%": 0,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 178,
+     "dry_year_deficit_m3": 16387
+    },
+    "high": {
+     "catchment_runoff_coeff_%": 0.49,
+     "catchment_runoff_coeff_by_year_%": [
+      0.0,
+      0.3,
+      2.6
+     ],
+     "inflow_m3_per_year": 347,
+     "evaporation_m3_per_year": 35,
+     "seepage_m3_per_year": 154,
+     "storage_1jun_dry_years_%V": 0.0,
+     "empty_by_august_%_of_years": 100,
+     "irrigation_dry_years_mm": 3.2,
+     "irrigation_dry_years_m3": 131,
+     "deficit_dry_years_without_mm": 407.1,
+     "deficit_dry_years_with_mm": 403.9,
+     "share_of_dry_year_deficit_covered_%": 1,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 487,
+     "dry_year_deficit_m3": 16387
+    }
+   },
+   {
+    "id": "P3",
+    "on_parcel": "302406_5.0406.75/1",
+    "distance_to_parcel_m": 39.1,
+    "dam_h_m": 1.5,
+    "volume_m3": 3452.7,
+    "surface_m2": 4658,
+    "catchment_ha": 12.71,
+    "central": {
+     "catchment_runoff_coeff_%": 0.25,
+     "catchment_runoff_coeff_by_year_%": [
+      0.0,
+      0.1,
+      1.9
+     ],
+     "inflow_m3_per_year": 171,
+     "evaporation_m3_per_year": 17,
+     "seepage_m3_per_year": 104,
+     "storage_1jun_dry_years_%V": 0.0,
+     "empty_by_august_%_of_years": 100,
+     "irrigation_dry_years_mm": 2.7,
+     "irrigation_dry_years_m3": 110,
+     "deficit_dry_years_without_mm": 407.1,
+     "deficit_dry_years_with_mm": 404.4,
+     "share_of_dry_year_deficit_covered_%": 1,
+     "mass_balance_error_m3": -0.0,
+     "water_in_dry_years_m3": 287,
+     "dry_year_deficit_m3": 16387
+    },
+    "low": {
+     "catchment_runoff_coeff_%": 0.12,
+     "catchment_runoff_coeff_by_year_%": [
+      0.0,
+      0.0,
+      1.3
+     ],
+     "inflow_m3_per_year": 80,
+     "evaporation_m3_per_year": 5,
+     "seepage_m3_per_year": 52,
+     "storage_1jun_dry_years_%V": 0.0,
+     "empty_by_august_%_of_years": 100,
+     "irrigation_dry_years_mm": 1.5,
+     "irrigation_dry_years_m3": 62,
+     "deficit_dry_years_without_mm": 407.1,
+     "deficit_dry_years_with_mm": 405.6,
+     "share_of_dry_year_deficit_covered_%": 0,
+     "mass_balance_error_m3": 0.0,
+     "water_in_dry_years_m3": 177,
+     "dry_year_deficit_m3": 16387
+    },
+    "high": {
+     "catchment_runoff_coeff_%": 0.49,
+     "catchment_runoff_coeff_by_year_%": [
+      0.0,
+      0.3,
+      2.6
+     ],
+     "inflow_m3_per_year": 341,
+     "evaporation_m3_per_year": 45,
+     "seepage_m3_per_year": 178,
+     "storage_1jun_dry_years_%V": 0.0,
+     "empty_by_august_%_of_years": 100,
+     "irrigation_dry_years_mm": 4.9,
+     "irrigation_dry_years_m3": 195,
+     "deficit_dry_years_without_mm": 407.1,
+     "deficit_dry_years_with_mm": 403.0,
+     "share_of_dry_year_deficit_covered_%": 1,
+     "mass_balance_error_m3": -0.0,
+     "water_in_dry_years_m3": 489,
+     "dry_year_deficit_m3": 16387
+    }
+   }
+  ],
+  "dry_years": [
+   2006,
+   2008,
+   2015,
+   2018,
+   2019,
+   2022,
+   2023
+  ],
+  "dry_year_deficit_mm": 407.1,
+  "dry_year_deficit_m3": 16385,
+  "sizing": {
+   "site": "P1",
+   "catchment_ha": 16.89,
+   "depth_m": 2.0,
+   "rows": [
+    {
+     "volume_m3": 250,
+     "surface_m2": 125.0,
+     "surface_share_of_parcel_%": 0.3,
+     "covered_%": {
+      "central": 0,
+      "low": 0,
+      "high": 1
+     }
+    },
+    {
+     "volume_m3": 500,
+     "surface_m2": 250.0,
+     "surface_share_of_parcel_%": 0.6,
+     "covered_%": {
+      "central": 0,
+      "low": 0,
+      "high": 1
+     }
+    },
+    {
+     "volume_m3": 1000,
+     "surface_m2": 500.0,
+     "surface_share_of_parcel_%": 1.2,
+     "covered_%": {
+      "central": 1,
+      "low": 1,
+      "high": 1
+     }
+    },
+    {
+     "volume_m3": 2000,
+     "surface_m2": 1000.0,
+     "surface_share_of_parcel_%": 2.5,
+     "covered_%": {
+      "central": 1,
+      "low": 1,
+      "high": 2
+     }
+    },
+    {
+     "volume_m3": 4000,
+     "surface_m2": 2000.0,
+     "surface_share_of_parcel_%": 5.0,
+     "covered_%": {
+      "central": 1,
+      "low": 1,
+      "high": 2
+     }
+    }
+   ]
+  }
+ }
+]
