@@ -1,0 +1,75 @@
+{
+ "parcel_id": "260305_5.0022.271/2",
+ "area_ha": 0.99,
+ "crop": "winter_wheat",
+ "soil": "płi:0-250",
+ "dry_year_deficit_mm": 0.0,
+ "dry_year_deficit_m3": 0,
+ "soil_words": "silt (loess)",
+ "main_cause": null,
+ "main_fixable_cause": null,
+ "gain_som_mm": null,
+ "dug_pond": null,
+ "lidar_pond_sites": [
+  {
+   "id": "P1",
+   "volume_m3": 520.5,
+   "catchment_ha": 8.81,
+   "covered_%": null,
+   "distance_to_parcel_m": 125.1
+  },
+  {
+   "id": "P2",
+   "volume_m3": 829.6,
+   "catchment_ha": 4.53,
+   "covered_%": null,
+   "distance_to_parcel_m": 67.0
+  },
+  {
+   "id": "P3",
+   "volume_m3": 47.9,
+   "catchment_ha": 2.53,
+   "covered_%": null,
+   "distance_to_parcel_m": 98.1
+  }
+ ],
+ "well": {
+  "x": 598726.5,
+  "y": 271208.8,
+  "depth_to_water_m": 0.0,
+  "depth_range_in_parcel_m": [
+   0.0,
+   2.2
+  ],
+  "uncertainty_m": 2.1,
+  "dry_year_need_m3": 0,
+  "rate_m3_per_day": 0.0,
+  "permit_needed": false,
+  "monitoring_wells": [
+   {
+    "place": "Pałecznica",
+    "km": 6.7,
+    "depth_m": 5.2,
+    "aquifer_top_m": 5.1
+   },
+   {
+    "place": "Michałów",
+    "km": 21.8,
+    "depth_m": 4.0,
+    "aquifer_top_m": 3.0
+   },
+   {
+    "place": "Goszyce",
+    "km": 22.9,
+    "depth_m": 3.2,
+    "aquifer_top_m": 3.2
+   }
+  ]
+ },
+ "windbreak": {
+  "from_deg": 247.5,
+  "length_m": 145,
+  "sheltered_share_of_parcel_%": 100,
+  "field_wide_gain_mm_hypothesis": null
+ }
+}
