@@ -112,13 +112,18 @@ def _head_model():
     return _HEAD_MODEL
 
 
-def wtd_head_model(e, n, k=8, p=2.0, max_km=60):
-    """Water-table depth [m] at EPSG:2180 points from the head model (LiDAR z via GUGiK)."""
+def wtd_head_model(e, n, k=8, p=2.0, max_km=60, z=None):
+    """Water-table depth [m] at EPSG:2180 points from the head model. Ground height z (PL-EVRF2007)
+    from the GUGiK point service, or passed in (e.g. sampled from an already loaded LiDAR grid).
+    Note: the wells behind the model mostly tap the main (first major) aquifer; perched shallow
+    water above till is not represented (Brody: 1.7 m measured vs 10.7 m modelled)."""
     from pyproj import Transformer
-    import gw_heads  # noqa: F401  (nmt_heights lives there)
     e, n = np.atleast_1d(np.asarray(e, float)), np.atleast_1d(np.asarray(n, float))
     m = _head_model()
-    z = gw_heads.nmt_heights(e, n)
+    if z is None:
+        import gw_heads  # nmt_heights lives there
+        z = gw_heads.nmt_heights(e, n)
+    z = np.atleast_1d(np.asarray(z, float))
     lon, lat = Transformer.from_crs(2180, 4326, always_xy=True).transform(e, n)
     fan_head = z - wtd_at(lon, lat)
     head = m["beta"][0] + m["beta"][1] * z + m["beta"][2] * fan_head
