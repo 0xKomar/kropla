@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import os
 import sys
 import time
 import traceback
@@ -27,7 +28,7 @@ from pyproj.enums import TransformDirection
 from shapely import transform, wkt
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, mapping
 
-from dzialki import bdot, imgw, model, risk, sources, waterhistory, webmap
+from dzialki import bdot, imgw, model, nmt_overview, risk, sources, waterhistory, webmap
 
 ULDK_INFO = "teryt,voivodeship,county,commune,region,parcel,geom_wkt"
 
@@ -269,13 +270,17 @@ def bdot_objects(r: dict, radius: float) -> list[dict]:
     return sorted(out, key=lambda g: g["distance_m"])
 
 
-def sources_used(info, r, soil, water, bdot_version, today) -> list[dict]:
+def sources_used(info, r, soil, water, bdot_version, today, *, overview=False) -> list[dict]:
     selected_source = info.get("source_url")
     cadastral_url = selected_source or sources.ULDK
     cadastral_name = ("Usługa Lokalizacji Działek Katastralnych (ULDK)" if cadastral_url == sources.ULDK
                       else "Ewidencja gruntów i budynków (EGiB)")
     out = [{"id": "uldk", "name": cadastral_name, "provider": "GUGiK", "url": cadastral_url,
             "data_date": "" if selected_source else str(today), "used_for": "parcel geometry"}]
+    if overview:
+        out.append({"id": "nmt_wcs_5m", "name": "Numeryczny Model Terenu (WCS), siatka eksportu 5 m",
+                    "provider": "GUGiK", "url": nmt_overview.URL, "data_date": "",
+                    "source": "PL-EVRF2007-NH", "resolution": "5 m", "used_for": "terrain"})
     for s in r["dem_meta"].get("sheets_info", []):
         out.append({"id": f"nmt_{s['sheet']}", "name": f"Numeryczny Model Terenu, arkusz {s['sheet']}",
                     "provider": "GUGiK", "url": s.get("url") or "https://www.geoportal.gov.pl/",
@@ -284,8 +289,13 @@ def sources_used(info, r, soil, water, bdot_version, today) -> list[dict]:
                     **({"archive_fallback": s["archive_fallback"],
                         "vertical_error_m": s.get("vertical_error_m")}
                        if "archive_fallback" in s else {})})
-    out.append({"id": "bdot10k", "name": f"BDOT10k, powiat {info['id'][:4]}", "provider": "GUGiK",
-                "url": bdot.URL.format(woj=info["id"][:2], pow=info["id"][:4]),
+    if os.environ.get(bdot.PREPARED_ENV):
+        bdot_name = "BDOT10k, klasy krajowe GeoParquet"
+        bdot_url = "https://www.geoportal.gov.pl/aktualnosci/nowy-sposob-udostepniania-danych-bdot10k-w-geoportalu/"
+    else:
+        bdot_name = f"BDOT10k, powiat {info['id'][:4]}"
+        bdot_url = bdot.URL.format(woj=info["id"][:2], pow=info["id"][:4])
+    out.append({"id": "bdot10k", "name": bdot_name, "provider": "GUGiK", "url": bdot_url,
                 "data_date": bdot_version or "", "used_for": "roads, ditches, forest, buildings"})
     if water.get("stations"):
         yrs = sorted({y for s in water["stations"] for y in s["years"]})
@@ -316,6 +326,7 @@ def main() -> int:
     ap.add_argument("--buffer", type=float, default=300.0)
     ap.add_argument("--progress-file", type=Path, help=argparse.SUPPRESS)
     ap.add_argument("--selected-parcel", type=Path, help=argparse.SUPPRESS)
+    ap.add_argument("--terrain-mode", default="native", choices=("native", "overview"))
     a = ap.parse_args()
     try:
         analysis = date.fromisoformat(a.date)
@@ -324,7 +335,8 @@ def main() -> int:
         return 2
     out_stream = sys.stdout
     with contextlib.redirect_stdout(sys.stderr):       # libraries that print must not spoil stdout
-        code, result = run(a.parcel_id, analysis, a.crop, a.radius, a.buffer, a.progress_file, a.selected_parcel)
+        code, result = run(a.parcel_id, analysis, a.crop, a.radius, a.buffer,
+                           a.progress_file, a.selected_parcel, a.terrain_mode)
     out_stream.write(json.dumps(result, ensure_ascii=False, default=_json_default, separators=(",", ":")))
     out_stream.write("\n")
     return code
@@ -342,12 +354,13 @@ def _json_default(o):
 
 def run(
     parcel_id: str, analysis: date, crop: str, radius: float, buffer: float,
-    progress_file: Path | None = None, selected_parcel: Path | None = None,
+    progress_file: Path | None = None, selected_parcel: Path | None = None, terrain_mode: str = "native",
 ) -> tuple[int, dict]:
     import parcel_terrain
 
     t0 = time.perf_counter()
     timing: dict[str, float] = {}
+    overview = terrain_mode == "overview"
     try:
         info = selected_parcel_info(parcel_id, selected_parcel) if selected_parcel else parcel_info(parcel_id)
     except sources.uldk_transport.UldkError as e:
@@ -395,6 +408,7 @@ def run(
     try:
         r = parcel_terrain.analyze(
             info["id"], radius, buffer, wind=lambda: (None, None, [], []), geom=geom,
+            terrain_mode=terrain_mode,
         )
     except LookupError:
         ex.shutdown(wait=False, cancel_futures=True)
@@ -408,7 +422,8 @@ def run(
 
     t = time.perf_counter()
     to_poly = lambda m: parcel_terrain.mask_to_poly(m, g["x0"], g["ytop"], g["cell"])  # noqa: E731
-    zones = risk.zones(g, to_poly)
+    zones = ({key: {"geom": None, "share_pct": 0.0} for key in ("erosion", "waterlogging", "drying")}
+             if overview else risk.zones(g, to_poly))
     timing["risk"] = round(time.perf_counter() - t, 2)
 
     # inflow split: through mapped ditches/streams vs. surface runoff from the fields above
@@ -426,7 +441,7 @@ def run(
     # neighbours: parcels holding pond candidates + parcels water flows in from
     t = time.perf_counter()
     neighbours = {pid: (pg, "pond") for pid, pg in r["neighbours"].items()}
-    inflow = [dict(p) for p in st.get("inflow_points", [])]
+    inflow = [] if overview else [dict(p) for p in st.get("inflow_points", [])]
     hits = list(ex.map(lambda p: parcel_terrain.neighbouring_parcel_at(p["x"], p["y"]), inflow))
     for p, hit in zip(inflow, hits):
         if hit and hit[0] != info["id"]:
@@ -436,6 +451,10 @@ def run(
 
     t = time.perf_counter()
     layers = build_layers(r, zones, neighbours, inflow)
+    if overview:
+        for layer in ("flow", "depressions", "risk_erosion", "risk_waterlogging", "risk_drying",
+                      "inflow_points", "ponds", "pond_basins", "weirs", "windbreak", "shelter"):
+            layers.pop(layer, None)
     objects = bdot_objects(r, radius)
     versions = [f.get("version") for f in r["feats"] if f.get("version")]
     timing["layers"] = round(time.perf_counter() - t, 2)
@@ -463,7 +482,7 @@ def run(
         "terrain": {k: st[k] for k in ("elev_min_max_m", "mean_slope_deg", "inflow_from_upslope_ha",
                                        "total_area_leaving_parcel_ha", "closed_depressions_in_parcel",
                                        "storm_runoff_mm_CN78", "search_radius_m")},
-        "inflow_split_ha": {"watercourse": round(inflow_wc_ha, 2), "surface": round(inflow_surface_ha, 2)},
+        "inflow_split_ha": {} if overview else {"watercourse": round(inflow_wc_ha, 2), "surface": round(inflow_surface_ha, 2)},
         "scs_cn": parcel_terrain.CN, "storms_mm": parcel_terrain.STORMS, "dam_heights_m": parcel_terrain.DAM_H,
         "inflow_points": inflow,
         "ponds": ponds, "weirs": weirs,
@@ -471,7 +490,7 @@ def run(
         "excluded_share_of_search_zone": st["bdot10k"]["excluded_share_of_search_zone"],
         "windbreak": None,
         "wind": {},
-        "risk": {k: {kk: vv for kk, vv in v.items() if kk != "geom"} if isinstance(v, dict) and "geom" in v else v
+        "risk": {} if overview else {k: {kk: vv for kk, vv in v.items() if kk != "geom"} if isinstance(v, dict) and "geom" in v else v
                  for k, v in zones.items()},
         "neighbours": [{"id": pid, "number": number_of(pid), "role": role, "geometry": wgs_geom(pg)}
                        for pid, (pg, role) in neighbours.items()],
@@ -482,7 +501,8 @@ def run(
         "soil": {},
         "water": {"status": "unavailable", "reason": "processing", "seasons": []},
         "layers": layers,
-        "sources": sources_used(info, r, {}, {}, max(versions) if versions else None, today),
+        "sources": sources_used(info, r, {}, {}, max(versions) if versions else None, today, overview=overview),
+        **({"terrain_mode": "overview"} if overview else {}),
         "timing_s": {**timing, "terrain_detail": st["timing_s"]},
     }
     if progress_file is not None:
@@ -503,8 +523,6 @@ def run(
     ex.shutdown(wait=False)
     if rose is not None:
         prev_deg = int(rose.power.idxmax()) * 22.5
-        wb, shelter, _, _ = parcel_terrain.windbreak(geom, prev_deg)
-        wb_geom, shelter_geom = LineString(wb), Polygon(shelter)
         r.update(wind_stations=stations, wind_years=observed_years)
         result["wind"] = {
             "prevailing_from_deg": prev_deg, "mean_speed_ms": round(mean_u, 2),
@@ -513,13 +531,16 @@ def run(
                       "mean_speed_ms": round(float(row["mean"]), 2),
                       "power": round(float(row.power), 4)} for i, row in rose.iterrows()],
         }
-        result["windbreak"] = {
-            "line": [wgs_pt(*c) for c in wb_geom.coords], "length_m": round(wb_geom.length),
-            "tree_height_m": parcel_terrain.TREE_H, "shelter_reach_m": 15 * parcel_terrain.TREE_H,
-            "shelter_share_of_parcel_pct": round(100 * shelter_geom.intersection(geom).area / geom.area, 1),
-        }
-        layers["windbreak"] = fc([(wb_geom, {"tree_height_m": parcel_terrain.TREE_H})])
-        layers["shelter"] = fc([(shelter_geom, {"reach_m": 15 * parcel_terrain.TREE_H})])
+        if not overview:
+            wb, shelter, _, _ = parcel_terrain.windbreak(geom, prev_deg)
+            wb_geom, shelter_geom = LineString(wb), Polygon(shelter)
+            result["windbreak"] = {
+                "line": [wgs_pt(*c) for c in wb_geom.coords], "length_m": round(wb_geom.length),
+                "tree_height_m": parcel_terrain.TREE_H, "shelter_reach_m": 15 * parcel_terrain.TREE_H,
+                "shelter_share_of_parcel_pct": round(100 * shelter_geom.intersection(geom).area / geom.area, 1),
+            }
+            layers["windbreak"] = fc([(wb_geom, {"tree_height_m": parcel_terrain.TREE_H})])
+            layers["shelter"] = fc([(shelter_geom, {"reach_m": 15 * parcel_terrain.TREE_H})])
     timing.update(job_timing)
     timing["water_including_soil_wait"] = water["compute_s"]
     from dzialki import swi_region
@@ -533,7 +554,7 @@ def run(
     result.update(
         generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         soil=soil, water=water,
-        sources=sources_used(info, r, soil, water, max(versions) if versions else None, today),
+        sources=sources_used(info, r, soil, water, max(versions) if versions else None, today, overview=overview),
         timing_s={**timing, "terrain_detail": st["timing_s"]},
     )
     return 0, result

@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from kowr_api import uldk
+from kowr_api.report_models import TerrainMode
 from kowr_api.uldk_transport import DETAILS as ULDK_DETAILS
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -29,7 +30,7 @@ SELECTION_TTL_S = 15 * 60
 SELECTION_LIMIT = 128
 
 type Raw = dict[str, Any]
-type Key = tuple[str, str, str]
+type Key = tuple[str, str, str, TerrainMode]
 type Result = tuple[Raw, float]
 
 log = logging.getLogger(__name__)
@@ -97,7 +98,9 @@ def _resolve_parcel(parcel_id: str) -> uldk.Parcel:
     return parcel
 
 
-def _run(parcel_id: str, analysis_date: date, crop: str, progress: Path) -> Result:
+def _run(
+    parcel_id: str, analysis_date: date, crop: str, progress: Path, terrain_mode: TerrainMode
+) -> Result:
     cmd = [
         python_path(),
         SCRIPT,
@@ -108,6 +111,8 @@ def _run(parcel_id: str, analysis_date: date, crop: str, progress: Path) -> Resu
         crop,
         "--progress-file",
         str(progress),
+        "--terrain-mode",
+        terrain_mode,
     ]
     started = time.monotonic()
     parcel = _resolve_parcel(parcel_id)
@@ -193,9 +198,11 @@ def _finish(key: Key, job: _Job) -> None:
     job.workspace.cleanup()
 
 
-def run_report(parcel_id: str, analysis_date: date, crop: str) -> Result | PendingAnalysis:
+def run_report(
+    parcel_id: str, analysis_date: date, crop: str, terrain_mode: TerrainMode = "native"
+) -> Result | PendingAnalysis:
     """Wait briefly for a new job, or poll an active job with the same parcel, date and crop."""
-    key = (parcel_id, analysis_date.isoformat(), crop)
+    key = (parcel_id, analysis_date.isoformat(), crop, terrain_mode)
     with _lock:
         cached = _cache.get(key)
         if cached is not None:
@@ -215,7 +222,7 @@ def run_report(parcel_id: str, analysis_date: date, crop: str) -> Result | Pendi
                 raise AnalysisError(503, "Trwa zbyt wiele analiz. Spróbuj ponownie za chwilę.")
             workspace = tempfile.TemporaryDirectory(prefix="kowr-report-")
             progress = Path(workspace.name) / "terrain.json"
-            future = _pool.submit(_run, parcel_id, analysis_date, crop, progress)
+            future = _pool.submit(_run, parcel_id, analysis_date, crop, progress, terrain_mode)
             job = _Job(future, workspace, progress, time.monotonic())
             _jobs[key] = job
     if first_request:

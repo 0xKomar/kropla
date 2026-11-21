@@ -64,6 +64,7 @@ const neighbour = (id: string): FeatureCollection["features"][number] => {
 };
 
 export const zakrzowReport: ParcelReport = {
+  terrain_mode: "native",
   parcel: zakrzowParcel,
   analysis_date: "2026-06-15",
   crop: "winter_wheat",

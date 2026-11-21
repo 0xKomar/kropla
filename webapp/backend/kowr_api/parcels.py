@@ -18,6 +18,7 @@ from kowr_api.report_models import (
     ParcelSummary,
     ReportPending,
     ReportValidationError,
+    TerrainMode,
 )
 
 router = APIRouter(tags=["parcels"])
@@ -127,6 +128,7 @@ def get_report(
     parcel_id: Annotated[str, Query(min_length=3, max_length=80)],
     crop: CropCode = "winter_wheat",
     analysis_date: Annotated[date | None, Query(alias="date")] = None,
+    terrain_mode: TerrainMode = "native",
 ) -> ParcelReport | Response:
     parcel_id = parcel_id.strip()
     if not uldk.TERYT_RE.fullmatch(parcel_id):
@@ -142,7 +144,7 @@ def get_report(
             f"(od {earliest_date(today).isoformat()}).",
         )
     try:
-        result = analysis_runner.run_report(parcel_id, day, crop)
+        result = analysis_runner.run_report(parcel_id, day, crop, terrain_mode)
     except analysis_runner.AnalysisError as e:
         raise HTTPException(status_code=e.status, detail=e.detail) from e
     if isinstance(result, analysis_runner.PendingAnalysis):

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { Crop, CropCode, ParcelSummary } from "../api/types";
+import type { Crop, CropCode, ParcelSummary, TerrainMode } from "../api/types";
 import { formatHectares, isoDay, minAnalysisDay } from "../lib/format";
 import { Disclosure } from "../ui/controls";
 import { BackIcon, CloseIcon, DropIcon } from "../ui/icons";
@@ -10,6 +10,8 @@ interface ParcelCardProps {
   crop: CropCode;
   date: string;
   dateOptionsOpen: boolean;
+  terrainMode: TerrainMode;
+  onTerrainModeChange: (mode: TerrainMode) => void;
   onDateOptionsChange: (open: boolean) => void;
   onCropChange: (crop: CropCode) => void;
   onDateChange: (date: string) => void;
@@ -24,6 +26,8 @@ export function ParcelCard({
   crop,
   date,
   dateOptionsOpen,
+  terrainMode,
+  onTerrainModeChange,
   onDateOptionsChange,
   onCropChange,
   onDateChange,
@@ -124,6 +128,24 @@ export function ParcelCard({
           />
           <span className="field-hint">
             Domyślnie dzisiaj. Możesz cofnąć się do 10 lat wstecz.
+          </span>
+        </label>
+        <label className="field">
+          <span className="field-label">
+            <input
+              type="checkbox"
+              checked={terrainMode === "overview"}
+              onChange={(event) =>
+                onTerrainModeChange(
+                  event.target.checked ? "overview" : "native",
+                )
+              }
+            />{" "}
+            Użyj poglądowego modelu terenu (siatka 5 m)
+          </span>
+          <span className="field-hint">
+            Bilans pozostaje dostępny. Raport pomija lokalizacje budowy i
+            szczegółowe mapy ryzyka.
           </span>
         </label>
       </Disclosure>

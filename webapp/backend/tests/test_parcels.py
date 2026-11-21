@@ -31,10 +31,12 @@ def test_crops_have_polish_labels(client: TestClient) -> None:
 
 
 def test_report_uses_runner_and_builds(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
-    calls: list[tuple[str, date, str]] = []
+    calls: list[tuple[str, date, str, str]] = []
 
-    def fake(parcel_id: str, day: date, crop: str) -> tuple[dict[str, Any], float]:
-        calls.append((parcel_id, day, crop))
+    def fake(
+        parcel_id: str, day: date, crop: str, terrain_mode: str
+    ) -> tuple[dict[str, Any], float]:
+        calls.append((parcel_id, day, crop, terrain_mode))
         return raw_report(), 6.3
 
     monkeypatch.setattr(analysis_runner, "run_report", fake)
@@ -45,7 +47,30 @@ def test_report_uses_runner_and_builds(client: TestClient, monkeypatch: pytest.M
     body = response.json()
     assert body["parcel"]["id"] == "260305_5.0022.271/2"
     assert body["compute_seconds"] == 6.3
-    assert calls == [("260305_5.0022.271/2", date.today(), "winter_wheat")]
+    assert calls == [("260305_5.0022.271/2", date.today(), "winter_wheat", "native")]
+
+
+def test_overview_report_keeps_water_and_omits_unreliable_local_advice(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def run(parcel_id: str, day: date, crop: str, mode: str) -> tuple[dict[str, Any], float]:
+        assert mode == "overview"
+        raw = raw_report()
+        raw["terrain_mode"] = mode
+        return raw, 5.0
+
+    monkeypatch.setattr(analysis_runner, "run_report", run)
+    response = client.get(
+        "/api/report", params={"parcel_id": "260305_5.0022.271/2", "terrain_mode": "overview"}
+    )
+    assert response.status_code == 200
+    report = response.json()
+    assert report["terrain_mode"] == "overview"
+    assert report["water"]["status"] == "available"
+    assert all(risk["kind"] in {"drought", "wind"} for risk in report["risks"])
+    assert all(action["kind"] == "soil" for action in report["actions"])
+    assert all(layer["id"] != "flow" for layer in report["layers"])
+    assert "5 m" in report["limitations"][0]
 
 
 @pytest.mark.parametrize(
@@ -236,12 +261,12 @@ def test_earliest_date_handles_leap_day() -> None:
 
 def test_runner_cache(monkeypatch: pytest.MonkeyPatch) -> None:
     analysis_runner.clear_cache()
-    runs: list[tuple[str, date, str]] = []
+    runs: list[tuple[str, date, str, str]] = []
 
     def fake_run(
-        parcel_id: str, day: date, crop: str, progress: Path
+        parcel_id: str, day: date, crop: str, progress: Path, terrain_mode: str
     ) -> tuple[dict[str, Any], float]:
-        runs.append((parcel_id, day, crop))
+        runs.append((parcel_id, day, crop, terrain_mode))
         return {"ok": True}, 1.0
 
     monkeypatch.setattr(analysis_runner, "_run", fake_run)
@@ -250,10 +275,12 @@ def test_runner_cache(monkeypatch: pytest.MonkeyPatch) -> None:
     analysis_runner.run_report("a", day, "maize")
     analysis_runner.run_report("a", day, "potato")
     analysis_runner.run_report("a", day + timedelta(days=1), "maize")
+    analysis_runner.run_report("a", day, "maize", "overview")
     assert runs == [
-        ("a", day, "maize"),
-        ("a", day, "potato"),
-        ("a", day + timedelta(days=1), "maize"),
+        ("a", day, "maize", "native"),
+        ("a", day, "potato", "native"),
+        ("a", day + timedelta(days=1), "maize", "native"),
+        ("a", day, "maize", "overview"),
     ]
     analysis_runner.clear_cache()
 

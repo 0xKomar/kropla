@@ -38,7 +38,9 @@ def test_missing_model_interpreter_explains_local_setup(
     monkeypatch.setattr(analysis_runner, "python_path", lambda: str(tmp_path / "missing"))
     monkeypatch.setattr(uldk, "by_id", lambda _: PARCEL)
     with pytest.raises(analysis_runner.AnalysisError) as failed:
-        analysis_runner._run("missing-environment", DAY, "maize", tmp_path / "progress.json")
+        analysis_runner._run(
+            "missing-environment", DAY, "maize", tmp_path / "progress.json", "native"
+        )
     assert failed.value.status == 500
     assert "Brakuje środowiska analizy" in failed.value.detail
 

@@ -161,11 +161,13 @@ def prepared_path(root: Path, kind: str, code: int, year: int) -> Path:
     return root / PREPARED_FORMAT / kind / str(year) / f"{code}.npz"
 
 
-def write_prepared(path: Path, kind: str, frame: pd.DataFrame) -> None:
+def write_prepared(path: Path, kind: str, frame: pd.DataFrame, *, checked_on: date | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     arrays = {"values": frame.to_numpy(dtype=np.float64), "columns": np.asarray(frame.columns, dtype=str)}
     if kind == "daily":
         arrays["dates"] = frame.index.to_numpy(dtype="datetime64[D]")
+    if checked_on is not None:
+        arrays["checked_on"] = np.asarray(checked_on.isoformat())
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
         temporary = Path(stream.name)
         try:
@@ -176,15 +178,14 @@ def write_prepared(path: Path, kind: str, frame: pd.DataFrame) -> None:
             temporary.unlink(missing_ok=True)
 
 
-def _prepared(kind: str, code: int, year: int) -> pd.DataFrame | None:
-    root = os.environ.get(PREPARED_ENV)
-    if not root or year >= date.today().year:
-        return None
-    path = prepared_path(Path(root), kind, code, year)
+def read_prepared(path: Path, kind: str, year: int, *, checked_on: date | None = None) -> pd.DataFrame | None:
     if not path.is_file():
         return None
     try:
         with np.load(path, allow_pickle=False) as partition:
+            if checked_on is not None and (
+                    "checked_on" not in partition or str(partition["checked_on"]) != checked_on.isoformat()):
+                return None
             columns = partition["columns"]
             values = partition["values"]
             if values.dtype != np.float64 or len(set(columns)) != len(columns):
@@ -202,6 +203,15 @@ def _prepared(kind: str, code: int, year: int) -> pd.DataFrame | None:
     except (OSError, EOFError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
         log(f"  ! IMGW index {path}: {exc}; trying the source archive")
         return None
+
+
+def _prepared(kind: str, code: int, year: int) -> pd.DataFrame | None:
+    root = os.environ.get(PREPARED_ENV)
+    today = date.today()
+    if not root or year > today.year or (kind != "daily" and year == today.year):
+        return None
+    path = prepared_path(Path(root), kind, code, year)
+    return read_prepared(path, kind, year, checked_on=today if year == today.year else None)
 
 
 def _decode_daily_archive(raw: bytes) -> pd.DataFrame | None:
@@ -222,10 +232,12 @@ def _station_year(code: int, year: int) -> pd.DataFrame | None:
     return _decode_daily_archive(raw) if raw is not None else None
 
 
-def _month_all(year: int, month: int) -> pd.DataFrame | None:
-    raw = _get(f"{DAILY}{year}/{year}_{month:02d}_s.zip")
-    if raw is None:
-        return None
+def monthly_archive_url(year: int, month: int) -> str:
+    return f"{DAILY}{year}/{year}_{month:02d}_s.zip"
+
+
+def decode_monthly_archive(raw: bytes) -> pd.DataFrame | None:
+    """Decode the current-year, mixed-station archive before selecting stations."""
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         main = [n for n in z.namelist() if n.startswith("s_d_") and not n.startswith("s_d_t_")]
         if not main:
@@ -234,6 +246,11 @@ def _month_all(year: int, month: int) -> pd.DataFrame | None:
     out = _parse_main(df)
     out["code"] = df[0].astype(str).str.strip().str[-3:].astype(int).values
     return out
+
+
+def _month_all(year: int, month: int) -> pd.DataFrame | None:
+    raw = _get(monthly_archive_url(year, month))
+    return decode_monthly_archive(raw) if raw is not None else None
 
 
 def station_daily(code: int, year: int, until: date) -> pd.DataFrame | None:

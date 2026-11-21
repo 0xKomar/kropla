@@ -11,6 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+import pandas as pd
+
 from dzialki import imgw
 
 
@@ -26,6 +28,55 @@ def archive_key(url: str) -> str:
     return hashlib.sha1((url + "{}").encode()).hexdigest()
 
 
+
+def prepare_current_daily(args, stations: list[int]) -> tuple[list[dict], list[dict]]:
+    """Fetch one archive per month, then write the existing station/year format."""
+    today = date.today()
+
+    def load_month(month):
+        url = imgw.monthly_archive_url(today.year, month)
+        path = (args.archive_cache or imgw.sources.CACHE) / archive_key(url)
+        raw = path.read_bytes() if path.is_file() else (None if args.archive_cache else imgw._get(url))
+        dec = {
+            "year": today.year, "month": month, "source_url": url,
+            "raw_sha256": hashlib.sha256(raw).hexdigest() if raw else None,
+            "raw_bytes": len(raw) if raw else 0,
+        }
+        if raw is None:
+            return dec | {"status": "source_unavailable"}, None
+        try:
+            frame = imgw.decode_monthly_archive(raw)
+        except (zipfile.BadZipFile, OSError, ValueError) as exc:
+            return dec | {"status": "source_invalid", "error": str(exc)}, None
+        return dec | {"status": "available" if frame is not None else "no_rows"}, frame
+
+    with ThreadPoolExecutor(max_workers=args.workers) as executor:
+        months = list(executor.map(load_month, range(1, today.month + 1)))
+    partitions = []
+    for code in stations:
+        entry = {"kind": "daily", "station": code, "year": today.year, "source": "current_months"}
+        frames = [frame[frame.code == code].drop(columns="code") for _, frame in months if frame is not None]
+        if not frames:
+            partitions.append(entry | {"status": "source_unavailable"})
+            continue
+        frame = pd.concat(frames)
+        frame = frame.loc[~frame.index.duplicated()].sort_index()
+        if frame.empty:
+            partitions.append(entry | {"status": "no_rows"})
+            continue
+        path = imgw.prepared_path(args.output, "daily", code, today.year)
+        # Keep an earlier usable snapshot if the present source is temporarily incomplete.
+        existing = imgw.read_prepared(path, "daily", today.year)
+        if existing is not None:
+            frame = frame.combine_first(existing).sort_index()
+        imgw.write_prepared(path, "daily", frame, checked_on=today)
+        partitions.append(entry | {
+            "status": "prepared", "partition": str(path.relative_to(args.output)),
+            "partition_bytes": path.stat().st_size, "rows": len(frame), "latest": frame.index[-1].date().isoformat(),
+        })
+    return partitions, [record for record, _ in months]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
@@ -34,14 +85,15 @@ def main() -> int:
     station_group.add_argument("--all-stations", action="store_true")
     parser.add_argument("--daily", type=parse_span, help="Year or inclusive START:END")
     parser.add_argument("--hourly", type=parse_span, help="Year or inclusive START:END")
+    parser.add_argument("--daily-current", action="store_true", help="Prepare published current-year monthly archives.")
     parser.add_argument("--archive-cache", type=Path, help="Read original ZIPs from this cache only")
     parser.add_argument("--workers", type=int, default=6, choices=range(1, 9))
     args = parser.parse_args()
     stations = sorted(imgw.STATIONS) if args.all_stations else list(dict.fromkeys(args.stations))
     years = {"daily": args.daily or [], "hourly": args.hourly or []}
     jobs = [(kind, station, year) for kind, span in years.items() for station in stations for year in span]
-    if not jobs:
-        parser.error("Provide --daily, --hourly or both.")
+    if not jobs and not args.daily_current:
+        parser.error("Provide --daily, --hourly or --daily-current.")
     raw_get = imgw._get
 
     def prepare(job):
@@ -81,20 +133,24 @@ def main() -> int:
     started = time.perf_counter()
     with ThreadPoolExecutor(max_workers=args.workers) as executor:
         records = list(executor.map(prepare, jobs))
+    current_sources = []
+    if args.daily_current:
+        partitions, current_sources = prepare_current_daily(args, stations)
+        records.extend(partitions)
     wall_seconds = time.perf_counter() - started
     args.output.mkdir(parents=True, exist_ok=True)
     manifest = {
         "format": imgw.PREPARED_FORMAT, "provider": "IMGW-PIB",
         "prepared_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "wall_seconds": wall_seconds, "offline_cache_only": args.archive_cache is not None,
-        "stations": stations, "records": records,
+        "stations": stations, "records": records, "current_months": current_sources,
     }
     # Each run records its own manifest; partition replacement is atomic.
     manifest_file = args.output / f"manifest-{time.time_ns()}.json"
     manifest_file.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     count = sum(row["status"] == "prepared" for row in records)
     print(f"Prepared {count}/{len(records)} station/year partitions in {wall_seconds:.3f} s. {manifest_file}")
-    return 0 if count == len(records) else 1
+    return 0 if count == len(records) and all(month["status"] == "available" for month in current_sources) else 1
 
 
 if __name__ == "__main__":

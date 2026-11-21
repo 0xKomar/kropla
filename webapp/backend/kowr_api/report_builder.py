@@ -310,6 +310,7 @@ class Ctx:
 
     def __init__(self, raw: Raw) -> None:
         self.raw = raw
+        self.overview = raw.get("terrain_mode") == "overview"
         self.crop = cast(CropCode, raw.get("crop", "winter_wheat"))
         self.crop_gen = CROPS[self.crop][1]
         self.analysis_date = date.fromisoformat(str(raw.get("analysis_date")))
@@ -787,9 +788,9 @@ def depression_action(ctx: Ctx) -> ActionDraft | None:
 
 def soil_actions(ctx: Ctx) -> list[ActionDraft]:
     out: list[ActionDraft] = []
-    ero = ctx.risk.get("erosion") or {}
+    ero = {} if ctx.overview else ctx.risk.get("erosion") or {}
     ero_share = f(ero, "share_pct")
-    dry_share = f(ctx.risk, "drying", "share_pct")
+    dry_share = 0.0 if ctx.overview else f(ctx.risk, "drying", "share_pct")
     gully = f(ero, "gully_length_m")
     if ero_share >= 5 or dry_share >= 5 or len(ctx.dry) >= 3:
         erosive = ero_share >= 5
@@ -807,6 +808,8 @@ def soil_actions(ctx: Ctx) -> list[ActionDraft]:
                     "where": (
                         "na całej działce, szczególnie na stoku (mapa: „Ryzyko erozji”)"
                         if erosive
+                        else "na całej działce"
+                        if ctx.overview
                         else "na całej działce, szczególnie na wzniesieniach"
                     ),
                     "benefit": (
@@ -821,6 +824,13 @@ def soil_actions(ctx: Ctx) -> list[ActionDraft]:
                     "on_parcel_id": None,
                     "partner_ids": [],
                     "why": explain(
+                        "Okryta i bogata w próchnicę gleba lepiej wchłania deszcz.",
+                        [fact("Sezony z niedoborem wody (z 10)", str(len(ctx.dry)))],
+                        "Bilans wody uprawy z ostatnich sezonów.",
+                        ctx.src("imgw_daily"),
+                    )
+                    if ctx.overview
+                    else explain(
                         "Okryta i bogata w próchnicę gleba lepiej wchłania deszcz; orka i rzędy "
                         "w poprzek stoku spowalniają spływ.",
                         [
@@ -832,7 +842,7 @@ def soil_actions(ctx: Ctx) -> list[ActionDraft]:
                         "wilgotności TWI) i bilans wody z 10 sezonów.",
                         ctx.src("nmt", "imgw_daily"),
                     ),
-                    "layer_ids": ["risk_erosion", "risk_drying"],
+                    "layer_ids": [] if ctx.overview else ["risk_erosion", "risk_drying"],
                 },
             )
         )
@@ -937,17 +947,23 @@ def build_actions(ctx: Ctx) -> list[Action]:
     if assessment_unavailable_reason(ctx) is not None:
         return []
     drafts: list[ActionDraft] = []
-    drafts += pond_actions(ctx)
-    weirs = weir_actions(ctx)
-    drafts += weirs
-    for opt in (windbreak_action(ctx), depression_action(ctx), drainage_action(ctx, bool(weirs))):
-        if opt:
-            drafts.append(opt)
+    if not ctx.overview:
+        drafts += pond_actions(ctx)
+        weirs = weir_actions(ctx)
+        drafts += weirs
+        for opt in (
+            windbreak_action(ctx),
+            depression_action(ctx),
+            drainage_action(ctx, bool(weirs)),
+        ):
+            if opt:
+                drafts.append(opt)
     drafts += soil_actions(ctx)
     drafts.sort(key=lambda t: -t[0])
     near_forest = [str(d["id"]) for _, d in drafts if d.get("_near_forest")]
-    road_partners(ctx)
-    other_partners(ctx, near_forest)
+    if not ctx.overview:
+        road_partners(ctx)
+        other_partners(ctx, near_forest)
     actions: list[Action] = []
     for k, (_, draft) in enumerate(drafts, 1):
         fields = {key: v for key, v in draft.items() if not key.startswith("_")}
@@ -962,7 +978,7 @@ def lvl(v: float, medium: float, high: float) -> Level:
     return "high" if v >= high else "medium" if v >= medium else "low"
 
 
-def build_risks(ctx: Ctx) -> list[Risk]:
+def terrain_risks(ctx: Ctx) -> list[Risk]:
     risks: list[Risk] = []
     r = ctx.risk
     ero = r.get("erosion") or {}
@@ -1076,6 +1092,11 @@ def build_risks(ctx: Ctx) -> list[Risk]:
             layer_ids=["risk_drying"],
         )
     )
+    return risks
+
+
+def build_risks(ctx: Ctx) -> list[Risk]:
+    risks = [] if ctx.overview else terrain_risks(ctx)
     if ctx.seasons and not ctx.water.get("omitted_season_years"):
         n_dry = len(ctx.dry)
         very = sum(1 for x in ctx.seasons if x.get("rating") == "very_dry")
@@ -1128,9 +1149,11 @@ def build_risks(ctx: Ctx) -> list[Risk]:
                     "Energia wysuszająca w 16 kierunkach: częstość × prędkość³.",
                     ctx.src("imgw_hourly"),
                 ),
-                layer_ids=["windbreak", "shelter"],
+                layer_ids=[] if ctx.overview else ["windbreak", "shelter"],
             )
         )
+    if ctx.overview:
+        return risks
     surface = f(
         ctx.raw, "inflow_split_ha", "surface", default=f(ctx.terrain, "inflow_from_upslope_ha")
     )
@@ -1455,9 +1478,22 @@ def build_findings(ctx: Ctx, actions: list[Action], risks: list[Risk]) -> list[F
             Finding(
                 id="ok",
                 tone="info",
-                title="Obserwacje ukształtowania terenu",
-                text="Model nie wskazał wyraźnych miejsc narażonych na erozję i zastoiska wody.",
-                why=explain("Brak wyraźnych sygnałów w danych.", [], "–", ctx.src("nmt")),
+                title="Ocena wody na działce"
+                if ctx.overview
+                else "Obserwacje ukształtowania terenu",
+                text=(
+                    "Brakuje danych do obliczenia aktualnego bilansu wody."
+                    if ctx.overview
+                    else "Model nie wskazał wyraźnych miejsc narażonych na erozję i zastoiska wody."
+                ),
+                why=explain(
+                    "Zakres dostępnych danych."
+                    if ctx.overview
+                    else "Brak wyraźnych sygnałów w danych.",
+                    [],
+                    "–",
+                    ctx.src("nmt"),
+                ),
             )
         )
     return findings
@@ -1650,6 +1686,15 @@ def build_layers(ctx: Ctx) -> list[MapLayer]:
     can_recommend = assessment_unavailable_reason(ctx) is None
     measured_wind = bool(g(ctx.raw, "wind", "stations"))
     for lid, (title, desc, group, visible, style) in LAYERS.items():
+        if ctx.overview and lid not in (
+            "watercourses",
+            "water",
+            "roads",
+            "railways",
+            "forest",
+            "buildings",
+        ):
+            continue
         if lid in ("windbreak", "shelter") and (not measured_wind or not can_recommend):
             continue
         data = collection(raw_layers.get(lid))
@@ -1713,7 +1758,13 @@ def build_limitations(ctx: Ctx) -> list[str]:
         "Przepisy (Prawo wodne, Prawo budowlane) podajemy orientacyjnie; wymagania potwierdź "
         "w Wodach Polskich i w starostwie.",
     ]
-    if ctx.raw.get("neighbour_cadastre_incomplete"):
+    if ctx.overview:
+        out[0] = (
+            "Podgląd terenu ma siatkę 5 m. Źródło nie podaje daty pomiaru ani natywnej "
+            "rozdzielczości. "
+            "Raport nie wskazuje lokalizacji zbiorników, zastawek ani pasów drzew."
+        )
+    if ctx.raw.get("neighbour_cadastre_incomplete") and not ctx.overview:
         out.append(
             "Nie udało się ustalić wszystkich działek sąsiednich przy punktach analizy. "
             "Mapa pokazuje modelowany spływ wody. "
@@ -1767,7 +1818,7 @@ def build_limitations(ctx: Ctx) -> list[str]:
         for s in ctx.raw.get("sources", [])
         if str(s.get("id")).startswith("nmt")
     ]
-    if years:
+    if years and not ctx.overview:
         if any(year.isdigit() and int(year) > ctx.analysis_date.year for year in years):
             out.append(
                 "Część modelu terenu pochodzi z okresu po dacie analizy. "
@@ -1844,4 +1895,5 @@ def build_report(raw: Raw, compute_seconds: float) -> ParcelReport:
         limitations=build_limitations(ctx),
         compute_seconds=round(compute_seconds, 1),
         regional_swi=build_regional_swi(raw.get("regional_swi"), ctx.analysis_date),
+        terrain_mode="overview" if ctx.overview else "native",
     )

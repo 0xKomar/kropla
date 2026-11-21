@@ -43,6 +43,10 @@ Na świeżej kopii wyszukiwarka i wybór z mapy korzystają z ULDK. Pierwszy pe�
 
 Opcjonalne dane regionalne przygotuj według [instrukcji NMT, BDOT10k i IMGW](../notes/report-regional-performance.md), [instrukcji SWI](../docs/swi-regional-cache.md) oraz [instrukcji przygotowania indeksu działek](../docs/parcel-index.md).
 
+Wspólny, opcjonalny katalog danych można wskazać przez `--data-root /srv/parcels`. Launcher rozpoznaje `egib.sqlite3`, `bdot.sqlite3`, `imgw/`, `swi.sqlite3` i `nmt/`. Zmienne środowiskowe mają pierwszeństwo. Bazy i partycje służą jako dane wejściowe. Raport powstaje na żądanie dla działki, daty i uprawy.
+
+Tryb domyślny korzysta z natywnego NMT. Opcja „Użyj poglądowego modelu terenu (siatka 5 m)” pobiera okno WCS i zachowuje bilans wody oraz zalecenia oparte na dostępnych danych sezonowych. Nie wyznacza miejsc budowy ani szczegółowych stref erozji, przesychania i podmakania. Niedostępność WCS kończy ten tryb komunikatem o braku źródła.
+
 ## Interfejs
 
 Aplikacja „Woda na działce” korzysta z mapy Leaflet z wyszukiwaniem działki i panelem raportu. Rolnik wskazuje działkę, wybiera uprawę i otrzymuje mapę, dostępne obserwacje oraz źródła. Jeżeli brakuje oceny wodnej, raport pokazuje powód i pozostawia zalecenia puste. Po 30 s interfejs pokazuje dostępne dane częściowe i pozwala dalej czekać na raport. Szczegóły liczbowe są pod „Skąd to wiemy?”. Przycisk „Drukuj / zapisz PDF” otwiera wydruk raportu.
