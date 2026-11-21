@@ -1,0 +1,91 @@
+{
+ "geodesy": {
+  "median_well_minus_nmt_m": -0.11,
+  "IQR_m": [
+   -0.5,
+   0.03
+  ],
+  "share_|dz|>5m_%": 13.5,
+  "expected_Kron86_to_EVRF2007_m": "-0.15..-0.17 (well levels in Kron86 would read lower)"
+ },
+ "n_wells_used": 812,
+ "F_fan_as_is": {
+  "n": 812,
+  "spearman": 0.38,
+  "median_abs_err_m": 3.87,
+  "rmse_m": 9.29,
+  "class_exact_%": 33.0,
+  "class_within1_%": 75.0,
+  "shallow<2m_hit_rate_%": 60.0
+ },
+ "H_z_regression_only": {
+  "n": 812,
+  "spearman": 0.28,
+  "median_abs_err_m": 3.45,
+  "rmse_m": 5.74,
+  "class_exact_%": 27.0,
+  "class_within1_%": 85.0,
+  "shallow<2m_hit_rate_%": 0.0
+ },
+ "H_z_plus_neighbour_residuals": {
+  "n": 812,
+  "spearman": 0.39,
+  "median_abs_err_m": 2.43,
+  "rmse_m": 5.62,
+  "class_exact_%": 43.0,
+  "class_within1_%": 87.0,
+  "shallow<2m_hit_rate_%": 10.0
+ },
+ "H_z_coefficients": [
+  -5.3218,
+  0.9915
+ ],
+ "H_z_fan_regression_only": {
+  "n": 812,
+  "spearman": 0.45,
+  "median_abs_err_m": 2.8,
+  "rmse_m": 5.3,
+  "class_exact_%": 37.0,
+  "class_within1_%": 90.0,
+  "shallow<2m_hit_rate_%": 0.0
+ },
+ "H_z_fan_plus_neighbour_residuals": {
+  "n": 812,
+  "spearman": 0.51,
+  "median_abs_err_m": 2.12,
+  "rmse_m": 5.29,
+  "class_exact_%": 45.0,
+  "class_within1_%": 88.0,
+  "shallow<2m_hit_rate_%": 19.0
+ },
+ "H_z_fan_coefficients": [
+  -3.9816,
+  0.7665,
+  0.2275
+ ],
+ "H_z_fan_tpi_regression_only": {
+  "n": 812,
+  "spearman": 0.45,
+  "median_abs_err_m": 2.79,
+  "rmse_m": 5.31,
+  "class_exact_%": 37.0,
+  "class_within1_%": 91.0,
+  "shallow<2m_hit_rate_%": 0.0
+ },
+ "H_z_fan_tpi_plus_neighbour_residuals": {
+  "n": 812,
+  "spearman": 0.51,
+  "median_abs_err_m": 2.11,
+  "rmse_m": 5.29,
+  "class_exact_%": 45.0,
+  "class_within1_%": 89.0,
+  "shallow<2m_hit_rate_%": 18.0
+ },
+ "H_z_fan_tpi_coefficients": [
+  -3.9978,
+  0.7681,
+  0.2261,
+  -0.0054,
+  -0.0056
+ ]
+}

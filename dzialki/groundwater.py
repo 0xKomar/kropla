@@ -90,3 +90,39 @@ def mwp_wells() -> pd.DataFrame:
         off += 1000
     f.write_text(json.dumps(feats, ensure_ascii=False))
     return pd.DataFrame(feats)
+
+
+# ---------------------------------------------------------------------------------------------
+# Head-based depth: water-table ELEVATION model + LiDAR ground height (see gw_heads.py)
+# head = a + b*z_NMT + c*(z_NMT - Fan depth) + IDW(neighbour well residuals, k=8, <=60 km)
+# depth = z_NMT - head.  LOO on 812 PIG-PIB wells: median |err| 2.1 m (Fan alone 3.9 m).
+# ---------------------------------------------------------------------------------------------
+_HEAD_MODEL = {}
+
+
+def _head_model():
+    if _HEAD_MODEL:
+        return _HEAD_MODEL
+    from scipy.spatial import cKDTree
+    u = pd.read_csv(sources.ROOT / "data" / "groundwater" / "wells_heads_loo.csv")
+    X = np.c_[np.ones(len(u)), u.z_nmt, u.fan_head]
+    beta, *_ = np.linalg.lstsq(X, u["head"], rcond=None)
+    _HEAD_MODEL.update(beta=beta, res=(u["head"] - X @ beta).to_numpy(), xy=u[["e", "n"]].to_numpy(),
+                       tree=cKDTree(u[["e", "n"]].to_numpy()))
+    return _HEAD_MODEL
+
+
+def wtd_head_model(e, n, k=8, p=2.0, max_km=60):
+    """Water-table depth [m] at EPSG:2180 points from the head model (LiDAR z via GUGiK)."""
+    from pyproj import Transformer
+    import gw_heads  # noqa: F401  (nmt_heights lives there)
+    e, n = np.atleast_1d(np.asarray(e, float)), np.atleast_1d(np.asarray(n, float))
+    m = _head_model()
+    z = gw_heads.nmt_heights(e, n)
+    lon, lat = Transformer.from_crs(2180, 4326, always_xy=True).transform(e, n)
+    fan_head = z - wtd_at(lon, lat)
+    head = m["beta"][0] + m["beta"][1] * z + m["beta"][2] * fan_head
+    d, j = m["tree"].query(np.c_[e, n], k=k)
+    w = np.where(d < max_km * 1000, 1 / np.maximum(d, 50) ** p, 0)
+    head = head + (w * m["res"][j]).sum(1) / np.maximum(w.sum(1), 1e-12)
+    return np.clip(z - head, 0, None)

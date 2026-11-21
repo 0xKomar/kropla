@@ -82,3 +82,40 @@ Next options:
 - Request the MHP PPW map from PIG-PIB.
 - Derive a local shallow-groundwater indicator from the 1 m LiDAR terrain (height above the nearest drainage line) together with hydromorphic soil types on the 1:5000 soil map.
 - Use exact trial plot coordinates, from COBORU on request.
+
+## Update 2: elevation-corrected groundwater (`gw_heads.py`, `groundwater.wtd_head_model`)
+**Method.** Model the water-table *elevation* (head) instead of its depth, then subtract it from the precise ground elevation:
+- head = 0.77·z + 0.23·(Fan head) − 4.0, plus inverse-distance interpolation of the residuals at the 8 nearest wells;
+- z comes from the GUGiK 1 m LiDAR terrain model (point-height service, PL-EVRF2007).
+
+**Geodesy check.**
+- Well ground levels sit a median 0.11 m below the LiDAR terrain model. This is consistent with older levels being in Kronsztadt-86 (about 0.16 m lower than EVRF2007).
+- 13.5 % of wells are more than 5 m off the terrain at their stated position. They are mislocated and were dropped, leaving 812 wells.
+
+**Leave-one-well-out on 812 wells:**
+
+| | Spearman | Median abs. error | RMSE | Within one depth class |
+|---|---|---|---|---|
+| Fan map as is | 0.38 | 3.87 m | 9.29 m | 75 % |
+| Head model | **0.51** | **2.11 m** | **5.29 m** | **89 %** |
+
+- Local-relief covariates (relief relative to rings at 250 m and 750 m) added nothing.
+- For flagging shallow water (< 2 m), the head model used at a < 3 m threshold catches 45 % of shallow wells and 37 % of its flags are correct. The Fan map catches 60 % but only 21 % of its flags are correct. The base rate of shallow wells is 14 %.
+
+**COBORU trials, 210 common site-years:**
+
+| Water table | RMSE | Site ranking r |
+|---|---|---|
+| None (free drainage) | 33.5 | 0.19 |
+| Head model | 33.0 | 0.20 |
+| Uniform at 1.5 m | 29.1 | **−0.17** |
+| Fan map | 40.7 | 0.03 |
+
+- With the head model, the median water table at trial villages is 7.4 m deep, well below the roots.
+
+**Revised conclusion.** Groundwater is *not* the main reason for the excess simulated water stress. The earlier gain from a uniform 1.5 m water table was extra water compensating for too much water stress, and it destroyed the site ranking.
+
+**Next suspects**, all on the crop / soil-water side:
+1. Crop transpiration demand. Eddy-covariance measurements in Poland (Siedlecki et al. 2022) show actual Kc ≈ 0.7–0.8 of the Penman-Monteith reference in July–September.
+2. Rosetta water retention for loess and loam soils.
+3. Root-density distribution and uptake (RDCTB, drought thresholds).

@@ -10,7 +10,8 @@ OUT = Path("data/coboru/four_tests")
 CAL = ft.CAL
 rows = cv.labelled_sites(); recs = rows.to_dict("records")
 V = {"B_class_free": {**CAL, "soil": "class"}, "C_soilgrids_gw150": {**CAL, "gwl": -150},
-     "E_class_fanwtd": {**CAL, "soil": "class", "gwl": "fan"}}
+     "E_class_fanwtd": {**CAL, "soil": "class", "gwl": "fan"},
+     "G_class_headwtd": {**CAL, "soil": "class", "gwl": "head"}}
 runs = {k: cc.run(recs, v) for k, v in V.items()}
 keys = set.intersection(*[set(zip(d["loc"], d.year)) for d in runs.values()])
 res = {}

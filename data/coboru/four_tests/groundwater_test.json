@@ -1,30 +1,39 @@
 {
  "B_class_free": {
-  "n": 244,
-  "rmse": 34.7,
-  "bias": -22.3,
-  "r_all": 0.22,
-  "r_between_sites": 0.25,
-  "r_within_site": 0.22,
-  "water_loss_%": 23.7
+  "n": 210,
+  "rmse": 33.5,
+  "bias": -21.4,
+  "r_all": 0.2,
+  "r_between_sites": 0.19,
+  "r_within_site": 0.29,
+  "water_loss_%": 24.4
  },
  "C_soilgrids_gw150": {
-  "n": 244,
-  "rmse": 30.2,
-  "bias": -11.4,
-  "r_all": 0.14,
-  "r_between_sites": -0.01,
-  "r_within_site": 0.21,
+  "n": 210,
+  "rmse": 29.1,
+  "bias": -9.6,
+  "r_all": 0.04,
+  "r_between_sites": -0.17,
+  "r_within_site": 0.22,
   "water_loss_%": 12.8
  },
  "E_class_fanwtd": {
-  "n": 244,
-  "rmse": 46.3,
-  "bias": -32.2,
+  "n": 210,
+  "rmse": 40.7,
+  "bias": -26.9,
   "r_all": 0.14,
-  "r_between_sites": 0.0,
-  "r_within_site": 0.24,
-  "water_loss_%": 33.6
+  "r_between_sites": 0.03,
+  "r_within_site": 0.26,
+  "water_loss_%": 29.7
+ },
+ "G_class_headwtd": {
+  "n": 210,
+  "rmse": 33.0,
+  "bias": -20.3,
+  "r_all": 0.2,
+  "r_between_sites": 0.2,
+  "r_within_site": 0.3,
+  "water_loss_%": 23.3
  },
  "r(improvement from 1.5 m GW, Fan depth)": 0.1,
  "sites_by_fan_class": {
