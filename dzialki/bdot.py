@@ -27,9 +27,10 @@ import shapefile
 from shapely.geometry import box, shape
 from shapely.ops import unary_union
 
-from . import archive_cache, bdot_index, bdot_ranges, sources
+from . import archive_cache, bdot_index, bdot_packs, bdot_ranges, sources
 
 PREPARED_ENV = "PARCELS_BDOT_INDEX"
+PACKS_ENV = bdot_packs.ENV
 RAW = archive_cache.directory("bdot", sources.ROOT / "data" / "raw" / "bdot")
 RAW.mkdir(parents=True, exist_ok=True)
 URL = "https://opendata.geoportal.gov.pl/bdot10k/schemat2021/SHP/{woj}/{pow}_SHP.zip"
@@ -78,13 +79,15 @@ def powiat_zip(teryt_powiat: str) -> Path:
         return _full_zip_locked(teryt_powiat, path)
 
 
-def prepare(teryt_powiat: str) -> Path:
-    """Use a prepared national index, local county archive, or bounded ZIP acquisition."""
+def prepare(teryt_powiat: str) -> Path | None:
+    """Use national prepared data or a county archive for the requested report."""
     configured = os.environ.get(PREPARED_ENV)
     if configured:
         path = Path(configured)
         with bdot_index.open_index(path, tuple(LAYERS)):
             return path
+    if os.environ.get(PACKS_ENV):
+        return None  # Spatial packs are selected once the report window is known.
     full = RAW / f"{teryt_powiat}_SHP.zip"
     selected = RAW / f"{teryt_powiat}_SHP_selected_v1.zip"
     if full.exists():
@@ -114,6 +117,10 @@ def load(teryt_powiat: str, window) -> list[dict]:
     """Features of LAYERS intersecting `window` (shapely geometry or bounds, EPSG:2180)."""
     win = window if hasattr(window, "bounds") else box(*window)
     path = prepare(teryt_powiat)
+    if path is None:
+        clip = win.buffer(50)
+        features = bdot_packs.search(os.environ[PACKS_ENV], tuple(LAYERS), win)
+        return [_feature(code, g, rec, clip) for code, g, rec in features]
     if os.environ.get(PREPARED_ENV):
         clip = win.buffer(50)
         return [_feature(code, g, rec, clip)

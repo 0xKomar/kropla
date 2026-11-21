@@ -296,7 +296,10 @@ def sources_used(info, r, soil, water, bdot_version, today, *, overview=False) -
                        if "archive_fallback" in s else {})})
     if os.environ.get(bdot.PREPARED_ENV):
         bdot_name = "BDOT10k, klasy krajowe GeoParquet"
-        bdot_url = "https://www.geoportal.gov.pl/aktualnosci/nowy-sposob-udostepniania-danych-bdot10k-w-geoportalu/"
+        bdot_url = bdot.bdot_packs.SOURCE_URL
+    elif os.environ.get(bdot.PACKS_ENV):
+        bdot_name = "BDOT10k, klasy krajowe GeoParquet w przygotowanych pakietach przestrzennych"
+        bdot_url = bdot.bdot_packs.SOURCE_URL
     else:
         bdot_name = f"BDOT10k, powiat {info['id'][:4]}"
         bdot_url = bdot.URL.format(woj=info["id"][:2], pow=info["id"][:4])

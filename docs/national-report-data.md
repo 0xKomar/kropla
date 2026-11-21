@@ -14,6 +14,21 @@ uv run --no-project --python 3.12 python webapp/dev.py --data-root /srv/parcels
 - **SWI**. [Przygotowanie kontekstu regionalnego i zakres licencji](swi-regional-cache.md). Umieść bazę jako `swi.sqlite3`. Raport korzysta z dat i pikseli faktycznie obecnych w bazie oraz zachowuje własne kryteria jakości.
 - **NMT**. Można podpiąć udokumentowany [regionalny indeks zgodnych arkuszy](../notes/nmt-regional-performance.md) jako katalog `nmt/`. Natywny raport korzysta z oryginalnych arkuszy w PL-1992 i PL-EVRF2007-NH. Obszar z danymi wyłącznie w innym układzie lub luką w siatce dostaje informację o braku pełnego pokrycia. Opcjonalny raport poglądowy przelicza kafle Mapterhorn na siatkę 5 m albo używa eksportu WCS GUGiK, jeśli kafle są niedostępne. Zachowuje ocenę sezonową i ogólne zalecenia glebowe tam, gdzie dane na to pozwalają. Lokalizacje budowy i szczegółowy spływ wymagają pełnego raportu.
 
+## Krajowe pakiety przestrzenne BDOT10k
+
+Pakiety 5 × 5 km pozwalają odczytać BDOT10k z wersjonowanego katalogu lokalnego lub statycznego HTTPS. Przygotuj je z krajowego `bdot.sqlite3` i [geometrii granicy państwa GUGiK](https://ogcapi.geoportal.gov.pl/res/ims/maps/PRG/apiFeatures/collections/GranicaPanstwa/items?f=json&limit=5). Zapisz odpowiedź GeoJSON jako `polska-prg.geojson`.
+
+```sh
+uv run --locked python prepare_bdot_country_packs.py \
+  --index /srv/parcels/bdot.sqlite3 --border /srv/parcels/polska-prg.geojson \
+  --edition bdot-pl-20261121-v1 --output /srv/files/bdot-pl-20261121-v1
+export PARCELS_BDOT_PACKS=/srv/files/bdot-pl-20261121-v1
+```
+
+Aby wznowić przygotowanie, ponów polecenie z tym samym indeksem, granicą, wydaniem i ścieżką. Domyślnie proces chroni 65 GiB wolnego miejsca i ogranicza wydanie do 10 GiB. Manifest publikowany po sprawdzeniu partycji zapisuje zasięg PRG z buforem 5 km, pochodzenie oraz sumy SHA-256. Klucz duplikatu w obrębie wydania pochodzi z rekordu indeksu i klasy BDOT. Pakiety zachowują oryginalną geometrię WKB oraz pola używane w raporcie.
+
+Po ukończeniu wydania można skonfigurować `PARCELS_BDOT_PACKS=https://geodata.example.org/bdot/bdot-pl-20261121-v1`. Serwer udostępnia `manifest.json` i katalog `partitions/` bez przekierowań i ponownej kompresji `.json.gz`. Zmiana danych wymaga nowej ścieżki wydania. Aplikacja najpierw używa `PARCELS_BDOT_INDEX`, jeśli jest ustawiony, w tym przez `--data-root`. Pakiety bez obiektów zwracają pusty wynik. Brak deklarowanego pokrycia lub błąd w integralności pakietu przerywa odczyt.
+
 ## Współdzielony magazyn pobieranych danych
 
 Utwórz katalog `live-archives/` pod `--data-root` albo ustaw `PARCELS_ARCHIVE_CACHE` na osobnej ścieżce. Użyj zapisywalnego lokalnego wolumenu współdzielonego przez procesy analizy, z obsługą blokad SQLite i atomowej zmiany nazw plików. Aplikacja zachowuje w nim oryginalne arkusze i przeliczone rastry NMT oraz archiwa powiatowe BDOT10k. Magazyn obejmuje pliki źródłowe i ich reprezentacje do odczytu. Procesy współdzielą pobieranie tego samego pliku i korzystają z dostępnej kopii po zakończeniu zapisu. NMT nadal sprawdza publiczny skorowidz, chyba że obsłuży go zgodny regionalny indeks.
