@@ -131,3 +131,38 @@ def wtd_head_model(e, n, k=8, p=2.0, max_km=60, z=None):
     w = np.where(d < max_km * 1000, 1 / np.maximum(d, 50) ** p, 0)
     head = head + (w * m["res"][j]).sum(1) / np.maximum(w.sum(1), 1e-12)
     return np.clip(z - head, 0, None)
+
+
+# ---------------------------------------------------------------------------------------------
+# Smoothed water table for LOCAL maps. The head model is fitted on wells kilometres apart and gives
+# dHead/dz ~ 0.99, i.e. "terrain minus a constant": fine between distant wells, but locally the
+# water table is much smoother than the hills (typical unconfined gradients ~1-10 m/km). The head is
+# therefore smoothed with a Gaussian of GW_SMOOTH_M. The scale is CHOSEN from typical gradients, not
+# fitted: the monitoring wells (mostly in valleys/flat ground) cannot discriminate it (adding a
+# smoothed-terrain covariate changed the leave-one-out error 2.12 -> 2.11 m).
+# ---------------------------------------------------------------------------------------------
+GW_SMOOTH_M = 500.0
+
+
+def smoothed_water_table(bounds, sigma_m: float = GW_SMOOTH_M, step: float = 20.0, margin: float = 1500.0):
+    """Head [m a.s.l.] on a `step` grid around bounds (EPSG:2180), smoothed with a Gaussian of
+    sigma_m; the margin keeps the smoothing away from the window edge.
+    Returns X, Y (cell centres), ground z, smoothed head Hs, depth = z - Hs (all [ny, nx])."""
+    from scipy.ndimage import gaussian_filter
+    from . import terrain
+    z, x0, ytop, cell, _ = terrain.load_dem(bounds, margin)
+    k = max(int(round(step / cell)), 1)
+    zc = z[::k, ::k]
+    ny, nx = zc.shape
+    X, Y = np.meshgrid(x0 + (np.arange(nx) * k + 0.5) * cell, ytop - (np.arange(ny) * k + 0.5) * cell)
+    H = np.full(zc.shape, np.nan)
+    ok = np.isfinite(zc)
+    H[ok] = zc[ok] - wtd_head_model(X[ok], Y[ok], z=zc[ok])
+    # normalised convolution so NaN gaps and edges do not bias the smoothed surface
+    s = sigma_m / (k * cell)
+    w = gaussian_filter(ok.astype(float), s)
+    Hs = gaussian_filter(np.where(ok, H, 0.0), s) / np.maximum(w, 1e-6)
+    # the water table cannot stand above the ground: where the smoothed surface would, groundwater
+    # discharges (springs, wet valley floors) -> cap at ground level, depth 0
+    Hs = np.where(ok, np.minimum(Hs, zc), Hs)
+    return X, Y, zc, Hs, zc - Hs

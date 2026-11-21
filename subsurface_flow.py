@@ -34,18 +34,10 @@ YEARS = list(range(2005, 2026))
 TEX_COL = {1: "#F2E2A0", 2: "#E3C77A", 3: "#B58B5A", 4: "#7A5235"}   # SMSR category colours
 
 
-def head_grid(terr, step=10.0, smooth_m=60.0):
-    g = terr["grid"]; z, x0, ytop, cell = g["z"], g["x0"], g["ytop"], g["cell"]
-    ny, nx = z.shape
-    xs = x0 + (np.arange(0, nx, int(step / cell)) + 0.5) * cell
-    ys = ytop - (np.arange(0, ny, int(step / cell)) + 0.5) * cell
-    X, Y = np.meshgrid(xs, ys)
-    zz = z[::int(step / cell), ::int(step / cell)][:X.shape[0], :X.shape[1]]
-    H = np.full(X.shape, np.nan)
-    ok = np.isfinite(zz)
-    H[ok] = zz[ok] - gw.wtd_head_model(X[ok], Y[ok], z=zz[ok])
-    Hs = gaussian_filter(np.where(ok, H, np.nanmean(H)), smooth_m / step)
-    return X, Y, zz, H, Hs
+def head_grid(terr):
+    """Smoothed water table (groundwater.smoothed_water_table, Gaussian 500 m) around the parcel."""
+    X, Y, Z, Hs, D = gw.smoothed_water_table(terr["geom"].bounds)
+    return X, Y, Z, Hs, D
 
 
 def section_line(terr, X, Y, Hs, half_len=None):
@@ -86,7 +78,7 @@ def main():
     terr = pt.analyze(pid, geom=ps.known_geometry(pid))
     par = ps.parcel_inputs(pid, terr)
     w, stations = weather_series(par["lat"], par["lon"], [2004] + YEARS, par["alt"])
-    X, Y, Z, H, Hs = head_grid(terr)
+    X, Y, Z, Hs, D = head_grid(terr)
     line, (vx, vy) = section_line(terr, X, Y, Hs)
     # section samples
     g = terr["grid"]
@@ -94,7 +86,7 @@ def main():
     pts = np.array([line.interpolate(s).coords[0] for s in dist])
     col = ((pts[:, 0] - g["x0"]) / g["cell"]).astype(int); row = ((g["ytop"] - pts[:, 1]) / g["cell"]).astype(int)
     zsec = g["z"][np.clip(row, 0, g["z"].shape[0] - 1), np.clip(col, 0, g["z"].shape[1] - 1)]
-    hsec = sample_grid(X, Y, Hs, pts)
+    hsec = np.minimum(sample_grid(X, Y, Hs, pts), zsec)
     soils = []
     for s in np.arange(20, line.length, 40.0):
         x, y = line.interpolate(s).coords[0]
@@ -106,11 +98,17 @@ def main():
         soils.append((s, L))
     inside = [Point(p).within(terr["geom"]) for p in pts]
     yr, mon = recharge(par, w)
-    gradient = float(np.nanmean(np.abs(np.diff(hsec))) / 2.0)
+    c = terr["geom"].centroid
+    near = np.hypot(X - c.x, Y - c.y) < 150
+    gy_, gx_ = np.gradient(Hs, Y[1, 0] - Y[0, 0], X[0, 1] - X[0, 0])
+    gradient = float(np.nanmean(np.hypot(gx_, gy_)[near]))
+    ins_grid = np.array([terr["geom"].contains(Point(x, y)) for x, y in zip(X.ravel(), Y.ravel())]).reshape(X.shape)
     res = {"parcel_id": pid, "crop": par["crop_code"], "soil": par["layers"],
            "groundwater_flow_toward_deg": round(float(np.degrees(np.arctan2(vx, vy)) % 360)),
            "head_gradient_m_per_km": round(1000 * gradient, 1),
-           "depth_to_water_under_parcel_m": round(float(np.nanmedian((zsec - hsec)[inside])), 1),
+           "depth_to_water_under_parcel_m": round(float(np.nanmedian(D[ins_grid])), 1),
+           "depth_range_under_parcel_m": [round(float(np.nanmin(D[ins_grid])), 1), round(float(np.nanmax(D[ins_grid])), 1)],
+           "water_table_smoothing_m": gw.GW_SMOOTH_M,
            "recharge_mm_per_year": {"mean": round(float(yr.drain.mean())), "min": round(float(yr.drain.min())),
                                     "max": round(float(yr.drain.max()))},
            "recharge_share_of_rain_%": round(100 * float(yr.drain.sum() / yr.rain.sum()), 1),
@@ -118,11 +116,11 @@ def main():
            "weather": stations}
     (OUT / f"{pid.replace('/', '_')}.json").write_text(json.dumps(res, indent=1, ensure_ascii=False, default=str))
     print(json.dumps(res, indent=1, ensure_ascii=False, default=str))
-    figure(terr, X, Y, H, Hs, line, dist, zsec, hsec, soils, inside, yr, mon, res,
+    figure(terr, X, Y, D, Hs, line, dist, zsec, hsec, soils, inside, yr, mon, res,
            OUT / f"{pid.replace('/', '_')}.png")
 
 
-def figure(terr, X, Y, H, Hs, line, dist, zsec, hsec, soils, inside, yr, mon, res, png):
+def figure(terr, X, Y, D, Hs, line, dist, zsec, hsec, soils, inside, yr, mon, res, png):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -140,8 +138,9 @@ def figure(terr, X, Y, H, Hs, line, dist, zsec, hsec, soils, inside, yr, mon, re
     cs = a.contour(X, Y, Hs, levels=np.arange(np.floor(np.nanmin(Hs)), np.nanmax(Hs), 1.0), colors="#08519C",
                    linewidths=0.9)
     a.clabel(cs, fontsize=7, fmt="%.0f m")
+    a.contourf(X, Y, D, levels=[-1, 1.0], colors=["#41AB5D"], alpha=0.45)      # water table at the surface
     gy, gx = np.gradient(Hs, Y[1, 0] - Y[0, 0], X[0, 1] - X[0, 0])
-    k = 6
+    k = 3
     U, V = -gx[::k, ::k], -gy[::k, ::k]
     nrm = np.hypot(U, V) + 1e-9
     a.quiver(X[::k, ::k], Y[::k, ::k], U / nrm, V / nrm, color="#08306B", scale=28, width=0.003, alpha=0.8)
@@ -154,13 +153,14 @@ def figure(terr, X, Y, H, Hs, line, dist, zsec, hsec, soils, inside, yr, mon, re
     a.plot(*line.xy, color="k", lw=1.5, ls="--")
     a.annotate("A", line.coords[0], fontsize=13, weight="bold"); a.annotate("B", line.coords[-1], fontsize=13, weight="bold")
     a.set_xlim(vb[0], vb[2]); a.set_ylim(vb[1], vb[3]); a.set_aspect("equal"); a.set_xticks([]); a.set_yticks([])
-    a.set_title(f"A  Groundwater surface (blue contours, m a.s.l.) and flow direction (arrows)\n"
-                f"   flows toward {res['groundwater_flow_toward_deg']}°; light blue = surface flow paths; "
-                f"dashed = cross-section A–B", loc="left", fontsize=10)
+    a.set_title(f"A  Groundwater surface (blue contours, m a.s.l.; smoothed {gw.GW_SMOOTH_M:.0f} m) and flow direction\n"
+                f"   flows toward {res['groundwater_flow_toward_deg']}°; green = groundwater reaches the surface "
+                f"(springs, wet valley floor);\n   light blue = surface flow paths; dashed = cross-section A–B",
+                loc="left", fontsize=9.5)
     # --- B cross-section ---
     b = fig.add_axes([0.48, 0.40, 0.50, 0.52])
     top = np.nanmax(zsec) + 2
-    bottom = np.nanmin(hsec) - 8
+    bottom = np.nanmin(hsec) - 6
     b.fill_between(dist, bottom, hsec, color="#9ECAE1", alpha=0.7, label="saturated (groundwater)")
     b.fill_between(dist, hsec, zsec, color="#F5F0E1", alpha=1.0, label="unsaturated zone")
     b.fill_between(dist, hsec - 2.1, hsec + 2.1, color="#3182BD", alpha=0.15, label="water-table uncertainty ±2.1 m")
@@ -182,7 +182,8 @@ def figure(terr, X, Y, H, Hs, line, dist, zsec, hsec, soils, inside, yr, mon, re
                    arrowprops=dict(arrowstyle="-|>", color="#3182BD", lw=2.2, ls="--"))
         b.text(xm + 8, (zg + hw) / 2, f"recharge ~{res['recharge_mm_per_year']['mean']} mm/yr\n"
                f"({res['recharge_mm_per_year']['min']}–{res['recharge_mm_per_year']['max']}), "
-               f"{res['recharge_Nov_Mar_share_%']} % in Nov–Mar\nslow seep through ~{res['depth_to_water_under_parcel_m']:.0f} m",
+               f"{res['recharge_Nov_Mar_share_%']} % in Nov–Mar\nslow seep through "
+               f"{res['depth_range_under_parcel_m'][0]:.0f}–{res['depth_range_under_parcel_m'][1]:.0f} m",
                fontsize=8.5, color="#08519C", bbox=dict(boxstyle="round", fc="white", alpha=0.85))
         b.text(xm, zg + 0.8, "parcel", ha="center", color="#D62728", fontsize=9, weight="bold")
     # lateral arrows follow the local water-table slope; mark groundwater divides (head maxima)
@@ -203,9 +204,10 @@ def figure(terr, X, Y, H, Hs, line, dist, zsec, hsec, soils, inside, yr, mon, re
                                                          (3, "soil: loam / silt / loess"), (4, "soil: heavy"))]
     b.legend(handles=hand, fontsize=7.5, loc="lower left", ncol=2, framealpha=0.9)
     b.set_title("B  Cross-section A–B: soil layers (soil map, 0–2.5 m), unsaturated zone, water table\n"
-                f"   Groundwater flows away from the divide (≈{res['groundwater_flow_toward_deg']}° under the parcel). The modelled "
-                f"water table mirrors the terrain: direction plausible,\n   slope (~{res['head_gradient_m_per_km']} m/km) "
-                "probably too steep; speed unknown (aquifer permeability not mapped)", loc="left", fontsize=9)
+                f"   Groundwater flows toward ≈{res['groundwater_flow_toward_deg']}° under the parcel, slope "
+                f"~{res['head_gradient_m_per_km']} m/km (head smoothed {gw.GW_SMOOTH_M:.0f} m: scale chosen from typical\n"
+                "   gradients, not fitted); depth ±2.1 m at wells, larger under ridges; speed unknown "
+                "(aquifer permeability not mapped)", loc="left", fontsize=9)
     # --- C recharge by month and year ---
     c1 = fig.add_axes([0.05, 0.06, 0.40, 0.25])
     c1.bar(mon.index, mon.drain, color="#3182BD", label="recharge (drains below roots)")

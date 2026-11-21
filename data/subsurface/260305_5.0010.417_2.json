@@ -8,9 +8,14 @@
    250
   ]
  ],
- "groundwater_flow_toward_deg": 50,
- "head_gradient_m_per_km": 47.2,
- "depth_to_water_under_parcel_m": 10.9,
+ "groundwater_flow_toward_deg": 18,
+ "head_gradient_m_per_km": 9.5,
+ "depth_to_water_under_parcel_m": 21.4,
+ "depth_range_under_parcel_m": [
+  16.1,
+  27.5
+ ],
+ "water_table_smoothing_m": 500.0,
  "recharge_mm_per_year": {
   "mean": 201,
   "min": 28,

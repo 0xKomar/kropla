@@ -40,21 +40,10 @@ def pond_result(pid):
     return {**r, "ponds": [{k: v for k, v in p.items() if k != "_daily"} for p in r["ponds"]]}
 
 
-def groundwater_grid(terr, step=10.0):
-    """Depth to groundwater [m] on a coarse grid over the view, from the LiDAR heights."""
-    g = terr["grid"]
-    z, x0, ytop, cell = g["z"], g["x0"], g["ytop"], g["cell"]
-    view = terr["view"].bounds
-    xs = np.arange(view[0], view[2], step); ys = np.arange(view[1], view[3], step)
-    X, Y = np.meshgrid(xs, ys)
-    col = ((X - x0) / cell).astype(int); row = ((ytop - Y) / cell).astype(int)
-    ok = (row >= 0) & (row < z.shape[0]) & (col >= 0) & (col < z.shape[1])
-    zz = np.full(X.shape, np.nan)
-    zz[ok] = z[row[ok], col[ok]]
-    d = np.full(X.shape, np.nan)
-    m = ok & np.isfinite(zz)
-    d[m] = gw.wtd_head_model(X[m], Y[m], z=zz[m])
-    return X, Y, d
+def groundwater_grid(terr):
+    """Depth to groundwater [m] around the parcel from the smoothed water table (500 m)."""
+    X, Y, Z, Hs, D = gw.smoothed_water_table(terr["geom"].bounds)
+    return X, Y, D
 
 
 def well_site(terr, X, Y, D, inset=8.0):
@@ -112,7 +101,9 @@ def main():
                                  "distance_to_parcel_m": p["distance_to_parcel_m"]} for p in pr["ponds"]]
     if well:
         need_m3_d = deficit_m3 / IRR_DAYS
+        inner = [d for x, y, d in zip(X.ravel(), Y.ravel(), D.ravel()) if np.isfinite(d) and geom.contains(Point(x, y))]
         plan["well"] = {"x": round(well[0], 1), "y": round(well[1], 1), "depth_to_water_m": round(float(well[2]), 1),
+                        "depth_range_in_parcel_m": [round(float(min(inner)), 1), round(float(max(inner)), 1)],
                         "uncertainty_m": 2.1, "dry_year_need_m3": deficit_m3, "rate_m3_per_day": round(need_m3_d, 1),
                         "permit_needed": need_m3_d > ORDINARY_USE_M3_D, "monitoring_wells": mon}
     wb, shelter = terr["windbreak"], terr["shelter"]
@@ -199,7 +190,8 @@ def figure(terr, plan, X, Y, D, png):
     w = plan.get("well")
     if w:
         ax.plot(w["x"], w["y"], marker="v", ms=15, color="#FF8F00", mec="k", zorder=6)
-        ax.annotate(f"WELL: water ~{w['depth_to_water_m']:.0f} m (±{w['uncertainty_m']} m)\n"
+        ax.annotate(f"WELL: water ~{w['depth_to_water_m']:.0f} m (field {w['depth_range_in_parcel_m'][0]:.0f}–"
+                    f"{w['depth_range_in_parcel_m'][1]:.0f} m)\n"
                     f"needs ~{w['rate_m3_per_day']:.0f} m³/day in a dry summer"
                     f"{' → water-law permit' if w['permit_needed'] else ''}",
                     (w["x"], w["y"]), xytext=(-215, 30), textcoords="offset points", fontsize=8, color="#8A4B00",
@@ -243,12 +235,13 @@ def figure(terr, plan, X, Y, D, png):
                                                        for s in plan["lidar_pond_sites"]), "   too small on their own", ""]
     if w:
         mw = "; ".join(f"{m['place']} {m['km']} km: {m['depth_m']} m" for m in w["monitoring_wells"])
-        lines += [f"Well: water ~{w['depth_to_water_m']:.0f} m below ground (±2.1 m; nearly the same across the field,",
-                  "   so place it by access and power, not by depth)",
+        lines += [f"Well: water ~{w['depth_to_water_m']:.0f} m below ground at the marked (lowest) spot;",
+                  f"   {w['depth_range_in_parcel_m'][0]:.0f}–{w['depth_range_in_parcel_m'][1]:.0f} m across the field "
+                  "(smoothed water table; uncertain under ridges)",
                   f"   dry-year need {w['dry_year_need_m3']:.0f} m³ ≈ {w['rate_m3_per_day']:.0f} m³/day over {IRR_DAYS} days",
                   f"   {'> 5 m³/day: needs a water-law permit (check with Wody Polskie)' if w['permit_needed'] else 'within ordinary use'}",
                   f"   nearest monitoring wells: {mw}",
-                  "   (those wells lie lower, in valleys; on this plateau the model gives ~12 m)",
+                  "   (those wells lie lower, in valleys, where groundwater is shallow)",
                   "   trust: depth = main aquifer; how much water it yields is unknown", ""]
     if "windbreak" in plan:
         wbp = plan["windbreak"]
