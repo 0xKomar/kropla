@@ -17,10 +17,15 @@ from __future__ import annotations
 
 import io
 import math
+import os
 import sys
+import tempfile
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import requests
 
@@ -29,6 +34,8 @@ from . import sources
 BASE = "https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_meteorologiczne/"
 DAILY = BASE + "dobowe/synop/"
 HOURLY = BASE + "terminowe/synop/"
+PREPARED_ENV = "PARCELS_IMGW_PREPARED"
+PREPARED_FORMAT = "v1"
 
 # code: (name, lat, lon, altitude m)
 STATIONS: dict[int, tuple[str, float, float, int]] = {
@@ -114,7 +121,7 @@ def _get(url: str) -> bytes | None:
         return sources.cached_get(url, binary=True, retries=2, timeout=30, backoff=2.0)
     except requests.HTTPError:
         return None
-    except Exception as e:                      # network trouble: skip this file
+    except (OSError, RuntimeError, requests.RequestException) as e:
         log(f"  ! IMGW {url}: {e}")
         return None
 
@@ -131,14 +138,14 @@ def _parse_main(df: pd.DataFrame) -> pd.DataFrame:
     rain_status = _num(df[14])
     out["precip"] = out.precip.where((out.precip >= 0) & (rain_status != 8))
     out.loc[(rain_status == 9) & out.precip.isna(), "precip"] = 0.0
-    out.index = pd.to_datetime(dict(year=df[2], month=df[3], day=df[4]))
+    out.index = pd.to_datetime({"year": df[2], "month": df[3], "day": df[4]})
     return out
 
 
 def _parse_t(df: pd.DataFrame) -> pd.DataFrame:
     """s_d_t_* columns: 7 FWS mean wind [m/s], 11 CPW vapour pressure [hPa], 13 WLGS RH [%]."""
     out = pd.DataFrame({"wind10": _num(df[7]), "vp_kpa": _num(df[11]) / 10, "rh": _num(df[13])})
-    out.index = pd.to_datetime(dict(year=df[2], month=df[3], day=df[4]))
+    out.index = pd.to_datetime({"year": df[2], "month": df[3], "day": df[4]})
     return out
 
 
@@ -146,10 +153,58 @@ def _read(z: zipfile.ZipFile, name: str) -> pd.DataFrame:
     return pd.read_csv(z.open(name), header=None, encoding="cp1250", low_memory=False)
 
 
-def _station_year(code: int, year: int) -> pd.DataFrame | None:
-    raw = _get(f"{DAILY}{year}/{year}_{code}_s.zip")
-    if raw is None:
+def station_archive_url(kind: str, code: int, year: int) -> str:
+    return f"{DAILY if kind == 'daily' else HOURLY}{year}/{year}_{code}_s.zip"
+
+
+def prepared_path(root: Path, kind: str, code: int, year: int) -> Path:
+    return root / PREPARED_FORMAT / kind / str(year) / f"{code}.npz"
+
+
+def write_prepared(path: Path, kind: str, frame: pd.DataFrame) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    arrays = {"values": frame.to_numpy(dtype=np.float64), "columns": np.asarray(frame.columns, dtype=str)}
+    if kind == "daily":
+        arrays["dates"] = frame.index.to_numpy(dtype="datetime64[D]")
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            np.savez_compressed(stream, **arrays)
+            stream.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def _prepared(kind: str, code: int, year: int) -> pd.DataFrame | None:
+    root = os.environ.get(PREPARED_ENV)
+    if not root or year >= date.today().year:
         return None
+    path = prepared_path(Path(root), kind, code, year)
+    if not path.is_file():
+        return None
+    try:
+        with np.load(path, allow_pickle=False) as partition:
+            columns = partition["columns"]
+            values = partition["values"]
+            if values.dtype != np.float64 or len(set(columns)) != len(columns):
+                raise ValueError("invalid IMGW partition")
+            if kind == "daily":
+                dates = pd.DatetimeIndex(partition["dates"])
+                if not {"tmin", "tmax", "tmean", "precip", "sun_h"}.issubset(columns) or not (dates.year == year).all():
+                    raise ValueError("invalid daily partition schema")
+                frame = pd.DataFrame(values, index=dates, columns=columns)
+            else:
+                if set(columns) != {"month", "dir", "speed"}:
+                    raise ValueError("invalid hourly partition schema")
+                frame = pd.DataFrame(values, columns=columns)
+        return frame if not frame.empty else None
+    except (OSError, EOFError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
+        log(f"  ! IMGW index {path}: {exc}; trying the source archive")
+        return None
+
+
+def _decode_daily_archive(raw: bytes) -> pd.DataFrame | None:
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         names = z.namelist()
         main = [n for n in names if n.startswith("s_d_") and not n.startswith("s_d_t_")]
@@ -160,6 +215,11 @@ def _station_year(code: int, year: int) -> pd.DataFrame | None:
         if tfile:
             df = df.join(_parse_t(_read(z, tfile[0])), how="left")
     return df
+
+
+def _station_year(code: int, year: int) -> pd.DataFrame | None:
+    raw = _get(station_archive_url("daily", code, year))
+    return _decode_daily_archive(raw) if raw is not None else None
 
 
 def _month_all(year: int, month: int) -> pd.DataFrame | None:
@@ -179,7 +239,9 @@ def _month_all(year: int, month: int) -> pd.DataFrame | None:
 def station_daily(code: int, year: int, until: date) -> pd.DataFrame | None:
     """Daily weather of one station for one year (per-station yearly file, else the monthly
     all-station files of a year that is still being published)."""
-    df = _station_year(code, year)
+    df = _prepared("daily", code, year)
+    if df is None:
+        df = _station_year(code, year)
     if df is None:
         parts = []
         for m in range(1, 13):
@@ -195,26 +257,32 @@ def station_daily(code: int, year: int, until: date) -> pd.DataFrame | None:
     return df[~df.index.duplicated()].sort_index() if not df.empty else None
 
 
+def _station_blocks(candidates, need, years, read):
+    """Read the closest stations first and try backups only when fewer have observations."""
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        remaining = candidates
+        while remaining and need > 0:
+            primary, remaining = remaining[:need], remaining[need:]
+            jobs = [(code, year) for code, _ in primary for year in years]
+            loaded = dict(zip(jobs, executor.map(lambda job: read(*job), jobs)))
+            for code, distance in primary:
+                frames = {year: loaded[(code, year)] for year in years
+                          if loaded[(code, year)] is not None}
+                if frames:
+                    yield code, distance, frames
+                    need -= 1
+
+
 def weighted_daily(lat: float, lon: float, years: list[int], until: date, n: int = 3):
     """Inverse-distance-squared weighted daily weather from the n nearest stations that have
     data. Returns (DataFrame, stations used [{code, name, distance_km, years}])."""
-    from concurrent.futures import ThreadPoolExecutor
-
     cand = nearest(lat, lon, n + 2)
-    jobs = [(c, y) for c, _ in cand for y in years]
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        got = dict(zip(jobs, ex.map(lambda cy: station_daily(cy[0], cy[1], until), jobs)))
     used, frames = [], []
-    for c, dist in cand:
-        yrs = [y for y in years if got.get((c, y)) is not None]
-        if not yrs:
-            continue
-        df = pd.concat([got[(c, y)] for y in yrs])
+    for c, dist, by_year in _station_blocks(cand, n, years, lambda c, y: station_daily(c, y, until)):
+        df = pd.concat(by_year.values())
         frames.append((df, 1 / max(dist, 1.0) ** 2))
         used.append({"code": c, "name": STATIONS[c][0], "distance_km": round(dist, 1),
-                     "years": yrs, "altitude_m": STATIONS[c][3]})
-        if len(used) == n:
-            break
+                     "years": list(by_year), "altitude_m": STATIONS[c][3]})
     if not frames:
         return None, []
     cols = ["tmax", "tmin", "tmean", "precip", "sun_h", "wind10", "vp_kpa"]
@@ -227,39 +295,44 @@ def weighted_daily(lat: float, lon: float, years: list[int], until: date, n: int
     return w, used
 
 
+def _decode_hourly_archive(raw: bytes) -> pd.DataFrame | None:
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        name = next((member for member in archive.namelist() if member.startswith("s_t_")), None)
+        if name is None:
+            return None
+        frame = pd.read_csv(archive.open(name), header=None, encoding="cp1250",
+                            usecols=[3, 23, 25], low_memory=False)
+    frame.columns = ["month", "dir", "speed"]
+    return frame.apply(pd.to_numeric, errors="coerce")
+
+
+def _hourly_station_year(code: int, year: int) -> pd.DataFrame | None:
+    raw = _get(station_archive_url("hourly", code, year))
+    return _decode_hourly_archive(raw) if raw is not None else None
+
+
 def wind_rose(lat: float, lon: float, years: list[int], months=range(4, 8), n: int = 2):
     """April–July (by default) measured wind, with contributing stations and years."""
     rows, names, observed_years = [], [], set()
     selected_months = list(months)
-    for code, _ in nearest(lat, lon, n + 3):
-        got = False
-        for year in years:
-            raw = _get(f"{HOURLY}{year}/{year}_{code}_s.zip")
-            if raw is None:
-                continue
-            with zipfile.ZipFile(io.BytesIO(raw)) as z:
-                name = next((x for x in z.namelist() if x.startswith("s_t_")), None)
-                if name is None:
-                    continue
-                df = pd.read_csv(
-                    z.open(name), header=None, encoding="cp1250",
-                    usecols=[3, 23, 25], low_memory=False,
-                )
-            df.columns = ["month", "dir", "speed"]
-            df = df.apply(pd.to_numeric, errors="coerce")
-            df = df[
-                df.month.isin(selected_months)
-                & df.dir.gt(0) & df.dir.le(360)
-                & df.speed.gt(0) & df.speed.lt(float("inf"))
-            ]
-            if not df.empty:
-                rows.append(df)
-                observed_years.add(year)
-                got = True
-        if got:
-            names.append(STATIONS[code][0])
-        if len(names) == n:
-            break
+
+    def observed(code, year):
+        frame = _prepared("hourly", code, year)
+        if frame is None:
+            frame = _hourly_station_year(code, year)
+        if frame is None:
+            return None
+        valid = frame.loc[
+            frame.month.isin(selected_months)
+            & frame.dir.gt(0) & frame.dir.le(360)
+            & frame.speed.gt(0) & frame.speed.lt(float("inf"))
+        ]
+        return valid if not valid.empty else None
+
+    for code, _, by_year in _station_blocks(nearest(lat, lon, n + 3), n, years, observed):
+        rows.extend(by_year.values())
+        observed_years.update(by_year)
+        names.append(STATIONS[code][0])
     if not rows:
         return None, None, [], []
     w = pd.concat(rows)

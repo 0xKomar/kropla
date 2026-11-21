@@ -42,6 +42,7 @@ uv run --locked uvicorn kowr_api.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 Raport na żywo wymaga środowiska analitycznego w katalogu głównym (`uv sync --locked` według [README repozytorium](../README.md)). Inny interpreter wskaż zmienną, np. `PARCELS_PYTHON=/ścieżka/do/python uv run --locked uvicorn …`.
+Przygotowanie regionalnych danych NMT, BDOT10k i IMGW przed pierwszym zapytaniem opisuje [instrukcja wraz z pomiarami](../notes/report-regional-performance.md).
 
 W drugim terminalu, z katalogu repozytorium:
 

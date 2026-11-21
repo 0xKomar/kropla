@@ -120,6 +120,7 @@ def _run(parcel_id: str, analysis_date: date, crop: str, progress: Path) -> Resu
         if raw.get("source") == "uldk":
             raise AnalysisError(502, "Usługa ULDK (GUGiK) nie odpowiada.")
         raise AnalysisError(502, "Źródło danych nie odpowiada lub zwróciło błąd.")
+    log.debug("Parcel analysis completed in %.2fs; stages: %s", elapsed, raw.get("timing_s"))
     return raw, elapsed
 
 

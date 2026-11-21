@@ -55,7 +55,7 @@ class TerrainProgressTests(TestCase):
                 patch("parcel_report.parcel_info", return_value=info),
                 patch("parcel_report.soil_info", return_value={"awc_mm": 120.0}),
                 patch("parcel_report.imgw.wind_rose", return_value=(None, None, [], [])),
-                patch("parcel_report.bdot.powiat_zip"),
+                patch("parcel_report.bdot.prepare"),
                 patch("parcel_terrain.analyze", return_value=terrain),
                 patch("parcel_report.risk.zones", return_value=zones),
                 patch("parcel_report.waterhistory.history", side_effect=weather),

@@ -3,8 +3,9 @@ water bodies, buildings, built-up areas and forests (GUGiK open data, EPSG:2180)
 
 Data: one shapefile zip per powiat from
   https://opendata.geoportal.gov.pl/bdot10k/schemat2021/SHP/<woj>/<powiat>_SHP.zip
-(~20-60 MB, cached in data/raw/bdot). Only the layers below are read, and only the
-features whose bounding box intersects the analysis window.
+Only the ZIP members for the layers below are fetched when HTTP Range is supported.
+The complete archive remains the fallback. Only features intersecting the analysis window
+are returned.
 
 The layers are turned into
   * an exclusion zone where no pond can go (buildings + safety distance, road and rail
@@ -21,11 +22,12 @@ import zipfile
 from pathlib import Path
 
 import numpy as np
+import requests
 import shapefile
 from shapely.geometry import box, shape
 from shapely.ops import unary_union
 
-from . import sources
+from . import bdot_ranges, sources
 
 RAW = sources.ROOT / "data" / "raw" / "bdot"
 RAW.mkdir(parents=True, exist_ok=True)
@@ -50,19 +52,44 @@ _zip_locks: dict[str, threading.Lock] = {}
 _zip_guard = threading.Lock()
 
 
-def powiat_zip(teryt_powiat: str) -> Path:
-    """Local copy of the powiat zip; threads asking for the same powiat wait for one download."""
-    path = RAW / f"{teryt_powiat}_SHP.zip"
+def _powiat_lock(teryt_powiat: str) -> threading.Lock:
     with _zip_guard:
-        lock = _zip_locks.setdefault(teryt_powiat, threading.Lock())
-    with lock:
-        if not path.exists():
-            data = sources.cached_get(URL.format(woj=teryt_powiat[:2], pow=teryt_powiat), binary=True,
-                                      timeout=600)
-            tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.part")
+        return _zip_locks.setdefault(teryt_powiat, threading.Lock())
+
+
+def _full_zip_locked(teryt_powiat: str, path: Path) -> Path:
+    if not path.exists():
+        data = sources.cached_get(URL.format(woj=teryt_powiat[:2], pow=teryt_powiat), binary=True,
+                                  timeout=600)
+        tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.part")
+        try:
             tmp.write_bytes(data)
             tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
     return path
+
+
+def powiat_zip(teryt_powiat: str) -> Path:
+    """Local copy of the complete powiat ZIP."""
+    with _powiat_lock(teryt_powiat):
+        return _full_zip_locked(teryt_powiat, RAW / f"{teryt_powiat}_SHP.zip")
+
+
+def prepare(teryt_powiat: str) -> Path:
+    """Use the complete local archive or acquire only members used by the report."""
+    full = RAW / f"{teryt_powiat}_SHP.zip"
+    selected = RAW / f"{teryt_powiat}_SHP_selected_v1.zip"
+    with _powiat_lock(teryt_powiat):
+        if full.exists():
+            return full
+        if not selected.exists():
+            url = URL.format(woj=teryt_powiat[:2], pow=teryt_powiat)
+            try:
+                bdot_ranges.fetch_members(url, selected, tuple(LAYERS))
+            except (bdot_ranges.RangeUnavailable, requests.RequestException, zipfile.BadZipFile):
+                return _full_zip_locked(teryt_powiat, full)
+        return selected
 
 
 def _member(z: zipfile.ZipFile, code: str, ext: str) -> str | None:
@@ -75,8 +102,18 @@ def _member(z: zipfile.ZipFile, code: str, ext: str) -> str | None:
 def load(teryt_powiat: str, window) -> list[dict]:
     """Features of LAYERS intersecting `window` (shapely geometry or bounds, EPSG:2180)."""
     win = window if hasattr(window, "bounds") else box(*window)
+    path = prepare(teryt_powiat)
+    try:
+        return _load_archive(path, win)
+    except (zipfile.BadZipFile, EOFError):
+        if path.name.endswith("_SHP.zip"):
+            raise
+        return _load_archive(powiat_zip(teryt_powiat), win)
+
+
+def _load_archive(path: Path, win) -> list[dict]:
     feats = []
-    with zipfile.ZipFile(powiat_zip(teryt_powiat)) as z:
+    with zipfile.ZipFile(path) as z:
         for code, (kind, buf, label) in LAYERS.items():
             names = {e: _member(z, code, e) for e in ("shp", "shx", "dbf")}
             if not all(names.values()):

@@ -236,19 +236,22 @@ def inflow_points(area_m2, rec, pmask, x0, ytop, cell, n=3, min_ha=0.3, min_sep=
 
 
 def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdot: bool = False,
-            wind=None) -> dict:
+            wind=None, *, polygon=None) -> dict:
     """Run the whole terrain analysis without writing files.
 
     Returns {"stats": JSON-ready numbers (what the CLI writes to <parcel>.json), and the
     working objects for maps / further analysis: geometries in EPSG:2180, the DEM grid,
     flow arrays, BDOT10k features, pond basins, wind rose}.
     `wind`: optional callable returning (rose, mean_speed, station names, observed years), e.g. a download
-    already started in another thread; by default the two nearest IMGW stations are read."""
+    already started in another thread; by default the two nearest IMGW stations are read.
+    `polygon`: EPSG:2180 parcel geometry already resolved by the caller."""
     t0 = time.time()
-    rows = sources._uldk({"request": "GetParcelById", "id": parcel_id, "result": "geom_wkt", "srid": "2180"})
-    if not rows:
-        raise LookupError(f"parcel {parcel_id} not found in ULDK")
-    geom = wkt.loads(rows[0].split(";", 1)[1])
+    if polygon is None:
+        rows = sources._uldk({"request": "GetParcelById", "id": parcel_id, "result": "geom_wkt", "srid": "2180"})
+        if not rows:
+            raise LookupError(f"parcel {parcel_id} not found in ULDK")
+        polygon = wkt.loads(rows[0].split(";", 1)[1])
+    geom = polygon
     lon, lat = TO_WGS.transform(geom.centroid.x, geom.centroid.y)
     z, x0, ytop, cell, meta = terrain.load_dem(geom.bounds, buffer)
     ny, nx = z.shape
@@ -288,16 +291,26 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     slope_s = uniform_filter(np.nan_to_num(slope), size=max(3, int(10 / cell)))
     allowed = zone & ~excl & ~wc
     picks = pick_ponds(area_m2, allowed, X, Y, slope_s, rec)
+    points = [Point(x, y) for x, y, _ in picks]
+    outside = [(x, y) for (x, y, _), point in zip(picks, points) if not geom.contains(point)]
+    t_pond_uldk = time.monotonic()
+    if outside:
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=min(5, len(outside))) as workers:
+            hits = dict(zip(outside, workers.map(lambda xy: sources.parcel_at(*xy), outside)))
+    else:
+        hits = {}
+    pond_uldk_s = time.monotonic() - t_pond_uldk
     ponds, basins, neighbours = [], [], {}
-    for k, (x, y, i) in enumerate(picks, 1):
+    for k, ((x, y, i), p) in enumerate(zip(picks, points), 1):
         ca_ha = area_m2.ravel()[i] / 1e4
         runoff = {f"{p}mm": round(terrain.scs_runoff_mm(p, CN) / 1000 * ca_ha * 1e4, 1) for p in STORMS}
         bas = pond_basin(z, rec, i, cell, excl)
-        p = Point(x, y)
         inside = bool(geom.contains(p))
         owner_parcel = parcel_id
         if not inside:
-            hit = sources.parcel_at(x, y)
+            hit = hits[x, y]
             if hit:
                 owner_parcel = hit[0]
                 neighbours.setdefault(hit[0], hit[1])
@@ -364,7 +377,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
                          if wind_st else "brak danych"),
         },
         "timing_s": {"dem": round(t_dem - t0, 1), "data": round(t1 - t0, 1), "flow": round(t2 - t1, 1),
-                     "rest": round(t3 - t2, 1)},
+                     "rest": round(t3 - t2, 1), "pond_uldk_s": round(pond_uldk_s, 3)},
     }
 
     # --- vector layers for maps -------------------------------------------------------------
@@ -381,6 +394,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     if prev_deg is not None:
         wb, shelter, _, _ = windbreak(geom, prev_deg)
         wb_geom, shelter_geom = LineString(wb), Polygon(shelter)
+    stats["timing_s"]["local_vectors_s"] = round(time.time() - t3, 3)
     return {"stats": stats, "geom": geom, "lonlat": (lon, lat), "dem_meta": meta,
             "grid": {"z": z, "x0": x0, "ytop": ytop, "cell": cell, "rec": rec, "area_m2": area_m2,
                      "dep": dep, "slope": slope, "slope_s": slope_s, "pmask": pmask, "keep": keep,

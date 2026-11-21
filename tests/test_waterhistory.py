@@ -1,4 +1,6 @@
 from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -9,6 +11,37 @@ from dzialki import imgw, waterhistory
 
 
 class WeatherEvidenceTests(TestCase):
+    def test_closed_prepared_series_uses_local_values_only_through_requested_day(self):
+        with TemporaryDirectory() as root, patch.dict("os.environ", {imgw.PREPARED_ENV: root}):
+            dates = pd.DatetimeIndex(["2024-06-15", "2024-06-16", "2024-06-17"], name="date")
+            measurements = pd.DataFrame(
+                {"tmin": 11, "tmax": 24, "tmean": 17, "precip": [0., np.nan, 21.], "sun_h": 7},
+                index=dates,
+            )
+            partition = imgw.prepared_path(Path(root), "daily", 295, 2024)
+            imgw.write_prepared(partition, "daily", measurements)
+            with patch("dzialki.imgw._station_year") as read_archive:
+                result = imgw.station_daily(295, 2024, date(2024, 6, 16))
+            read_archive.assert_not_called()
+
+        self.assertEqual(result.index.to_list(), dates[:2].to_list())
+        self.assertEqual(result.precip.iloc[0], 0)
+        self.assertTrue(pd.isna(result.precip.iloc[1]))
+
+    def test_daily_coverage_keeps_near_station_and_reads_only_needed_backups(self):
+        day = date(2024, 6, 12)
+        archive = pd.DataFrame({"precip": [3.]}, index=pd.DatetimeIndex([day]))
+        nearby = [(295, 10), (280, 20), (385, 30), (270, 40), (272, 50)]
+        with (
+            patch("dzialki.imgw.nearest", return_value=nearby),
+            patch("dzialki.imgw.station_daily", side_effect=lambda code, *_: None if code == 280 else archive)
+            as read_station,
+        ):
+            result, used = imgw.weighted_daily(50., 20., [2024], day)
+        self.assertEqual([station["code"] for station in used], [295, 385, 270])
+        self.assertEqual({call.args[0] for call in read_station.call_args_list}, {295, 280, 385, 270})
+        self.assertAlmostEqual(result.precip.iloc[0], 3.)
+
     def test_imgw_distinguishes_explicit_no_rain_and_missing_measurement(self):
         source = pd.DataFrame(np.nan, index=range(4), columns=range(21))
         source[2], source[3], source[4] = [2024] * 4, [6] * 4, [1, 2, 3, 4]
@@ -101,7 +134,7 @@ class WeatherEvidenceTests(TestCase):
         with (
             patch("parcel_report.parcel_info", return_value=info),
             patch("parcel_report.soil_info", return_value={"awc_mm": 120.0}),
-            patch("parcel_report.bdot.powiat_zip"),
+            patch("parcel_report.bdot.prepare"),
             patch("parcel_report.waterhistory.history", return_value={}),
             patch("parcel_report.imgw.wind_rose", side_effect=wind),
             patch("parcel_terrain.analyze", side_effect=LookupError("terrain fixture only")),
