@@ -12,27 +12,43 @@ permissions:
 jobs:
   report:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
-    strategy:
-      fail-fast: false
-      matrix:
-        # ARiMR 2024 declarations sampled in Wielkopolskie (seed 2026112202).
-        # Interior points matched to EGiB, one parcel per distinct county.
-        parcel: ['301708_2.0004.37/5', '301906_2.0063.12', '300705_5.0009.145']
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
-      - name: Build and run the deployment image with empty caches
-        run: |
-          docker build -f webapp/Dockerfile -t parcels .
-          docker run -d --name backend -p 8000:8000 parcels
-          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8000/api/health
-      - name: Time a real Chromium selection through to the visible report
+      - name: Build the deployment image once
+        run: docker build -f webapp/Dockerfile -t parcels .
+      - name: Install the benchmark browser
         working-directory: webapp/bench
-        env:
-          PARCEL: ${{ matrix.parcel }}
         run: |
           npm install --no-save playwright@1.58.2
           npx playwright install --with-deps chromium
-          node cold-report.mjs http://localhost:8000 "$PARCEL"
-      - if: always()
-        run: docker logs backend || true
+      - name: Measure each agricultural parcel with a fresh backend and browser
+        working-directory: webapp/bench
+        shell: bash
+        run: |
+          # ARiMR 2024 declarations sampled in Wielkopolskie (seed 2026112202).
+          # Interior points matched to EGiB, one parcel per distinct county.
+          parcels=('301708_2.0004.37/5' '301906_2.0063.12' '300705_5.0009.145')
+          failed=0
+          echo '| Parcel | Selection to report (s) | Submit to report (s) | Under 30 s | Seasons | Water | SWI |' >> "$GITHUB_STEP_SUMMARY"
+          echo '|---|---:|---:|---|---:|---|---|' >> "$GITHUB_STEP_SUMMARY"
+          for parcel in "${parcels[@]}"; do
+            echo "::group::$parcel"
+            result="$RUNNER_TEMP/${parcel//\//_}.json"
+            if docker run -d --name backend -p 127.0.0.1:8000:8000 parcels &&
+               curl -fsS --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8000/api/health; then
+              node cold-report.mjs http://localhost:8000 "$parcel" | tee "$result" || failed=1
+            else
+              failed=1
+            fi
+            if [[ -s "$result" ]] && jq -e '.selectionToVisibleSeconds != null' "$result" >/dev/null; then
+              jq -r '"| \(.parcel) | \(.selectionToVisibleSeconds) | \(.submitToVisibleSeconds) | \(.within30Seconds) | \(.seasons) | \(.waterStatus) | \(.swiStatus) |"' "$result" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "| $parcel | Failed | — | — | — | — | — |" >> "$GITHUB_STEP_SUMMARY"
+              failed=1
+            fi
+            docker logs backend || true
+            docker rm -fv backend || true
+            echo "::endgroup::"
+          done
+          exit "$failed"

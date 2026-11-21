@@ -287,7 +287,9 @@ def sources_used(info, r, soil, water, bdot_version, today, *, overview=False) -
     cadastral_url = selected_source or sources.ULDK
     cadastral_name = ("Usługa Lokalizacji Działek Katastralnych (ULDK)" if cadastral_url == sources.ULDK
                       else "Ewidencja gruntów i budynków (EGiB)")
-    out = [{"id": "uldk", "name": cadastral_name, "provider": "GUGiK", "url": cadastral_url,
+    lpis = cadastral_url == sources.uldk_transport.LPIS_WFS_URL
+    out = [{"id": "lpis" if lpis else "uldk", "name": "Działki referencyjne LPIS" if lpis else cadastral_name,
+            "provider": "ARiMR" if lpis else "GUGiK", "url": cadastral_url,
             "data_date": "" if selected_source else str(today), "used_for": "parcel geometry"}]
     if overview:
         if r["dem_meta"].get("overview_source") == "mapterhorn":

@@ -82,6 +82,7 @@ def test_api_uses_static_egib_and_declines_corrupt_file(
         return ["-1"]
 
     monkeypatch.setattr(uldk, "_fetch", live)
+    monkeypatch.setattr(uldk, "_egib_parcels", lambda *args, **kwargs: [])
     client = TestClient(app)
     search = client.get("/api/parcels/search", params={"q": PARCEL})
     point = client.get("/api/parcels/at", params={"lon": 20.25, "lat": 50.002})

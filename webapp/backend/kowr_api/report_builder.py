@@ -1774,6 +1774,12 @@ def build_limitations(ctx: Ctx) -> list[str]:
             "rozdzielczości. "
             "Raport nie wskazuje lokalizacji zbiorników, zastawek ani pasów drzew."
         )
+    if any(source.get("id") == "lpis" for source in ctx.raw.get("sources", [])):
+        out.append(
+            "Obrys pochodzi z działek referencyjnych ARiMR (LPIS). Granica może różnić się "
+            "od ewidencji gruntów i budynków. Przed wyborem miejsca na zbiornik sprawdź granice "
+            "działki w EGiB."
+        )
     if ctx.raw.get("neighbour_cadastre_incomplete") and not ctx.overview:
         out.append(
             "Nie udało się ustalić wszystkich działek sąsiednich przy punktach analizy. "
