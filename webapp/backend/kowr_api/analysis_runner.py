@@ -15,6 +15,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from kowr_api.uldk_transport import DETAILS as ULDK_DETAILS
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = "parcel_report.py"
 WAIT_S = 30.0
@@ -60,7 +62,8 @@ _pool = ThreadPoolExecutor(max_workers=MAX_ACTIVE, thread_name_prefix="parcel-re
 
 
 def python_path() -> str:
-    return os.environ.get("PARCELS_PYTHON") or str(REPO_ROOT / ".venv" / "bin" / "python")
+    executable = Path("Scripts/python.exe") if os.name == "nt" else Path("bin/python")
+    return os.environ.get("PARCELS_PYTHON") or str(REPO_ROOT / ".venv" / executable)
 
 
 def _run(parcel_id: str, analysis_date: date, crop: str, progress: Path) -> Result:
@@ -81,6 +84,12 @@ def _run(parcel_id: str, analysis_date: date, crop: str, progress: Path) -> Resu
             proc = subprocess.Popen(
                 cmd, cwd=REPO_ROOT, stdout=out, stderr=err, start_new_session=(os.name == "posix")
             )
+        except FileNotFoundError as exc:
+            log.warning("Parcel analysis interpreter is missing")
+            raise AnalysisError(
+                500,
+                "Brakuje środowiska analizy. Uruchom Parcels według instrukcji w webapp/README.md.",
+            ) from exc
         except OSError as exc:
             log.warning("Could not start parcel analysis: %s", exc)
             raise AnalysisError(500, "Nie można uruchomić modułu analizy.") from exc
@@ -118,7 +127,12 @@ def _run(parcel_id: str, analysis_date: date, crop: str, progress: Path) -> Resu
         if raw.get("error") == "terrain_failed":
             raise AnalysisError(502, "Nie udało się przygotować danych o terenie działki.")
         if raw.get("source") == "uldk":
-            raise AnalysisError(502, "Usługa ULDK (GUGiK) nie odpowiada.")
+            upstream_status = raw.get("http_status")
+            status = upstream_status if isinstance(upstream_status, int) else 502
+            raise AnalysisError(
+                status if status in ULDK_DETAILS else 502,
+                ULDK_DETAILS.get(status, ULDK_DETAILS[502]),
+            )
         raise AnalysisError(502, "Źródło danych nie odpowiada lub zwróciło błąd.")
     log.debug("Parcel analysis completed in %.2fs; stages: %s", elapsed, raw.get("timing_s"))
     return raw, elapsed

@@ -1,35 +1,32 @@
-"""Parcel lookup in GUGiK ULDK (https://uldk.gugik.gov.pl/), standard library only.
+"""Parcel lookup in GUGiK ULDK (https://uldk.gugik.gov.pl/).
 
 Geometry is requested in WGS84 (srid=4326). The area is computed on a local tangent plane of
 the GRS80 ellipsoid around the parcel (meridian and prime-vertical radii of curvature at the
 centroid latitude); for parcels of a few km this is accurate to well under 0.1 %.
 """
 
+import json
 import math
 import re
-import urllib.error
-import urllib.parse
-import urllib.request
+import time
+from contextvars import ContextVar
 from dataclasses import dataclass
+from typing import Any
 
-from . import parcel_index
+from kowr_api import parcel_index, uldk_transport
+from kowr_api.uldk_transport import UldkError as UldkError
 
-ULDK_URL = "https://uldk.gugik.gov.pl/"
 RESULT = "teryt,voivodeship,county,commune,region,parcel,geom_wkt"
-TIMEOUT_S = 15.0
 TERYT_RE = re.compile(r"^\d{6}_\d\.\d{4}\.\S+$")
 _RING_RE = re.compile(r"\(([^()]+)\)")
 _POLY_RE = re.compile(r"\((\s*\([^()]+\)(?:\s*,\s*\([^()]+\))*\s*)\)")
+_SEARCH_DEADLINE: ContextVar[float | None] = ContextVar("uldk_search_deadline", default=None)
 
 _A = 6378137.0  # GRS80 semi-major axis [m]
 _E2 = 0.00669438002290  # first eccentricity squared
 
 Ring = list[tuple[float, float]]
 Polygon = list[Ring]
-
-
-class UldkError(Exception):
-    """ULDK did not answer or answered with something unreadable."""
 
 
 @dataclass(frozen=True)
@@ -63,13 +60,7 @@ class Parcel:
 
 
 def _fetch(params: dict[str, str]) -> list[str]:
-    url = f"{ULDK_URL}?{urllib.parse.urlencode(params)}"
-    req = urllib.request.Request(url, headers={"User-Agent": "kowr-api/0.1"})
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
-            text: str = resp.read().decode("utf-8", errors="replace")
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
-        raise UldkError(str(e)) from e
+    text = uldk_transport.fetch(params, deadline=_SEARCH_DEADLINE.get())
     return [line for line in text.strip().splitlines() if line.strip()]
 
 
@@ -84,7 +75,10 @@ def _rows(lines: list[str]) -> list[str]:
         raise UldkError(lines[0][:200]) from e
     if status < 0:
         return []
-    return [line for line in lines[1:] if "|" in line]
+    rows = [line for line in lines[1:] if "|" in line]
+    if not rows:
+        raise UldkError("missing parcel records")
+    return rows
 
 
 def _parse_row(row: str) -> Parcel:
@@ -115,10 +109,17 @@ def parse_wkt(wkt: str) -> list[Polygon]:
         for rtxt in _RING_RE.findall(pm.group(1)):
             ring: Ring = []
             for pair in rtxt.split(","):
-                x, y = pair.split()[:2]
-                ring.append((float(x), float(y)))
+                try:
+                    x, y = map(float, pair.split()[:2])
+                except ValueError as exc:
+                    raise UldkError("invalid geometry coordinates") from exc
+                if not (-180 <= x <= 180 and -90 < y < 90):
+                    raise UldkError("geometry coordinates outside WGS84")
+                ring.append((x, y))
             if ring and ring[0] != ring[-1]:
                 ring.append(ring[0])
+            if len(ring) < 4:
+                raise UldkError("geometry ring is too short")
             rings.append(ring)
         if rings:
             out.append(rings)
@@ -194,17 +195,115 @@ def at_point(lon: float, lat: float) -> Parcel | None:
     prepared = parcel_index.at_point(lon, lat)
     if prepared is not None:
         return prepared
-    rows = _rows(
-        _fetch(
-            {
-                "request": "GetParcelByXY",
-                "xy": f"{lon:.7f},{lat:.7f},4326",
-                "result": RESULT,
-                "srid": "4326",
-            }
-        )
+    deadline = _SEARCH_DEADLINE.set(time.monotonic() + uldk_transport.TIMEOUT_S)
+    try:
+        try:
+            rows = _rows(
+                _fetch(
+                    {
+                        "request": "GetParcelByXY",
+                        "xy": f"{lon:.7f},{lat:.7f},4326",
+                        "result": RESULT,
+                        "srid": "4326",
+                    }
+                )
+            )
+            return _parse_row(rows[0]) if rows else None
+        except UldkError as error:
+            if error.status not in {502, 503}:
+                raise
+            selected = _egib_point(lon, lat)
+            if selected is None:
+                raise error
+            return selected
+    finally:
+        _SEARCH_DEADLINE.reset(deadline)
+
+
+def _ring_location(ring: Ring, lon: float, lat: float) -> int:
+    inside = False
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:], strict=False):
+        if (x1, y1) != (x2, y2) and (
+            min(x1, x2) <= lon <= max(x1, x2) and min(y1, y2) <= lat <= max(y1, y2)
+        ):
+            cross = (x2 - x1) * (lat - y1) - (y2 - y1) * (lon - x1)
+            if abs(cross) <= math.hypot(x2 - x1, y2 - y1) * 1e-10:
+                return 0
+        if (y1 > lat) == (y2 > lat):
+            continue
+        crossing = x1 + (x2 - x1) * (lat - y1) / (y2 - y1)
+        if lon < crossing:
+            inside = not inside
+    return 1 if inside else -1
+
+
+def _contains(polygons: list[Polygon], lon: float, lat: float) -> bool:
+    return any(
+        polygon
+        and _ring_location(polygon[0], lon, lat) == 1
+        and all(_ring_location(hole, lon, lat) == -1 for hole in polygon[1:])
+        for polygon in polygons
     )
-    return _parse_row(rows[0]) if rows else None
+
+
+def _feature_polygons(geometry: dict[str, Any]) -> list[Polygon]:
+    if geometry["type"] == "Polygon":
+        all_polygons = [geometry["coordinates"]]
+    elif geometry["type"] == "MultiPolygon":
+        all_polygons = geometry["coordinates"]
+    else:
+        raise ValueError("Unexpected EGiB geometry")
+    return [
+        [[(float(point[0]), float(point[1])) for point in ring] for ring in polygon]
+        for polygon in all_polygons
+    ]
+
+
+def _egib_point(lon: float, lat: float) -> Parcel | None:
+    """Resolve an exact point against official EGiB before requesting parcel metadata."""
+    delta = 0.000015
+    crs = "urn:ogc:def:crs:EPSG::4326"
+    bbox = f"{lat - delta:.7f},{lon - delta:.7f},{lat + delta:.7f},{lon + delta:.7f},{crs}"
+    try:
+        text = uldk_transport.fetch(
+            {
+                "SERVICE": "WFS",
+                "VERSION": "2.0.0",
+                "REQUEST": "GetFeature",
+                "TYPENAMES": "ms:dzialki",
+                "OUTPUTFORMAT": "application/json",
+                "SRSNAME": crs,
+                "BBOX": bbox,
+                "COUNT": "4",
+            },
+            deadline=_SEARCH_DEADLINE.get(),
+            endpoint=uldk_transport.EGIB_WFS_URL,
+        )
+        result = json.loads(text)
+        features = result["features"]
+        if result["type"] != "FeatureCollection" or not isinstance(features, list):
+            return None
+        if len(features) >= 4:  # A filled response might omit candidates.
+            return None
+        ids = {
+            feature["properties"]["ID_DZIALKI"]
+            for feature in features
+            if _contains(_feature_polygons(feature["geometry"]), lon, lat)
+        }
+        if len(ids) != 1:
+            return None
+        parcel_id = next(iter(ids))
+        if not isinstance(parcel_id, str) or not TERYT_RE.fullmatch(parcel_id):
+            return None
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
+
+    parcel = by_id(parcel_id)
+    return (
+        parcel
+        if parcel and parcel.id == parcel_id and _contains(parcel.polygons, lon, lat)
+        else None
+    )
 
 
 def _by_name_number(query: str) -> list[Parcel]:
@@ -240,6 +339,14 @@ def search(q: str) -> Parcel | None:
     """Full TERYT id, or '<obręb> <numer>', optionally with the gmina or powiat name in any
     order ('Zakrzów Skalbmierz 271/2', 'Skalbmierz Zakrzów 271/2', 'Zakrzów, gm. Skalbmierz
     271/2'). Raises AmbiguousParcel when the name and number match parcels in several gminas."""
+    deadline = _SEARCH_DEADLINE.set(time.monotonic() + uldk_transport.TIMEOUT_S)
+    try:
+        return _search(q)
+    finally:
+        _SEARCH_DEADLINE.reset(deadline)
+
+
+def _search(q: str) -> Parcel | None:
     q = " ".join(q.replace(",", " ").split())
     if TERYT_RE.match(q):
         return by_id(q)

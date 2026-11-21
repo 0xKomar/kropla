@@ -68,6 +68,7 @@ function detailOf(error: unknown): string | undefined {
 async function unwrap<T>(
   call: Promise<{ data?: unknown; error?: unknown; response: Response }>,
   signal?: AbortSignal,
+  lookup = false,
 ): Promise<T> {
   let result: Awaited<typeof call>;
   try {
@@ -78,9 +79,10 @@ async function unwrap<T>(
   }
   const { data, error, response } = result;
   if (data !== undefined && response.ok) return data as T;
-  const detail = [404, 422, 503, 504].includes(response.status)
-    ? detailOf(error)
-    : undefined;
+  const showDetail =
+    [404, 422, 503, 504].includes(response.status) ||
+    (lookup && response.status === 502);
+  const detail = showDetail ? detailOf(error) : undefined;
   throw new ApiRequestError(kindForStatus(response.status), detail);
 }
 
@@ -103,6 +105,7 @@ export function createApiService(
           signal: signal ?? null,
         }),
         signal,
+        true,
       ),
     searchParcel: (q, signal) =>
       unwrap<ParcelSummary>(
@@ -111,6 +114,7 @@ export function createApiService(
           signal: signal ?? null,
         }),
         signal,
+        true,
       ),
     report: ({ parcelId, crop, date }, signal) =>
       unwrap<ReportResult>(

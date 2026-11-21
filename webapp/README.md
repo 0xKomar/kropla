@@ -25,34 +25,23 @@ Aplikacja udostępnia następujące trasy. Wynik analizy zależy od dostępnośc
 
 Raport liczy moduł analityczny Parcels (`parcel_report.py` w katalogu głównym repozytorium). Backend uruchamia go jako osobny proces interpreterem ze zmiennej `PARCELS_PYTHON`. Domyślnie jest to `<repozytorium>/.venv/bin/python`, czyli środowisko z numpy, scipy, shapely, rasterio i pyproj. Wynik trafia do pamięci podręcznej według działki, daty i uprawy.
 
-Pierwsza analiza może pobrać duże pliki NMT i BDOT10k. Czas odpowiedzi zależy od źródeł i stanu lokalnej pamięci podręcznej. Dane trafiają do `data/raw` i `data/cache`. [Czytnik WCS](../notes/terrain-window-reader.md) pozostaje osobnym narzędziem pomiarowym. Przygotowany Copernicus SWI jest osobnym kontekstem regionalnym w pełnym raporcie i na wydruku. Model bilansu wody i zalecenia korzystają z dotychczasowych źródeł lokalnych.
+Pierwsza analiza może pobrać duże pliki NMT i BDOT10k. Czas odpowiedzi zależy od źródeł i stanu lokalnej pamięci podręcznej. Dane trafiają do `data/raw` i `data/cache`. [Czytnik WCS](../notes/terrain-window-reader.md) pozostaje osobnym narzędziem pomiarowym. Ocena satelitarna jest do wdrożenia.
 
 Przykładowa pełna odpowiedź dla działki w Zakrzowie: `backend/kowr_api/demo_data/report_example.json`.
 
 ## Uruchomienie lokalne
 
-Wymagane są Python 3.12, uv, Node.js 24 i pnpm w wersji z `frontend/package.json`.
-
-W pierwszym terminalu, z katalogu repozytorium Parcels:
+Wymagane są `uv`, Node.js 24 i pnpm w wersji zapisanej w `frontend/package.json`. Z katalogu głównego repozytorium uruchom:
 
 ```sh
-cd webapp/backend
-uv sync --locked
-uv run --locked uvicorn kowr_api.main:app --reload --host 127.0.0.1 --port 8000
+uv run --no-project --python 3.12 python webapp/dev.py
 ```
 
-Raport na żywo wymaga środowiska analitycznego w katalogu głównym (`uv sync --locked` według [README repozytorium](../README.md)). Inny interpreter wskaż zmienną, np. `PARCELS_PYTHON=/ścieżka/do/python uv run --locked uvicorn …`.
-Przygotowanie regionalnych danych NMT, BDOT10k i IMGW przed pierwszym zapytaniem opisuje [instrukcja wraz z pomiarami](../notes/report-regional-performance.md). Dołącz bazę SWI jako `KOWR_SWI_CACHE=/pełna/ścieżka/do/regional.sqlite3`, zgodnie z [instrukcją przygotowania SWI](../docs/swi-regional-cache.md).
+Polecenie przygotowuje osobne środowiska analizy i backendu oraz instaluje frontend z lockfile. Po sprawdzeniu połączenia przez Vite pokaże adres `http://127.0.0.1:5173/`. Backend działa domyślnie na porcie 8000. Jeśli te porty są zajęte, podaj np. `--api-port 8010 --web-port 5180`. Zatrzymasz oba procesy przez Ctrl+C.
 
-W drugim terminalu, z katalogu repozytorium:
+Na świeżej kopii wyszukiwarka i wybór z mapy korzystają z ULDK. Pierwszy pełny raport pobiera niezbędne dane analityczne do `data/raw` i `data/cache`; czas zależy od usług publicznych. Na wypadek wolnego źródła aplikacja pokazuje stan przetwarzania po 30 s oraz możliwość dalszego czekania. Gotowe dane regionalne są opcjonalne. Podgląd przykładu działa pod `http://127.0.0.1:5173/?mock=1&delay=0`.
 
-```sh
-cd webapp/frontend
-pnpm install --frozen-lockfile
-pnpm dev
-```
-
-Otwórz adres wyświetlony przez Vite, domyślnie `http://127.0.0.1:5173`. Vite przekazuje żądania `/api` na port 8000. Aby użyć innego lokalnego backendu, ustaw `KOWR_API_URL` przed uruchomieniem Vite.
+Opcjonalne dane regionalne przygotuj według [instrukcji NMT, BDOT10k i IMGW](../notes/report-regional-performance.md), [instrukcji SWI](../docs/swi-regional-cache.md) oraz [instrukcji przygotowania indeksu działek](../docs/parcel-index.md).
 
 ## Interfejs
 

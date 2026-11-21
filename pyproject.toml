@@ -5,7 +5,7 @@ description = "Per-parcel soil water, crop and income modelling for Polish farml
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "pyswap==0.3.9",  # swap_parcel.py patches two 0.3.9 bugs at runtime (verntb/VERNRTB)
-    "numpy", "pandas", "requests", "shapely", "pyproj",
+    "numpy", "pandas", "requests", "httpx>=0.28,<1", "shapely", "pyproj",
     "rasterio", "pyshp", "rosetta-soil", "scipy", "matplotlib",
 ]
 

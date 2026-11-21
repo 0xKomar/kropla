@@ -325,6 +325,8 @@ def run(
     timing: dict[str, float] = {}
     try:
         info = parcel_info(parcel_id)
+    except sources.uldk_transport.UldkError as e:
+        return 5, {"error": "source_failed", "source": "uldk", "http_status": e.status}
     except Exception as e:
         return 5, {"error": "source_failed", "source": "uldk", "message": str(e)}
     if info is None:

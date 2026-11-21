@@ -1128,6 +1128,24 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description Usługa GUGiK jest chwilowo niedostępna. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Upłynął czas wyszukiwania działki. */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
         };
     };
     searchParcel: {
@@ -1168,6 +1186,24 @@ export interface operations {
             };
             /** @description Źródło danych nie odpowiada. */
             502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Usługa GUGiK jest chwilowo niedostępna. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Upłynął czas wyszukiwania działki. */
+            504: {
                 headers: {
                     [name: string]: unknown;
                 };

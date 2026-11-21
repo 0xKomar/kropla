@@ -39,10 +39,10 @@ import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
 import { ReportPanel } from "./report/ReportPanel";
 import { BaseMapPicker } from "./ui/BaseMapPicker";
+import { LayersIcon, MapPinIcon } from "./ui/icons";
 import { LayersPanel } from "./ui/LayersPanel";
 import { MapControls } from "./ui/MapControls";
-import { InfoIcon, LayersIcon, MapPinIcon } from "./ui/icons";
-import { SearchBar } from "./ui/SearchBar";
+import { LookupNotice, SearchBar } from "./ui/SearchBar";
 import { Sheet, type SheetSnap } from "./ui/Sheet";
 
 type View =
@@ -67,6 +67,7 @@ interface ReportRequest {
 const DEFAULT_CROP: CropCode = "winter_wheat";
 /** Give up on a report after this long and offer a retry. */
 const REPORT_TIMEOUT_MS = 45_000;
+const LOOKUP_TIMEOUT_MS = 12_000;
 
 function errorMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiRequestError) return error.message;
@@ -103,9 +104,9 @@ export function App() {
   const { api, isDemo } = useApi();
   const mapHandle = useRef<MapHandle>(null);
   const requestRef = useRef<AbortController | null>(null);
+  const lookupRef = useRef<AbortController | null>(null);
 
   const [view, setView] = useState<View>({ name: "intro" });
-  const [selectOnMap, setSelectOnMap] = useState(true);
   const [overviewOpen, setOverviewOpen] = useState(true);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
@@ -117,10 +118,14 @@ export function App() {
   const [crops, setCrops] = useState<Crop[]>(fallbackCrops);
   const [crop, setCrop] = useState<CropCode>(DEFAULT_CROP);
   const [date, setDate] = useState(() => isoDay(new Date()));
+  const [dateOptionsOpen, setDateOptionsOpen] = useState(false);
   const [parcel, setParcel] = useState<ParcelSummary | null>(null);
   const [report, setReport] = useState<ParcelReport | null>(null);
   const [lookupPending, setLookupPending] = useState(false);
-  const [searchError, setSearchError] = useState<string | null>(null);
+  const [searchError, setSearchError] = useState<{
+    message: string;
+    retry?: () => void;
+  } | null>(null);
   const [apiDown, setApiDown] = useState(false);
 
   const [baseMap, setBaseMap] = useState<BaseMapId>("photo");
@@ -145,27 +150,38 @@ export function App() {
     }
   }, [panelCollapsed, view.name]);
 
-  useEffect(() => () => requestRef.current?.abort(), []);
+  useEffect(
+    () => () => {
+      requestRef.current?.abort();
+      lookupRef.current?.abort();
+    },
+    [],
+  );
 
   // Crops and a quiet health check.
   useEffect(() => {
     const controller = new AbortController();
+    let healthRetry: number | undefined;
     api
       .crops(controller.signal)
       .then((list) => {
         if (list.length > 0) setCrops(list);
       })
       .catch(() => undefined);
-    if (!isDemo) {
-      isApiHealthy(window.location.origin, controller.signal)
-        .then((healthy) => {
-          if (!controller.signal.aborted) setApiDown(!healthy);
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) setApiDown(true);
-        });
+    async function probeHealth() {
+      const healthy = await isApiHealthy(
+        window.location.origin,
+        controller.signal,
+      ).catch(() => false);
+      if (controller.signal.aborted) return;
+      setApiDown(!healthy);
+      if (!healthy) healthRetry = window.setTimeout(probeHealth, 2000);
     }
-    return () => controller.abort();
+    if (!isDemo) void probeHealth();
+    return () => {
+      window.clearTimeout(healthRetry);
+      controller.abort();
+    };
   }, [api, isDemo]);
 
   const startRequest = () => {
@@ -175,40 +191,81 @@ export function App() {
     return controller;
   };
 
-  const selectParcel = useCallback((found: ParcelSummary) => {
-    setParcel(found);
-    setHighlight(null);
-    setSearchError(null);
-    setView({ name: "parcel" });
-    setPanelCollapsed(false);
-    setLayersOpen(false);
-    setSnap("half");
-  }, []);
+  const selectParcel = useCallback(
+    (found: ParcelSummary) => {
+      const sameParcel = parcel?.id === found.id;
+      if (!sameParcel) {
+        requestRef.current?.abort();
+        requestRef.current = null;
+        setReport(null);
+        setVisibleLayers({});
+        setExpandedActionId(null);
+        setHighlight(null);
+        setFocus(null);
+        setDateOptionsOpen(false);
+        setView({ name: "parcel" });
+        setSnap("half");
+      }
+      setParcel(found);
+      setSearchError(null);
+      setPanelCollapsed(false);
+      setLayersOpen(false);
+    },
+    [parcel?.id],
+  );
 
-  const lookUp = (load: (signal: AbortSignal) => Promise<ParcelSummary>) => {
-    const controller = startRequest();
+  const lookUp = (
+    load: (signal: AbortSignal) => Promise<ParcelSummary>,
+    origin: "map" | "search",
+  ) => {
+    lookupRef.current?.abort();
+    const controller = new AbortController();
+    lookupRef.current = controller;
     setLookupPending(true);
     setSearchError(null);
+    let timedOut = false;
+    const deadline = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, LOOKUP_TIMEOUT_MS);
     load(controller.signal)
       .then((found) => {
         if (!controller.signal.aborted) selectParcel(found);
       })
       .catch((error: unknown) => {
-        if (isAbort(error, controller.signal)) return;
-        setSearchError(errorMessage(error, "Nie udało się wyszukać działki."));
+        if (
+          lookupRef.current !== controller ||
+          (isAbort(error, controller.signal) && !timedOut)
+        )
+          return;
+        const retry =
+          timedOut ||
+          !(error instanceof ApiRequestError) ||
+          error.kind === "network" ||
+          error.kind === "unavailable";
+        const detail = timedOut
+          ? "Źródło danych o działkach długo nie odpowiada."
+          : errorMessage(error, "Nie udało się wyszukać działki.");
+        setSearchError({
+          message:
+            origin === "map"
+              ? `Nie udało się sprawdzić ostatniego kliknięcia. ${detail}`
+              : detail,
+          ...(retry ? { retry: () => lookUp(load, origin) } : {}),
+        });
       })
       .finally(() => {
-        if (requestRef.current === controller) setLookupPending(false);
+        window.clearTimeout(deadline);
+        if (lookupRef.current === controller) setLookupPending(false);
       });
   };
 
   const handleMapClick = (lon: number, lat: number) => {
-    if (!selectOnMap || view.name === "loading") return;
-    lookUp((signal) => api.parcelAt(lon, lat, signal));
+    lookUp((signal) => api.parcelAt(lon, lat, signal), "map");
   };
 
   const handleSearch = (query: string) =>
-    lookUp((signal) => api.searchParcel(query, signal));
+    lookUp((signal) => api.searchParcel(query, signal), "search");
 
   function applyReport(result: ParcelReport) {
     setReport(result);
@@ -235,6 +292,8 @@ export function App() {
     let pollTimer: number | undefined;
 
     if (!keepWaiting) {
+      lookupRef.current?.abort();
+      lookupRef.current = null;
       setReport(null);
       setVisibleLayers({});
       setExpandedActionId(null);
@@ -290,7 +349,11 @@ export function App() {
           setView({ name: "report" });
         }
       } catch (error) {
-        if (isAbort(error, controller.signal) && !timedOut) return;
+        if (
+          requestRef.current !== controller ||
+          (isAbort(error, controller.signal) && !timedOut)
+        )
+          return;
         setView({
           name: "error",
           message: timedOut
@@ -307,11 +370,16 @@ export function App() {
 
   const cancel = () => {
     requestRef.current?.abort();
+    requestRef.current = null;
     setView(parcel ? { name: "parcel" } : { name: "intro" });
   };
 
   const closePanel = useCallback(() => {
     requestRef.current?.abort();
+    requestRef.current = null;
+    lookupRef.current?.abort();
+    lookupRef.current = null;
+    setLookupPending(false);
     setParcel(null);
     setReport(null);
     setHighlight(null);
@@ -337,6 +405,16 @@ export function App() {
     setLayersOpen(false);
     layersButton.current?.focus({ preventScroll: true });
   }, []);
+
+  const openAnalysisPanel = () => {
+    if (view.name === "parcel") setDateOptionsOpen(true);
+    setLayersOpen(false);
+    setPanelCollapsed(false);
+    setSnap((current) => (current === "peek" ? "half" : current));
+    window.requestAnimationFrame(() =>
+      panelView.current?.focus({ preventScroll: true }),
+    );
+  };
 
   useEffect(() => {
     if (!layersOpen) return;
@@ -436,6 +514,8 @@ export function App() {
             crops={crops}
             crop={crop}
             date={date}
+            dateOptionsOpen={dateOptionsOpen}
+            onDateOptionsChange={setDateOptionsOpen}
             onCropChange={setCrop}
             onDateChange={setDate}
             onSubmit={() => runReport({ parcel, crop, day: date })}
@@ -507,7 +587,6 @@ export function App() {
         focus={focus}
         selectedActionId={showReport ? expandedActionId : null}
         panelOpen={sheetOpen}
-        interactive={selectOnMap && view.name !== "loading"}
         overviewOpen={overviewOpen}
         onCloseOverview={() => {
           setOverviewOpen(false);
@@ -522,7 +601,8 @@ export function App() {
       <header className="topbar no-print">
         <SearchBar
           pending={lookupPending}
-          error={searchError}
+          error={sheetOpen ? null : (searchError?.message ?? null)}
+          onRetry={searchError?.retry}
           onSearch={handleSearch}
           onClearError={() => setSearchError(null)}
         />
@@ -553,16 +633,6 @@ export function App() {
           }}
         >
           <LayersIcon />
-        </button>
-        <button
-          type="button"
-          className="tool-button"
-          aria-label="Wybieraj działkę z mapy"
-          aria-pressed={selectOnMap}
-          title="Wybieraj działkę z mapy"
-          onClick={() => setSelectOnMap((active) => !active)}
-        >
-          <InfoIcon />
         </button>
         <button
           type="button"
@@ -609,6 +679,15 @@ export function App() {
                 : "Panel działki"
           }
           kind={layersOpen ? "layers" : "work"}
+          notice={
+            searchError ? (
+              <LookupNotice
+                message={searchError.message}
+                retry={searchError.retry}
+                dismiss={() => setSearchError(null)}
+              />
+            ) : null
+          }
         >
           {panel && panelOpen ? (
             <div className="sheet-pane" hidden={layersOpen}>
@@ -634,6 +713,17 @@ export function App() {
               onLayerToggle={(id, visible) => showLayers([id], visible)}
               zoom={zoom}
               cadastreStatus={cadastreStatus}
+              parcelNumber={parcel?.number}
+              analysis={
+                view.name === "parcel"
+                  ? "settings"
+                  : view.name === "loading" || view.name === "waiting"
+                    ? "working"
+                    : view.name === "error"
+                      ? "error"
+                      : null
+              }
+              onOpenAnalysis={openAnalysisPanel}
             />
           ) : null}
         </Sheet>

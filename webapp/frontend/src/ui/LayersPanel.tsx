@@ -1,9 +1,9 @@
 import { type CSSProperties, useEffect, useId, useRef } from "react";
 import type { LayerGroup, MapLayer } from "../api/types";
+import { layerGroupLabels } from "../lib/format";
 import { CADASTRE_MIN_ZOOM, type OverlayState } from "../map/baseLayers";
 import type { CadastreStatus } from "../map/cadastreStatus";
 import { layerColor } from "../map/layerColors";
-import { layerGroupLabels } from "../lib/format";
 import { Switch } from "./controls";
 import { CloseIcon } from "./icons";
 
@@ -17,6 +17,9 @@ interface LayersPanelProps {
   cadastreStatus: CadastreStatus;
   panelId: string;
   onClose: () => void;
+  parcelNumber?: string | undefined;
+  analysis: "settings" | "working" | "error" | null;
+  onOpenAnalysis: () => void;
 }
 
 const cadastreDescriptions: Record<CadastreStatus, string> = {
@@ -52,6 +55,9 @@ export function LayersPanel({
   cadastreStatus,
   panelId,
   onClose,
+  parcelNumber,
+  analysis,
+  onOpenAnalysis,
 }: LayersPanelProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
@@ -100,6 +106,41 @@ export function LayersPanel({
           onChange={(soil) => onOverlaysChange({ ...overlays, soil })}
         />
       </div>
+      {parcelNumber ? (
+        <div className="layer-group layer-context">
+          <h3>Działka {parcelNumber}</h3>
+          {analysis ? (
+            <button
+              type="button"
+              className="button button-primary button-block"
+              onClick={onOpenAnalysis}
+            >
+              {analysis === "settings"
+                ? "Ustawienia działki i analiza"
+                : analysis === "working"
+                  ? "Pokaż postęp analizy"
+                  : "Wróć do analizy"}
+            </button>
+          ) : null}
+          {analysis === "settings" ? (
+            <>
+              <p className="muted">
+                Przykładowe warstwy po analizie, zależnie od dostępnych danych
+              </p>
+              <ul>
+                <li>Którędy spływa woda</li>
+                <li>Gdzie stoi woda po deszczu</li>
+                <li>Miejsca na zbiornik</li>
+              </ul>
+            </>
+          ) : null}
+        </div>
+      ) : (
+        <p className="muted layers-note">
+          Kliknij działkę na mapie lub wyszukaj jej numer, aby rozpocząć
+          analizę.
+        </p>
+      )}
       {groups.map((group) => {
         const inGroup = layers.filter((layer) => layer.group === group);
         if (inGroup.length === 0) return null;
@@ -119,11 +160,6 @@ export function LayersPanel({
           </div>
         );
       })}
-      {layers.length === 0 ? (
-        <p className="muted layers-note">
-          Warstwy z analizą pojawią się po przygotowaniu raportu.
-        </p>
-      ) : null}
     </div>
   );
 }

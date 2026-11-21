@@ -4,13 +4,49 @@ import { CloseIcon, DropIcon, SearchIcon, WaveIcon } from "./icons";
 interface SearchBarProps {
   pending: boolean;
   error: string | null;
+  onRetry?: (() => void) | undefined;
   onSearch: (query: string) => void;
   onClearError: () => void;
+}
+
+export function LookupNotice({
+  message,
+  id,
+  retry,
+  dismiss,
+}: {
+  message: string;
+  id?: string;
+  retry?: (() => void) | undefined;
+  dismiss: () => void;
+}) {
+  return (
+    <div className="search-error no-print">
+      <p id={id} role="alert">
+        {message}
+      </p>
+      <div className="search-error-actions">
+        {retry ? (
+          <button type="button" className="button" onClick={retry}>
+            Spróbuj ponownie
+          </button>
+        ) : null}
+        <button
+          type="button"
+          className="button button-secondary"
+          onClick={dismiss}
+        >
+          Zamknij komunikat
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export function SearchBar({
   pending,
   error,
+  onRetry,
   onSearch,
   onClearError,
 }: SearchBarProps) {
@@ -76,16 +112,19 @@ export function SearchBar({
             <SearchIcon />
           )}
         </button>
-        {pending ? (
-          <span className="visually-hidden" role="status">
-            Szukam działki
-          </span>
-        ) : null}
       </form>
-      {error ? (
-        <p id={errorId} className="search-error" role="alert">
-          {error}
+      {pending ? (
+        <p className="search-progress" role="status">
+          Szukam działki…
         </p>
+      ) : null}
+      {error ? (
+        <LookupNotice
+          message={error}
+          id={errorId}
+          retry={onRetry}
+          dismiss={onClearError}
+        />
       ) : null}
     </search>
   );
