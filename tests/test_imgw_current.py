@@ -96,3 +96,19 @@ def test_slow_imgw_host_budget_bounds_month_and_station_attempts(tmp_path, monke
     assert 2 <= len(attempted) <= 4
     assert result.at[pd.Timestamp(day), "precip"] == 3.0
     assert [row["code"] for row in used] == [230]
+
+
+
+def test_archive_budget_keeps_cached_bytes_accessible(tmp_path, monkeypatch):
+    import hashlib
+
+    monkeypatch.setattr(imgw.sources, "CACHE", tmp_path)
+    url = imgw.station_archive_url("daily", 230, 2024)
+    key = hashlib.sha1((url + "{}").encode()).hexdigest()
+    (tmp_path / key).write_bytes(b"cached archive")
+
+    with imgw.archive_budget(0), patch(
+        "dzialki.sources.SESSION.get", side_effect=AssertionError("no network expected"),
+    ):
+        assert imgw._get(url) == b"cached archive"
+        assert imgw._get(url + "/missing") is None

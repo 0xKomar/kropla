@@ -135,13 +135,11 @@ def _get(url: str) -> bytes | None:
     deadline = _archive_deadline.get()
     try:
         if deadline is not None:
-            if time.monotonic() >= deadline:
-                return None
             return sources.cached_get(
                 url, binary=True, retries=1, timeout=(2.0, 4.0), deadline=deadline,
             )
         return sources.cached_get(url, binary=True, retries=2, timeout=30, backoff=2.0)
-    except requests.HTTPError:
+    except (requests.HTTPError, TimeoutError):
         return None
     except (OSError, RuntimeError, requests.RequestException) as e:
         log(f"  ! IMGW {url}: {e}")
