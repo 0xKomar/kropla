@@ -157,11 +157,14 @@ for (const viewport of [
       await expect(toggle).toBeFocused();
       await expect(heading).toBeInViewport();
       await expect(close).toBeInViewport();
+      await expect(label).toBeInViewport();
       const next = await measure();
       expect(next.shellScroll).toBe(0);
-      expect(next.paneScroll).toBe(original.paneScroll);
       expect(next.headingY).toBeCloseTo(original.headingY, 1);
-      expect(next.labelY).toBeCloseTo(original.labelY, 1);
+      // Chromium can adjust the inner scroll by one text line around focus.
+      // The regression scrolled the outer sheet and moved the legend off-screen.
+      expect(Math.abs(next.paneScroll - original.paneScroll)).toBeLessThan(20);
+      expect(Math.abs(next.labelY - original.labelY)).toBeLessThan(20);
     }
   });
 }
