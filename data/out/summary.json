@@ -6,6 +6,8 @@
     "Tarnów",
     "Kielce-Suków"
   ],
+  "et0_method": "penman-monteith",
+  "measured_humidity_wind_days_pct": 100.0,
   "sample": {
     "points": 150,
     "parcels": 148,
@@ -14,8 +16,8 @@
   },
   "season_weather_mm": {
     "rain": 253,
-    "et0": 498,
-    "etc_wheat": 349
+    "et0": 450,
+    "etc_wheat": 420
   },
   "official": {
     "region_wheat_yield_dt_ha": 51.8,
@@ -30,27 +32,27 @@
       1791744.24
     ]
   },
-  "calibration_factor_dt_ha": 54.42,
+  "calibration_factor_dt_ha": 63.07,
   "per_ha_area_weighted": {
     "awc_mm": 173.16,
-    "etc_mm": 348.59,
-    "eta_mm": 345.03,
-    "deficit_mm": 3.56,
+    "etc_mm": 419.64,
+    "eta_mm": 360.97,
+    "deficit_mm": 58.67,
     "yield_dt_ha": 51.8,
     "revenue_zl_ha": 4294.74,
-    "water_productivity_kg_m3": 1.5
+    "water_productivity_kg_m3": 1.43
   },
   "gmina_totals_if_all_arable_in_wheat": {
     "arable_ha_estimate": 7325,
-    "crop_water_use_hm3": 25.27,
-    "unmet_water_demand_hm3": 0.26,
+    "crop_water_use_hm3": 26.44,
+    "unmet_water_demand_hm3": 4.3,
     "production_t": 37945,
     "revenue_mln_zl": 31.5
   },
   "validation": {
     "years": "2005-2025",
     "awc_mm_used": 167,
-    "pearson_r_rel_et_vs_detrended_yield": 0.01,
-    "pearson_r_deficit_vs_detrended_yield": -0.02
+    "pearson_r_rel_et_vs_detrended_yield": -0.1,
+    "pearson_r_deficit_vs_detrended_yield": 0.09
   }
 }

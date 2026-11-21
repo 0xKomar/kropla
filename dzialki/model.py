@@ -53,14 +53,46 @@ def kc_series(index: pd.DatetimeIndex) -> pd.Series:
     d = {k: pd.Timestamp(y, *v) for k, v in SEASON.items()}
     xs = [d["start"], d["dev"], d["mid"], d["late"], d["end"]]
     ys = [KC_INI, KC_INI, KC_MID, KC_MID, KC_END]
-    t = index.values.astype("int64")
-    return pd.Series(np.interp(t, [x.value for x in xs], ys), index=index)
+    # compare in days since season start: independent of pandas datetime resolution
+    # (pandas 3 defaults to microseconds; raw int64 vs Timestamp.value broke this once)
+    t = (index - xs[0]) / pd.Timedelta(days=1)
+    return pd.Series(np.interp(np.asarray(t, float), [(x - xs[0]) / pd.Timedelta(days=1) for x in xs], ys),
+                     index=index)
 
 
-def season_weather(weather: pd.DataFrame, year: int, lat: float) -> pd.DataFrame:
+def _esat(t):
+    return 0.6108 * np.exp(17.27 * t / (t + 237.3))
+
+
+def et0_penman_monteith(df: pd.DataFrame, lat: float, alt: float = 250.0,
+                        z_wind: float = 10.0) -> pd.Series:
+    """FAO-56 Penman-Monteith grass reference ET0 [mm/d] (eq. 6).
+
+    Needs tmax, tmin [C], rs_mj (solar radiation, MJ/m2/d), ea_kpa (actual vapour
+    pressure), wind (m/s at z_wind m)."""
+    tmean = (df.tmax + df.tmin) / 2
+    es = (_esat(df.tmax) + _esat(df.tmin)) / 2
+    ea = np.minimum(df.ea_kpa, es)
+    delta = 4098 * _esat(tmean) / (tmean + 237.3) ** 2
+    gamma = 0.000665 * 101.3 * ((293 - 0.0065 * alt) / 293) ** 5.26
+    u2 = df.wind * 4.87 / np.log(67.8 * z_wind - 5.42)
+    ra = extraterrestrial_radiation(df.index.dayofyear.values, lat) / 0.408   # MJ/m2/d
+    rso = (0.75 + 2e-5 * alt) * ra
+    rns = 0.77 * df.rs_mj
+    rnl = (4.903e-9 * (((df.tmax + 273.16) ** 4 + (df.tmin + 273.16) ** 4) / 2)
+           * (0.34 - 0.14 * np.sqrt(ea)) * (1.35 * np.clip(df.rs_mj / rso, 0.25, 1.0) - 0.35))
+    rn = rns - rnl
+    et0 = (0.408 * delta * rn + gamma * 900 / (tmean + 273) * u2 * (es - ea)) / (delta + gamma * (1 + 0.34 * u2))
+    return et0.clip(lower=0)
+
+
+def season_weather(weather: pd.DataFrame, year: int, lat: float, method: str = "pm") -> pd.DataFrame:
+    """Season slice with ET0 ('pm' = Penman-Monteith if inputs present, else Hargreaves)."""
     s = pd.Timestamp(year, *SEASON["start"]); e = pd.Timestamp(year, *SEASON["end"])
     w = weather.loc[s:e].copy()
-    w["et0"] = et0_hargreaves(w, lat)
+    has_pm = {"rs_mj", "ea_kpa", "wind"} <= set(w.columns)
+    w["et0"] = et0_penman_monteith(w, lat) if method == "pm" and has_pm else et0_hargreaves(w, lat)
+    w.attrs["et0_method"] = "penman-monteith" if method == "pm" and has_pm else "hargreaves"
     w["kc"] = kc_series(w.index)
     w["etc"] = w.kc * w.et0
     return w
