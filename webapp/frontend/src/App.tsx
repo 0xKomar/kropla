@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ApiRequestError,
   type ApiService,
@@ -20,6 +27,7 @@ import type {
 } from "./api/types";
 import { cropFallbackLabels, isoDay } from "./lib/format";
 import type { BaseMapId, OverlayState } from "./map/baseLayers";
+import type { CadastreStatus } from "./map/cadastreStatus";
 import {
   type FocusRequest,
   type MapHandle,
@@ -31,7 +39,7 @@ import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
 import { ReportPanel } from "./report/ReportPanel";
 import { BaseMapPicker } from "./ui/BaseMapPicker";
-import { LayersPopover } from "./ui/LayersPopover";
+import { LayersPanel } from "./ui/LayersPanel";
 import { MapControls } from "./ui/MapControls";
 import { InfoIcon, LayersIcon, MapPinIcon } from "./ui/icons";
 import { SearchBar } from "./ui/SearchBar";
@@ -100,6 +108,9 @@ export function App() {
   const [selectOnMap, setSelectOnMap] = useState(true);
   const [overviewOpen, setOverviewOpen] = useState(true);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const layersPanelId = useId();
+  const layersButton = useRef<HTMLButtonElement>(null);
   const panelButton = useRef<HTMLButtonElement>(null);
   const overviewButton = useRef<HTMLButtonElement>(null);
   const panelView = useRef<HTMLDivElement>(null);
@@ -114,10 +125,11 @@ export function App() {
 
   const [baseMap, setBaseMap] = useState<BaseMapId>("photo");
   const [overlays, setOverlays] = useState<OverlayState>({
-    cadastre: false,
+    cadastre: true,
     soil: false,
   });
   const [zoom, setZoom] = useState(6);
+  const [cadastreStatus, setCadastreStatus] = useState<CadastreStatus>("zoom");
   const [visibleLayers, setVisibleLayers] = useState<Record<string, boolean>>(
     {},
   );
@@ -169,6 +181,7 @@ export function App() {
     setSearchError(null);
     setView({ name: "parcel" });
     setPanelCollapsed(false);
+    setLayersOpen(false);
     setSnap("half");
   }, []);
 
@@ -308,7 +321,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (panelCollapsed || view.name === "intro") return;
+    if (layersOpen || panelCollapsed || view.name === "intro") return;
     const panel = panelView.current;
     if (!panel) return;
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -318,7 +331,21 @@ export function App() {
     };
     panel.addEventListener("keydown", closeOnEscape);
     return () => panel.removeEventListener("keydown", closeOnEscape);
-  }, [panelCollapsed, view.name]);
+  }, [layersOpen, panelCollapsed, view.name]);
+
+  const closeLayers = useCallback(() => {
+    setLayersOpen(false);
+    layersButton.current?.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
+    if (!layersOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented) closeLayers();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [closeLayers, layersOpen]);
 
   const showLayers = (ids: string[], show: boolean) =>
     setVisibleLayers((current) => ({
@@ -371,12 +398,14 @@ export function App() {
     setScrollRequest((n) => n + 1);
     setView({ name: "report" });
     setPanelCollapsed(false);
+    setLayersOpen(false);
     setSnap((current) => (current === "peek" ? "half" : current));
   };
 
   const showReport =
     (view.name === "report" || view.name === "waiting") && report !== null;
   const panelOpen = view.name !== "intro" && !panelCollapsed;
+  const sheetOpen = panelOpen || layersOpen;
 
   const reportPanel = report ? (
     <ReportPanel
@@ -464,7 +493,7 @@ export function App() {
     <div
       className="app"
       data-view={view.name}
-      data-panel={panel && panelOpen ? "open" : "closed"}
+      data-panel={sheetOpen ? "open" : "closed"}
     >
       <h1 className="visually-hidden">Woda na polu</h1>
       <MapView
@@ -477,7 +506,7 @@ export function App() {
         highlight={highlight}
         focus={focus}
         selectedActionId={showReport ? expandedActionId : null}
-        panelOpen={panelOpen}
+        panelOpen={sheetOpen}
         interactive={selectOnMap && view.name !== "loading"}
         overviewOpen={overviewOpen}
         onCloseOverview={() => {
@@ -487,6 +516,7 @@ export function App() {
         onMapClick={handleMapClick}
         onActionClick={handlePinClick}
         onZoomChange={setZoom}
+        onCadastreStatusChange={setCadastreStatus}
       />
 
       <header className="topbar no-print">
@@ -509,14 +539,21 @@ export function App() {
       <BaseMapPicker value={baseMap} onChange={setBaseMap} />
 
       <nav className="tool-rail no-print" aria-label="Narzędzia mapy">
-        <LayersPopover
-          overlays={overlays}
-          onOverlaysChange={setOverlays}
-          layers={showReport ? mapLayersOf(report) : []}
-          visibleLayers={visibleLayers}
-          onLayerToggle={(id, visible) => showLayers([id], visible)}
-          zoom={zoom}
-        />
+        <button
+          type="button"
+          ref={layersButton}
+          className="tool-button layers-button"
+          aria-label="Warstwy mapy"
+          aria-expanded={layersOpen}
+          aria-controls={layersOpen ? layersPanelId : undefined}
+          title="Warstwy mapy"
+          onClick={() => {
+            if (layersOpen) closeLayers();
+            else setLayersOpen(true);
+          }}
+        >
+          <LayersIcon />
+        </button>
         <button
           type="button"
           className="tool-button"
@@ -544,30 +581,61 @@ export function App() {
             ref={panelButton}
             className="tool-button"
             aria-label={showReport ? "Panel raportu" : "Panel działki"}
-            aria-expanded={panelOpen}
+            aria-expanded={panelOpen && !layersOpen}
             title={showReport ? "Panel raportu" : "Panel działki"}
-            onClick={() => setPanelCollapsed((collapsed) => !collapsed)}
+            onClick={() => {
+              if (layersOpen) {
+                setLayersOpen(false);
+                setPanelCollapsed(false);
+              } else {
+                setPanelCollapsed((collapsed) => !collapsed);
+              }
+            }}
           >
             <MapPinIcon />
           </button>
         ) : null}
       </nav>
 
-      {panel && panelOpen ? (
+      {sheetOpen ? (
         <Sheet
           snap={snap}
           onSnapChange={setSnap}
-          label={showReport ? "Raport" : "Panel działki"}
+          label={
+            layersOpen
+              ? "Warstwy mapy"
+              : showReport
+                ? "Raport"
+                : "Panel działki"
+          }
+          kind={layersOpen ? "layers" : "work"}
         >
-          <div
-            ref={panelView}
-            className="panel-view"
-            tabIndex={-1}
-            key={view.name}
-            aria-live={view.name === "loading" ? "polite" : undefined}
-          >
-            {panel}
-          </div>
+          {panel && panelOpen ? (
+            <div className="sheet-pane" hidden={layersOpen}>
+              <div
+                ref={panelView}
+                className="panel-view"
+                tabIndex={-1}
+                key={view.name}
+                aria-live={view.name === "loading" ? "polite" : undefined}
+              >
+                {panel}
+              </div>
+            </div>
+          ) : null}
+          {layersOpen ? (
+            <LayersPanel
+              panelId={layersPanelId}
+              onClose={closeLayers}
+              overlays={overlays}
+              onOverlaysChange={setOverlays}
+              layers={showReport ? mapLayersOf(report) : []}
+              visibleLayers={visibleLayers}
+              onLayerToggle={(id, visible) => showLayers([id], visible)}
+              zoom={zoom}
+              cadastreStatus={cadastreStatus}
+            />
+          ) : null}
         </Sheet>
       ) : null}
 

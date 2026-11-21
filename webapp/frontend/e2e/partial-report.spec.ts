@@ -103,7 +103,7 @@ test("a mobile user can view available terrain and wait for a full report", asyn
 
   await page.getByRole("button", { name: "Warstwy mapy" }).click();
   await expect(
-    page.getByRole("dialog", { name: "Warstwy mapy" }),
+    page.getByRole("dialog", { name: "Warstwy i legenda" }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(

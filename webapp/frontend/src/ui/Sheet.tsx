@@ -12,6 +12,7 @@ interface SheetProps {
   snap: SheetSnap;
   onSnapChange: (snap: SheetSnap) => void;
   label: string;
+  kind: "work" | "layers";
   children: ReactNode;
 }
 
@@ -21,7 +22,13 @@ const order: SheetSnap[] = ["peek", "half", "full"];
  * Floating panel: a left sidebar on wide screens, a draggable bottom sheet on phones
  * (the grabber is hidden on desktop by CSS).
  */
-export function Sheet({ snap, onSnapChange, label, children }: SheetProps) {
+export function Sheet({
+  snap,
+  onSnapChange,
+  label,
+  kind,
+  children,
+}: SheetProps) {
   const [dragHeight, setDragHeight] = useState<number | null>(null);
   const drag = useRef<{
     startY: number;
@@ -42,6 +49,7 @@ export function Sheet({ snap, onSnapChange, label, children }: SheetProps) {
     <aside
       className="sheet"
       aria-label={label}
+      data-kind={kind}
       data-snap={snap}
       data-dragging={dragHeight !== null}
       style={

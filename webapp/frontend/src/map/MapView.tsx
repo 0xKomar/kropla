@@ -17,12 +17,14 @@ import type {
 } from "../api/types";
 import {
   type BaseMapId,
+  CADASTRE_MIN_ZOOM,
   createBaseLayer,
   createCadastreLayer,
   createSoilLayer,
   type OverlayState,
   PHOTO_MIN_ZOOM,
 } from "./baseLayers";
+import { type CadastreStatus, monitorCadastre } from "./cadastreStatus";
 import { anchorOf, extentOf } from "./geo";
 import { layerColor } from "./layerColors";
 import { MapOverview } from "./MapOverview";
@@ -61,6 +63,7 @@ interface MapViewProps {
   onMapClick: (lon: number, lat: number) => void;
   onActionClick: (actionId: string) => void;
   onZoomChange: (zoom: number) => void;
+  onCadastreStatusChange?: (status: CadastreStatus) => void;
 }
 
 /**
@@ -212,12 +215,41 @@ export function MapView({
   onMapClick,
   onActionClick,
   onZoomChange,
+  onCadastreStatusChange,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const attributionHost = useRef<HTMLDivElement>(null);
+  const statusBar = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const footer = statusBar.current;
+    const app = footer?.parentElement;
+    if (!footer || !app) return;
+    const update = () => {
+      app.style.setProperty("--status-height", `${footer.offsetHeight}px`);
+    };
+    const observer = new ResizeObserver(update);
+    update();
+    observer.observe(footer);
+    return () => {
+      observer.disconnect();
+      app.style.removeProperty("--status-height");
+    };
+  }, []);
   const mapRef = useRef<L.Map | null>(null);
   const reportLayersRef = useRef(new Map<string, L.GeoJSON>());
-  const callbacks = useRef({ onMapClick, onActionClick, onZoomChange });
-  callbacks.current = { onMapClick, onActionClick, onZoomChange };
+  const callbacks = useRef({
+    onMapClick,
+    onActionClick,
+    onZoomChange,
+    onCadastreStatusChange,
+  });
+  callbacks.current = {
+    onMapClick,
+    onActionClick,
+    onZoomChange,
+    onCadastreStatusChange,
+  };
   const interactiveRef = useRef(interactive);
   interactiveRef.current = interactive;
   const panelOpenRef = useRef(panelOpen);
@@ -300,17 +332,23 @@ export function MapView({
     });
     map.fitBounds(POLAND);
     map.attributionControl.setPrefix(false);
+    // Keep Leaflet's dynamic provider credits in the status strip so tools and sheets cannot cover them.
+    const attribution = map.attributionControl.getContainer();
+    if (attribution) attributionHost.current?.append(attribution);
     for (const [name, zIndex] of [
       ["overlay-wms", 350],
       ["report-context", 390],
       ["report-fill", 400],
+      ["cadastre-wms", 410],
       ["report-line", 420],
       ["parcel", 440],
     ] as const) {
       map.createPane(name).style.zIndex = String(zIndex);
     }
-    const pane = map.getPane("overlay-wms");
-    if (pane) pane.style.pointerEvents = "none";
+    for (const name of ["overlay-wms", "cadastre-wms"]) {
+      const pane = map.getPane(name);
+      if (pane) pane.style.pointerEvents = "none";
+    }
     map.on("click", (event: L.LeafletMouseEvent) => {
       if (!interactiveRef.current) return;
       callbacks.current.onMapClick(event.latlng.lng, event.latlng.lat);
@@ -362,16 +400,25 @@ export function MapView({
     };
   }, [overlays.soil]);
 
+  const cadastreInRange = zoom >= CADASTRE_MIN_ZOOM;
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !overlays.cadastre) return;
+    if (!map) return;
+    const notify = (status: CadastreStatus) =>
+      callbacks.current.onCadastreStatusChange?.(status);
+    if (!overlays.cadastre || !cadastreInRange) {
+      notify(overlays.cadastre ? "zoom" : "off");
+      return;
+    }
+
     const layer = createCadastreLayer();
-    layer.options.pane = "overlay-wms";
+    const stopMonitoring = monitorCadastre(map, layer, notify);
     layer.addTo(map);
     return () => {
+      stopMonitoring();
       layer.remove();
     };
-  }, [overlays.cadastre]);
+  }, [overlays.cadastre, cadastreInRange]);
 
   // Report layers: rebuilt per report, shown according to visibleLayers.
   useEffect(() => {
@@ -559,7 +606,7 @@ export function MapView({
           onClose={onCloseOverview}
         />
       ) : null}
-      <footer className="map-status no-print">
+      <footer ref={statusBar} className="map-status no-print">
         <span>
           Skala{" "}
           <b>{scale === null ? "–" : `1:${scale.toLocaleString("pl-PL")}`}</b>
@@ -576,6 +623,7 @@ export function MapView({
           <b>Prototyp konkursowy · HackNation 2026</b>
           <span> · {baseSource}</span>
         </span>
+        <div ref={attributionHost} className="map-attribution" />
       </footer>
     </>
   );

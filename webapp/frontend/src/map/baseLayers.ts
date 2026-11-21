@@ -14,7 +14,7 @@ export const baseMapOptions: { value: BaseMapId; label: string }[] = [
 ];
 
 /** Cadastral parcels are only drawn from this zoom on. */
-export const CADASTRE_MIN_ZOOM = 15;
+export const CADASTRE_MIN_ZOOM = 16;
 
 const GEOPORTAL = "https://mapy.geoportal.gov.pl/wss/service";
 
@@ -25,7 +25,8 @@ const osm = ({ maxZoom = 20 }: { maxZoom?: number } = {}) =>
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom,
     maxNativeZoom: 19,
-    attribution: "© autorzy OpenStreetMap",
+    attribution:
+      '© <a href="https://www.openstreetmap.org/copyright">autorzy OpenStreetMap</a>',
   });
 
 export function createBaseLayer(id: BaseMapId): L.Layer {
@@ -68,17 +69,34 @@ export function createBaseLayer(id: BaseMapId): L.Layer {
 }
 
 export function createCadastreLayer(): L.TileLayer.WMS {
-  return L.tileLayer.wms(
+  const tileSize = 512;
+  const layer = L.tileLayer.wms(
     "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaEwidencjiGruntow",
     {
       layers: "dzialki,numery_dzialek",
       format: "image/png",
       transparent: true,
-      tileSize: 512,
+      version: "1.3.0",
+      crossOrigin: "anonymous",
+      className: "cadastre-tiles",
+      tileSize,
       minZoom: CADASTRE_MIN_ZOOM,
       maxZoom: 20,
-      attribution: "Działki © GUGiK (KIEG)",
+      pane: "cadastre-wms",
+      attribution:
+        'Granice działek © <a href="https://www.geoportal.gov.pl/pl/dane/ewidencja-gruntow-i-budynkow-egib/">GUGiK (KIEG)</a>',
     },
+  );
+  // KIEG evaluates scale using the requested image resolution. On the same bbox
+  // at z16 it returned blank 512 px tiles, with boundaries present at 1024 px.
+  // Keep the geographic footprint and Leaflet tile size unchanged.
+  return layer.setParams(
+    {
+      layers: "dzialki,numery_dzialek",
+      width: 2 * tileSize,
+      height: 2 * tileSize,
+    },
+    true,
   );
 }
 
