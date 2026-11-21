@@ -45,7 +45,7 @@ Opcjonalne dane regionalne przygotuj według [instrukcji NMT, BDOT10k i IMGW](..
 
 Wspólny, opcjonalny katalog danych można wskazać przez `--data-root /srv/parcels`. Launcher rozpoznaje `egib.sqlite3`, `bdot.sqlite3`, `imgw/`, `swi.sqlite3` i `nmt/`. Zmienne środowiskowe mają pierwszeństwo. Bazy i partycje służą jako dane wejściowe. Raport powstaje na żądanie dla działki, daty i uprawy.
 
-Tryb domyślny korzysta z natywnego NMT. Opcja „Użyj poglądowego modelu terenu (siatka 5 m)” pobiera okno WCS i zachowuje bilans wody oraz zalecenia oparte na dostępnych danych sezonowych. Nie wyznacza miejsc budowy ani szczegółowych stref erozji, przesychania i podmakania. Niedostępność WCS kończy ten tryb komunikatem o braku źródła.
+Tryb domyślny korzysta z natywnego NMT. Opcja „Użyj poglądowego modelu terenu (siatka 5 m)” pobiera kafle wysokościowe Mapterhorn i przelicza je na siatkę 5 m. W przypadku braku kafli korzysta z eksportu WCS GUGiK. Zachowuje bilans wody oraz zalecenia oparte na dostępnych danych sezonowych. Nie wyznacza miejsc budowy ani szczegółowych stref erozji, przesychania i podmakania. Brak pełnego pokrycia w obu źródłach kończy ten tryb komunikatem o niedostępności terenu. Źródło i zakres dokładności są widoczne w raporcie.
 
 ## Interfejs
 

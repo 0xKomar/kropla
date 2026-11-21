@@ -28,7 +28,7 @@ from pyproj.enums import TransformDirection
 from shapely import transform, wkt
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, mapping
 
-from dzialki import bdot, imgw, model, nmt_overview, risk, sources, terrain, waterhistory, webmap
+from dzialki import bdot, imgw, model, nmt_overview, nmt_tiles, risk, sources, terrain, waterhistory, webmap
 
 ULDK_INFO = "teryt,voivodeship,county,commune,region,parcel,geom_wkt"
 
@@ -278,9 +278,14 @@ def sources_used(info, r, soil, water, bdot_version, today, *, overview=False) -
     out = [{"id": "uldk", "name": cadastral_name, "provider": "GUGiK", "url": cadastral_url,
             "data_date": "" if selected_source else str(today), "used_for": "parcel geometry"}]
     if overview:
-        out.append({"id": "nmt_wcs_5m", "name": "Numeryczny Model Terenu (WCS), siatka eksportu 5 m",
-                    "provider": "GUGiK", "url": nmt_overview.URL, "data_date": "",
-                    "source": "PL-EVRF2007-NH", "resolution": "5 m", "used_for": "terrain"})
+        if r["dem_meta"].get("overview_source") == "mapterhorn":
+            out.append({"id": "nmt_mapterhorn_5m", "name": "Kafle wysokościowe Mapterhorn, przeliczone na siatkę 5 m",
+                        "provider": "Mapterhorn", "url": nmt_tiles.ATTRIBUTION_URL, "data_date": "",
+                        "used_for": "terrain_overview"})
+        else:
+            out.append({"id": "nmt_wcs_5m", "name": "Numeryczny Model Terenu (WCS), siatka eksportu 5 m",
+                        "provider": "GUGiK", "url": nmt_overview.URL, "data_date": "",
+                        "source": "PL-EVRF2007-NH", "resolution": "5 m", "used_for": "terrain_overview"})
     for s in r["dem_meta"].get("sheets_info", []):
         out.append({"id": f"nmt_{s['sheet']}", "name": f"Numeryczny Model Terenu, arkusz {s['sheet']}",
                     "provider": "GUGiK", "url": s.get("url") or "https://www.geoportal.gov.pl/",
