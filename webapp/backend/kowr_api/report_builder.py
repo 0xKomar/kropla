@@ -10,6 +10,8 @@ Rules for every text a farmer sees (title, text, where, benefit, reason):
 from datetime import date, datetime
 from typing import Any, cast
 
+from pydantic import ValidationError
+
 from kowr_api.report_models import (
     Action,
     Crop,
@@ -28,6 +30,9 @@ from kowr_api.report_models import (
     ParcelSummary,
     Partner,
     PartnerKind,
+    RegionalSwi,
+    RegionalSwiAvailable,
+    RegionalSwiUnavailable,
     Risk,
     RiskKind,
     SeasonRating,
@@ -1696,8 +1701,6 @@ def build_limitations(ctx: Ctx) -> list[str]:
     out = [
         "To wstępna ocena z modelu, nie projekt: przed budową zbiornika lub zastawki potrzebne są "
         "oględziny w terenie i projekt wykonany przez specjalistę.",
-        "Raport nie korzysta jeszcze z danych satelitarnych (np. wilgotności gleby ani stanu "
-        "roślin) – opiera się na pogodzie, glebie i ukształtowaniu terenu.",
         "Własność działek sąsiednich, dróg i lasów nie była sprawdzana – zarządców podajemy "
         "orientacyjnie na podstawie mapy topograficznej BDOT10k.",
         "Przepisy (Prawo wodne, Prawo budowlane) podajemy orientacyjnie; wymagania potwierdź "
@@ -1760,6 +1763,28 @@ def build_limitations(ctx: Ctx) -> list[str]:
 # --------------------------------------------------------------------------- report
 
 
+def build_regional_swi(raw: object, analysis_date: date) -> RegionalSwi | None:
+    if raw is None:
+        return None
+    if isinstance(raw, dict):
+        try:
+            if raw.get("status") == "available":
+                available = RegionalSwiAvailable.model_validate(raw)
+                if available.requested_date == analysis_date:
+                    return available
+            elif raw.get("status") == "unavailable":
+                unavailable = RegionalSwiUnavailable.model_validate(
+                    {key: raw.get(key) for key in ("status", "requested_date", "reason")}
+                )
+                if unavailable.requested_date == analysis_date:
+                    return unavailable
+        except ValidationError:
+            pass
+    return RegionalSwiUnavailable(
+        status="unavailable", requested_date=analysis_date, reason="cache_unavailable"
+    )
+
+
 def build_report(raw: Raw, compute_seconds: float) -> ParcelReport:
     ctx = Ctx(raw)
     p = ctx.parcel
@@ -1798,4 +1823,5 @@ def build_report(raw: Raw, compute_seconds: float) -> ParcelReport:
         sources=build_sources(ctx),
         limitations=build_limitations(ctx),
         compute_seconds=round(compute_seconds, 1),
+        regional_swi=build_regional_swi(raw.get("regional_swi"), ctx.analysis_date),
     )

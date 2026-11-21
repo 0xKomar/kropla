@@ -547,6 +547,8 @@ export interface components {
             parcel: components["schemas"]["ParcelSummary"];
             /** Partners */
             partners: components["schemas"]["Partner"][];
+            /** Regional Swi */
+            regional_swi?: (components["schemas"]["RegionalSwiAvailable"] | components["schemas"]["RegionalSwiUnavailable"]) | null;
             /** Risks */
             risks: components["schemas"]["Risk"][];
             /** Sources */
@@ -626,6 +628,134 @@ export interface components {
             components["schemas"]["Longitude"],
             components["schemas"]["Latitude"]
         ];
+        /** RegionalSwiAvailable */
+        RegionalSwiAvailable: {
+            cell: components["schemas"]["RegionalSwiCell"];
+            /**
+             * Collection
+             * @enum {string}
+             */
+            collection: "swi_europe_1km_daily_v1" | "swi_europe_1km_daily_v2";
+            /**
+             * Max Age Days
+             * @default 7
+             * @constant
+             */
+            max_age_days: 7;
+            /**
+             * Nominal Resolution M
+             * @default 1000
+             * @constant
+             */
+            nominal_resolution_m: 1000;
+            /**
+             * Observed Date
+             * Format: date
+             */
+            observed_date: string;
+            /** Qflag010 */
+            qflag010: number | null;
+            /** Qflag020 */
+            qflag020: number | null;
+            /** Reason */
+            reason?: null;
+            /** Recent */
+            recent?: components["schemas"]["RegionalSwiObservation"][];
+            /**
+             * Requested Date
+             * Format: date
+             */
+            requested_date: string;
+            /**
+             * Scope
+             * @default regional
+             * @constant
+             */
+            scope: "regional";
+            /**
+             * Source Url
+             * Format: uri
+             */
+            source_url: string;
+            /**
+             * Ssf
+             * @description Copernicus surface-state flag 1 (unfrozen)
+             * @constant
+             */
+            ssf: 1;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "available";
+            /** Swi010 */
+            swi010: number | null;
+            /** Swi020 */
+            swi020: number | null;
+            /**
+             * Unit
+             * @default index_0_to_100
+             * @constant
+             */
+            unit: "index_0_to_100";
+            /** Version */
+            version: string;
+        };
+        /** RegionalSwiCell */
+        RegionalSwiCell: {
+            /**
+             * Bounds
+             * @description Cell's west, south, east and north bounds in WGS84 degrees
+             */
+            bounds: [
+                number,
+                number,
+                number,
+                number
+            ];
+            /** Id */
+            id: string;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+        };
+        /** RegionalSwiObservation */
+        RegionalSwiObservation: {
+            /**
+             * Observed Date
+             * Format: date
+             */
+            observed_date: string;
+            /** Qflag010 */
+            qflag010: number | null;
+            /** Qflag020 */
+            qflag020: number | null;
+            /**
+             * Ssf
+             * @description Copernicus surface-state flag 1 (unfrozen)
+             * @constant
+             */
+            ssf: 1;
+            /** Swi010 */
+            swi010: number | null;
+            /** Swi020 */
+            swi020: number | null;
+        };
+        /** RegionalSwiUnavailable */
+        RegionalSwiUnavailable: {
+            reason: components["schemas"]["SwiUnavailableReason"];
+            /**
+             * Requested Date
+             * Format: date
+             */
+            requested_date: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "unavailable";
+        };
         /** ReportPending */
         ReportPending: {
             /** Message */
@@ -741,6 +871,8 @@ export interface components {
         };
         /** @enum {integer} */
         StormDepth: 20 | 35 | 50;
+        /** @enum {string} */
+        SwiUnavailableReason: "unconfigured" | "cache_unavailable" | "outside_coverage" | "no_qualified_observation";
         /** TerrainCandidate */
         TerrainCandidate: {
             contributing_area_ha: components["schemas"]["NonNegative"];

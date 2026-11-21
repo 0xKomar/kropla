@@ -1018,6 +1018,31 @@
             "title": "Partners",
             "type": "array"
           },
+          "regional_swi": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "available": "#/components/schemas/RegionalSwiAvailable",
+                    "unavailable": "#/components/schemas/RegionalSwiUnavailable"
+                  },
+                  "propertyName": "status"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/RegionalSwiAvailable"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RegionalSwiUnavailable"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regional Swi"
+          },
           "risks": {
             "items": {
               "$ref": "#/components/schemas/Risk"
@@ -1205,6 +1230,311 @@
           }
         ],
         "type": "array"
+      },
+      "RegionalSwiAvailable": {
+        "additionalProperties": false,
+        "properties": {
+          "cell": {
+            "$ref": "#/components/schemas/RegionalSwiCell"
+          },
+          "collection": {
+            "enum": [
+              "swi_europe_1km_daily_v1",
+              "swi_europe_1km_daily_v2"
+            ],
+            "title": "Collection",
+            "type": "string"
+          },
+          "max_age_days": {
+            "const": 7,
+            "default": 7,
+            "title": "Max Age Days",
+            "type": "integer"
+          },
+          "nominal_resolution_m": {
+            "const": 1000,
+            "default": 1000,
+            "title": "Nominal Resolution M",
+            "type": "integer"
+          },
+          "observed_date": {
+            "format": "date",
+            "title": "Observed Date",
+            "type": "string"
+          },
+          "qflag010": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qflag010"
+          },
+          "qflag020": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qflag020"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "null"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/RegionalSwiObservation"
+            },
+            "maxItems": 8,
+            "title": "Recent",
+            "type": "array"
+          },
+          "requested_date": {
+            "format": "date",
+            "title": "Requested Date",
+            "type": "string"
+          },
+          "scope": {
+            "const": "regional",
+            "default": "regional",
+            "title": "Scope",
+            "type": "string"
+          },
+          "source_url": {
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1,
+            "title": "Source Url",
+            "type": "string"
+          },
+          "ssf": {
+            "const": 1,
+            "description": "Copernicus surface-state flag 1 (unfrozen)",
+            "title": "Ssf",
+            "type": "integer"
+          },
+          "status": {
+            "const": "available",
+            "title": "Status",
+            "type": "string"
+          },
+          "swi010": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Swi010"
+          },
+          "swi020": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Swi020"
+          },
+          "unit": {
+            "const": "index_0_to_100",
+            "default": "index_0_to_100",
+            "title": "Unit",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "observed_date",
+          "swi010",
+          "swi020",
+          "qflag010",
+          "qflag020",
+          "ssf",
+          "status",
+          "requested_date",
+          "collection",
+          "version",
+          "source_url",
+          "cell"
+        ],
+        "title": "RegionalSwiAvailable",
+        "type": "object"
+      },
+      "RegionalSwiCell": {
+        "additionalProperties": false,
+        "properties": {
+          "bounds": {
+            "description": "Cell's west, south, east and north bounds in WGS84 degrees",
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Bounds",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "latitude": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "longitude",
+          "latitude",
+          "bounds"
+        ],
+        "title": "RegionalSwiCell",
+        "type": "object"
+      },
+      "RegionalSwiObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "observed_date": {
+            "format": "date",
+            "title": "Observed Date",
+            "type": "string"
+          },
+          "qflag010": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qflag010"
+          },
+          "qflag020": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qflag020"
+          },
+          "ssf": {
+            "const": 1,
+            "description": "Copernicus surface-state flag 1 (unfrozen)",
+            "title": "Ssf",
+            "type": "integer"
+          },
+          "swi010": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Swi010"
+          },
+          "swi020": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Swi020"
+          }
+        },
+        "required": [
+          "observed_date",
+          "swi010",
+          "swi020",
+          "qflag010",
+          "qflag020",
+          "ssf"
+        ],
+        "title": "RegionalSwiObservation",
+        "type": "object"
+      },
+      "RegionalSwiUnavailable": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/SwiUnavailableReason"
+          },
+          "requested_date": {
+            "format": "date",
+            "title": "Requested Date",
+            "type": "string"
+          },
+          "status": {
+            "const": "unavailable",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "requested_date",
+          "reason"
+        ],
+        "title": "RegionalSwiUnavailable",
+        "type": "object"
       },
       "ReportPending": {
         "additionalProperties": false,
@@ -1529,6 +1859,15 @@
           50
         ],
         "type": "integer"
+      },
+      "SwiUnavailableReason": {
+        "enum": [
+          "unconfigured",
+          "cache_unavailable",
+          "outside_coverage",
+          "no_qualified_observation"
+        ],
+        "type": "string"
       },
       "TerrainCandidate": {
         "additionalProperties": false,

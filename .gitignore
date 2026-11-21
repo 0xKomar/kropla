@@ -25,3 +25,5 @@ data/crops/raw/
 data/coboru/inputs/
 data/raw/wtd/
 data/validation/*.pkl
+
+data/swi/
