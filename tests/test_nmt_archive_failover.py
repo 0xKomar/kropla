@@ -192,3 +192,26 @@ def test_official_xyz_archive_fills_a_native_grid_without_interpolation(tmp_path
     assert terrain._sheet_origin(header) == (-0.5, 1.5)
     with pytest.raises(ValueError, match="declared native lattice"):
         terrain._parse_xyz(path, 0.75)
+
+
+def test_native_alternates_acquire_one_rank_round_across_neighbors(tmp_path, monkeypatch):
+    primary_a = sheet(2020, godlo="a")
+    primary_b = sheet(2021, godlo="b")
+    alt_a = sheet(2025, godlo="a", url_do_pobrania="https://example.test/a-2025.asc")
+    alt_b = sheet(2025, godlo="b", url_do_pobrania="https://example.test/b-2025.asc")
+    unnecessary = sheet(2023, godlo="a")
+    candidates = [alt_a, alt_b, unnecessary]
+    by_url = {
+        u["url_do_pobrania"]: ascii_grid().replace(b"20 20 20 20", row)
+        for u, row in (
+            (primary_a, b"20 -9999 -9999 -9999"),
+            (primary_b, b"-9999 -9999 -9999 24"),
+            (alt_a, b"-9999 22 -9999 -9999"),
+            (alt_b, b"-9999 -9999 23 -9999"),
+        )
+    }
+    monkeypatch.setattr(terrain, "RAW", tmp_path)
+    monkeypatch.setattr(terrain.sources, "cached_get", lambda url, **_: by_url[url])
+    plan = [terrain._coverage_choices(row, candidates) for row in [primary_a, primary_b]]
+    grid, *_ = terrain._assemble_dem((0, 0, 4, 4), plan)
+    np.testing.assert_array_equal(grid, np.tile([20, 22, 23, 24], (4, 1)))

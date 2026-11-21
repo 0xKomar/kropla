@@ -346,12 +346,20 @@ def _assemble_native(area, sheets, *, raw=None, local_only=False):
             if _paste_sheet(z, hdr, arr, x0, y1, cell):
                 used.append(sheet)
     if not np.isfinite(z).all():
-        for primary, header in loaded:
-            for alternate in primary.get("coverage_alternates", []):
+        # Try each sheet's best remaining source before opening lower-ranked
+        # archives. Their footprints can overlap the same NoData boundary.
+        for level in range(MAX_COVERAGE_ALTERNATES):
+            for primary, header in loaded:
+                alternatives = primary.get("coverage_alternates", [])
+                if level >= len(alternatives):
+                    continue
+                alternate = alternatives[level]
                 if not _has_footprint_gaps(z, alternate, x0, y1, cell):
                     continue
                 try:
-                    hdr, arr = _read_sheet(alternate, raw=RAW if raw is None else raw, local_only=local_only)
+                    hdr, arr = _read_sheet(
+                        alternate, raw=RAW if raw is None else raw, local_only=local_only,
+                    )
                 except (OSError, ValueError, RuntimeError):
                     continue
                 if not _same_lattice(header, hdr, _sheet_rank(primary)[0]):
@@ -364,6 +372,8 @@ def _assemble_native(area, sheets, *, raw=None, local_only=False):
                     }})
                 if np.isfinite(z).all():
                     break
+            if np.isfinite(z).all():
+                break
     if used_alternate and not np.isfinite(z).all():
         raise CorruptNmtArchive("The earlier native grid cannot cover the complete analysis window")
     return z, x0, y1, cell, used
