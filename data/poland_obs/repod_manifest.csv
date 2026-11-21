@@ -1,0 +1,18 @@
+doi,dataset,file,bytes,path
+10.18150/LOJGHI,"Brody PL-Brd cropland station, PULS: 30-min meteo + SWC 10 cm, 2011-2013",PL_Brody_METEO_2011_R._Juszczak_UPP.csv,4112649,data/raw/poland_obs/repod/LOJGHI/PL_Brody_METEO_2011_R._Juszczak_UPP.csv
+10.18150/LOJGHI,"Brody PL-Brd cropland station, PULS: 30-min meteo + SWC 10 cm, 2011-2013",PL_Brody_METEO_2012_R._Juszczak_UPP.csv,5160910,data/raw/poland_obs/repod/LOJGHI/PL_Brody_METEO_2012_R._Juszczak_UPP.csv
+10.18150/LOJGHI,"Brody PL-Brd cropland station, PULS: 30-min meteo + SWC 10 cm, 2011-2013",PL_Brody_METEO_2013_R._Juszczak_UPP.csv,4537337,data/raw/poland_obs/repod/LOJGHI/PL_Brody_METEO_2013_R._Juszczak_UPP.csv
+10.18150/LOJGHI,"Brody PL-Brd cropland station, PULS: 30-min meteo + SWC 10 cm, 2011-2013",Readme_Brody_station_meterological_data.pdf,325260,data/raw/poland_obs/repod/LOJGHI/Readme_Brody_station_meterological_data.pdf
+10.18150/THSTWE,"CARINA field data Poland 2022-25: yields of camelina/carinata, 5 sites",FieldData_Intercropping.tab,11980,data/raw/poland_obs/repod/THSTWE/FieldData_Intercropping.tab
+10.18150/THSTWE,"CARINA field data Poland 2022-25: yields of camelina/carinata, 5 sites",FieldData_Marginalland.tab,10769,data/raw/poland_obs/repod/THSTWE/FieldData_Marginalland.tab
+10.18150/THSTWE,"CARINA field data Poland 2022-25: yields of camelina/carinata, 5 sites",ReadMe.txt,2816,data/raw/poland_obs/repod/THSTWE/ReadMe.txt
+10.18150/8AUOTQ,"CARINA soil analysis Poland: texture, SOC, yield, 5 sites",Chemical_soil_properties.csv,2158,data/raw/poland_obs/repod/8AUOTQ/Chemical_soil_properties.csv
+10.18150/8AUOTQ,"CARINA soil analysis Poland: texture, SOC, yield, 5 sites",Field_data_yield_and_plant_density.tab,14236,data/raw/poland_obs/repod/8AUOTQ/Field_data_yield_and_plant_density.tab
+10.18150/8AUOTQ,"CARINA soil analysis Poland: texture, SOC, yield, 5 sites",Photos_caption.pdf,110900,data/raw/poland_obs/repod/8AUOTQ/Photos_caption.pdf
+10.18150/8AUOTQ,"CARINA soil analysis Poland: texture, SOC, yield, 5 sites",Physico-chemical_soil_properties.csv,2144,data/raw/poland_obs/repod/8AUOTQ/Physico-chemical_soil_properties.csv
+10.18150/8AUOTQ,"CARINA soil analysis Poland: texture, SOC, yield, 5 sites",Plant-available_forms_of_P_K_Mg.csv,1445,data/raw/poland_obs/repod/8AUOTQ/Plant-available_forms_of_P_K_Mg.csv
+10.18150/8AUOTQ,"CARINA soil analysis Poland: texture, SOC, yield, 5 sites",Plant_density.csv,803,data/raw/poland_obs/repod/8AUOTQ/Plant_density.csv
+10.18150/8AUOTQ,"CARINA soil analysis Poland: texture, SOC, yield, 5 sites",ReadMe.txt,2486,data/raw/poland_obs/repod/8AUOTQ/ReadMe.txt
+10.18150/8AUOTQ,"CARINA soil analysis Poland: texture, SOC, yield, 5 sites",Soil_data.tab,22289,data/raw/poland_obs/repod/8AUOTQ/Soil_data.tab
+10.18150/8AUOTQ,"CARINA soil analysis Poland: texture, SOC, yield, 5 sites",Yield_intercropping.csv,773,data/raw/poland_obs/repod/8AUOTQ/Yield_intercropping.csv
+10.18150/8AUOTQ,"CARINA soil analysis Poland: texture, SOC, yield, 5 sites",Yield_marginal_land.csv,304,data/raw/poland_obs/repod/8AUOTQ/Yield_marginal_land.csv
