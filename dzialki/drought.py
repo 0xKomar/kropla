@@ -151,9 +151,18 @@ def awc_vol(texture: str, fc_h: int = FC_H_CM) -> float:
     return _AWC_CACHE[key]
 
 
+# SCS hydrologic group by USDA texture of the topsoil code (NRCS NEH-630 ch. 7): sands and loamy sands A;
+# sandy loam, loam, silt loam, silt B; sandy clay loam / clay loam / silty clay loam C; clays D.
+# (Was mapped from the IUNG drought category, which put loams and silts in C: runoff on loess was
+# ~3x the measured 3.7 % of rain, see pond_supply.py.)
+HYDRO_BY_TEXTURE = {"pl": "A", "ps": "A", "ż": "A", "ż_p": "A", "pgl": "A", "pgm": "A",
+                    "gp": "B", "gl": "B", "gpl": "B", "płg": "B", "pł": "B", "płi": "B",
+                    "gs": "C", "gc": "D", "i": "D", "ip": "D", "org": "C"}
+
+
 def hydro_group(layers) -> str:
-    """SCS hydrologic group (A-D) from the topsoil texture category."""
-    return HYDRO_GROUP[CATEGORY.get(layers[0][0], 3)]
+    """SCS hydrologic group (A-D) from the topsoil texture."""
+    return HYDRO_BY_TEXTURE.get(layers[0][0], "B")
 
 
 def taw_mm(layers, root_cm: float, fc_h: int = FC_H_CM) -> float:
