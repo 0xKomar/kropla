@@ -1743,7 +1743,7 @@ def build_sources(ctx: Ctx) -> list[Source]:
             extra.append("stacje: " + ", ".join(str(x) for x in s["stations"]))
         if s.get("source") and s.get("resolution"):
             extra.append(f"{str(s['source']).lower()}, {s['resolution']}")
-        if s.get("archive_fallback") and s.get("vertical_error_m"):
+        if source_id.startswith("nmt_") and s.get("vertical_error_m"):
             error = str(s["vertical_error_m"]).replace(".", ",")
             extra.append(f"średni błąd wysokości wg GUGiK {error} m")
         out.append(

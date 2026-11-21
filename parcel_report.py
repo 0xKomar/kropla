@@ -303,8 +303,8 @@ def sources_used(info, r, soil, water, bdot_version, today, *, overview=False) -
                     "provider": "GUGiK", "url": s.get("url") or "https://www.geoportal.gov.pl/",
                     "data_date": str(s["year"]), "source": s.get("source"), "resolution": s.get("resolution"),
                     "registration": s.get("registration"), "used_for": "terrain",
-                    **({"archive_fallback": s["archive_fallback"],
-                        "vertical_error_m": s.get("vertical_error_m")}
+                    "vertical_error_m": s.get("vertical_error_m"),
+                    **({"archive_fallback": s["archive_fallback"]}
                        if "archive_fallback" in s else {})})
     if os.environ.get(bdot.PREPARED_ENV):
         bdot_name = "BDOT10k, klasy krajowe GeoParquet"
