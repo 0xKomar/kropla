@@ -32,6 +32,20 @@ Przy planowanej aktualizacji powiatowych danych BDOT10k utwórz nowy katalog mag
 
 Po uruchomieniu sprawdź `/api/health`, wyszukaj nową działkę i zapisz czas od wyboru działki do końcowego HTTP 200. HTTP 202 oznacza przetwarzanie. Dla każdej próby zapisz status obliczeń wody, lata z danymi, status SWI, tryb terenu i pochodzenie wejść. Czas przygotowania wolumenu i czas raportu są osobnymi pomiarami. Końcowy HTTP 200 z `/api/report` zwraca nagłówek `Server-Timing` z czasami etapów w milisekundach. Etapy mogą działać równolegle.
 
+## Natywne okna NMT z przygotowanych COG
+
+NMT 1 m można odczytywać jako zakresy bajtów z wcześniej przygotowanych, statycznych COG. Eksport wykorzystuje katalog `index.json` utworzony przez `dzialki.nmt_region` i zachowuje komórki Float32, pozycję siatki EPSG:2180, maskę braków oraz pochodzenie oryginalnego arkusza. Obecna wersja przyjmuje regiony przygotowane z arkuszy 1 m PL-EVRF2007-NH. Każdy eksport zapisuj pod odrębną, niezmienną ścieżką.
+
+```sh
+uv run --locked python -m dzialki.nmt_cog /srv/parcels/nmt /srv/parcels/nmt-cog
+export KOWR_NMT_COG_MANIFEST=/srv/parcels/nmt-cog/index.json
+export KOWR_NMT_COG_BASE_URL=https://geodata.example.org/nmt/region-v1
+```
+
+Przechowuj manifest lokalnie przy procesach analizy. Adres bazowy wskazuje katalog z plikami TIFF z tego samego eksportu. Serwer statyczny powinien obsługiwać HEAD oraz GET z zakresem bajtów i kodem HTTP 206. Przy `--data-root` aplikacja odczyta lokalny manifest z `nmt-cog/index.json`. Konfiguracja adresu bazowego włącza ten tryb.
+
+Dla okna poza regionem, brakującego arkusza, błędu serwera lub niepełnej siatki aplikacja używa standardowej ścieżki NMT. W raporcie nadal wskazuje oryginalne źródło GUGiK, rok i rozdzielczość. Dane BDOT10k i pogodowe przygotowuje się osobno. Czas dostawy raportu zależy także od ich dostępności oraz opóźnienia serwera plików.
+
 ## Licencje
 
 Dane EGiB w zakresie ID i geometrii, BDOT10k i NMT pochodzą z państwowego zasobu geodezyjnego. Zapisuj pełną nazwę dostawcy, źródło, daty i informację o przetworzeniu zgodnie z warunkami GUGiK. Zachowaj analogiczne informacje dla [IMGW-PIB](https://danepubliczne.imgw.pl/apiinfo) i odrębne warunki używanego produktu Copernicus. [Warunki ponownego wykorzystania GUGiK](https://www.gov.pl/web/gugik/ponowne-wykorzystanie-informacji-sektora-publicznego)

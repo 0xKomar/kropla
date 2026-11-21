@@ -210,6 +210,10 @@ def find_sheets(bounds, years=INDEX_YEARS) -> list[dict]:
 
 def _region_sheets(directory, bounds):
     manifest = json.loads((directory / "index.json").read_text())
+    return _select_region_sheets(manifest, bounds)
+
+
+def _select_region_sheets(manifest, bounds):
     if manifest["version"] != 1 or not box(*manifest["bounds"]).covers(box(*bounds)):
         return []
     requested = box(*bounds)
@@ -220,6 +224,17 @@ def load_dem(bounds, buffer=300.0):
     """DEM window with the archive grid and provenance, optionally served by a prepared region."""
     x0, y0, x1, y1 = bounds[0] - buffer, bounds[1] - buffer, bounds[2] + buffer, bounds[3] + buffer
     area = (x0, y0, x1, y1)
+    manifest_path = os.environ.get("KOWR_NMT_COG_MANIFEST")
+    cog_base = os.environ.get("KOWR_NMT_COG_BASE_URL")
+    if manifest_path and cog_base:
+        from . import nmt_cog
+
+        try:
+            data = nmt_cog.load_window(area, Path(manifest_path), cog_base)
+            if data is not None:
+                return data
+        except (KeyError, TypeError, ValueError, OSError, nmt_cog.CogSourceError):
+            pass
     region_path = os.environ.get("KOWR_NMT_REGION")
     if region_path:
         directory = Path(region_path)
@@ -254,7 +269,11 @@ def _assemble_dem(area, sheets, *, raw=None, local_only=False):
                 used.append(sheet)
     if used_alternate and not np.isfinite(z).all():
         raise CorruptNmtArchive("The earlier native grid cannot cover the complete analysis window")
-    meta = {
+    return z, x0, y1, cell, _dem_meta(used)
+
+
+def _dem_meta(used):
+    return {
         "sheets": [(s["godlo"], s["year"], s["zrodlo_danych"], s["char_przestrz"]) for s in used],
         "sheets_info": [{
             "sheet": s["godlo"], "year": s["year"], "source": s.get("zrodlo_danych"),
@@ -263,14 +282,20 @@ def _assemble_dem(area, sheets, *, raw=None, local_only=False):
             **({"archive_fallback": s["archive_fallback"]} if "archive_fallback" in s else {}),
         } for s in used],
     }
-    return z, x0, y1, cell, meta
+
+
+def _sheet_origin(hdr):
+    spacing = hdr["cellsize"]
+    west = hdr.get("xllcenter", hdr.get("xllcorner", 0) + spacing / 2) - spacing / 2
+    north = (hdr.get("yllcenter", hdr.get("yllcorner", 0) + spacing / 2)
+             - spacing / 2 + hdr["nrows"] * spacing)
+    return west, north
 
 
 def _paste_sheet(window, hdr, grid, x0, north, cell):
     """Crop before expanding coarse cells; reproduce archive-grid placement and precedence."""
     c = hdr["cellsize"]
-    sx0 = hdr.get("xllcenter", hdr.get("xllcorner", 0) + c / 2) - c / 2
-    sy_top = hdr.get("yllcenter", hdr.get("yllcorner", 0) + c / 2) - c / 2 + hdr["nrows"] * c
+    sx0, sy_top = _sheet_origin(hdr)
     repeat = 1
     if c < cell * 0.99:
         step = round(cell / c)
