@@ -74,7 +74,7 @@ def gather(parcel_id: str, season: int, measured: bool = True) -> dict:
 def build_model(d: dict, season: int, alt=250.0, sowing: date | None = None,
                 harvest: date | None = None, variety: str = "Winter_wheat_104",
                 tsum1_add: float = 0.0, rdc: float = 120.0, hlim3h: float = -500.0, hlim3l: float = -900.0,
-                gwl: float | None = None):
+                gwl: float | None = None, tsum2_add: float = 0.0):
     import pyswap as psp
     from pyswap.core.defaults import VALIDATIONRULES
     from pyswap.db import WOFOSTCropDB
@@ -127,7 +127,9 @@ def build_model(d: dict, season: int, alt=250.0, sowing: date | None = None,
         rdctb=psp.components.crop.RDCTB.create({"RRD": [0.0, 1.0], "RDENS": [1.0, 0.0]}))
     dev.update_from_wofost()
     if tsum1_add:
-        dev.tsum1 = float(dev.tsum1) + tsum1_add       # later flowering (calibration)
+        dev.tsum1 = float(dev.tsum1) + tsum1_add       # later flowering (observed heading dates)
+    if tsum2_add:
+        dev.tsum2 = float(dev.tsum2) + tsum2_add       # keep maturity date (observed ripening)
     wheat = psp.components.crop.CropFile(
         name="wwheat",
         prep=psp.components.crop.Preparation(swprep=0, swsow=0, swgerm=0, dvsend=2.0, swharv=0),

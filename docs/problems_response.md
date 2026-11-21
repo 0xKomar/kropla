@@ -119,3 +119,33 @@ Next options:
 1. Crop transpiration demand. Eddy-covariance measurements in Poland (Siedlecki et al. 2022) show actual Kc ≈ 0.7–0.8 of the Penman-Monteith reference in July–September.
 2. Rosetta water retention for loess and loam soils.
 3. Root-density distribution and uptake (RDCTB, drought thresholds).
+
+## Update 3: literature parameters, plug-tested (`lit_tests.py`, `lit_tests2.py`)
+No fitting. Sources:
+- **Soil:** HYPRES class pedotransfer functions (Wösten et al. 1999, Geoderma 90; JRC ESDAC table of van Genuchten parameters per FAO texture class, topsoil and subsoil).
+- **Drought stress:** Taylor & Ashcroft (1972), via SWAP 4 manual Appendix 8. Small grains: vegetative −400/−500 cm, ripening −8000/−12000 cm. The h3l value is capped at SWAP's limit of −10000.
+- **Crop demand:** left unchanged. Measured winter-wheat Kc is about 1.1–1.15 mid-season (Kjaersgaard et al. 2008, eddy covariance), and the model's seasonal potential transpiration is already about 0.8 × ET0.
+
+| Variant (263 site-years) | RMSE all | Bias | Water loss | RMSE 2021–25 | Bias-corrected 2021–25 |
+|---|---|---|---|---|---|
+| Rosetta soil from class texture, h3 −1000/−2000 (previous best) | 35.1 | −22.2 | 24 % | 37.1 | 27.4 |
+| HYPRES, SoilGrids texture, h3 −500/−900 | 35.6 | −20.0 | 22 % | 36.5 | 28.8 |
+| HYPRES, SoilGrids texture, h3 −8000/−10000 | 35.1 | −17.5 | 20 % | 35.5 | 29.7 |
+| Rosetta, SoilGrids texture, h3 −8000/−10000 | 37.3 | −21.7 | 24 % | 38.9 | 30.5 |
+| **HYPRES, soil-class texture, h3 −8000/−10000** | **31.2** | **−12.2** | **14 %** | **30.5** | 27.2 |
+| + TSUM1 +100 (flowering matches observed, −4 d) | 33.6 | −18.8 | 20 % | 35.1 | |
+| + TSUM1 +100 and TSUM2 −100 (flowering and maturity both match) | 34.9 | −22.0 | 19 % | 36.8 | |
+| *Site-mean baseline* | | | | *23.5* | |
+
+**Findings**
+- Literature soil and stress parameters halve the bias and bring water loss down to a plausible 14 %.
+- Most of the gain comes from the soil. HYPRES with the texture implied by the reported soil class works; SoilGrids texture does not. SoilGrids gives about 32 % sand on the loess plateau, which pushes these soils into the "medium" class instead of "medium fine".
+- Correct phenology lowers simulated yields. WOFOST `Winter_wheat_104` (central Germany, about 2000), with realistic timing, has a grain-filling capacity below modern Polish varieties.
+- Ranking skill stays weak: r ≈ 0.2, both between sites and within a site. The model is still worse than the site-mean baseline (≈ 27 bias-corrected vs 23.5).
+
+**Remaining limits**
+1. The variety parameters (AMAX, partitioning, TSUM) need a fit against COBORU's observed potential yield and phenology. This is a calibration, not a literature plug-in.
+2. Trial positions are known only at village level.
+3. No nitrogen limitation or disease in the model.
+
+**Recommended default for SWAP runs now:** HYPRES soil with texture from the soil class (or a measured texture), h3 −8000/−10000 cm (small grains, ripening), rooting depth 200 cm.

@@ -1,0 +1,68 @@
+{
+ "H6": {
+  "all": {
+   "n": 263,
+   "rmse": 31.2,
+   "bias": -12.2,
+   "r_all": 0.19,
+   "r_between_sites": 0.11,
+   "r_within_site": 0.25,
+   "water_loss_%": 14.4
+  },
+  "test": {
+   "n": 137,
+   "rmse": 30.5,
+   "bias": -15.0,
+   "r_all": 0.23,
+   "r_between_sites": 0.18,
+   "r_within_site": 0.18,
+   "water_loss_%": 13.4
+  },
+  "anthesis_err_d": -10.6,
+  "maturity_minus_wax_ripeness_d": 4.5
+ },
+ "H7_tsum100": {
+  "all": {
+   "n": 263,
+   "rmse": 33.6,
+   "bias": -18.8,
+   "r_all": 0.19,
+   "r_between_sites": 0.21,
+   "r_within_site": 0.2,
+   "water_loss_%": 19.6
+  },
+  "test": {
+   "n": 137,
+   "rmse": 35.1,
+   "bias": -23.6,
+   "r_all": 0.21,
+   "r_between_sites": 0.29,
+   "r_within_site": 0.11,
+   "water_loss_%": 18.5
+  },
+  "anthesis_err_d": -4.2,
+  "maturity_minus_wax_ripeness_d": 9.6
+ },
+ "H8_tsum1+100_tsum2-100": {
+  "all": {
+   "n": 263,
+   "rmse": 34.9,
+   "bias": -22.0,
+   "r_all": 0.19,
+   "r_between_sites": 0.2,
+   "r_within_site": 0.21,
+   "water_loss_%": 18.6
+  },
+  "test": {
+   "n": 137,
+   "rmse": 36.8,
+   "bias": -26.6,
+   "r_all": 0.21,
+   "r_between_sites": 0.29,
+   "r_within_site": 0.11,
+   "water_loss_%": 17.5
+  },
+  "anthesis_err_d": -4.2,
+  "maturity_minus_wax_ripeness_d": 4.6
+ }
+}

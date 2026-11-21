@@ -114,6 +114,43 @@ def class_soil(soilhydro, klasa):
     return soilhydro.van_genuchten(pd.DataFrame(rows))
 
 
+# HYPRES class pedotransfer functions (Wösten et al. 1999, Geoderma 90:169-185; JRC ESDAC
+# "Mualem-van Genuchten parameters for the fits on the geometric mean curves"):
+# texture class -> (theta_r, theta_s, alpha [1/cm], n, l, Ks [cm/d]) for topsoil / subsoil
+HYPRES = {
+    "top": {"C": (0.025, 0.403, 0.0383, 1.3774, 1.2500, 60.000), "M": (0.010, 0.439, 0.0314, 1.1804, -2.3421, 12.061),
+            "MF": (0.010, 0.430, 0.0083, 1.2539, -0.5884, 2.272), "F": (0.010, 0.520, 0.0367, 1.1012, -1.9772, 24.800),
+            "VF": (0.010, 0.614, 0.0265, 1.1033, 2.5000, 15.000)},
+    "sub": {"C": (0.025, 0.366, 0.0430, 1.5206, 1.2500, 70.000), "M": (0.010, 0.392, 0.0249, 1.1689, -0.7437, 10.755),
+            "MF": (0.010, 0.412, 0.0082, 1.2179, 0.5000, 4.000), "F": (0.010, 0.481, 0.0198, 1.0861, -3.7124, 8.500),
+            "VF": (0.010, 0.538, 0.0168, 1.0730, 0.0001, 8.235)}}
+
+
+def fao_texture(sand, clay):
+    """FAO/HYPRES texture class from sand and clay (%)."""
+    if clay >= 60: return "VF"
+    if clay >= 35: return "F"
+    if sand < 15: return "MF"
+    if clay >= 18 or sand < 65: return "M"
+    return "C"
+
+
+def hypres_profile(prof):
+    """Replace van Genuchten parameters of a 6-layer profile by HYPRES class values."""
+    p = prof.copy()
+    for i, r in p.iterrows():
+        cls = fao_texture(r.sand, r.clay)
+        tr, ts, a, n, l, ks = HYPRES["top" if r.top_cm < 30 else "sub"][cls]
+        p.loc[i, ["theta_r", "theta_s", "alpha_1_cm", "n", "l_mualem", "ks_cm_d"]] = [tr, ts, a, n, l, ks]
+        p.loc[i, "hypres_class"] = cls
+    from dzialki import soilhydro
+    fine = 1 - p.cfvo.fillna(0) / 100
+    p["theta_fc_33kpa"] = soilhydro.theta(330, p) * fine
+    p["theta_wp"] = soilhydro.theta(15000, p) * fine
+    p["awc_mm"] = (p.theta_fc_33kpa - p.theta_wp) * (p.bot_cm - p.top_cm) * 10
+    return p
+
+
 def simulate(row: dict, variant: dict | None = None) -> dict:
     """One site-year (runs in a worker process). variant = crop/soil-water parameters."""
     variant = variant or {}
@@ -149,8 +186,10 @@ def simulate(row: dict, variant: dict | None = None) -> dict:
             wtd = float(groundwater.wtd_head_model([e_], [n_])[0])
         model_kw["gwl"] = (-max(wtd * 100, 80.0) if wtd <= 2.0 else -200.0 if wtd <= 4.0 else None)
         row = {**row, "fan_wtd_m": wtd}
-    if variant.get("soil") == "class":
+    if variant.get("soil") in ("class", "class_hypres"):
         prof = class_soil(soilhydro, row.get("klasa"))
+    if variant.get("soil") in ("hypres", "class_hypres") and prof is not None:
+        prof = hypres_profile(prof)
     if prof is None:
         res = {**row, "error": "no soil data"}
     else:
