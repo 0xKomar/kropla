@@ -7,7 +7,7 @@ import math
 import os
 import sqlite3
 import zlib
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
@@ -151,7 +151,7 @@ def _at_local_point(lon: float, lat: float) -> Parcel | None:
         return None
 
 
-def _find_point(parcels, lon, lat):
+def _find_point(parcels: Iterable[Parcel], lon: float, lat: float) -> Parcel | None:
     found = None
     for parcel in parcels:
         position = _parcel_position(parcel, lon, lat)

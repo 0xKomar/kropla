@@ -1,4 +1,5 @@
 import sqlite3
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,12 +15,12 @@ AMBIGUOUS = "120101_1.0001.2"
 UNKNOWN = "120101_1.0001.3"
 
 
-def row(id_, wkt):
+def row(id_: str, wkt: str) -> str:
     return f"{id_}|województwo|powiat|gmina|obręb|1|SRID=4326;{wkt}"
 
 
 @pytest.fixture
-def fixture(monkeypatch, tmp_path):
+def fixture(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> tuple[Path, Path]:
     index = tmp_path / "source.sqlite3"
     build(
         [
@@ -51,7 +52,10 @@ def fixture(monkeypatch, tmp_path):
     return index, edition
 
 
-def test_cell_and_partition_seams_match_local_parcel_reader(fixture, monkeypatch):
+def test_cell_and_partition_seams_match_local_parcel_reader(
+    fixture: tuple[Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     index, _ = fixture
     points = [(20.249, 50.002), (20.25, 50.002), (20.251, 50.002), (20.254, 50.002)]
     monkeypatch.setenv(parcel_index.ENV, str(index))
@@ -66,11 +70,14 @@ def test_cell_and_partition_seams_match_local_parcel_reader(fixture, monkeypatch
     assert parcel_index.at_point(21.1, 50.1) is None
 
 
-def test_api_uses_static_egib_and_declines_corrupt_file(fixture, monkeypatch):
+def test_api_uses_static_egib_and_declines_corrupt_file(
+    fixture: tuple[Path, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     _, files = fixture
-    calls = []
+    calls: list[str] = []
 
-    def live(params):
+    def live(params: dict[str, str]) -> list[str]:
         calls.append(params["request"])
         return ["-1"]
 
@@ -81,7 +88,9 @@ def test_api_uses_static_egib_and_declines_corrupt_file(fixture, monkeypatch):
     assert search.status_code == point.status_code == 200
     assert search.json() == point.json()
     assert not calls
-    group, key = parcel_static.id_key(PARCEL)
+    keys = parcel_static.id_key(PARCEL)
+    assert keys is not None
+    group, key = keys
     path = files / "groups" / group / f"{key}.json.gz"
     path.write_bytes(path.read_bytes() + b"invalid")
     assert client.get("/api/parcels/search", params={"q": PARCEL}).status_code == 404

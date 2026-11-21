@@ -11,9 +11,11 @@ import shutil
 import sqlite3
 import tempfile
 from collections import defaultdict
+from collections.abc import Sequence
 from contextlib import closing
 from itertools import groupby
 from pathlib import Path
+from typing import Any
 
 from . import parcel_index
 from . import parcel_static as packs
@@ -26,7 +28,7 @@ ORDER BY p.rowid
 """
 
 
-def cells(bounds):
+def cells(bounds: Sequence[float]) -> set[tuple[int, int]]:
     west, south, east, north = bounds
     if not (14 <= west < east <= 25 and 48 < south < north < 56):
         raise ValueError("Expected west, south, east, north in Poland (EPSG:4326)")
@@ -38,15 +40,23 @@ def cells(bounds):
     return {(x, y) for x in range(start_x, end_x + 1) for y in range(start_y, end_y + 1)}
 
 
-def encode(value):
+def encode(value: object) -> bytes:
     return json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode()
 
 
-def describe(blob):
+def describe(blob: bytes) -> packs.Descriptor:
     return {"bytes": len(blob), "sha256": hashlib.sha256(blob).hexdigest()}
 
 
-def generate(index, output, edition, tiles, *, max_bytes=128 * 1024**2, reserve=0):
+def generate(
+    index: Path,
+    output: Path,
+    edition: str,
+    tiles: set[tuple[int, int]] | None,
+    *,
+    max_bytes: int = 128 * 1024**2,
+    reserve: int = 0,
+) -> dict[str, Any]:
     if not re.fullmatch("[A-Za-z0-9_-]{1,80}", edition):
         raise ValueError("Choose a unique named edition")
     if (
@@ -64,10 +74,10 @@ def generate(index, output, edition, tiles, *, max_bytes=128 * 1024**2, reserve=
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".egib-packs-") as temporary:
         stage = Path(temporary) / "egib"
         stage.mkdir()
-        groups = defaultdict(dict)
+        groups: dict[str, dict[str, packs.Descriptor]] = defaultdict(dict)
         used = 0
 
-        def write(path, blob):
+        def write(path: str, blob: bytes) -> packs.Descriptor:
             nonlocal used
             used += len(blob)
             if used > max_bytes or shutil.disk_usage(stage).free < reserve + len(blob):
@@ -77,7 +87,7 @@ def generate(index, output, edition, tiles, *, max_bytes=128 * 1024**2, reserve=
             file.write_bytes(blob)
             return describe(blob)
 
-        def write_pack(group, key, rows):
+        def write_pack(group: str, key: str, rows: Sequence[Sequence[object]]) -> None:
             raw = encode({"edition": edition, "group": group, "key": key, "rows": rows})
             if len(raw) > packs.MAX_EXPANDED:
                 raise ValueError(f"EGiB pack too large: {group}/{key}")
@@ -148,7 +158,7 @@ def generate(index, output, edition, tiles, *, max_bytes=128 * 1024**2, reserve=
                     # A partial region still checks ID variants against the entire input DB.
                     rows.append([id_, x, y, row_id] if len(variants) == 1 else [id_])
                 write_pack(*full_key, rows)
-        catalog = {
+        catalog: dict[str, Any] = {
             "schema": packs.SCHEMA,
             "edition": edition,
             "crs": "EPSG:4326",
@@ -174,7 +184,7 @@ def generate(index, output, edition, tiles, *, max_bytes=128 * 1024**2, reserve=
     return {"bytes": used, **catalog}
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--index", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

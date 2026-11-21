@@ -13,6 +13,7 @@ import zlib
 from http.client import HTTPException
 from pathlib import Path
 from time import monotonic
+from typing import Any, TypedDict, cast
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
@@ -38,7 +39,27 @@ ERRORS = (
 )
 
 
-def source():
+class Descriptor(TypedDict):
+    bytes: int
+    sha256: str
+
+
+class Catalog(TypedDict):
+    schema: int
+    crs: str
+    grid_scale: int
+    edition: str
+    source: str
+    groups: dict[str, Descriptor]
+
+
+class GroupManifest(TypedDict):
+    edition: str
+    group: str
+    packs: dict[str, Descriptor]
+
+
+def source() -> str | None:
     local = os.environ.get(ENV)
     root = os.environ.get(ROOT_ENV)
     return local or (root.rstrip("/") + "/egib" if root else None)
@@ -47,7 +68,7 @@ def source():
 def cell(lon: float, lat: float) -> tuple[int, int]:
     # Integer arithmetic at the same precision as the point lookup avoids
     # accidental rounding to the previous cell on mathematical grid lines.
-    return tuple(round(value * 10_000_000) // 100_000 for value in (lon, lat))
+    return round(lon * 10_000_000) // 100_000, round(lat * 10_000_000) // 100_000
 
 
 def tile_key(x: int, y: int) -> str:
@@ -66,7 +87,7 @@ def id_key(parcel_id: str) -> tuple[str, str] | None:
     return "i_" + district[:4], district + "." + precinct
 
 
-def _read(source_url, path, limit, deadline):
+def _read(source_url: str, path: str, limit: int, deadline: float) -> bytes:
     if "://" not in source_url:
         with (Path(source_url) / path).open("rb") as file:
             blob = file.read(limit + 1)
@@ -95,7 +116,9 @@ def _read(source_url, path, limit, deadline):
     return blob
 
 
-def _verified(source_url, path, limit, descriptor, deadline):
+def _verified(
+    source_url: str, path: str, limit: int, descriptor: Descriptor, deadline: float
+) -> bytes:
     expected = descriptor["bytes"]
     if type(expected) is not int or not 0 < expected <= limit:
         raise ValueError("Invalid EGiB manifest size")
@@ -106,10 +129,12 @@ def _verified(source_url, path, limit, descriptor, deadline):
 
 
 class Edition:
-    def __init__(self, source_url):
+    def __init__(self, source_url: str) -> None:
         self.source = source_url
         self.deadline = monotonic() + 3.0
-        self.catalog = json.loads(_read(source_url, "manifest.json", MAX_MANIFEST, self.deadline))
+        self.catalog = cast(
+            Catalog, json.loads(_read(source_url, "manifest.json", MAX_MANIFEST, self.deadline))
+        )
         if (
             self.catalog["schema"] != SCHEMA
             or self.catalog["crs"] != "EPSG:4326"
@@ -119,15 +144,18 @@ class Edition:
         ):
             raise ValueError("Unsupported EGiB edition")
 
-    def _pack(self, group, key):
+    def _pack(self, group: str, key: str) -> list[list[Any]]:
         descriptor = self.catalog["groups"].get(group)
         if descriptor is None:
             return []
         prefix = "groups/" + group
-        manifest = json.loads(
-            _verified(
-                self.source, prefix + "/manifest.json", MAX_MANIFEST, descriptor, self.deadline
-            )
+        manifest = cast(
+            GroupManifest,
+            json.loads(
+                _verified(
+                    self.source, prefix + "/manifest.json", MAX_MANIFEST, descriptor, self.deadline
+                )
+            ),
         )
         if manifest["edition"] != self.catalog["edition"] or manifest["group"] != group:
             raise ValueError("Mixed manifest edition")
@@ -147,12 +175,12 @@ class Edition:
             or not isinstance(data["rows"], list)
         ):
             raise ValueError("Mixed or malformed EGiB pack")
-        return data["rows"]
+        return cast(list[list[Any]], data["rows"])
 
-    def geometry(self, x, y):
+    def geometry(self, x: int, y: int) -> list[list[Any]]:
         return self._pack(tile_group(x, y), tile_key(x, y))
 
-    def id_row(self, id_):
+    def id_row(self, id_: str) -> str | None:
         keys = id_key(id_)
         if keys is None:
             return None
@@ -163,15 +191,19 @@ class Edition:
         if any(type(value) is not int for value in (x, y, row_id)):
             raise ValueError("Invalid EGiB geometry pointer")
         for candidate, _, payload in self.geometry(x, y):
-            if candidate == row_id and payload.partition("|")[0] == id_:
+            if (
+                candidate == row_id
+                and isinstance(payload, str)
+                and payload.partition("|")[0] == id_
+            ):
                 return payload
         return None
 
-    def point_rows(self, lon, lat):
+    def point_rows(self, lon: float, lat: float) -> list[str]:
         if not (math.isfinite(lon) and math.isfinite(lat)):
             return []
         return [
             payload
             for _, (west, south, east, north), payload in self.geometry(*cell(lon, lat))
-            if west <= lon <= east and south <= lat <= north
+            if west <= lon <= east and south <= lat <= north and isinstance(payload, str)
         ]
