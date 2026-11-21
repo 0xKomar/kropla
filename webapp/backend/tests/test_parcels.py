@@ -1,3 +1,5 @@
+import json
+from collections.abc import Mapping
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -5,7 +7,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from kowr_api import analysis_runner, parcels, uldk
+from kowr_api import analysis_runner, parcels, uldk, uldk_transport
 from kowr_api.main import app
 from tests.synthetic import raw_report
 
@@ -114,9 +116,51 @@ def test_parcel_at_not_found_and_down(client: TestClient, monkeypatch: pytest.Mo
         raise uldk.UldkError("timeout")
 
     monkeypatch.setattr(uldk, "_fetch", down)
+    monkeypatch.setattr(uldk, "_egib_point", lambda *_: None)
     response = client.get("/api/parcels/at", params={"lon": 20.0, "lat": 50.0})
     assert response.status_code == 502
-    assert "ULDK" in response.json()["detail"]
+    assert "GUGiK" in response.json()["detail"]
+
+
+def test_failed_point_uses_egib_then_verifies_the_uldks_parcel(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    requests: list[str] = []
+    deadlines: set[float | None] = set()
+    parcel = uldk._parse_row(ROW)
+
+    def fetch(
+        params: Mapping[str, str],
+        *,
+        deadline: float | None = None,
+        endpoint: str = uldk_transport.URL,
+    ) -> str:
+        deadlines.add(deadline)
+        if endpoint == uldk_transport.EGIB_WFS_URL:
+            requests.append("WFS")
+            return json.dumps(
+                {
+                    "type": "FeatureCollection",
+                    "features": [
+                        {
+                            "properties": {"ID_DZIALKI": parcel.id},
+                            "geometry": parcel.geometry(),
+                        }
+                    ],
+                }
+            )
+        requests.append(params["request"])
+        if params["request"] == "GetParcelByXY":
+            raise uldk.UldkError("incident redirect", 503)
+        assert params["id"] == parcel.id
+        return f"0\n{ROW}\n"
+
+    monkeypatch.setattr(uldk_transport, "fetch", fetch)
+    response = client.get("/api/parcels/at", params={"lon": 20.0006, "lat": 50.0004})
+    assert response.status_code == 200
+    assert response.json()["id"] == parcel.id
+    assert requests == ["GetParcelByXY", "WFS", "GetParcelById"]
+    assert len(deadlines) == 1 and None not in deadlines
 
 
 def test_wkt_and_area() -> None:

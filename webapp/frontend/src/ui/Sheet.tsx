@@ -13,6 +13,7 @@ interface SheetProps {
   onSnapChange: (snap: SheetSnap) => void;
   label: string;
   kind: "work" | "layers";
+  notice?: ReactNode;
   children: ReactNode;
 }
 
@@ -27,6 +28,7 @@ export function Sheet({
   onSnapChange,
   label,
   kind,
+  notice,
   children,
 }: SheetProps) {
   const [dragHeight, setDragHeight] = useState<number | null>(null);
@@ -103,6 +105,7 @@ export function Sheet({
       >
         <span className="grabber-bar" />
       </button>
+      {notice}
       <div className="sheet-content">{children}</div>
     </aside>
   );

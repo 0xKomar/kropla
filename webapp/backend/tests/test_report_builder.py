@@ -2,7 +2,7 @@ import re
 from typing import Any
 
 from kowr_api.report_builder import build_report, num, rain_on, sector8, tankers
-from kowr_api.report_models import ParcelReport
+from kowr_api.report_models import ParcelReport, RegionalSwiAvailable, RegionalSwiUnavailable
 from tests.synthetic import raw_report
 
 JARGON = re.compile(r"\b(D8|SCS|CN|TWI|ET0|ETc|zlewnia|zlewni)\b")
@@ -79,6 +79,59 @@ def test_water_history_and_risks() -> None:
     assert any(f.id == "now" for f in report.findings)
 
 
+def test_regional_swi_is_separate_from_water_and_actions() -> None:
+    raw = raw_report()
+    reference = build_report(raw, 1.0)
+    raw["regional_swi"] = {
+        "status": "available",
+        "requested_date": "2026-06-15",
+        "observed_date": "2026-06-14",
+        "collection": "swi_europe_1km_daily_v2",
+        "version": "2.0.1",
+        "source_url": "https://example.test/observation.nc",
+        "cell": {
+            "id": "103:210",
+            "longitude": 20.34,
+            "latitude": 50.12,
+            "bounds": [20.33, 50.11, 20.35, 50.13],
+        },
+        "swi010": None,
+        "swi020": 0,
+        "qflag010": 40,
+        "qflag020": 97.5,
+        "ssf": 1,
+        "recent": [
+            {
+                "observed_date": "2026-06-09",
+                "swi010": 75.5,
+                "swi020": 70.0,
+                "qflag010": 90,
+                "qflag020": 91,
+                "ssf": 1,
+            }
+        ],
+    }
+    report = build_report(raw, 1.0)
+    assert report.model_dump(exclude={"regional_swi"}) == reference.model_dump(
+        exclude={"regional_swi"}
+    )
+    assert isinstance(report.regional_swi, RegionalSwiAvailable)
+    assert report.regional_swi.swi020 == 0
+    assert report.regional_swi.nominal_resolution_m == 1000
+
+    for replacement in (
+        {"observed_date": "2026-06-16"},
+        {"qflag020": 52.5},
+        {"ssf": 2},
+        {"requested_date": "2026-06-14"},
+    ):
+        invalid = build_report({**raw, "regional_swi": {**raw["regional_swi"], **replacement}}, 1.0)
+        assert isinstance(invalid.regional_swi, RegionalSwiUnavailable)
+        assert invalid.regional_swi.reason == "cache_unavailable"
+        assert invalid.water == reference.water
+        assert invalid.actions == reference.actions
+
+
 def test_layers_defaults_and_cleanup() -> None:
     report = build_report(raw_report(), 1.0)
     layers = {layer.id: layer for layer in report.layers}
@@ -139,3 +192,40 @@ def test_example_fixture_matches_contract() -> None:
     report = ParcelReport.model_validate_json(fixture.read_bytes())
     assert report.parcel.id == "260305_5.0022.271/2"
     assert report.layers and report.actions
+
+
+def test_terrain_archive_note_discloses_earlier_method_year_and_vertical_error() -> None:
+    raw = raw_report()
+    source = next(row for row in raw["sources"] if row["id"].startswith("nmt"))
+    source.update(
+        data_date="2023",
+        source="Zdj. lotnicze",
+        resolution="1.00 m",
+        vertical_error_m="0.50",
+        url="https://example.org/terrain-2023.asc",
+        archive_fallback={"reason": "corrupt_native_archive", "rejected_year": 2024},
+    )
+
+    report = build_report(raw, 1.0)
+    terrain = next(entry for entry in report.sources if entry.id == source["id"])
+    assert terrain.data_date == "2023"
+    assert terrain.url.endswith("terrain-2023.asc")
+    assert "zdj. lotnicze, 1.00 m" in terrain.name
+    assert "błąd wysokości wg GUGiK 0,50 m" in terrain.name
+    assert any(
+        "2024 r. miał uszkodzony plik" in limit and "2023 r." in limit
+        for limit in report.limitations
+    )
+
+
+def test_missing_neighbour_parcel_suppresses_unattributed_pond_recommendation() -> None:
+    raw = raw_report()
+    raw["ponds"][0].update(on_parcel=None, on_parcel_number=None)
+    raw["neighbour_cadastre_incomplete"] = True
+
+    report = build_report(raw, 1.0)
+    assert report.water.status == "available"
+    assert any(layer.id == "flow" for layer in report.layers)
+    assert "P1" not in {action.id for action in report.actions}
+    assert "Z1" in {action.id for action in report.actions}
+    assert any("numer działki jest nieustalony" in limit for limit in report.limitations)

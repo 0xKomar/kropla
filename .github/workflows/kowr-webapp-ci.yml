@@ -87,6 +87,6 @@ jobs:
           cache-dependency-glob: uv.lock
       - name: Test the analysis environment
         run: |
-          uv sync --locked
-          uv run --locked python -m unittest discover -s tests
-          uv run --locked python -m compileall -q dzialki parcel_report.py parcel_terrain.py
+          uv sync --locked --group satellite
+          uv run --locked --group satellite python -m pytest tests
+          uv run --locked --group satellite python -m compileall -q dzialki parcel_report.py parcel_terrain.py prepare_swi.py

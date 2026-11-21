@@ -6,8 +6,8 @@ Prints ONE JSON object to stdout (raw values, no prose; the web backend turns it
 farmer-facing report). Logs go to stderr. Exit codes: 0 ok, 3 parcel not found,
 4 terrain data unavailable, 2 bad arguments.
 
-Network-bound parts (IMGW daily + hourly weather, soil map, SoilGrids, ULDK neighbours) run in
-threads while the terrain model is computed, so a warm-cache report takes ~5-10 s.
+The report overlaps weather and soil acquisition with terrain analysis. Timing depends on
+which regional source data are available locally and on provider response times.
 """
 from __future__ import annotations
 
@@ -81,17 +81,20 @@ def soil_info(geom, lon: float, lat: float) -> dict:
         out.update({"complex": k, "complex_name": model.KOMPLEKS_NAME.get(k), "soil_type": best.get("typ"),
                     "parent_rock": best.get("podloze"),
                     "complex_share": round(sum(s["kompleks"] == k for s in found) / len(found), 2)})
-    t = time.time()
-    sg = _safe(sources.soilgrids_awc, lon, lat, retries=1, timeout=8.0)
-    out["soilgrids"] = {k: (round(v, 1) if isinstance(v, float) else v) for k, v in sg.items()} if sg else None
-    out["soilgrids_s"] = round(time.time() - t, 1)
     k = out["complex"]
     if k in waterhistory.AWC_BY_COMPLEX:
         out["awc_mm"], out["awc_source"] = float(waterhistory.AWC_BY_COMPLEX[k]), "soil_map_complex"
-    elif sg and sg.get("awc_mm"):
-        out["awc_mm"], out["awc_source"] = float(sg["awc_mm"]), "soilgrids"
     else:
-        out["awc_mm"], out["awc_source"] = waterhistory.AWC_DEFAULT, "default"
+        started = time.perf_counter()
+        sg = _safe(sources.soilgrids_awc, lon, lat, retries=1, timeout=8.0)
+        out["soilgrids"] = {
+            key: round(value, 1) if isinstance(value, float) else value for key, value in sg.items()
+        } if sg else None
+        out["soilgrids_s"] = round(time.perf_counter() - started, 2)
+        if sg and sg.get("awc_mm"):
+            out["awc_mm"], out["awc_source"] = float(sg["awc_mm"]), "soilgrids"
+        else:
+            out["awc_mm"], out["awc_source"] = waterhistory.AWC_DEFAULT, "default"
     out["awc_class"] = waterhistory.awc_class(out["awc_mm"])
     return out
 
@@ -159,6 +162,7 @@ def build_layers(r: dict, zones: dict, neighbours: dict, inflow: list[dict]) -> 
     clip = lambda g: g.intersection(view) if g is not None else None   # noqa: E731
     st = r["stats"]
     feats = r["feats"]
+    attributed_ponds = {p["id"] for p in st["pond_candidates"] if p["on_parcel"]}
 
     def kind(*kinds, simplify=0.5):
         out = []
@@ -182,7 +186,8 @@ def build_layers(r: dict, zones: dict, neighbours: dict, inflow: list[dict]) -> 
                           for pid, (g, role) in neighbours.items()]),
         "flow": fc([(ls, {"cls": k, "ha": round(a / 1e4, 2)}) for ls, k, a in r["flow"]]),
         "depressions": fc(depression_parts(clip(r["depressions"]))),
-        "pond_basins": fc([(g.simplify(0.5), {"id": pid, "dam_h_m": 1.5}) for pid, g in r["basins"] if g is not None]),
+        "pond_basins": fc([(g.simplify(0.5), {"id": pid, "dam_h_m": 1.5})
+                          for pid, g in r["basins"] if g is not None and pid in attributed_ponds]),
         "exclusion": fc([(clip(r["exclusion"]).simplify(1.0) if r["exclusion"] is not None else None, {})]),
         "watercourses": kind("ditch", "stream", "canal"),
         "roads": kind("road", simplify=1.0),
@@ -251,7 +256,10 @@ def sources_used(info, r, soil, water, bdot_version, today) -> list[dict]:
         out.append({"id": f"nmt_{s['sheet']}", "name": f"Numeryczny Model Terenu, arkusz {s['sheet']}",
                     "provider": "GUGiK", "url": s.get("url") or "https://www.geoportal.gov.pl/",
                     "data_date": str(s["year"]), "source": s.get("source"), "resolution": s.get("resolution"),
-                    "registration": s.get("registration"), "used_for": "terrain"})
+                    "registration": s.get("registration"), "used_for": "terrain",
+                    **({"archive_fallback": s["archive_fallback"],
+                        "vertical_error_m": s.get("vertical_error_m")}
+                       if "archive_fallback" in s else {})})
     out.append({"id": "bdot10k", "name": f"BDOT10k, powiat {info['id'][:4]}", "provider": "GUGiK",
                 "url": bdot.URL.format(woj=info["id"][:2], pow=info["id"][:4]),
                 "data_date": bdot_version or "", "used_for": "roads, ditches, forest, buildings"})
@@ -313,28 +321,39 @@ def run(
 ) -> tuple[int, dict]:
     import parcel_terrain
 
-    t0 = time.time()
+    t0 = time.perf_counter()
     timing: dict[str, float] = {}
     try:
         info = parcel_info(parcel_id)
+    except sources.uldk_transport.UldkError as e:
+        return 5, {"error": "source_failed", "source": "uldk", "http_status": e.status}
     except Exception as e:
         return 5, {"error": "source_failed", "source": "uldk", "message": str(e)}
     if info is None:
         return 3, {"error": "not_found", "parcel_id": parcel_id}
     geom = info["geom"]
     lon, lat = webmap.TO_WGS.transform(geom.centroid.x, geom.centroid.y)
-    timing["uldk"] = round(time.time() - t0, 2)
+    timing["uldk"] = round(time.perf_counter() - t0, 2)
 
     ex = ThreadPoolExecutor(max_workers=6)
+    job_timing: dict[str, float] = {}
+
+    def timed(name, func, *args):
+        started = time.perf_counter()
+        try:
+            return _safe(func, *args)
+        finally:
+            job_timing[name] = round(time.perf_counter() - started, 2)
+
     wind_years = imgw.recent_full_years(3, today=analysis)
-    f_wind = ex.submit(lambda: _safe(imgw.wind_rose, lat, lon, wind_years) or (None, None, [], []))
-    f_soil = ex.submit(lambda: _safe(soil_info, geom, lon, lat) or {})
-    ex.submit(_safe, bdot.powiat_zip, info["id"][:4])     # first use: download BDOT with the NMT
+    f_wind = ex.submit(timed, "wind", imgw.wind_rose, lat, lon, wind_years)
+    f_soil = ex.submit(timed, "soil", soil_info, geom, lon, lat)
+    ex.submit(timed, "bdot_prepare", bdot.prepare, info["id"][:4])
 
     def water_job():
-        t = time.time()
+        t = time.perf_counter()
         try:
-            soil = f_soil.result()
+            soil = f_soil.result() or {}
             res = waterhistory.history(lat, lon, crop, analysis, soil["awc_mm"])
         except Exception as e:
             log(traceback.format_exc())
@@ -342,14 +361,16 @@ def run(
                 "status": "unavailable", "reason": "weather analysis failed", "crop": crop,
                 "seasons": [], "omitted_season_years": waterhistory.season_years(crop, analysis),
             }
-        res["compute_s"] = round(time.time() - t, 1)
+        res["compute_s"] = round(time.perf_counter() - t, 2)
         return res
 
     f_water = ex.submit(water_job)
 
-    t = time.time()
+    t = time.perf_counter()
     try:
-        r = parcel_terrain.analyze(info["id"], radius, buffer, wind=lambda: (None, None, [], []))
+        r = parcel_terrain.analyze(
+            info["id"], radius, buffer, wind=lambda: (None, None, [], []), geom=geom,
+        )
     except LookupError:
         ex.shutdown(wait=False, cancel_futures=True)
         return 3, {"error": "not_found", "parcel_id": parcel_id}
@@ -357,13 +378,13 @@ def run(
         log(traceback.format_exc())
         ex.shutdown(wait=False, cancel_futures=True)
         return 4, {"error": "terrain_failed", "message": str(e)}
-    timing["terrain"] = round(time.time() - t, 2)
+    timing["terrain"] = round(time.perf_counter() - t, 2)
     st, g = r["stats"], r["grid"]
 
-    t = time.time()
+    t = time.perf_counter()
     to_poly = lambda m: parcel_terrain.mask_to_poly(m, g["x0"], g["ytop"], g["cell"])  # noqa: E731
     zones = risk.zones(g, to_poly)
-    timing["risk"] = round(time.time() - t, 2)
+    timing["risk"] = round(time.perf_counter() - t, 2)
 
     # inflow split: through mapped ditches/streams vs. surface runoff from the fields above
     from scipy.ndimage import binary_dilation
@@ -378,26 +399,30 @@ def run(
         p["on_watercourse"] = bool(wc_near[i])
 
     # neighbours: parcels holding pond candidates + parcels water flows in from
-    t = time.time()
+    t = time.perf_counter()
     neighbours = {pid: (pg, "pond") for pid, pg in r["neighbours"].items()}
     inflow = [dict(p) for p in st.get("inflow_points", [])]
-    hits = list(ex.map(lambda p: _safe(sources.parcel_at, p["x"], p["y"]), inflow))
+    hits = list(ex.map(lambda p: parcel_terrain.neighbouring_parcel_at(p["x"], p["y"]), inflow))
     for p, hit in zip(inflow, hits):
         if hit and hit[0] != info["id"]:
             p["from_parcel"] = hit[0]
             neighbours.setdefault(hit[0], (hit[1], "inflow"))
-    timing["neighbours"] = round(time.time() - t, 2)
+    timing["neighbours"] = round(time.perf_counter() - t, 2)
 
-    t = time.time()
+    t = time.perf_counter()
     layers = build_layers(r, zones, neighbours, inflow)
     objects = bdot_objects(r, radius)
     versions = [f.get("version") for f in r["feats"] if f.get("version")]
-    timing["layers"] = round(time.time() - t, 2)
+    timing["layers"] = round(time.perf_counter() - t, 2)
 
     _safe(pond_relations, g, st["pond_candidates"])
     ponds = []
     for p in st["pond_candidates"]:
-        ponds.append({**p, "lonlat": wgs_pt(p["x"], p["y"]), "on_parcel_number": number_of(p["on_parcel"])})
+        ponds.append({
+            **p,
+            "lonlat": wgs_pt(p["x"], p["y"]),
+            "on_parcel_number": number_of(p["on_parcel"]) if p["on_parcel"] else None,
+        })
     weirs = [{**w, "lonlat": wgs_pt(w["x"], w["y"])} for w in st["weir_candidates"]]
     for p in inflow:
         p["lonlat"] = wgs_pt(p["x"], p["y"])
@@ -425,6 +450,9 @@ def run(
                  for k, v in zones.items()},
         "neighbours": [{"id": pid, "number": number_of(pid), "role": role, "geometry": wgs_geom(pg)}
                        for pid, (pg, role) in neighbours.items()],
+        "neighbour_cadastre_incomplete": any(hit is None for hit in hits) or any(
+            not p["in_parcel"] and not p["on_parcel"] for p in ponds
+        ),
         "bdot_objects": objects,
         "soil": {},
         "water": {"status": "unavailable", "reason": "processing", "seasons": []},
@@ -443,10 +471,10 @@ def run(
         except (OSError, ValueError) as exc:
             log(f"partial terrain snapshot unavailable: {exc}")
 
-    t = time.time()
-    water, soil = f_water.result(), f_soil.result()
-    rose, mean_u, stations, observed_years = f_wind.result()
-    timing["wait_water_soil"] = round(time.time() - t, 2)
+    t = time.perf_counter()
+    water, soil = f_water.result(), f_soil.result() or {}
+    rose, mean_u, stations, observed_years = f_wind.result() or (None, None, [], [])
+    timing["wait_water_soil_wind"] = round(time.perf_counter() - t, 2)
     ex.shutdown(wait=False)
     if rose is not None:
         prev_deg = int(rose.power.idxmax()) * 22.5
@@ -467,7 +495,16 @@ def run(
         }
         layers["windbreak"] = fc([(wb_geom, {"tree_height_m": parcel_terrain.TREE_H})])
         layers["shelter"] = fc([(shelter_geom, {"reach_m": 15 * parcel_terrain.TREE_H})])
-    timing["total"] = round(time.time() - t0, 2)
+    timing.update(job_timing)
+    timing["water_including_soil_wait"] = water["compute_s"]
+    from dzialki import swi_region
+
+    started = time.perf_counter()
+    result["regional_swi"] = _safe(swi_region.latest, lon, lat, analysis) or {
+        "status": "unavailable", "requested_date": analysis.isoformat(), "reason": "cache_unavailable",
+    }
+    timing["regional_swi"] = round(time.perf_counter() - started, 3)
+    timing["total"] = round(time.perf_counter() - t0, 2)
     result.update(
         generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         soil=soil, water=water,

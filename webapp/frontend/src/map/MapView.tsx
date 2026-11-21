@@ -4,6 +4,7 @@ import {
   type Ref,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -28,6 +29,15 @@ import { type CadastreStatus, monitorCadastre } from "./cadastreStatus";
 import { anchorOf, extentOf } from "./geo";
 import { layerColor } from "./layerColors";
 import { MapOverview } from "./MapOverview";
+import {
+  createMainRiversLayer,
+  createTopographyTiles,
+  isTopographyLayer,
+  TOPOGRAPHY_DETAIL_ZOOM,
+  type TopographyId,
+  topographyIdOf,
+  topographyOptions,
+} from "./topography";
 
 type GeoJsonInput = Parameters<typeof L.geoJSON>[0];
 
@@ -57,13 +67,59 @@ interface MapViewProps {
   focus: FocusRequest | null;
   selectedActionId: string | null;
   panelOpen: boolean;
-  interactive: boolean;
   overviewOpen: boolean;
   onCloseOverview: () => void;
   onMapClick: (lon: number, lat: number) => void;
   onActionClick: (actionId: string) => void;
   onZoomChange: (zoom: number) => void;
   onCadastreStatusChange?: (status: CadastreStatus) => void;
+  topographyStatus: Partial<Record<TopographyId, CadastreStatus>>;
+  onTopographyStatusChange: (id: TopographyId, status: CadastreStatus) => void;
+}
+
+function TopographyOverlay({
+  map,
+  selection,
+  kind,
+  oversized,
+  notify,
+}: {
+  map: L.Map | null;
+  selection: string;
+  kind: "detail" | "overview" | "main-rivers";
+  oversized: boolean;
+  notify: MapViewProps["onTopographyStatusChange"];
+}) {
+  useEffect(() => {
+    if (!map || !selection) return;
+    const ids = selection.split(",").filter(isTopographyLayer);
+    const update = (status: CadastreStatus) => {
+      for (const id of ids) notify(id, status);
+    };
+    if (kind === "main-rivers") {
+      const image = createMainRiversLayer();
+      const loaded = () => update("available");
+      const failed = () => update("error");
+      image.on("load", loaded);
+      image.on("error", failed);
+      update("loading");
+      image.addTo(map);
+      return () => {
+        image.off("load", loaded);
+        image.off("error", failed);
+        image.remove();
+      };
+    }
+    const layer = createTopographyTiles(ids, kind, oversized);
+    const stop = monitorCadastre(map, layer, update);
+    layer.addTo(map);
+    return () => {
+      stop();
+      layer.remove();
+    };
+  }, [map, selection, kind, oversized, notify]);
+
+  return null;
 }
 
 /**
@@ -209,13 +265,14 @@ export function MapView({
   focus,
   selectedActionId,
   panelOpen,
-  interactive,
   overviewOpen,
   onCloseOverview,
   onMapClick,
   onActionClick,
   onZoomChange,
   onCadastreStatusChange,
+  topographyStatus,
+  onTopographyStatusChange,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const attributionHost = useRef<HTMLDivElement>(null);
@@ -250,8 +307,6 @@ export function MapView({
     onZoomChange,
     onCadastreStatusChange,
   };
-  const interactiveRef = useRef(interactive);
-  interactiveRef.current = interactive;
   const panelOpenRef = useRef(panelOpen);
   panelOpenRef.current = panelOpen;
   const parcelRef = useRef(parcel);
@@ -337,6 +392,7 @@ export function MapView({
     if (attribution) attributionHost.current?.append(attribution);
     for (const [name, zIndex] of [
       ["overlay-wms", 350],
+      ["topography-wms", 375],
       ["report-context", 390],
       ["report-fill", 400],
       ["cadastre-wms", 410],
@@ -345,12 +401,11 @@ export function MapView({
     ] as const) {
       map.createPane(name).style.zIndex = String(zIndex);
     }
-    for (const name of ["overlay-wms", "cadastre-wms"]) {
+    for (const name of ["overlay-wms", "topography-wms", "cadastre-wms"]) {
       const pane = map.getPane(name);
       if (pane) pane.style.pointerEvents = "none";
     }
     map.on("click", (event: L.LeafletMouseEvent) => {
-      if (!interactiveRef.current) return;
       callbacks.current.onMapClick(event.latlng.lng, event.latlng.lat);
     });
     function updateScale() {
@@ -420,7 +475,20 @@ export function MapView({
     };
   }, [overlays.cadastre, cadastreInRange]);
 
-  // Report layers: rebuilt per report, shown according to visibleLayers.
+  const detailedTopography = zoom >= TOPOGRAPHY_DETAIL_ZOOM;
+  const activeTopography = useMemo(() => {
+    const active = new Set<TopographyId>();
+    for (const { id } of topographyOptions) {
+      if (overlays.topography[id]) active.add(id);
+    }
+    for (const { id } of report?.layers ?? []) {
+      const topographyId = topographyIdOf(id);
+      if (topographyId && visibleLayers[id]) active.add(topographyId);
+    }
+    return topographyOptions.map(({ id }) => id).filter((id) => active.has(id));
+  }, [overlays.topography, report, visibleLayers]);
+
+  // Report layers also supply local context when the public WMS is unavailable.
   useEffect(() => {
     const built = new Map<string, L.GeoJSON>();
     for (const layer of report ? mapLayersOf(report) : []) {
@@ -439,10 +507,23 @@ export function MapView({
     const map = mapRef.current;
     if (!map) return;
     for (const [id, layer] of reportLayersRef.current) {
-      if (visibleLayers[id]) layer.addTo(map);
+      const topographyId = topographyIdOf(id);
+      const status = topographyId ? topographyStatus[topographyId] : undefined;
+      const show = topographyId
+        ? detailedTopography &&
+          activeTopography.includes(topographyId) &&
+          (status === "error" || status === "empty")
+        : visibleLayers[id];
+      if (show) layer.addTo(map);
       else layer.remove();
     }
-  }, [visibleLayers, report]);
+  }, [
+    visibleLayers,
+    report,
+    detailedTopography,
+    activeTopography,
+    topographyStatus,
+  ]);
 
   // Selected parcel outline.
   useEffect(() => {
@@ -519,6 +600,7 @@ export function MapView({
         title: `${action.id}: ${action.title}`,
         alt: `${action.id}: ${action.title}`,
         keyboard: true,
+        bubblingMouseEvents: false,
         riseOnHover: true,
         zIndexOffset: action.id === selectedActionId ? 1000 : -action.priority,
       });
@@ -585,19 +667,47 @@ export function MapView({
       <div
         ref={containerRef}
         className="map"
-        data-selection={interactive}
         role="application"
         aria-label="Mapa. Strzałki przesuwają widok, plus i minus zmieniają skalę, Enter wybiera działkę w środku, zero przywraca widok."
         onKeyDown={(event) => {
           if (event.target !== event.currentTarget) return;
           const map = mapRef.current;
-          if (event.key === "Enter" && map && interactive) {
+          if (event.key === "Enter" && map) {
             const center = map.getCenter();
             onMapClick(center.lng, center.lat);
           } else if (event.key === "0") {
             resetView();
           }
         }}
+      />
+      <TopographyOverlay
+        map={readyMap}
+        selection={detailedTopography ? activeTopography.join(",") : ""}
+        kind="detail"
+        oversized={zoom < 15}
+        notify={onTopographyStatusChange}
+      />
+      <TopographyOverlay
+        map={readyMap}
+        selection={
+          !detailedTopography && activeTopography.includes("roads")
+            ? "roads"
+            : ""
+        }
+        kind="overview"
+        oversized={zoom < 8}
+        notify={onTopographyStatusChange}
+      />
+      <TopographyOverlay
+        map={readyMap}
+        selection={
+          !detailedTopography && activeTopography.includes("watercourses")
+            ? "watercourses"
+            : ""
+        }
+        kind="main-rivers"
+        oversized={false}
+        notify={onTopographyStatusChange}
       />
       {desktop && overviewOpen && readyMap ? (
         <MapOverview

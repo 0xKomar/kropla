@@ -9,7 +9,7 @@ formatted in Polish (decimal comma, unit), so the frontend never formats raw val
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
 
 class ApiModel(BaseModel):
@@ -200,6 +200,79 @@ class WaterHistory(ApiModel):
     assessment_unavailable_reason: str | None = None
 
 
+SwiValue = Annotated[float, Field(ge=0, le=100)]
+type SwiUnavailableReason = Literal[
+    "unconfigured", "cache_unavailable", "outside_coverage", "no_qualified_observation"
+]
+
+
+class RegionalSwiCell(ApiModel):
+    id: str
+    longitude: Annotated[float, Field(ge=-180, le=180)]
+    latitude: Annotated[float, Field(ge=-90, le=90)]
+    bounds: tuple[float, float, float, float] = Field(
+        description="Cell's west, south, east and north bounds in WGS84 degrees"
+    )
+
+
+class RegionalSwiObservation(ApiModel):
+    observed_date: date
+    swi010: SwiValue | None
+    swi020: SwiValue | None
+    qflag010: SwiValue | None
+    qflag020: SwiValue | None
+    ssf: Literal[1] = Field(description="Copernicus surface-state flag 1 (unfrozen)")
+
+    @model_validator(mode="after")
+    def check_quality(self) -> "RegionalSwiObservation":
+        if self.swi010 is None and self.swi020 is None:
+            raise ValueError("At least one quality-screened index is required")
+        if self.swi010 is not None and (self.qflag010 is None or self.qflag010 < 45):
+            raise ValueError("T10 requires a quality flag of at least 45%")
+        if self.swi020 is not None and (self.qflag020 is None or self.qflag020 < 53):
+            raise ValueError("T20 requires a quality flag of at least 53%")
+        return self
+
+
+class RegionalSwiAvailable(RegionalSwiObservation):
+    status: Literal["available"]
+    requested_date: date
+    collection: Literal["swi_europe_1km_daily_v1", "swi_europe_1km_daily_v2"]
+    version: str
+    source_url: HttpUrl
+    cell: RegionalSwiCell
+    reason: None = None
+    scope: Literal["regional"] = "regional"
+    unit: Literal["index_0_to_100"] = "index_0_to_100"
+    nominal_resolution_m: Literal[1000] = 1000
+    max_age_days: Literal[7] = 7
+    recent: list[RegionalSwiObservation] = Field(default_factory=list, max_length=8)
+
+    @model_validator(mode="after")
+    def check_dates(self) -> "RegionalSwiAvailable":
+        days = [row.observed_date for row in self.recent]
+        if days != sorted(set(days)):
+            raise ValueError("Observations must be in ascending date order without duplicates")
+        if any(
+            day > self.observed_date
+            or not 0 <= (self.requested_date - day).days <= self.max_age_days
+            for day in [*days, self.observed_date]
+        ):
+            raise ValueError("Observations must fall within the requested historical window")
+        return self
+
+
+class RegionalSwiUnavailable(ApiModel):
+    status: Literal["unavailable"]
+    requested_date: date
+    reason: SwiUnavailableReason
+
+
+RegionalSwi = Annotated[
+    RegionalSwiAvailable | RegionalSwiUnavailable, Field(discriminator="status")
+]
+
+
 LayerGroup = Literal["water", "retention", "risk", "context"]
 
 
@@ -245,6 +318,7 @@ class ParcelReport(ApiModel):
     sources: list[Source]
     limitations: list[str]
     compute_seconds: float
+    regional_swi: RegionalSwi | None = None
 
 
 class ReportPending(ApiModel):

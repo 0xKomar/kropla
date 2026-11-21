@@ -1,0 +1,37 @@
+# Przygotowany indeks granic działek
+
+Opcjonalny plik SQLite skraca odpowiedź `/api/parcels/search` dla pełnego identyfikatora i `/api/parcels/at` dla punktu na mapie. SQLite przechowuje geometrię w WGS84, indeks identyfikatorów i indeks przestrzenny R*Tree. Po znalezieniu kandydatów według prostokąta kod sprawdza punkt względem każdego poligonu wraz z otworami. Punkt graniczny, nakładające się działki, brak obiektu i brak pliku trafiają do istniejącego zapytania ULDK. Wyszukiwanie tekstowe obrębu nadal korzysta z ULDK.
+
+## Przygotowanie dla zespołu
+
+Podaj prostokąty w EPSG:2180, z zachodu na wschód i z południa na północ, z prefiksem TERYT oraz nazwami powiatu i województwa. Dane obejmują geometrię i publiczne identyfikatory. [Oficjalna zbiorcza usługa WFS EGiB](https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza)
+
+```json
+[
+  {
+    "west": 699800, "south": 586900, "east": 702050, "north": 588440,
+    "county_prefix": "2007", "county": "łomżyński", "voivodeship": "podlaskie"
+  }
+]
+```
+
+W katalogu `webapp/backend` uruchom polecenie po podstawieniu ścieżek do wspólnego katalogu danych.
+
+```sh
+uv sync --locked
+uv run --locked python -m kowr_api.prepare_parcels \
+  --wfs-regions /sciezka/regiony.json \
+  --output /sciezka/dane/parcel-index.sqlite3 \
+  --save-snapshot /sciezka/dane/wfs-source.jsonl
+
+KOWR_PARCEL_INDEX=/sciezka/dane/parcel-index.sqlite3 \
+  uv run --locked uvicorn kowr_api.main:app --host 127.0.0.1 --port 8000
+```
+
+Możesz przygotować wybrane działki z pliku zawierającego dokładne identyfikatory, po jednym w wierszu. Użyj `--ids /sciezka/identyfikatory.txt` w miejsce `--wfs-regions`. Ponowne zbudowanie z zapisanego WFS przebiega bez połączenia z dostawcą przez `--snapshot /sciezka/dane/wfs-source.jsonl --snapshot-source wfs`. Dla zapisu ULDK wartość to `--snapshot-source uldk`. [Dokumentacja ULDK](https://uldk.gugik.gov.pl/opis.html)
+
+Kompilacja zapisuje indeks, datę przygotowania, źródło i SHA-256, sprawdza integralność SQLite i atomowo podmienia gotowy plik. Proces aplikacji otwiera plik wyłącznie do odczytu. Zapewnij mu prawo odczytu w docelowej konfiguracji. Trzymaj SQLite i pliki wejściowe poza repozytorium. Zachowaj poprzednią poprawną kopię przed odświeżeniem. Wynik obejmuje obiekty opublikowane przez dostawcę dla wskazanego zakresu. Powiat może mieć niepełne pokrycie, a ULDK uzupełnia źródło innymi danymi. [Różnice między WFS i ULDK](https://www.geoportal.gov.pl/pl/dane/ewidencja-gruntow-i-budynkow-egib/)
+
+## Pomiar
+
+Cztery rzeczywiste obszary testowe w powiatach 2007, 2603, 3021 i 3064 dały 1144 rekordy. Pobranie i zbudowanie pliku 0,80 MB trwało 16,16 s. W świeżym API od startu do odpowiedzi health upłynęło 168 ms. W pętli po 15 żądań każdego typu dla trzech potwierdzonych lokalnych trafień mediany po HTTP wyniosły 0,60–0,74 ms dla dokładnego ID oraz 0,63–1,00 ms dla punktu. Pierwsze trafienia zajęły 0,61–1,50 ms. Pomiary wykonano na localhost. Pierwotnie wybrany identyfikator z Zakrzowa pochodził z ULDK i nie wystąpił w przygotowanym WFS. Porównanie czasów lokalnych dotyczy potwierdzonych trafień, a brak w indeksie nadal wymaga zapytania ULDK. W niezależnym porównaniu bez indeksu trzy z sześciu prawdziwych odpowiedzi ULDK dotarły w 0,41–3,46 s. Trzy osiągnęły limit klienta 17 s. To pojedyncza seria, a zachowanie sieci może się zmieniać.

@@ -9,6 +9,8 @@ interface ParcelCardProps {
   crops: Crop[];
   crop: CropCode;
   date: string;
+  dateOptionsOpen: boolean;
+  onDateOptionsChange: (open: boolean) => void;
   onCropChange: (crop: CropCode) => void;
   onDateChange: (date: string) => void;
   onSubmit: () => void;
@@ -21,6 +23,8 @@ export function ParcelCard({
   crops,
   crop,
   date,
+  dateOptionsOpen,
+  onDateOptionsChange,
   onCropChange,
   onDateChange,
   onSubmit,
@@ -97,7 +101,12 @@ export function ParcelCard({
         </select>
       </label>
 
-      <Disclosure summary="Więcej opcji" className="disclosure options">
+      <Disclosure
+        summary="Więcej opcji"
+        className="disclosure options"
+        open={dateOptionsOpen}
+        onToggle={onDateOptionsChange}
+      >
         <label className="field" htmlFor={dateId}>
           <span className="field-label">Data analizy</span>
           <input

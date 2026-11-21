@@ -159,9 +159,6 @@ button {
   position: absolute;
   inset: 0;
   background: var(--bg);
-}
-
-.map[data-selection="true"] {
   cursor: crosshair;
 }
 
@@ -535,6 +532,8 @@ button {
 /* Switch */
 
 .switch-row {
+  /* Keep the focused checkbox inside its own row when the legend is scrolled. */
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -848,6 +847,7 @@ button {
 }
 
 .search-error,
+.search-progress,
 .status-banner,
 .demo-badge {
   width: fit-content;
@@ -860,18 +860,36 @@ button {
   font-size: 13px;
 }
 
-.search-error {
+.search-error,
+.search-progress {
   margin-top: 8px;
-  margin-left: 54px;
+}
+
+.search-error {
   background: var(--alert-bg);
   color: var(--alert);
 }
 
 .search-error,
+.search-progress,
 .status-banner,
 .demo-badge {
   max-width: calc(100% - 54px);
   margin-left: 54px;
+}
+
+.search-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.sheet > .search-error {
+  flex: none;
+  width: auto;
+  max-width: none;
+  margin: 8px 12px;
 }
 
 .demo-badge {
@@ -1026,6 +1044,26 @@ button {
   border-radius: 12px;
   background: var(--card);
   border: 0.5px solid var(--hairline);
+}
+
+.layer-context {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+
+.layer-context h3 {
+  font-size: 15px;
+}
+
+.layer-context p,
+.layer-context li {
+  font-size: 13px;
+}
+
+.layer-context ul {
+  margin: 0;
+  padding-inline-start: 20px;
 }
 
 .layer-group-title {
@@ -1648,7 +1686,8 @@ button {
   color: var(--good);
 }
 
-.soil {
+.soil,
+.regional-swi {
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: 12px;
@@ -1661,6 +1700,25 @@ button {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.regional-swi-values {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.regional-swi-values dt {
+  font-weight: 600;
+}
+
+.regional-swi-values dd {
+  margin: 0;
+}
+
+.regional-swi a {
+  display: inline-block;
+  margin-top: 6px;
 }
 
 /* Water chart */
@@ -2014,6 +2072,10 @@ button {
 
   .print-only {
     display: block;
+  }
+
+  .regional-swi {
+    break-inside: avoid;
   }
 
   .sheet {

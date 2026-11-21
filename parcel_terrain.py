@@ -19,6 +19,7 @@ import pandas as pd
 from matplotlib.path import Path as MPath
 from pyproj import Transformer
 from shapely import wkt
+from shapely.errors import ShapelyError
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -33,6 +34,14 @@ POND_RMAX = 60.0   # max reach of a pond basin from its dam [m]
 WEIR_H = 0.6       # water held by a ditch weir (zastawka) [m]
 DITCH_B, DITCH_M = 0.6, 1.5   # typical ditch bottom width [m] and bank slope 1:m
 TO_WGS = Transformer.from_crs(2180, 4326, always_xy=True)
+
+
+def neighbouring_parcel_at(x: float, y: float):
+    """Optional attribution for a modeled point outside the selected parcel."""
+    try:
+        return sources.parcel_at(x, y)
+    except (OSError, RuntimeError, ValueError, ShapelyError):
+        return None
 
 
 def raster_mask(geom, x0, ytop, cell, shape):
@@ -243,7 +252,8 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     working objects for maps / further analysis: geometries in EPSG:2180, the DEM grid,
     flow arrays, BDOT10k features, pond basins, wind rose}.
     `wind`: optional callable returning (rose, mean_speed, station names, observed years), e.g. a download
-    already started in another thread; by default the two nearest IMGW stations are read."""
+    already started in another thread; by default the two nearest IMGW stations are read.
+    `geom`: EPSG:2180 parcel geometry already resolved by the caller."""
     t0 = time.time()
     if geom is None:                     # geometry (EPSG:2180) may be passed in to avoid a ULDK call
         rows = sources._uldk({"request": "GetParcelById", "id": parcel_id, "result": "geom_wkt", "srid": "2180"})
@@ -289,19 +299,28 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     slope_s = uniform_filter(np.nan_to_num(slope), size=max(3, int(10 / cell)))
     allowed = zone & ~excl & ~wc
     picks = pick_ponds(area_m2, allowed, X, Y, slope_s, rec)
+    points = [Point(x, y) for x, y, _ in picks]
+    outside = [(x, y) for (x, y, _), point in zip(picks, points) if not geom.contains(point)]
+    t_pond_uldk = time.monotonic()
+    if outside:
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=min(5, len(outside))) as workers:
+            hits = dict(zip(outside, workers.map(lambda xy: neighbouring_parcel_at(*xy), outside)))
+    else:
+        hits = {}
+    pond_uldk_s = time.monotonic() - t_pond_uldk
     ponds, basins, neighbours = [], [], {}
-    for k, (x, y, i) in enumerate(picks, 1):
+    for k, ((x, y, i), p) in enumerate(zip(picks, points), 1):
         ca_ha = area_m2.ravel()[i] / 1e4
         runoff = {f"{p}mm": round(terrain.scs_runoff_mm(p, CN) / 1000 * ca_ha * 1e4, 1) for p in STORMS}
         bas = pond_basin(z, rec, i, cell, excl)
-        p = Point(x, y)
         inside = bool(geom.contains(p))
-        owner_parcel = parcel_id
-        if not inside:
-            hit = sources.parcel_at(x, y)
-            if hit:
-                owner_parcel = hit[0]
-                neighbours.setdefault(hit[0], hit[1])
+        candidate_parcel = parcel_id if inside else None
+        hit = hits.get((x, y))
+        if hit and hit[0] != parcel_id:
+            candidate_parcel = hit[0]
+            neighbours.setdefault(hit[0], hit[1])
         ponds.append({
             "id": f"P{k}", "x": round(x, 1), "y": round(y, 1),
             "contributing_area_ha": round(ca_ha, 2), "storm_runoff_m3": runoff,
@@ -309,7 +328,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
             "basin": [{kk: v for kk, v in b.items() if kk != "mask"} for b in bas],
             "fills_at_35mm_pct": {f"{b['dam_h_m']}m": (round(100 * runoff["35mm"] / b["volume_m3"])
                                                        if b["volume_m3"] > 0 else None) for b in bas},
-            "in_parcel": inside, "on_parcel": owner_parcel,
+            "in_parcel": inside, "on_parcel": candidate_parcel,
             "distance_to_parcel_m": round(geom.distance(p), 1),
             "near": nearby_labels(p, feats)})
         basins.append((f"P{k}", bas[1]["mask"]))          # 1.5 m dam for the map
@@ -365,7 +384,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
                          if wind_st else "brak danych"),
         },
         "timing_s": {"dem": round(t_dem - t0, 1), "data": round(t1 - t0, 1), "flow": round(t2 - t1, 1),
-                     "rest": round(t3 - t2, 1)},
+                     "rest": round(t3 - t2, 1), "pond_uldk_s": round(pond_uldk_s, 3)},
     }
 
     # --- vector layers for maps -------------------------------------------------------------
@@ -382,6 +401,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     if prev_deg is not None:
         wb, shelter, _, _ = windbreak(geom, prev_deg)
         wb_geom, shelter_geom = LineString(wb), Polygon(shelter)
+    stats["timing_s"]["local_vectors_s"] = round(time.time() - t3, 3)
     return {"stats": stats, "geom": geom, "lonlat": (lon, lat), "dem_meta": meta,
             "grid": {"z": z, "x0": x0, "ytop": ytop, "cell": cell, "rec": rec, "area_m2": area_m2,
                      "dep": dep, "slope": slope, "slope_s": slope_s, "pmask": pmask, "keep": keep,
