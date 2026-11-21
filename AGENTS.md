@@ -17,3 +17,7 @@ Na innym komputerze pobierz oficjalny pakiet z karty zadania KOWR na platformie 
 - Kod modeli i narzędzia analityczne znajdują się w katalogu głównym oraz `dzialki/`. Ich uruchomienie opisuje [README](README.md).
 - Aplikację webową KOWR rozwijaj w [`webapp/`](webapp/README.md). Jej backend ma osobny projekt uv i osobny lockfile.
 - Nie umieszczaj w repozytorium kluczy ani lokalnych kopii pakietu konkursowego.
+
+## Publikowanie zmian KOWR
+
+Po ukończeniu zadania, którego publikację użytkownik zatwierdził, uruchom adekwatne testy, wypchnij gałąź zadania do istniejącego `origin` i otwórz PR do `main`. W opisie PR podaj `Closes #<numer>` dla właściwego issue oraz wyniki testów i dowody działania. Scalanie PR należy do zespołu.
