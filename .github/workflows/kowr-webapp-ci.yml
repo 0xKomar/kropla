@@ -1,0 +1,65 @@
+name: KOWR web app CI
+
+on:
+  push:
+    paths:
+      - "webapp/**"
+      - ".github/workflows/kowr-webapp-ci.yml"
+  pull_request:
+    paths:
+      - "webapp/**"
+      - ".github/workflows/kowr-webapp-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.11.13"
+          cache-dependency-glob: webapp/backend/uv.lock
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: webapp/.nvmrc
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: webapp/frontend/package.json
+          cache: true
+          cache_dependency_path: webapp/frontend/pnpm-lock.yaml
+
+      - name: Install backend
+        working-directory: webapp/backend
+        run: uv sync --locked
+      - name: Check backend
+        working-directory: webapp/backend
+        run: |
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+          uv run --locked mypy
+          uv run --locked pytest
+
+      - name: Install frontend
+        working-directory: webapp/frontend
+        run: pnpm install --frozen-lockfile
+      - name: Check API contract
+        run: |
+          (cd webapp/backend && uv run --locked python -m kowr_api.export_openapi)
+          git diff --exit-code -- webapp/frontend/openapi.json
+          pnpm --dir webapp/frontend api:check
+      - name: Check frontend
+        working-directory: webapp/frontend
+        run: |
+          pnpm lint
+          pnpm format:check
+          pnpm test
+          pnpm build
+      - name: Test frontend with the running API
+        working-directory: webapp/frontend
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:e2e

@@ -1,0 +1,163 @@
+{
+  "mode": "demo",
+  "water_deficit_status": "unavailable",
+  "parcel": {
+    "id": "260305_5.0022.271/2",
+    "municipality": "Skalbmierz",
+    "cadastral_district": "Zakrzów",
+    "area_ha": 0.992,
+    "geometry": {
+      "type": "Polygon",
+      "coordinates": [
+        [
+          [
+            20.3863675,
+            50.2999393
+          ],
+          [
+            20.3867249,
+            50.2990797
+          ],
+          [
+            20.3880298,
+            50.2993867
+          ],
+          [
+            20.3876356,
+            50.3003062
+          ],
+          [
+            20.3868615,
+            50.3000537
+          ],
+          [
+            20.3863675,
+            50.2999393
+          ]
+        ]
+      ]
+    },
+    "source_url": "https://uldk.gugik.gov.pl/?request=GetParcelById&id=260305_5.0022.271%2F2&result=geom_wkt&srid=2180"
+  },
+  "terrain": {
+    "evidence_type": "modeled",
+    "source": {
+      "name": "GUGiK · Numeryczny model terenu (NMT)",
+      "tile_id": "M-34-65-B-b-1-3",
+      "survey_date": "2023-05-09",
+      "resolution_m": 1,
+      "source_url": "https://opendata.geoportal.gov.pl/NumDaneWys/NMT/77381/77381_1339149_M-34-65-B-b-1-3.asc"
+    },
+    "mean_slope_degrees": 5.0,
+    "upslope_contributing_area_ha": 22.04,
+    "closed_depressions_in_parcel": {
+      "area_m2": 119,
+      "volume_m3": 11.1,
+      "max_depth_m": 0.83
+    },
+    "storm_runoff_method": "SCS-CN",
+    "curve_number": 78,
+    "storm_runoff": [
+      {
+        "rainfall_mm": 20,
+        "runoff_mm": 0.4
+      },
+      {
+        "rainfall_mm": 35,
+        "runoff_mm": 4.6
+      },
+      {
+        "rainfall_mm": 50,
+        "runoff_mm": 11.9
+      }
+    ],
+    "candidates": [
+      {
+        "id": "P1",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            20.3870822,
+            50.299157
+          ]
+        },
+        "relationship_to_parcel": "outside",
+        "contributing_area_ha": 14.92,
+        "local_slope_degrees": 5.7,
+        "storm_runoff": [
+          {
+            "rainfall_mm": 20,
+            "runoff_m3": 62.1
+          },
+          {
+            "rainfall_mm": 35,
+            "runoff_m3": 690.8
+          },
+          {
+            "rainfall_mm": 50,
+            "runoff_m3": 1769.5
+          }
+        ]
+      },
+      {
+        "id": "P2",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            20.3871292,
+            50.30029
+          ]
+        },
+        "relationship_to_parcel": "outside",
+        "contributing_area_ha": 0.96,
+        "local_slope_degrees": 6.0,
+        "storm_runoff": [
+          {
+            "rainfall_mm": 20,
+            "runoff_m3": 4.0
+          },
+          {
+            "rainfall_mm": 35,
+            "runoff_m3": 44.6
+          },
+          {
+            "rainfall_mm": 50,
+            "runoff_m3": 114.2
+          }
+        ]
+      },
+      {
+        "id": "P3",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            20.3879143,
+            50.299273
+          ]
+        },
+        "relationship_to_parcel": "outside",
+        "contributing_area_ha": 0.92,
+        "local_slope_degrees": 5.3,
+        "storm_runoff": [
+          {
+            "rainfall_mm": 20,
+            "runoff_m3": 3.8
+          },
+          {
+            "rainfall_mm": 35,
+            "runoff_m3": 42.6
+          },
+          {
+            "rainfall_mm": 50,
+            "runoff_m3": 109.0
+          }
+        ]
+      }
+    ]
+  },
+  "limitations": [
+    "Archiwalny przykład modelowania terenu. Brak oceny bieżącego i historycznego niedoboru wody oraz danych o aktualnej uprawie.",
+    "Opady 20, 35 i 50 mm to scenariusze modelu SCS-CN z CN = 78. Podane wielkości odpływu są szacunkami.",
+    "P1–P3 leżą poza działką. To miejsca do sprawdzenia w terenie, wskazane na podstawie modelu wysokościowego."
+  ]
+}

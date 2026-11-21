@@ -61,3 +61,9 @@ If PyPI downloads stall on your network, download the wheels listed in `uv.lock`
 `swap_parcel.py` patches two pySWAP 0.3.9 bugs at runtime, because winter crops need vernalisation:
 - the validator asks for `verntb` while the field is named `vernrtb`;
 - the crop file is written with `VERNTB` while SWAP 4.2 reads `VERNRTB`.
+
+## KOWR web application
+
+The web application for the KOWR challenge lives in [webapp/](webapp/README.md). Its backend uses
+its own uv environment. See the [KOWR task requirements and judging criteria](docs/kowr-task.md)
+and the [required source documents](AGENTS.md#obowiązkowe-źródła-zadania-kowr).
