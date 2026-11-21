@@ -1,0 +1,110 @@
+{
+ "phenology": {
+  "heading_doy": {
+   "n": 179,
+   "median": 149.0,
+   "p10_p90": [
+    142.0,
+    157.20000000000002
+   ]
+  },
+  "wax_ripeness_doy": {
+   "n": 117,
+   "median": 192.0
+  },
+  "year_median_heading_range_days": 16.0,
+  "model_calendar_doy": {
+   "full_canopy_start": 135,
+   "senescence_start": 176,
+   "end": 201
+  },
+  "dry_year_deficit_shift_sensitivity_mm (loam, sand)": {
+   "-8 days": [
+    100.7,
+    204.8
+   ],
+   "+0 days": [
+    117.9,
+    222.5
+   ],
+   "+8 days": [
+    132.2,
+    234.7
+   ]
+  }
+ },
+ "weather": {
+  "stations": 11,
+  "station_years": 231,
+  "mean_neighbour_distance_km": 81,
+  "season_rain_mm (1 Mar-20 Jul)": {
+   "bias": 4.1,
+   "rmse": 44.9,
+   "sd_between_years_obs": 63.6,
+   "r_year_anomaly": 0.74
+  },
+  "season_et0_mm": {
+   "bias": -3.5,
+   "rmse": 38.4,
+   "sd_between_years_obs": 33.8,
+   "r_year_anomaly": 0.61
+  },
+  "deficit_loam_wc_mm": {
+   "bias": -13.3,
+   "rmse": 40.9,
+   "sd_between_years_obs": 49.3,
+   "r_year_anomaly": 0.69,
+   "dry_year_agreement_%": 73
+  },
+  "deficit_sand_wc_mm": {
+   "bias": -10.9,
+   "rmse": 46.4,
+   "sd_between_years_obs": 66.8,
+   "r_year_anomaly": 0.79,
+   "dry_year_agreement_%": 77
+  },
+  "deficit_sand_maize_mm": {
+   "bias": -10.6,
+   "rmse": 60.9,
+   "sd_between_years_obs": 90.5,
+   "r_year_anomaly": 0.81,
+   "dry_year_agreement_%": 78
+  }
+ },
+ "groundwater": {
+  "n_unconfined_wells_with_data": 159,
+  "level_convention_detected": {
+   "head": 157,
+   "depth": 2
+  },
+  "mean_depth_m_median": 4.31,
+  "seasonal_swing_m": {
+   "median": 0.27,
+   "p90": 0.6,
+   "shallow_wells_le_4m_median": 0.31
+  },
+  "deepest_month_mode": 10,
+  "dry_years_2018_19_22_drop_vs_mean_m": {
+   "median": 0.08,
+   "p90": 0.31,
+   "shallow_wells_le_4m": 0.09
+  },
+  "model_band_m": 2.1,
+  "Pniewy_vs_groundwater_drought": {
+   "wells_within_80km": 8,
+   "r_model_deficit_vs_local_SGI_JulSep": -0.57,
+   "r_model_deficit_vs_national_SGI_JulSep": -0.52,
+   "mean_local_SGI_model_dry_years": -0.67,
+   "mean_local_SGI_other_years": 0.1,
+   "years": "2005-2024"
+  },
+  "Skalbmierz_vs_groundwater_drought": {
+   "wells_within_80km": 18,
+   "r_model_deficit_vs_local_SGI_JulSep": -0.48,
+   "r_model_deficit_vs_national_SGI_JulSep": -0.47,
+   "mean_local_SGI_model_dry_years": -0.19,
+   "mean_local_SGI_other_years": -0.02,
+   "years": "2005-2024"
+  }
+ }
+}

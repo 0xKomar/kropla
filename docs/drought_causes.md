@@ -61,26 +61,38 @@ gain is the reduction in dry-year deficit.
 | Winter cereal instead | crop term | FAO-56 calendars |
 | Irrigation | deficit left after all retention measures | last resort |
 
-## Results (dry-year means, area-weighted over sampled declared field parcels)
+## Results (dry-year means over sampled declared field parcels)
+
+Weights: random points sample the gmina by area, so each point counts once. Parcels are weighted by
+the number of points that hit them, not by their area, which would double-count large parcels
+(code review #5). Of 160 points in Pniewy, 82 fall on modelled parcels. 47 hit forest, built-up
+land, water or undeclared ground; 21 hit parcels with no single main crop (≥ 50 %); 10 hit parcels
+with no soil-map profile. The shares below describe the modelled agricultural area, not the whole
+gmina.
 
 | | **Pniewy** (wielkopolskie) | **Skalbmierz** (świętokrzyskie) |
 |---|---|---|
-| Parcels modelled | 78 | 124 |
-| Soils (SMSR category) | 46 % very light, 24 % light, 29 % medium | 98 % medium (loess) |
+| Parcels modelled (points) | 78 (82 of 160) | 124 (126 of 160) |
+| Soils (SMSR category) | 46 % very light, 24 % light, 28 % medium | 97 % medium (loess) |
 | Water-table depth (head model) | 6–13 m | 0–10 m, median 5 m |
-| **Dry-year deficit** | **170 mm** (152–201) | **25 mm** (18–37) |
-| climate baseline | 119 mm (58 mm in an average year) | 3 mm |
-| soil | +46 mm | −8 mm (loess beats the reference) |
-| runoff | +0.5 mm | +1.2 mm (20 mm runs off, but the deep loess bucket doesn't miss it) |
-| groundwater | 0 | −5 mm (helps in valleys) |
-| crop | +4 mm | +33 mm (vegetables and maize need water in Jul–Aug) |
-| Main cause (area) | weather 88 %, soil 11 % | weather 50 %, crop 49 % |
-| Main cause robust | 84 % of area | 99 % of area |
-| Largest fixable cause | soil 55 %, crop 9 %, none significant 36 % | crop 49 %, none significant 50 % |
-| SOM / runoff / water table / shelterbelt gain | 6.6 / 0.6 / 0 / 25 mm | 1.7 / 1.1 / 0.5 / 4.9 mm |
-| Left for irrigation after retention | 137 mm ≈ 1,370 m³/ha in dry years | 17 mm |
-| r(deficit, SMSR-style KBW) | −0.79 | −0.73 |
+| **Dry-year deficit** | **183 mm** (166–217) | **27 mm** (18–42) |
+| climate baseline | 106 mm (58 mm in an average year) | 3 mm |
+| soil | +51 mm | −8 mm (loess beats the reference) |
+| runoff | +1.5 mm | +1.1 mm (about 20 mm runs off, but the deep loess bucket doesn't miss it) |
+| groundwater | 0 | −7 mm (helps in valleys) |
+| crop | +25 mm (maize, sugar beet, grass) | +38 mm (vegetables and maize need water in Jul–Aug) |
+| Main cause | weather 70 %, soil 17 %, crop 13 % | crop 59 %, weather 40 % |
+| Main cause robust | 76 % | 98 % |
+| Largest fixable cause | soil 54 %, crop 21 %, none significant 26 % | crop 59 %, none significant 41 % |
+| SOM / runoff / water table / shelterbelt gain | 6.9 / 0.8 / 0 / 25 mm | 1.8 / 1.1 / 0.6 / 5.3 mm |
+| Left for irrigation after retention | 150 mm ≈ 1,500 m³/ha in dry years | 19 mm |
+| r(deficit, SMSR-style KBW) | −0.80 | −0.74 |
 | r(winter-wheat deficit, detrended GUS regional yield) | **−0.62**, LOO skill +13 % vs trend | 0.01, −9 % |
+
+Changes after the code review (`reports/Code review and data use.md`, #2–#5): the reference
+parcel now uses its own soil for the runoff group and capillary lift; very loose sand is not
+below the FAO-56 minimum of 0.05; parcels are weighted by points. The headline picture did not
+change.
 
 What this says:
 
@@ -89,7 +101,7 @@ What this says:
    Wielkopolska the same deficit metric explains year-to-year regional wheat yields (r −0.62);
    in świętokrzyskie it explains nothing, because wheat there is rarely water-limited.
 2. **The weather part dominates on light soils, and retention on the parcel cannot remove it.**
-   Even a well-buffered loam would lack about 120 mm in Pniewy's dry years. Parcel-scale
+   Even a well-buffered loam would lack about 105 mm in Pniewy's dry years. Parcel-scale
    retention (SOM, runoff retention) recovers only about 7 mm. The water table is 6–13 m deep,
    so ditch weirs do not help these upland parcels. That is honest guidance: on these sands,
    priorities are (a) soil water storage where the soil term is large, (b) crop and calendar
@@ -111,11 +123,14 @@ only worth something if it is independent of the model's own inputs.
 |---|---|---|---|
 | Deficit metric, year to year | detrended regional yields | GUS BDL 4332 | **done**: r −0.62 (wielkopolskie) |
 | SMSR alignment | 61-day climatic water balance | IUNG SMSR KBW | done; consistency only, **not independent** |
-| Weather baseline | forcing and ET0 benchmark | IMGW homogeneous series, AgERA5, E-OBS, LSA SAF METREF | open, days |
+| Dry years are real droughts | observed groundwater drought index (SGI, Jul–Sep) of wells within 80 km | **EUGM** (Gomez et al. 2026) | **done**: r −0.57 Pniewy, −0.48 Skalbmierz; Pniewy model-dry years SGI −0.67 vs +0.10 |
+| Weather baseline | rebuild each station from its 3 neighbours | IMGW synop, 11 stations × 21 years (`validate_inputs.py weather`) | **done**: deficit RMSE 41–61 mm, year-anomaly r 0.69–0.81, dry years agree 73–78 %; ET0 is the weak part (RMSE 38 mm > year-to-year SD 34 mm) |
+| Weather, further | gridded / reanalysis benchmark | IMGW homogeneous series, AgERA5, E-OBS, LSA SAF METREF | open (CDS account), days |
+| Crop calendar | heading / wax-ripeness dates | COBORU 2016–2025 | **done**: canopy May 15 vs heading May 29, end Jul 20 vs wax ripeness Jul 11 — consistent; year-to-year spread of ±8 days moves the dry-year deficit by ±13–15 mm |
 | Soil term, spatial pattern | do parcels with a large soil term brown earlier / lose more canopy in dry years (2018, 2019, 2022) than in normal years, within the same crop? | Sentinel-2 L2A (`ndvi_fields.py`, Planetary Computer) or HR-VPP | open; **the best next test** |
 | Soil term, magnitude | measured retention for the texture codes | EU-HYDI (281 Polish profiles), LUCAS 2018, IUNG pF profiles | ESDAC / IUNG request |
 | Soil moisture timing | seasonal depletion anomalies | Copernicus SWI 1 km (v1/v2 splice in July 2025) | open, days; model-derived |
-| Groundwater term | water-table depth (done: 2.1 m median error), seasonality | PIG-PIB MWP, EUGM (Zenodo) | depth done; seasonality open |
+| Groundwater term | water-table depth; seasonal and dry-year swings | PIG-PIB MWP; EUGM 159 unconfined wells | **done**: depth error 2.1 m; seasonal swing median 0.27 m, dry-year drop 0.08 m — a static water table is adequate, the depth error dominates |
 | Runoff term | none at parcel scale | BDOT10k ditches + NMT describe, don't measure | untested |
 | Crop term | crop mask, rotation | GSA 2020–2025, HRL Crop Types 2017– | 2025 only; rotation is the next step |
 | Measures | water-table rise and outflow under weirs | Sojka, Kęsicka, AgHMM/INOMEL (request only) | untested; scenarios labelled as hypotheses |

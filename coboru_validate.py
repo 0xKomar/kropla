@@ -98,7 +98,7 @@ def norm_class(k) -> str | None:
     if not isinstance(k, str):
         return None
     k = k.upper().replace(" ", "").replace("Ⅲ", "III")
-    k = {"III": "IIIA", "IV": "IVA"}.get(k, k)
+    k = {"III": "IIIA", "IV": "IVA", "IIA": "II", "IIB": "II"}.get(k, k)   # IIa/IIb occur in reports
     return k if k in CLASS_TEXTURE else None
 
 
@@ -176,7 +176,7 @@ def simulate(row: dict, variant: dict | None = None) -> dict:
         inp.parent.mkdir(parents=True, exist_ok=True)
         inp.write_bytes(pickle.dumps((prof, met)))
     model_kw = {k: v for k, v in variant.items() if k != "soil"}
-    if variant.get("gwl") in ("fan", "head"):          # site-specific water table
+    if variant.get("gwl") in ("fan", "head", "head_strict"):   # site-specific water table
         from dzialki import groundwater
         if variant["gwl"] == "fan":
             wtd = float(groundwater.wtd_at([lon], [lat])[0])
@@ -184,7 +184,16 @@ def simulate(row: dict, variant: dict | None = None) -> dict:
             from pyproj import Transformer
             e_, n_ = Transformer.from_crs(4326, 2180, always_xy=True).transform(lon, lat)
             wtd = float(groundwater.wtd_head_model([e_], [n_])[0])
-        model_kw["gwl"] = (-max(wtd * 100, 80.0) if wtd <= 2.0 else -200.0 if wtd <= 4.0 else None)
+        # THRESHOLD EXPERIMENT, not a continuous water table: the SWAP column ends at 200 cm, so
+        #   'head'        : <=2 m at its depth (>=0.8 m), 2-4 m as a 2 m table, deeper = free drainage
+        #   'head_strict' : <=2 m at its depth, everything deeper = free drainage
+        # the two bracket the effect of 2-4 m water tables (code review #6)
+        if wtd <= 2.0:
+            model_kw["gwl"] = -max(wtd * 100, 80.0)
+        elif wtd <= 4.0 and variant["gwl"] in ("fan", "head"):
+            model_kw["gwl"] = -195.0      # just inside the 200 cm SWAP column (-200 is rejected)
+        else:
+            model_kw["gwl"] = None
         row = {**row, "fan_wtd_m": wtd}
     if variant.get("soil") in ("class", "class_hypres"):
         prof = class_soil(soilhydro, row.get("klasa"))

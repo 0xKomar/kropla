@@ -33,6 +33,19 @@ NMT_PT = "https://services.gugik.gov.pl/nmt/"
 TO_WGS = Transformer.from_crs(2180, 4326, always_xy=True)
 
 
+# axis-order benchmark (code review #8): EPSG:2180 easting/northing -> known ground heights
+NMT_BENCHMARKS = [((357000.0, 505000.0), 81.7, "Poznań"), ((640000.0, 315000.0), 252.8, "Skalbmierz area")]
+
+
+def check_axis_order(tol=2.0):
+    """Assert the NMT service is queried with the right axis order (heights of known points)."""
+    e = np.array([b[0][0] for b in NMT_BENCHMARKS]); n = np.array([b[0][1] for b in NMT_BENCHMARKS])
+    z = nmt_heights(e, n)
+    for (pt, ref, name), got in zip(NMT_BENCHMARKS, z):
+        assert abs(got - ref) < tol, f"NMT axis-order check failed at {name}: {got} vs {ref}"
+    return z
+
+
 def nmt_heights(e, n, batch=150):
     """GUGiK NMT heights (PL-EVRF2007) for EPSG:2180 points; x=northing, y=easting order."""
     out = np.full(len(e), np.nan)
@@ -94,26 +107,35 @@ def loo_head(u, cov_cols, k=8, p=2.0, max_km=60):
     xy = u[["e", "n"]].to_numpy()
     tree = cKDTree(xy)
     pred_reg, pred_full = np.empty(len(u)), np.empty(len(u))
-    # global regression is barely affected by one point; fit once with LOO correction via hat matrix
+    # exact leave-one-out: the regression without well i (Sherman-Morrison), and the neighbours'
+    # residuals recomputed from THAT regression (code review #8: in-sample residuals were optimistic)
     beta, *_ = np.linalg.lstsq(X, y, rcond=None)
-    H = X @ np.linalg.pinv(X.T @ X) @ X.T
+    XtXi = np.linalg.pinv(X.T @ X)
+    h = np.einsum("ij,jk,ik->i", X, XtXi, X)
     res = y - X @ beta
-    loo_res = res / (1 - np.diag(H))
+    loo_res = res / (1 - h)
     pred_reg = y - loo_res
     for i in range(len(u)):
+        beta_i = beta - XtXi @ X[i] * loo_res[i]      # = beta fitted without well i
         d, j = tree.query(xy[i], k=k + 1)
         d, j = d[1:], j[1:]                          # drop self
         keep = d < max_km * 1000
         if keep.any():
             w = 1 / np.maximum(d[keep], 50) ** p
-            pred_full[i] = pred_reg[i] + np.sum(w * res[j[keep]]) / w.sum()
+            r_nb = y[j[keep]] - X[j[keep]] @ beta_i
+            pred_full[i] = pred_reg[i] + np.sum(w * r_nb) / w.sum()
         else:
             pred_full[i] = pred_reg[i]
     return pred_reg, pred_full, beta
 
 
 def main():
+    print("NMT axis-order benchmark:", check_axis_order())
     u = wells()
+    # PIG-PIB layer: WSP_X_1992 is the easting. If the axes were swapped, the reported well ground
+    # levels would disagree with the LiDAR heights by tens of metres, not decimetres.
+    med_abs = float(u.dz_well_minus_nmt.abs().median())
+    assert med_abs < 2.0, f"well coordinates look swapped: median |well level - NMT| = {med_abs:.1f} m"
     print(f"{len(u)} shallow unconfined wells; NMT height found for {u.z_nmt.notna().sum()}")
     dz = u.dz_well_minus_nmt.dropna()
     geo = {"median_well_minus_nmt_m": round(float(dz.median()), 2),
