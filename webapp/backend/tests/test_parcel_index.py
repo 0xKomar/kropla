@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from kowr_api import parcel_index
-from kowr_api.parcel_wfs import Region, fetch
+from kowr_api.parcel_wfs import URL, Region, fetch
 from kowr_api.prepare_parcels import build
 
 
@@ -22,10 +22,11 @@ def test_lookup_interior_holes_disconnected_parts_and_shared_boundaries(
         "((22 50,23 50,23 51,22 51,22 50)))",
     )
     adjacent = source("120101_1.0001.2", "POLYGON((21 50,22 50,22 51,21 51,21 50))")
-    build([row, adjacent], db)
+    build([row, adjacent], db, source_url=URL)
     monkeypatch.setenv(parcel_index.ENV, str(db))
     parcel = parcel_index.by_id("120101_1.0001.1")
     assert parcel is not None and parcel.id == "120101_1.0001.1"
+    assert parcel.source_url == URL
     assert parcel_index.at_point(20.1, 50.1) == parcel
     assert parcel_index.at_point(22.5, 50.5) == parcel
     assert parcel_index.at_point(20.3, 50.3) is None

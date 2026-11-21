@@ -23,8 +23,9 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import numpy as np
-from shapely import wkt
-from shapely.geometry import LineString, Point, Polygon, mapping
+from pyproj.enums import TransformDirection
+from shapely import transform, wkt
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon, mapping
 
 from dzialki import bdot, imgw, model, risk, sources, waterhistory, webmap
 
@@ -52,6 +53,25 @@ def parcel_info(parcel_id: str) -> dict | None:
     geom = wkt.loads(geom_txt.split(";", 1)[1])
     return {"id": teryt, "voivodeship": voiv, "county": county, "commune": commune,
             "precinct": region, "number": number, "geom": geom}
+
+
+def selected_parcel_info(parcel_id: str, path: Path) -> dict:
+    """Restore the API's authoritative WGS84 selection for the metre-based model."""
+    selection = json.loads(path.read_text(encoding="utf-8"))
+    if selection["id"] != parcel_id:
+        raise ValueError("Selected parcel ID does not match the requested ID")
+    polygons = [Polygon(shell, holes) for shell, *holes in selection["polygons"]]
+    geometry = polygons[0] if len(polygons) == 1 else MultiPolygon(polygons)
+    if geometry.is_empty or not geometry.is_valid:
+        raise ValueError("Selected parcel does not have a valid polygon")
+    projected = transform(
+        geometry,
+        lambda x, y: webmap.TO_WGS.transform(x, y, direction=TransformDirection.INVERSE),
+        interleaved=False,
+    )
+    if not np.isfinite(projected.bounds).all() or not projected.is_valid:
+        raise ValueError("Selected parcel could not be projected to EPSG:2180")
+    return {**selection, "geom": projected}
 
 
 def number_of(parcel_id: str) -> str:
@@ -250,8 +270,12 @@ def bdot_objects(r: dict, radius: float) -> list[dict]:
 
 
 def sources_used(info, r, soil, water, bdot_version, today) -> list[dict]:
-    out = [{"id": "uldk", "name": "Usługa Lokalizacji Działek Katastralnych (ULDK)", "provider": "GUGiK",
-            "url": "https://uldk.gugik.gov.pl/", "data_date": str(today), "used_for": "parcel geometry"}]
+    selected_source = info.get("source_url")
+    cadastral_url = selected_source or sources.ULDK
+    cadastral_name = ("Usługa Lokalizacji Działek Katastralnych (ULDK)" if cadastral_url == sources.ULDK
+                      else "Ewidencja gruntów i budynków (EGiB)")
+    out = [{"id": "uldk", "name": cadastral_name, "provider": "GUGiK", "url": cadastral_url,
+            "data_date": "" if selected_source else str(today), "used_for": "parcel geometry"}]
     for s in r["dem_meta"].get("sheets_info", []):
         out.append({"id": f"nmt_{s['sheet']}", "name": f"Numeryczny Model Terenu, arkusz {s['sheet']}",
                     "provider": "GUGiK", "url": s.get("url") or "https://www.geoportal.gov.pl/",
@@ -291,6 +315,7 @@ def main() -> int:
     ap.add_argument("--radius", type=float, default=150.0)
     ap.add_argument("--buffer", type=float, default=300.0)
     ap.add_argument("--progress-file", type=Path, help=argparse.SUPPRESS)
+    ap.add_argument("--selected-parcel", type=Path, help=argparse.SUPPRESS)
     a = ap.parse_args()
     try:
         analysis = date.fromisoformat(a.date)
@@ -299,7 +324,7 @@ def main() -> int:
         return 2
     out_stream = sys.stdout
     with contextlib.redirect_stdout(sys.stderr):       # libraries that print must not spoil stdout
-        code, result = run(a.parcel_id, analysis, a.crop, a.radius, a.buffer, a.progress_file)
+        code, result = run(a.parcel_id, analysis, a.crop, a.radius, a.buffer, a.progress_file, a.selected_parcel)
     out_stream.write(json.dumps(result, ensure_ascii=False, default=_json_default, separators=(",", ":")))
     out_stream.write("\n")
     return code
@@ -317,14 +342,14 @@ def _json_default(o):
 
 def run(
     parcel_id: str, analysis: date, crop: str, radius: float, buffer: float,
-    progress_file: Path | None = None,
+    progress_file: Path | None = None, selected_parcel: Path | None = None,
 ) -> tuple[int, dict]:
     import parcel_terrain
 
     t0 = time.perf_counter()
     timing: dict[str, float] = {}
     try:
-        info = parcel_info(parcel_id)
+        info = selected_parcel_info(parcel_id, selected_parcel) if selected_parcel else parcel_info(parcel_id)
     except sources.uldk_transport.UldkError as e:
         return 5, {"error": "source_failed", "source": "uldk", "http_status": e.status}
     except Exception as e:

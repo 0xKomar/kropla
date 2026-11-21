@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -37,6 +39,15 @@ def _open() -> Iterator[sqlite3.Connection | None]:
         db.close()
 
 
+def _with_source(db: sqlite3.Connection, parcel: Parcel) -> Parcel:
+    try:
+        row = db.execute("SELECT value FROM metadata WHERE key = 'source'").fetchone()
+        source = json.loads(row[0]) if row is not None else None
+    except (sqlite3.Error, ValueError, TypeError):
+        return parcel
+    return replace(parcel, source_url=source) if isinstance(source, str) and source else parcel
+
+
 def by_id(parcel_id: str) -> Parcel | None:
     """Return a positive local ID match. Absence is left to the online provider."""
     from .uldk import UldkError, _parse_row
@@ -49,7 +60,7 @@ def by_id(parcel_id: str) -> Parcel | None:
             if row is not None:
                 parcel = _parse_row(row[0])
                 if parcel.id == parcel_id:
-                    return parcel
+                    return _with_source(db, parcel)
     except (sqlite3.Error, UldkError, ValueError, TypeError):
         return None
     return None
@@ -116,6 +127,6 @@ def at_point(lon: float, lat: float) -> Parcel | None:
                     if found is not None:
                         return None
                     found = parcel
-            return found
+            return _with_source(db, found) if found is not None else None
     except (sqlite3.Error, UldkError, ValueError, TypeError):
         return None

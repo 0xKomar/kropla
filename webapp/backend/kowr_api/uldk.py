@@ -9,9 +9,11 @@ import json
 import math
 import re
 import time
+from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any
+from xml.sax.saxutils import escape
 
 from kowr_api import parcel_index, uldk_transport
 from kowr_api.uldk_transport import UldkError as UldkError
@@ -39,6 +41,7 @@ class Parcel:
     county: str
     voivodeship: str
     polygons: list[Polygon]
+    source_url: str = ULDK_URL
 
     @property
     def area_ha(self) -> float:
@@ -182,43 +185,70 @@ def centroid(polys: list[Polygon]) -> tuple[float, float]:
     )
 
 
+def _lookup_with_fallback(
+    primary: Callable[[], Parcel | None], fallback: Callable[[], Parcel | None]
+) -> Parcel | None:
+    end = _SEARCH_DEADLINE.get()
+    if end is None:
+        end = time.monotonic() + uldk_transport.TIMEOUT_S
+    # Leave part of the existing end-to-end deadline for the independent provider.
+    primary_deadline = _SEARCH_DEADLINE.set(end - 4.0)
+    try:
+        try:
+            return primary()
+        finally:
+            _SEARCH_DEADLINE.reset(primary_deadline)
+    except UldkError as primary_error:
+        fallback_deadline = _SEARCH_DEADLINE.set(end)
+        try:
+            parcel = fallback()
+        except UldkError as fallback_error:
+            raise primary_error from fallback_error
+        finally:
+            _SEARCH_DEADLINE.reset(fallback_deadline)
+        if parcel is None:
+            raise
+        return parcel
+
+
 def by_id(parcel_id: str) -> Parcel | None:
     prepared = parcel_index.by_id(parcel_id)
     if prepared is not None:
         return prepared
-    rows = _rows(
-        _fetch({"request": "GetParcelById", "id": parcel_id, "result": RESULT, "srid": "4326"})
-    )
-    return _parse_row(rows[0]) if rows else None
+
+    def primary() -> Parcel | None:
+        rows = _rows(
+            _fetch({"request": "GetParcelById", "id": parcel_id, "result": RESULT, "srid": "4326"})
+        )
+        if not rows:
+            return None
+        parcel = _parse_row(rows[0])
+        if parcel.id != parcel_id:
+            raise UldkError("ULDK returned a different parcel ID")
+        return parcel
+
+    return _lookup_with_fallback(primary, lambda: _egib_by_id(parcel_id))
 
 
 def at_point(lon: float, lat: float) -> Parcel | None:
     prepared = parcel_index.at_point(lon, lat)
     if prepared is not None:
         return prepared
-    deadline = _SEARCH_DEADLINE.set(time.monotonic() + uldk_transport.TIMEOUT_S)
-    try:
-        try:
-            rows = _rows(
-                _fetch(
-                    {
-                        "request": "GetParcelByXY",
-                        "xy": f"{lon:.7f},{lat:.7f},4326",
-                        "result": RESULT,
-                        "srid": "4326",
-                    }
-                )
+
+    def primary() -> Parcel | None:
+        rows = _rows(
+            _fetch(
+                {
+                    "request": "GetParcelByXY",
+                    "xy": f"{lon:.7f},{lat:.7f},4326",
+                    "result": RESULT,
+                    "srid": "4326",
+                }
             )
-            return _parse_row(rows[0]) if rows else None
-        except UldkError as error:
-            if error.status not in {502, 503}:
-                raise
-            selected = _egib_point(lon, lat)
-            if selected is None:
-                raise error
-            return selected
-    finally:
-        _SEARCH_DEADLINE.reset(deadline)
+        )
+        return _parse_row(rows[0]) if rows else None
+
+    return _lookup_with_fallback(primary, lambda: _egib_point(lon, lat))
 
 
 def _ring_location(ring: Ring, lon: float, lat: float) -> int:
@@ -247,64 +277,109 @@ def _contains(polygons: list[Polygon], lon: float, lat: float) -> bool:
     )
 
 
+_EGIB_CRS = "urn:ogc:def:crs:EPSG::4326"
+
+
+def _egib_ring(points: list[list[float]]) -> Ring:
+    ring = [(float(point[0]), float(point[1])) for point in points]
+    if (
+        len(ring) < 4
+        or ring[0] != ring[-1]
+        or any(not (14 <= lon <= 24.5 and 49 <= lat <= 55) for lon, lat in ring)
+        or abs(_ring_area(ring)) < 1e-14
+    ):
+        raise ValueError("Invalid EGiB geometry ring")
+    return ring
+
+
 def _feature_polygons(geometry: dict[str, Any]) -> list[Polygon]:
     if geometry["type"] == "Polygon":
-        all_polygons = [geometry["coordinates"]]
+        polygons = [geometry["coordinates"]]
     elif geometry["type"] == "MultiPolygon":
-        all_polygons = geometry["coordinates"]
+        polygons = geometry["coordinates"]
     else:
         raise ValueError("Unexpected EGiB geometry")
-    return [
-        [[(float(point[0]), float(point[1])) for point in ring] for ring in polygon]
-        for polygon in all_polygons
-    ]
+    if not polygons or any(not polygon for polygon in polygons):
+        raise ValueError("Empty EGiB geometry")
+    return [[_egib_ring(points) for points in polygon] for polygon in polygons]
 
 
-def _egib_point(lon: float, lat: float) -> Parcel | None:
-    """Resolve an exact point against official EGiB before requesting parcel metadata."""
-    delta = 0.000015
-    crs = "urn:ogc:def:crs:EPSG::4326"
-    bbox = f"{lat - delta:.7f},{lon - delta:.7f},{lat + delta:.7f},{lon + delta:.7f},{crs}"
+def _egib_field(properties: dict[str, Any], key: str) -> str:
+    value = properties.get(key)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _egib_parcel(feature: dict[str, Any]) -> Parcel:
+    properties = feature["properties"]
+    parcel_id = _egib_field(properties, "ID_DZIALKI")
+    if not TERYT_RE.fullmatch(parcel_id):
+        raise ValueError("Invalid EGiB parcel ID")
+    return Parcel(
+        id=parcel_id,
+        number=_egib_field(properties, "NUMER_DZIALKI") or parcel_id.split(".", 2)[-1],
+        precinct=_egib_field(properties, "NAZWA_OBREBU"),
+        commune=_egib_field(properties, "NAZWA_GMINY"),
+        county="",
+        voivodeship="",
+        polygons=_feature_polygons(feature["geometry"]),
+        source_url=uldk_transport.EGIB_WFS_URL,
+    )
+
+
+def _egib_parcels(query: dict[str, str], limit: int) -> list[Parcel]:
+    text = uldk_transport.fetch(
+        {
+            "SERVICE": "WFS",
+            "VERSION": "2.0.0",
+            "REQUEST": "GetFeature",
+            "TYPENAMES": "ms:dzialki",
+            "OUTPUTFORMAT": "application/json",
+            "SRSNAME": _EGIB_CRS,
+            "COUNT": str(limit),
+            **query,
+        },
+        deadline=_SEARCH_DEADLINE.get(),
+        endpoint=uldk_transport.EGIB_WFS_URL,
+    )
     try:
-        text = uldk_transport.fetch(
-            {
-                "SERVICE": "WFS",
-                "VERSION": "2.0.0",
-                "REQUEST": "GetFeature",
-                "TYPENAMES": "ms:dzialki",
-                "OUTPUTFORMAT": "application/json",
-                "SRSNAME": crs,
-                "BBOX": bbox,
-                "COUNT": "4",
-            },
-            deadline=_SEARCH_DEADLINE.get(),
-            endpoint=uldk_transport.EGIB_WFS_URL,
-        )
         result = json.loads(text)
         features = result["features"]
         if result["type"] != "FeatureCollection" or not isinstance(features, list):
-            return None
-        if len(features) >= 4:  # A filled response might omit candidates.
-            return None
-        ids = {
-            feature["properties"]["ID_DZIALKI"]
-            for feature in features
-            if _contains(_feature_polygons(feature["geometry"]), lon, lat)
-        }
-        if len(ids) != 1:
-            return None
-        parcel_id = next(iter(ids))
-        if not isinstance(parcel_id, str) or not TERYT_RE.fullmatch(parcel_id):
-            return None
-    except (KeyError, TypeError, ValueError, IndexError):
-        return None
+            raise ValueError("Invalid EGiB feature collection")
+        crs = result.get("crs")
+        if crs and crs["properties"]["name"] not in {"urn:ogc:def:crs:OGC:1.3:CRS84", "OGC:CRS84"}:
+            raise ValueError("Unexpected EGiB coordinate reference system")
+        # A filled or explicitly truncated page cannot establish uniqueness.
+        matched = result.get("numberMatched")
+        if len(features) >= limit or (isinstance(matched, int) and matched > len(features)):
+            return []
+        return [_egib_parcel(feature) for feature in features]
+    except (AttributeError, KeyError, TypeError, ValueError, IndexError) as exc:
+        raise UldkError("Invalid official EGiB response") from exc
 
-    parcel = by_id(parcel_id)
-    return (
+
+def _egib_point(lon: float, lat: float) -> Parcel | None:
+    delta = 0.000015
+    bbox = f"{lat - delta:.7f},{lon - delta:.7f},{lat + delta:.7f},{lon + delta:.7f},{_EGIB_CRS}"
+    matching = [
         parcel
-        if parcel and parcel.id == parcel_id and _contains(parcel.polygons, lon, lat)
-        else None
+        for parcel in _egib_parcels({"BBOX": bbox}, limit=4)
+        if _contains(parcel.polygons, lon, lat)
+    ]
+    return matching[0] if len(matching) == 1 else None
+
+
+def _egib_by_id(parcel_id: str) -> Parcel | None:
+    if not TERYT_RE.fullmatch(parcel_id):
+        return None
+    filter_xml = (
+        '<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0">'
+        "<fes:PropertyIsEqualTo><fes:ValueReference>ID_DZIALKI</fes:ValueReference>"
+        f"<fes:Literal>{escape(parcel_id)}</fes:Literal>"
+        "</fes:PropertyIsEqualTo></fes:Filter>"
     )
+    parcels = _egib_parcels({"FILTER": filter_xml}, limit=2)
+    return parcels[0] if len(parcels) == 1 and parcels[0].id == parcel_id else None
 
 
 def _by_name_number(query: str) -> list[Parcel]:

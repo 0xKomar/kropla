@@ -122,11 +122,25 @@ def test_parcel_at_not_found_and_down(client: TestClient, monkeypatch: pytest.Mo
     assert "GUGiK" in response.json()["detail"]
 
 
-def test_failed_point_uses_egib_then_verifies_the_uldks_parcel(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
+def _egib_feature(parcel: uldk.Parcel) -> dict[str, Any]:
+    return {
+        "type": "Feature",
+        "properties": {
+            "ID_DZIALKI": parcel.id,
+            "NUMER_DZIALKI": parcel.number,
+            "NAZWA_GMINY": parcel.commune,
+            "NAZWA_OBREBU": parcel.precinct,
+        },
+        "geometry": parcel.geometry(),
+    }
+
+
+@pytest.mark.parametrize("by_point", [True, False])
+def test_exact_parcel_lookup_survives_uldks_outage(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, by_point: bool
 ) -> None:
     requests: list[str] = []
-    deadlines: set[float | None] = set()
+    deadlines: list[float] = []
     parcel = uldk._parse_row(ROW)
 
     def fetch(
@@ -135,32 +149,72 @@ def test_failed_point_uses_egib_then_verifies_the_uldks_parcel(
         deadline: float | None = None,
         endpoint: str = uldk_transport.URL,
     ) -> str:
-        deadlines.add(deadline)
+        assert deadline is not None
+        deadlines.append(deadline)
         if endpoint == uldk_transport.EGIB_WFS_URL:
             requests.append("WFS")
-            return json.dumps(
-                {
-                    "type": "FeatureCollection",
-                    "features": [
-                        {
-                            "properties": {"ID_DZIALKI": parcel.id},
-                            "geometry": parcel.geometry(),
-                        }
-                    ],
-                }
-            )
+            if by_point:
+                assert "BBOX" in params
+            else:
+                assert f"<fes:Literal>{parcel.id}</fes:Literal>" in params["FILTER"]
+            return json.dumps({"type": "FeatureCollection", "features": [_egib_feature(parcel)]})
         requests.append(params["request"])
-        if params["request"] == "GetParcelByXY":
-            raise uldk.UldkError("incident redirect", 503)
-        assert params["id"] == parcel.id
-        return f"0\n{ROW}\n"
+        raise uldk.UldkError("incident redirect", 503)
 
     monkeypatch.setattr(uldk_transport, "fetch", fetch)
-    response = client.get("/api/parcels/at", params={"lon": 20.0006, "lat": 50.0004})
+    path = "/api/parcels/at" if by_point else "/api/parcels/search"
+    query = {"lon": 20.0006, "lat": 50.0004} if by_point else {"q": parcel.id}
+    response = client.get(path, params=query)
     assert response.status_code == 200
-    assert response.json()["id"] == parcel.id
-    assert requests == ["GetParcelByXY", "WFS", "GetParcelById"]
-    assert len(deadlines) == 1 and None not in deadlines
+    body = response.json()
+    assert body["id"] == parcel.id and body["geometry"] == parcel.geometry()
+    assert body["commune"] == parcel.commune and body["county"] == ""
+    assert requests == ["GetParcelByXY" if by_point else "GetParcelById", "WFS"]
+    assert deadlines[1] - deadlines[0] == pytest.approx(4.0)
+
+
+@pytest.mark.parametrize("failure", ["missing", "wrong ID", "bad CRS", "truncated", "hole"])
+def test_egib_cannot_claim_an_unverified_parcel(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    parcel = uldk._parse_row(ROW)
+    feature = _egib_feature(parcel)
+    payload: dict[str, Any] = {"type": "FeatureCollection", "features": [feature]}
+    if failure == "missing":
+        payload["features"] = []
+    elif failure == "wrong ID":
+        feature["properties"]["ID_DZIALKI"] = "260305_5.0022.272"
+    elif failure == "bad CRS":
+        payload["crs"] = {"properties": {"name": "EPSG:3857"}}
+    elif failure == "truncated":
+        payload["numberMatched"] = 5
+    else:
+        feature["geometry"]["coordinates"].append(
+            [
+                [20.0005, 50.0003],
+                [20.0007, 50.0003],
+                [20.0007, 50.0005],
+                [20.0005, 50.0005],
+                [20.0005, 50.0003],
+            ]
+        )
+
+    def fetch(
+        params: Mapping[str, str],
+        *,
+        deadline: float | None = None,
+        endpoint: str = uldk_transport.URL,
+    ) -> str:
+        if endpoint == uldk_transport.EGIB_WFS_URL:
+            return json.dumps(payload)
+        raise uldk.UldkError("incident redirect", 503)
+
+    monkeypatch.setattr(uldk_transport, "fetch", fetch)
+    if failure == "hole":
+        response = client.get("/api/parcels/at", params={"lon": 20.0006, "lat": 50.0004})
+    else:
+        response = client.get("/api/parcels/search", params={"q": parcel.id})
+    assert response.status_code == 503
 
 
 def test_wkt_and_area() -> None:
