@@ -1,0 +1,101 @@
+{
+ "gmina": "Pniewy",
+ "commune_id": "302406_3",
+ "years": "2005-2025",
+ "dry_years": [
+  2005,
+  2006,
+  2008,
+  2011,
+  2018,
+  2019,
+  2022
+ ],
+ "weather_stations": [
+  "Poznań",
+  "Piła",
+  "Gorzów"
+ ],
+ "crop_declarations": "ARiMR GSA 2025",
+ "sample": {
+  "points": 160,
+  "parcels": 153,
+  "modelled_parcels": 78,
+  "points_on_modelled_parcels": 82,
+  "points_excluded": {
+   "no_parcel_or_no_declaration (forest, built-up, water, undeclared)": 47,
+   "declared_crop_share_below_0.5": 21,
+   "no_soil_map_profile": 10
+  },
+  "weights": "points per parcel (area-proportional sample); shares below are of the modelled agricultural area, not of the whole gmina"
+ },
+ "crop_groups_area_share": {
+  "grass": 0.061,
+  "maize": 0.183,
+  "spring_cereal": 0.037,
+  "sugar_beet": 0.073,
+  "winter_barley": 0.073,
+  "winter_cereal": 0.366,
+  "winter_rapeseed": 0.207
+ },
+ "smsr_soil_category_area_share": {
+  "1: very light (pl/ps): very drought-susceptible": 0.463,
+  "2: light (pgl/pgm): drought-susceptible": 0.244,
+  "3: medium (gl/pyły): moderately susceptible": 0.28,
+  "4: heavy (gs/gc/iły): weakly susceptible": 0.012
+ },
+ "dry_year_deficit_mm_area_weighted": {
+  "central": 123.3,
+  "low": 105.4,
+  "high": 158.2
+ },
+ "dry_year_cause_split_mm_area_weighted": {
+  "climate": 42.0,
+  "soil": 49.5,
+  "runoff": 0.3,
+  "groundwater": -0.0,
+  "crop": 31.5
+ },
+ "climate_baseline_mm": {
+  "mean_all_years": 17.9,
+  "mean_dry_years": 42.0,
+  "note": "deficit a well-buffered reference parcel (deep medium loam, no runoff, winter cereal) would still have under this weather"
+ },
+ "main_cause_area_share": {
+  "climate": 0.439,
+  "crop": 0.146,
+  "soil": 0.415
+ },
+ "main_cause_robust_area_share": 0.902,
+ "main_fixable_cause_area_share": {
+  "crop": 0.378,
+  "none significant": 0.146,
+  "soil": 0.476
+ },
+ "measure_gain_dry_year_mm_area_weighted": {
+  "soil_organic_matter": 7.1,
+  "retain_runoff": 0.3,
+  "raise_water_table_30cm": 0.0,
+  "shelterbelt": 20.1
+ },
+ "residual_after_all_retention_mm": 96.1,
+ "checks": {
+  "r_gmina_deficit_vs_kbw61_min (SMSR-style, NOT independent)": -0.76,
+  "regional_yield": {
+   "target": "GUS wielkopolskie wheat yield (BDL 4332), quadratic trend removed",
+   "n_years": 21,
+   "r_deficit_vs_detrended_yield": -0.62,
+   "loo_skill_vs_trend_%": 14.3,
+   "note": "gmina weather vs a whole-voivodeship yield: a consistency check of the deficit metric, not a test of the per-parcel cause split"
+  }
+ },
+ "limitations": [
+  "Single-bucket FAO-56 water balance (no Richards flow); capillary rise is an exponential approximation; runoff is SCS-CN on daily rain (no rainfall intensity, no run-on between parcels).",
+  "The 2025 declared crop is applied to every year 2005-2025 (rotation history not used).",
+  "Soil water from the 1960s-70s 1:5000 soil-map texture codes via assumed sand/silt/clay per code and Rosetta 3; texture purity of the map is 5-79% in field checks (Stępień et al. 2024).",
+  "Water-table depth from the head model (median abs error 2.1 m on held-out wells); drains and ditches are not represented.",
+  "Weather: inverse-distance mix of the 3 nearest IMGW synop stations; local convective rain is missed.",
+  "Cause shares are model attributions, not observations: no open dataset measures them per parcel.",
+  "Measure effects are screening hypotheses (literature rules of thumb), not calibrated predictions."
+ ]
+}

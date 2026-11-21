@@ -46,41 +46,42 @@
   "4: heavy (gs/gc/iły): weakly susceptible": 0.008
  },
  "dry_year_deficit_mm_area_weighted": {
-  "central": 26.1,
-  "low": 18.0,
-  "high": 39.0
+  "central": 25.4,
+  "low": 17.9,
+  "high": 37.6
  },
  "dry_year_cause_split_mm_area_weighted": {
-  "climate": 0.0,
-  "soil": -6.2,
+  "climate": 0.1,
+  "soil": -5.5,
   "runoff": 0.2,
-  "groundwater": -6.4,
-  "crop": 38.5
+  "groundwater": -6.0,
+  "crop": 36.6
  },
  "climate_baseline_mm": {
-  "mean_all_years": 0.0,
-  "mean_dry_years": 0.0,
+  "mean_all_years": 0.1,
+  "mean_dry_years": 0.1,
   "note": "deficit a well-buffered reference parcel (deep medium loam, no runoff, winter cereal) would still have under this weather"
  },
  "main_cause_area_share": {
   "climate": 0.317,
-  "crop": 0.675,
-  "soil": 0.008
+  "crop": 0.667,
+  "soil": 0.016
  },
  "main_cause_robust_area_share": 0.992,
  "main_fixable_cause_area_share": {
-  "crop": 0.595,
-  "none significant": 0.405
+  "crop": 0.571,
+  "none significant": 0.421,
+  "soil": 0.008
  },
  "measure_gain_dry_year_mm_area_weighted": {
-  "soil_organic_matter": 1.8,
-  "retain_runoff": 0.4,
+  "soil_organic_matter": 1.7,
+  "retain_runoff": 0.3,
   "raise_water_table_30cm": 0.6,
-  "shelterbelt": 5.1
+  "shelterbelt": 4.7
  },
- "residual_after_all_retention_mm": 18.5,
+ "residual_after_all_retention_mm": 18.4,
  "checks": {
-  "r_gmina_deficit_vs_kbw61_min (SMSR-style, NOT independent)": -0.74,
+  "r_gmina_deficit_vs_kbw61_min (SMSR-style, NOT independent)": -0.75,
   "regional_yield": {
    "target": "GUS świętokrzyskie wheat yield (BDL 4332), quadratic trend removed",
    "n_years": 21,

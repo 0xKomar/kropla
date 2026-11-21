@@ -1,0 +1,29 @@
+{
+ "gauges_tested": 299,
+ "gauge_years": 4082,
+ "median_nearest_other_gauge_km": 11.2,
+ "median_nearest_synop_km": 28.9,
+ "season_rain_from_gauges": {
+  "bias_mm": 0.9,
+  "rmse_mm": 41.9,
+  "r_year_anomaly": 0.89
+ },
+ "season_rain_from_synop": {
+  "bias_mm": -26.7,
+  "rmse_mm": 64.0,
+  "r_year_anomaly": 0.8
+ },
+ "sd_between_years_mm": 70.8,
+ "iung_daily_r": {
+  "synop": {
+   "model_median_r": 0.491,
+   "kbw_median_r": 0.524,
+   "points": 48
+  },
+  "gauges": {
+   "model_median_r": 0.476,
+   "kbw_median_r": 0.53,
+   "points": 48
+  }
+ }
+}

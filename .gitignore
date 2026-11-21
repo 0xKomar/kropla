@@ -27,3 +27,4 @@ data/raw/wtd/
 data/validation/*.pkl
 
 data/swi/
+data/crop_calibration/*.pkl
