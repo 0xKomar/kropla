@@ -24,4 +24,3 @@ data/ndvi/stac/
 data/crops/raw/
 data/coboru/inputs/
 data/raw/wtd/
-data/groundwater/*.csv
