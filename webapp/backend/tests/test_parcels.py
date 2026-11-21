@@ -39,7 +39,10 @@ def test_report_uses_runner_and_builds(client: TestClient, monkeypatch: pytest.M
         calls.append((parcel_id, day, crop, terrain_mode))
         raw = raw_report()
         raw["timing_s"] = {
+            "startup": 0.2,
+            "total": 5.8,
             "terrain": 4.5,
+            "pond_relations": 0.09,
             "bdot_prepare": 0.12,
             "regional_swi": -1,
             "terrain_detail": {"dem": 3.4, "flow": 0.8},
@@ -55,7 +58,8 @@ def test_report_uses_runner_and_builds(client: TestClient, monkeypatch: pytest.M
     assert body["parcel"]["id"] == "260305_5.0022.271/2"
     assert body["compute_seconds"] == 6.3
     assert response.headers["Server-Timing"] == (
-        "report;dur=6300.0, terrain;dur=4500.0, bdot;dur=120.0, nmt;dur=3400.0, flow;dur=800.0"
+        "report;dur=6300.0, startup;dur=200.0, model;dur=5800.0, terrain;dur=4500.0, "
+        "pond_relations;dur=90.0, bdot;dur=120.0, nmt;dur=3400.0, flow;dur=800.0"
     )
     assert calls == [("260305_5.0022.271/2", date.today(), "winter_wheat", "native")]
 
