@@ -29,9 +29,11 @@ export function App() {
   }, []);
 
   return (
-    <main>
+    <main className="startup">
       <h1>KOWR</h1>
-      <p role="status">{healthLabels[health]}</p>
+      <p className="startup-status" role="status">
+        {healthLabels[health]}
+      </p>
     </main>
   );
 }
