@@ -7,6 +7,8 @@ Per-parcel screening of farmland in Poland from open data: cadastral parcels, th
 > - SWAP + WOFOST does worse on COBORU variety trials than simply predicting each site's past mean. RMSE on the 2021–25 test: 39.9 dt/ha against a 24.3 dt/ha baseline.
 > - The seasonal water deficit (Penman-Monteith) does explain detrended **regional** GUS wheat yields in regions with lighter soils (r −0.5 to −0.7). It does not explain them on deep loess.
 
+**Project knowledge base (Polish):** [`docs/knowledge-base/`](docs/knowledge-base/README.md) — task, architecture, data, models, research, decisions.
+
 ## Data sources (all open)
 | What | Source |
 |---|---|
