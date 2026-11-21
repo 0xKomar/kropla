@@ -330,7 +330,8 @@ def sources_used(info, r, soil, water, bdot_version, today, *, overview=False) -
         out.append({"id": "soilgrids", "name": "SoilGrids 2.0", "provider": "ISRIC",
                     "url": soilgrids.SOURCE_RECORDS[0] if prepared else "https://soilgrids.org/",
                     "data_date": "2021-11-05" if prepared else "2020", "used_for": "soil water capacity",
-                    **({"resolution": "250 m", "source": "ISRIC SoilGrids CC BY 4.0"} if prepared else {})})
+                    **({"resolution": "250 m", "source": "CC BY 4.0", "used_for": "regional soil water capacity"}
+                       if prepared else {})})
     return out
 
 
