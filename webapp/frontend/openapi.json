@@ -44,6 +44,69 @@
         "title": "DemoParcel",
         "type": "object"
       },
+      "DemoPartialReport": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/DemoReportEvidence"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Limitations",
+            "type": "array"
+          },
+          "mode": {
+            "const": "demo",
+            "title": "Mode",
+            "type": "string"
+          },
+          "parcel": {
+            "$ref": "#/components/schemas/DemoParcel"
+          },
+          "terrain": {
+            "$ref": "#/components/schemas/DemoTerrain"
+          },
+          "water_deficit_status": {
+            "const": "unavailable",
+            "title": "Water Deficit Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "water_deficit_status",
+          "parcel",
+          "terrain",
+          "limitations",
+          "evidence"
+        ],
+        "title": "DemoPartialReport",
+        "type": "object"
+      },
+      "DemoRecommendationsEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "const": "not_generated",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason"
+        ],
+        "title": "DemoRecommendationsEvidence",
+        "type": "object"
+      },
       "DemoReport": {
         "additionalProperties": false,
         "properties": {
@@ -80,6 +143,27 @@
           "limitations"
         ],
         "title": "DemoReport",
+        "type": "object"
+      },
+      "DemoReportEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "recommendations": {
+            "$ref": "#/components/schemas/DemoRecommendationsEvidence"
+          },
+          "terrain": {
+            "$ref": "#/components/schemas/DemoTerrainEvidence"
+          },
+          "water_deficit": {
+            "$ref": "#/components/schemas/DemoWaterDeficitEvidence"
+          }
+        },
+        "required": [
+          "terrain",
+          "water_deficit",
+          "recommendations"
+        ],
+        "title": "DemoReportEvidence",
         "type": "object"
       },
       "DemoReportNotFound": {
@@ -164,6 +248,48 @@
           "candidates"
         ],
         "title": "DemoTerrain",
+        "type": "object"
+      },
+      "DemoTerrainEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_type": {
+            "const": "modeled",
+            "title": "Evidence Type",
+            "type": "string"
+          },
+          "status": {
+            "const": "available",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "evidence_type"
+        ],
+        "title": "DemoTerrainEvidence",
+        "type": "object"
+      },
+      "DemoWaterDeficitEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "const": "unavailable",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason"
+        ],
+        "title": "DemoWaterDeficitEvidence",
         "type": "object"
       },
       "GeoJsonPoint": {
@@ -470,6 +596,60 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/demo/partial-report": {
+      "get": {
+        "description": "Return the archived example with the evidence available for each report section.",
+        "operationId": "getDemoPartialReport",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "parcel_id",
+            "required": false,
+            "schema": {
+              "default": "260305_5.0022.271/2",
+              "title": "Parcel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoPartialReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoReportNotFound"
+                }
+              }
+            },
+            "description": "Działka nie jest dostępna w demonstracji."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Demo Partial Report",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
     "/api/demo/report": {
       "get": {
         "description": "Return the archived terrain example for the single supported demonstration parcel.",

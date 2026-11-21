@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/demo/partial-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Demo Partial Report
+         * @description Return the archived example with the evidence available for each report section.
+         */
+        get: operations["getDemoPartialReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/demo/report": {
         parameters: {
             query?: never;
@@ -65,6 +85,34 @@ export interface components {
              */
             source_url: string;
         };
+        /** DemoPartialReport */
+        DemoPartialReport: {
+            evidence: components["schemas"]["DemoReportEvidence"];
+            /** Limitations */
+            limitations: string[];
+            /**
+             * Mode
+             * @constant
+             */
+            mode: "demo";
+            parcel: components["schemas"]["DemoParcel"];
+            terrain: components["schemas"]["DemoTerrain"];
+            /**
+             * Water Deficit Status
+             * @constant
+             */
+            water_deficit_status: "unavailable";
+        };
+        /** DemoRecommendationsEvidence */
+        DemoRecommendationsEvidence: {
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "not_generated";
+        };
         /** DemoReport */
         DemoReport: {
             /** Limitations */
@@ -81,6 +129,12 @@ export interface components {
              * @constant
              */
             water_deficit_status: "unavailable";
+        };
+        /** DemoReportEvidence */
+        DemoReportEvidence: {
+            recommendations: components["schemas"]["DemoRecommendationsEvidence"];
+            terrain: components["schemas"]["DemoTerrainEvidence"];
+            water_deficit: components["schemas"]["DemoWaterDeficitEvidence"];
         };
         /** DemoReportNotFound */
         DemoReportNotFound: {
@@ -113,6 +167,29 @@ export interface components {
              */
             storm_runoff_method: "SCS-CN";
             upslope_contributing_area_ha: components["schemas"]["NonNegative"];
+        };
+        /** DemoTerrainEvidence */
+        DemoTerrainEvidence: {
+            /**
+             * Evidence Type
+             * @constant
+             */
+            evidence_type: "modeled";
+            /**
+             * Status
+             * @constant
+             */
+            status: "available";
+        };
+        /** DemoWaterDeficitEvidence */
+        DemoWaterDeficitEvidence: {
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "unavailable";
         };
         /** GeoJsonPoint */
         GeoJsonPoint: {
@@ -232,6 +309,46 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getDemoPartialReport: {
+        parameters: {
+            query?: {
+                parcel_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoPartialReport"];
+                };
+            };
+            /** @description Działka nie jest dostępna w demonstracji. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoReportNotFound"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getDemoReport: {
         parameters: {
             query?: {
