@@ -103,6 +103,20 @@ def start(api_port: int, web_port: int, data_root: Path | None = None) -> int:
         check=True,
     )
 
+    env.setdefault("PARCELS_PYTHON", str(ROOT / ".venv" / PYTHON))
+    print("Ładuję biblioteki analityczne przed uruchomieniem aplikacji.", flush=True)
+    subprocess.run(
+        [
+            env["PARCELS_PYTHON"],
+            "-c",
+            "import parcel_report; import parcel_terrain; from scipy.sparse.csgraph import dijkstra",
+        ],
+        cwd=ROOT,
+        env=env,
+        check=True,
+        timeout=120,
+    )
+
     api_url = f"http://127.0.0.1:{api_port}"
     web_url = f"http://127.0.0.1:{web_port}"
     processes: list[subprocess.Popen[bytes]] = []
@@ -119,10 +133,7 @@ def start(api_port: int, web_port: int, data_root: Path | None = None) -> int:
                 str(api_port),
             ],
             cwd=BACKEND,
-            env={
-                **env,
-                "PARCELS_PYTHON": env.get("PARCELS_PYTHON", str(ROOT / ".venv" / PYTHON)),
-            },
+            env=env,
         )
         processes.append(api)
         wait_for(f"{api_url}/api/health", api)
@@ -170,7 +181,7 @@ def main() -> int:
         return start(arguments.api_port, arguments.web_port, arguments.data_root)
     except KeyboardInterrupt:
         return 0
-    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         parser.exit(1, f"{exc}\n")
 
 

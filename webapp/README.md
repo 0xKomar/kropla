@@ -25,7 +25,7 @@ Aplikacja udostępnia następujące trasy. Wynik analizy zależy od dostępnośc
 
 Raport liczy moduł analityczny Parcels (`parcel_report.py` w katalogu głównym repozytorium). Backend uruchamia go jako osobny proces interpreterem ze zmiennej `PARCELS_PYTHON`. Domyślnie jest to `<repozytorium>/.venv/bin/python`, czyli środowisko z numpy, scipy, shapely, rasterio i pyproj. Wynik trafia do pamięci podręcznej według działki, daty i uprawy.
 
-Pierwsza analiza może pobrać duże pliki NMT i BDOT10k. Czas odpowiedzi zależy od źródeł i stanu lokalnej pamięci podręcznej. Dane trafiają do `data/raw` i `data/cache`. [Czytnik WCS](../notes/terrain-window-reader.md) pozostaje osobnym narzędziem pomiarowym. Ocena satelitarna jest do wdrożenia.
+Pierwsza analiza może pobrać duże pliki NMT i BDOT10k. Czas odpowiedzi zależy od źródeł i stanu lokalnej pamięci podręcznej. Dane trafiają do `data/raw` i `data/cache`. Przygotowany SWI może uzupełnić raport o regionalną obserwację satelitarną z datą i jakością.
 
 Przykładowa pełna odpowiedź dla działki w Zakrzowie: `backend/kowr_api/demo_data/report_example.json`.
 
@@ -37,11 +37,13 @@ Wymagane są `uv`, Node.js 24 i pnpm w wersji zapisanej w `frontend/package.json
 uv run --no-project --python 3.12 python webapp/dev.py
 ```
 
-Polecenie przygotowuje osobne środowiska analizy i backendu oraz instaluje frontend z lockfile. Po sprawdzeniu połączenia przez Vite pokaże adres `http://127.0.0.1:5173/`. Backend działa domyślnie na porcie 8000. Jeśli te porty są zajęte, podaj np. `--api-port 8010 --web-port 5180`. Zatrzymasz oba procesy przez Ctrl+C.
+Polecenie przygotowuje osobne środowiska analizy i backendu oraz instaluje frontend z lockfile. Przed otwarciem portów ładuje biblioteki modelu. Czas pierwszego uruchomienia obejmuje instalację i importy. Raport jest obliczany dopiero po wybraniu działki, uprawy i daty. Po sprawdzeniu połączenia przez Vite pokaże adres `http://127.0.0.1:5173/`. Backend działa domyślnie na porcie 8000. Jeśli te porty są zajęte, podaj np. `--api-port 8010 --web-port 5180`. Zatrzymasz oba procesy przez Ctrl+C.
 
 Na świeżej kopii wyszukiwarka i wybór z mapy korzystają z ULDK. Pierwszy pełny raport pobiera niezbędne dane analityczne do `data/raw` i `data/cache`; czas zależy od usług publicznych. Na wypadek wolnego źródła aplikacja pokazuje stan przetwarzania po 30 s oraz możliwość dalszego czekania. Gotowe dane regionalne są opcjonalne. Podgląd przykładu działa pod `http://127.0.0.1:5173/?mock=1&delay=0`.
 
 Opcjonalne dane regionalne przygotuj według [instrukcji NMT, BDOT10k i IMGW](../notes/report-regional-performance.md), [instrukcji SWI](../docs/swi-regional-cache.md) oraz [instrukcji przygotowania indeksu działek](../docs/parcel-index.md).
+
+Gotowe źródła wejściowe można włączyć jednym wersjonowanym adresem `PARCELS_STATIC_DATA_URL`. [Instrukcja operatora](../docs/national-report-data.md) opisuje wymagane pliki i rzeczywiste pokrycie.
 
 Wspólny, opcjonalny katalog danych można wskazać przez `--data-root /srv/parcels`. Launcher rozpoznaje `egib.sqlite3`, `bdot.sqlite3`, `imgw/`, `swi.sqlite3` i `nmt/`. Zmienne środowiskowe mają pierwszeństwo. Bazy i partycje służą jako dane wejściowe. Raport powstaje na żądanie dla działki, daty i uprawy.
 
