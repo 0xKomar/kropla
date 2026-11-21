@@ -1,0 +1,919 @@
+station_id,station,point,year,indicator,url,axis_ok,n_cells
+1,RZD Błonie-Topola,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_1_BT_A_JxSeZ.png,True,3686
+1,RZD Błonie-Topola,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_2_BT_B_6ns3i.png,True,3686
+1,RZD Błonie-Topola,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_3_BT_C_3KJXZ.png,True,3686
+1,RZD Błonie-Topola,D,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_4_BT_D_1zxNI.png,True,3686
+1,RZD Błonie-Topola,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_1_BT_A_ww22I.png,True,3686
+1,RZD Błonie-Topola,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_2_BT_B_zJQKH.png,True,3686
+1,RZD Błonie-Topola,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_3_BT_C_3v8pJ.png,True,1940
+1,RZD Błonie-Topola,D,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_4_BT_D_ynCcS.png,True,3686
+1,RZD Błonie-Topola,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_1_BT_A_d4w1x.png,True,3648
+1,RZD Błonie-Topola,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_2_BT_B_8GhZI.png,True,3648
+1,RZD Błonie-Topola,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_3_BT_C_eNexa.png,True,3648
+1,RZD Błonie-Topola,D,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_4_BT_D_PomjV.png,True,3648
+1,RZD Błonie-Topola,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_1_BT_A_tuoAR.png,True,3648
+1,RZD Błonie-Topola,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_2_BT_B_RxeQH.png,True,3648
+1,RZD Błonie-Topola,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_3_BT_C_PlTC7.png,True,1920
+1,RZD Błonie-Topola,D,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_4_BT_D_BfHZY.png,True,3648
+1,RZD Błonie-Topola,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_1_BT_A_ijbfV.png,True,3667
+1,RZD Błonie-Topola,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_2_BT_B_a6SGg.png,True,3667
+1,RZD Błonie-Topola,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_3_BT_C_AbSnJ.png,True,3667
+1,RZD Błonie-Topola,D,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_4_BT_D_IeBYj.png,True,3667
+1,RZD Błonie-Topola,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_1_BT_A_Oga9S.png,True,3667
+1,RZD Błonie-Topola,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_2_BT_B_nLZ0y.png,True,3667
+1,RZD Błonie-Topola,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_3_BT_C_Rei1e.png,True,1930
+1,RZD Błonie-Topola,D,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_4_BT_D_TwLGc.png,True,3667
+1,RZD Błonie-Topola,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_1_BT_A_YqFOR.png,True,3549
+1,RZD Błonie-Topola,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_2_BT_B_bpO4c.png,True,3549
+1,RZD Błonie-Topola,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_3_BT_C_4TJjN.png,True,3549
+1,RZD Błonie-Topola,D,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_4_BT_D_SCrQ3.png,True,3549
+1,RZD Błonie-Topola,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_1_BT_A_actpE.png,True,3564
+1,RZD Błonie-Topola,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_2_BT_B_bOAlb.png,True,3564
+1,RZD Błonie-Topola,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_3_BT_C_CZh41.png,True,1876
+1,RZD Błonie-Topola,D,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_4_BT_D_uGOVz.png,True,3564
+1,RZD Błonie-Topola,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_1_BT_A_625gV.png,True,3368
+1,RZD Błonie-Topola,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_2_BT_B_ajDD2.png,True,3368
+1,RZD Błonie-Topola,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_3_BT_C_efObi.png,True,3368
+1,RZD Błonie-Topola,D,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_4_BT_D_dXfxo.png,True,3396
+1,RZD Błonie-Topola,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_1_BT_A_3yuoA.png,True,3377
+1,RZD Błonie-Topola,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_2_BT_B_umnUa.png,True,3377
+1,RZD Błonie-Topola,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_3_BT_C_bgx3n.png,True,1809
+1,RZD Błonie-Topola,D,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_4_BT_D_JT7r3.png,True,3397
+1,RZD Błonie-Topola,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_1_BT_A_KF4II.png,True,3629
+1,RZD Błonie-Topola,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_2_BT_B_fDlp8.png,True,3629
+1,RZD Błonie-Topola,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_3_BT_C_s0wMl.png,True,3629
+1,RZD Błonie-Topola,D,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_4_BT_D_tvqek.png,True,3629
+1,RZD Błonie-Topola,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_1_BT_A_rwoGe.png,True,3648
+1,RZD Błonie-Topola,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_2_BT_B_7WTTQ.png,True,3648
+1,RZD Błonie-Topola,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_3_BT_C_hsvoD.png,True,1920
+1,RZD Błonie-Topola,D,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_4_BT_D_eo5iR.png,True,3648
+1,RZD Błonie-Topola,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_1_BT_A_CeJbs.png,True,3701
+1,RZD Błonie-Topola,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_2_BT_B_Q6mbd.png,True,3701
+1,RZD Błonie-Topola,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_3_BT_C_aWrUG.png,True,3701
+1,RZD Błonie-Topola,D,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_4_BT_D_UPjRI.png,True,3701
+1,RZD Błonie-Topola,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_1_BT_A_HUg9H.png,True,3701
+1,RZD Błonie-Topola,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_2_BT_B_yX6DC.png,True,3701
+1,RZD Błonie-Topola,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_3_BT_C_wm2JA.png,True,1948
+1,RZD Błonie-Topola,D,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_4_BT_D_tAGyu.png,True,3701
+2,SD Baborówko,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_5_BAB_A_Ao5fn.png,True,3301
+2,SD Baborówko,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_6_BAB_B_KXW1M.png,True,3393
+2,SD Baborówko,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_7_BAB_C_8Q2kw.png,True,3393
+2,SD Baborówko,D,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_8_BAB_D_mzMnc.png,True,3393
+2,SD Baborówko,E,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_9_BAB_E_QAlXU.png,True,3355
+2,SD Baborówko,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_5_BAB_A_ZDcQL.png,True,3302
+2,SD Baborówko,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_6_BAB_B_Dvj7d.png,True,3394
+2,SD Baborówko,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_7_BAB_C_pkcuq.png,True,3394
+2,SD Baborówko,D,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_8_BAB_D_j6nCB.png,True,3394
+2,SD Baborówko,E,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_9_BAB_E_AsAhV.png,True,3356
+2,SD Baborówko,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_5_BAB_A_VkDs0.png,True,3534
+2,SD Baborówko,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_6_BAB_B_K5hND.png,True,3534
+2,SD Baborówko,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_7_BAB_C_TvFBE.png,True,3534
+2,SD Baborówko,D,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_8_BAB_D_bQWax.png,True,3534
+2,SD Baborówko,E,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_9_BAB_E_dbWfG.png,True,3534
+2,SD Baborówko,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_5_BAB_A_ZzcA5.png,True,3534
+2,SD Baborówko,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_6_BAB_B_mASjD.png,True,3534
+2,SD Baborówko,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_7_BAB_C_SsPGN.png,True,3534
+2,SD Baborówko,D,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_8_BAB_D_C4n4B.png,True,3534
+2,SD Baborówko,E,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_9_BAB_E_lrVsy.png,True,3534
+2,SD Baborówko,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_5_BAB_A_HXL53.png,True,3627
+2,SD Baborówko,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_6_BAB_B_cXyl3.png,True,3627
+2,SD Baborówko,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_7_BAB_C_Ci45d.png,True,3609
+2,SD Baborówko,D,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_8_BAB_D_DUeAV.png,True,3609
+2,SD Baborówko,E,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_9_BAB_E_7d3WI.png,True,3609
+2,SD Baborówko,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_5_BAB_A_lloV9.png,True,3628
+2,SD Baborówko,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_6_BAB_B_Zc1wV.png,True,3628
+2,SD Baborówko,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_7_BAB_C_iA0fK.png,True,3610
+2,SD Baborówko,D,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_8_BAB_D_Yi7wH.png,True,3610
+2,SD Baborówko,E,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_9_BAB_E_6RxW0.png,True,3610
+2,SD Baborówko,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_5_BAB_A_Ovvdp.png,True,3686
+2,SD Baborówko,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_6_BAB_B_AHTy0.png,True,3686
+2,SD Baborówko,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_7_BAB_C_fTnVm.png,True,3686
+2,SD Baborówko,D,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_8_BAB_D_9EE8S.png,True,3686
+2,SD Baborówko,E,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_9_BAB_E_jzC9W.png,True,3686
+2,SD Baborówko,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_5_BAB_A_cbOEy.png,True,3686
+2,SD Baborówko,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_6_BAB_B_g2QdM.png,True,3686
+2,SD Baborówko,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_7_BAB_C_Z8Mu1.png,True,3686
+2,SD Baborówko,D,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_8_BAB_D_ympSY.png,True,3686
+2,SD Baborówko,E,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_9_BAB_E_UiZKv.png,True,3686
+2,SD Baborówko,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_5_BAB_A_Tuyt4.png,True,3530
+2,SD Baborówko,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_6_BAB_B_kMJtk.png,True,3530
+2,SD Baborówko,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_7_BAB_C_iZ9ol.png,True,3530
+2,SD Baborówko,D,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_8_BAB_D_sskvW.png,True,3530
+2,SD Baborówko,E,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_9_BAB_E_mEyOq.png,True,3530
+2,SD Baborówko,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_5_BAB_A_UFLLA.png,True,3545
+2,SD Baborówko,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_6_BAB_B_kFP0n.png,True,3545
+2,SD Baborówko,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_7_BAB_C_4SZQk.png,True,3545
+2,SD Baborówko,D,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_8_BAB_D_rrArK.png,True,3545
+2,SD Baborówko,E,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_9_BAB_E_pUp7q.png,True,3545
+2,SD Baborówko,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_5_BAB_A_ShsCg.png,True,3522
+2,SD Baborówko,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_6_BAB_B_FFLm2.png,True,3522
+2,SD Baborówko,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_7_BAB_C_iCnH5.png,True,3522
+2,SD Baborówko,D,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_8_BAB_D_hbmFc.png,True,3522
+2,SD Baborówko,E,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_9_BAB_E_3bGe8.png,True,3522
+2,SD Baborówko,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_5_BAB_A_IJ7rr.png,True,3522
+2,SD Baborówko,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_6_BAB_B_UzOJC.png,True,3522
+2,SD Baborówko,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_7_BAB_C_7i6rt.png,True,3522
+2,SD Baborówko,D,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_8_BAB_D_wyzFN.png,True,3522
+2,SD Baborówko,E,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_9_BAB_E_jYDkl.png,True,3522
+2,SD Baborówko,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_5_BAB_A_Gnood.png,True,3701
+2,SD Baborówko,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_6_BAB_B_Y5oU5.png,True,3701
+2,SD Baborówko,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_7_BAB_C_69Pkw.png,True,3701
+2,SD Baborówko,D,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_8_BAB_D_aJtC3.png,True,3701
+2,SD Baborówko,E,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_9_BAB_E_UsXd6.png,True,3701
+2,SD Baborówko,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_5_BAB_A_B2NlU.png,True,3701
+2,SD Baborówko,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_6_BAB_B_ZHtZS.png,True,3701
+2,SD Baborówko,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_7_BAB_C_hm0aT.png,True,3701
+2,SD Baborówko,D,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_8_BAB_D_wBbQS.png,True,3701
+2,SD Baborówko,E,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_9_BAB_E_KG9hh.png,True,3701
+3,SD Osiny,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_10_OS_A_BjejT.png,True,3606
+3,SD Osiny,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_11_OS_B_1LKnr.png,True,3606
+3,SD Osiny,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_12_OS_C_5w3NM.png,True,3606
+3,SD Osiny,D,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_13_OS_D_FkvkM.png,True,3606
+3,SD Osiny,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_10_OS_A_DG2ii.png,True,3606
+3,SD Osiny,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_11_OS_B_FIUOY.png,True,3606
+3,SD Osiny,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_12_OS_C_34wIQ.png,True,3606
+3,SD Osiny,D,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_13_OS_D_RJlmW.png,True,3606
+3,SD Osiny,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_10_OS_A_suGW7.png,True,3648
+3,SD Osiny,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_11_OS_B_MVe5r.png,True,3648
+3,SD Osiny,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_12_OS_C_K8UzD.png,True,3648
+3,SD Osiny,D,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_13_OS_D_mlvkS.png,True,3648
+3,SD Osiny,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_10_OS_A_Bzl5t.png,True,3648
+3,SD Osiny,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_11_OS_B_8XlWE.png,True,3648
+3,SD Osiny,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_12_OS_C_iVorp.png,True,3648
+3,SD Osiny,D,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_13_OS_D_Ch5gj.png,True,3648
+3,SD Osiny,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_10_OS_A_nEuEc.png,True,3667
+3,SD Osiny,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_11_OS_B_EEjZL.png,True,3667
+3,SD Osiny,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_12_OS_C_P2YbJ.png,True,3652
+3,SD Osiny,D,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_13_OS_D_WGjp8.png,True,3652
+3,SD Osiny,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_10_OS_A_gd8Do.png,True,3667
+3,SD Osiny,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_11_OS_B_EUbtE.png,True,3667
+3,SD Osiny,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_12_OS_C_5lB4k.png,True,3652
+3,SD Osiny,D,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_13_OS_D_jM3BY.png,True,3652
+3,SD Osiny,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_10_OS_A_iL2vU.png,True,3686
+3,SD Osiny,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_11_OS_B_k9xFa.png,True,3686
+3,SD Osiny,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_12_OS_C_dk4gU.png,True,3686
+3,SD Osiny,D,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_13_OS_D_lc7uV.png,True,3686
+3,SD Osiny,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_10_OS_A_kDrdo.png,True,3686
+3,SD Osiny,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_11_OS_B_Gdbko.png,True,3686
+3,SD Osiny,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_12_OS_C_cXqSR.png,True,3686
+3,SD Osiny,D,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_13_OS_D_xOqI4.png,True,3686
+3,SD Osiny,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_10_OS_A_nOMmq.png,True,3591
+3,SD Osiny,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_11_OS_B_w7sh6.png,True,3591
+3,SD Osiny,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_12_OS_C_Zlwoh.png,True,3591
+3,SD Osiny,D,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_13_OS_D_cYAxs.png,True,3591
+3,SD Osiny,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_10_OS_A_XljoT.png,True,3591
+3,SD Osiny,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_11_OS_B_4O8TD.png,True,3591
+3,SD Osiny,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_12_OS_C_mQHdD.png,True,3591
+3,SD Osiny,D,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_13_OS_D_x4Qts.png,True,3591
+3,SD Osiny,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_10_OS_A_lFGUI.png,True,3686
+3,SD Osiny,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_11_OS_B_9GEns.png,True,3686
+3,SD Osiny,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_12_OS_C_YHVjW.png,True,3686
+3,SD Osiny,D,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_13_OS_D_Uh7Pl.png,True,3686
+3,SD Osiny,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_10_OS_A_rADQg.png,True,3686
+3,SD Osiny,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_11_OS_B_GGW44.png,True,3686
+3,SD Osiny,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_12_OS_C_strKs.png,True,3686
+3,SD Osiny,D,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_13_OS_D_iQT9V.png,True,3686
+3,SD Osiny,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_10_OS_A_W1cRu.png,True,3629
+3,SD Osiny,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_11_OS_B_iVUfk.png,True,3629
+3,SD Osiny,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_12_OS_C_Kz8Uf.png,True,3629
+3,SD Osiny,D,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_13_OS_D_lWZX6.png,True,3629
+3,SD Osiny,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_10_OS_A_uaDl2.png,True,3629
+3,SD Osiny,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_11_OS_B_B4xNv.png,True,3629
+3,SD Osiny,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_12_OS_C_3XO2Y.png,True,3629
+3,SD Osiny,D,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_13_OS_D_AuAfx.png,True,3629
+4,SD Jelcz-Laskowice,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_14_JL_A_Ay1aQ.png,True,2933
+4,SD Jelcz-Laskowice,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_15_JL_B_UvLFP.png,True,2967
+4,SD Jelcz-Laskowice,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_16_JL_C_2e6Om.png,True,2925
+4,SD Jelcz-Laskowice,D,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_17_JL_D_KCOLF.png,True,3001
+4,SD Jelcz-Laskowice,E,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_18_JL_E_q7Gja.png,True,2909
+4,SD Jelcz-Laskowice,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_14_JL_A_YfDyr.png,True,2940
+4,SD Jelcz-Laskowice,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_15_JL_B_Tumxq.png,True,2974
+4,SD Jelcz-Laskowice,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_16_JL_C_Sz6du.png,True,2933
+4,SD Jelcz-Laskowice,D,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_17_JL_D_Rv26I.png,True,3002
+4,SD Jelcz-Laskowice,E,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_18_JL_E_u8Q4S.png,True,2910
+4,SD Jelcz-Laskowice,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_14_JL_A_JjuHN.png,True,2304
+4,SD Jelcz-Laskowice,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_15_JL_B_EO2gG.png,True,2256
+4,SD Jelcz-Laskowice,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_16_JL_C_AZkkY.png,True,2256
+4,SD Jelcz-Laskowice,D,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_17_JL_D_9ujWD.png,True,2199
+4,SD Jelcz-Laskowice,E,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_18_JL_E_IQDdM.png,True,2198
+4,SD Jelcz-Laskowice,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_14_JL_A_0xXFa.png,True,2307
+4,SD Jelcz-Laskowice,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_15_JL_B_VeZZK.png,True,2258
+4,SD Jelcz-Laskowice,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_16_JL_C_dmvhF.png,True,2258
+4,SD Jelcz-Laskowice,D,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_17_JL_D_RzHrl.png,True,2216
+4,SD Jelcz-Laskowice,E,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_18_JL_E_GRrWM.png,True,2216
+4,SD Jelcz-Laskowice,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_14_JL_A_YEwrI.png,True,3667
+4,SD Jelcz-Laskowice,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_15_JL_B_E7ej2.png,True,3667
+4,SD Jelcz-Laskowice,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_16_JL_C_QSg3t.png,True,3667
+4,SD Jelcz-Laskowice,D,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_17_JL_D_YDxWh.png,True,3667
+4,SD Jelcz-Laskowice,E,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_18_JL_E_50uHd.png,True,3667
+4,SD Jelcz-Laskowice,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_14_JL_A_0THhd.png,True,3667
+4,SD Jelcz-Laskowice,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_15_JL_B_E8bQo.png,True,3667
+4,SD Jelcz-Laskowice,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_16_JL_C_kYeEu.png,True,3667
+4,SD Jelcz-Laskowice,D,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_17_JL_D_2jO2K.png,True,3667
+4,SD Jelcz-Laskowice,E,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_18_JL_E_4cWwt.png,True,3667
+4,SD Jelcz-Laskowice,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_14_JL_A_XgGaX.png,True,3412
+4,SD Jelcz-Laskowice,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_15_JL_B_L20Ce.png,True,3412
+4,SD Jelcz-Laskowice,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_16_JL_C_hMLlg.png,True,3412
+4,SD Jelcz-Laskowice,D,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_17_JL_D_6Pc34.png,True,3355
+4,SD Jelcz-Laskowice,E,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_18_JL_E_PsKn7.png,True,3355
+4,SD Jelcz-Laskowice,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_14_JL_A_0EDiv.png,True,3412
+4,SD Jelcz-Laskowice,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_15_JL_B_T792f.png,True,3412
+4,SD Jelcz-Laskowice,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_16_JL_C_JuldA.png,True,3412
+4,SD Jelcz-Laskowice,D,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_17_JL_D_7pYel.png,True,3355
+4,SD Jelcz-Laskowice,E,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_18_JL_E_54qGA.png,True,3355
+4,SD Jelcz-Laskowice,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_14_JL_A_NR863.png,True,3145
+4,SD Jelcz-Laskowice,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_15_JL_B_Aepqd.png,True,3188
+4,SD Jelcz-Laskowice,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_16_JL_C_yecCy.png,True,3188
+4,SD Jelcz-Laskowice,D,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_17_JL_D_fnDjp.png,True,3188
+4,SD Jelcz-Laskowice,E,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_18_JL_E_ZVeTU.png,True,3188
+4,SD Jelcz-Laskowice,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_14_JL_A_8vkda.png,True,3145
+4,SD Jelcz-Laskowice,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_15_JL_B_L71eW.png,True,3188
+4,SD Jelcz-Laskowice,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_16_JL_C_aa1CX.png,True,3188
+4,SD Jelcz-Laskowice,D,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_17_JL_D_CPjMN.png,True,3188
+4,SD Jelcz-Laskowice,E,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_18_JL_E_FqBmM.png,True,3188
+4,SD Jelcz-Laskowice,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_14_JL_A_h8a2T.png,True,3613
+4,SD Jelcz-Laskowice,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_15_JL_B_3BMNN.png,True,3613
+4,SD Jelcz-Laskowice,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_16_JL_C_uaQOT.png,True,3613
+4,SD Jelcz-Laskowice,D,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_17_JL_D_Tid38.png,True,3581
+4,SD Jelcz-Laskowice,E,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_18_JL_E_qwbGP.png,True,3572
+4,SD Jelcz-Laskowice,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_14_JL_A_NK2TY.png,True,3613
+4,SD Jelcz-Laskowice,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_15_JL_B_5dR1B.png,True,3613
+4,SD Jelcz-Laskowice,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_16_JL_C_HDnch.png,True,3613
+4,SD Jelcz-Laskowice,D,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_17_JL_D_8pVFr.png,True,3581
+4,SD Jelcz-Laskowice,E,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_18_JL_E_G7giJ.png,True,3575
+4,SD Jelcz-Laskowice,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_14_JL_A_2AK0q.png,True,3469
+4,SD Jelcz-Laskowice,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_15_JL_B_ltI9i.png,True,3469
+4,SD Jelcz-Laskowice,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_16_JL_C_sQtjX.png,True,3469
+4,SD Jelcz-Laskowice,D,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_17_JL_D_RLAXN.png,True,3469
+4,SD Jelcz-Laskowice,E,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_18_JL_E_VI9z1.png,True,3469
+4,SD Jelcz-Laskowice,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_14_JL_A_eRIPY.png,True,3469
+4,SD Jelcz-Laskowice,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_15_JL_B_GzPiF.png,True,3469
+4,SD Jelcz-Laskowice,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_16_JL_C_cVBIj.png,True,3469
+4,SD Jelcz-Laskowice,D,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_17_JL_D_92OaP.png,True,3469
+4,SD Jelcz-Laskowice,E,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_18_JL_E_REhwe.png,True,3469
+5,RZD Werbkowice,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_19_WER_A_HEatn.png,True,3606
+5,RZD Werbkowice,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_20_WER_B_KpRXD.png,True,3606
+5,RZD Werbkowice,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_21_WER_C_NHnPE.png,True,3606
+5,RZD Werbkowice,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_19_WER_A_JckJE.png,True,3606
+5,RZD Werbkowice,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_20_WER_B_XFe1M.png,True,0
+5,RZD Werbkowice,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_21_WER_C_iO7Vm.png,True,3606
+5,RZD Werbkowice,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_19_WER_A_YIduK.png,True,3648
+5,RZD Werbkowice,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_20_WER_B_LD4r6.png,True,3648
+5,RZD Werbkowice,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_21_WER_C_WyMBk.png,True,3648
+5,RZD Werbkowice,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_19_WER_A_GKYPX.png,True,3648
+5,RZD Werbkowice,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_20_WER_B_oK3Pj.png,True,0
+5,RZD Werbkowice,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_21_WER_C_cKiPa.png,True,3648
+5,RZD Werbkowice,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_19_WER_A_yCBhx.png,True,3667
+5,RZD Werbkowice,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_20_WER_B_NGDf7.png,True,3667
+5,RZD Werbkowice,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_21_WER_C_kYH5C.png,True,3667
+5,RZD Werbkowice,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_19_WER_A_9axxE.png,True,3667
+5,RZD Werbkowice,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_20_WER_B_MuYeD.png,True,0
+5,RZD Werbkowice,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_21_WER_C_mCaKS.png,True,3667
+5,RZD Werbkowice,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_19_WER_A_3mxmd.png,True,3252
+5,RZD Werbkowice,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_20_WER_B_ANyyW.png,True,3250
+5,RZD Werbkowice,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_21_WER_C_b7auG.png,True,3207
+5,RZD Werbkowice,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_19_WER_A_8GFhl.png,True,3252
+5,RZD Werbkowice,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_20_WER_B_CKviW.png,True,0
+5,RZD Werbkowice,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_21_WER_C_1LxSA.png,True,3209
+5,RZD Werbkowice,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_19_WER_A_1Aj9d.png,True,3397
+5,RZD Werbkowice,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_20_WER_B_2ZoTM.png,True,3397
+5,RZD Werbkowice,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_21_WER_C_5SgBs.png,True,3397
+5,RZD Werbkowice,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_19_WER_A_xxbLc.png,True,3397
+5,RZD Werbkowice,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_20_WER_B_Ag7Ft.png,True,0
+5,RZD Werbkowice,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_21_WER_C_BFR37.png,True,3397
+5,RZD Werbkowice,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_19_WER_A_PApo1.png,True,3568
+5,RZD Werbkowice,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_20_WER_B_mzX9w.png,True,3568
+5,RZD Werbkowice,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_21_WER_C_Qv4ZC.png,True,3568
+5,RZD Werbkowice,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_19_WER_A_PwOvb.png,True,3568
+5,RZD Werbkowice,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_20_WER_B_2gDKb.png,True,0
+5,RZD Werbkowice,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_21_WER_C_nByOa.png,True,3568
+5,RZD Werbkowice,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_19_WER_A_ebi0X.png,True,3629
+5,RZD Werbkowice,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_20_WER_B_BvZ9n.png,True,3629
+5,RZD Werbkowice,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_21_WER_C_SyNir.png,True,3629
+5,RZD Werbkowice,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_19_WER_A_rOJjt.png,True,3629
+5,RZD Werbkowice,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_20_WER_B_2h8ek.png,True,0
+5,RZD Werbkowice,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_21_WER_C_0qaM9.png,True,3629
+6,RZD Żelisławki,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_22_ZEL_A_FaOxF.png,True,3344
+6,RZD Żelisławki,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_23_ZEL_B_osKiP.png,True,3344
+6,RZD Żelisławki,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_24_ZEL_C_Hzps2.png,True,3344
+6,RZD Żelisławki,D,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_25_ZEL_D_SXWNr.png,True,3344
+6,RZD Żelisławki,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_22_ZEL_A_R8VmI.png,True,3344
+6,RZD Żelisławki,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_23_ZEL_B_bNDDI.png,True,3344
+6,RZD Żelisławki,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_24_ZEL_C_b0uEW.png,True,3344
+6,RZD Żelisławki,D,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_25_ZEL_D_Npa3R.png,True,3344
+6,RZD Żelisławki,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_22_ZEL_A_qXl3O.png,True,2736
+6,RZD Żelisławki,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_23_ZEL_B_Ny1NR.png,True,2736
+6,RZD Żelisławki,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_24_ZEL_C_uSXV4.png,True,2736
+6,RZD Żelisławki,D,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_25_ZEL_D_UfljU.png,True,2736
+6,RZD Żelisławki,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_22_ZEL_A_YnNV2.png,True,2736
+6,RZD Żelisławki,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_23_ZEL_B_34EyJ.png,True,2736
+6,RZD Żelisławki,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_24_ZEL_C_M6n4B.png,True,2736
+6,RZD Żelisławki,D,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_25_ZEL_D_FfQoJ.png,True,2736
+6,RZD Żelisławki,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_22_ZEL_A_8IjMj.png,True,3278
+6,RZD Żelisławki,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_23_ZEL_B_sR5Q7.png,True,3278
+6,RZD Żelisławki,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_24_ZEL_C_Vix1B.png,True,3284
+6,RZD Żelisławki,D,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_25_ZEL_D_tkqRG.png,True,3284
+6,RZD Żelisławki,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_22_ZEL_A_MREe9.png,True,3279
+6,RZD Żelisławki,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_23_ZEL_B_Vg4d0.png,True,3279
+6,RZD Żelisławki,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_24_ZEL_C_4WZy7.png,True,3284
+6,RZD Żelisławki,D,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_25_ZEL_D_EQh9M.png,True,3284
+6,RZD Żelisławki,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_22_ZEL_A_0eTvh.png,True,3511
+6,RZD Żelisławki,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_23_ZEL_B_9Td0m.png,True,3511
+6,RZD Żelisławki,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_24_ZEL_C_1SnNC.png,True,3511
+6,RZD Żelisławki,D,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_25_ZEL_D_MVlT5.png,True,3511
+6,RZD Żelisławki,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_22_ZEL_A_ZqyRB.png,True,3511
+6,RZD Żelisławki,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_23_ZEL_B_9zqz3.png,True,3511
+6,RZD Żelisławki,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_24_ZEL_C_3RbTE.png,True,3511
+6,RZD Żelisławki,D,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_25_ZEL_D_tXy2L.png,True,3511
+6,RZD Żelisławki,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_22_ZEL_A_ZUnsP.png,True,3534
+6,RZD Żelisławki,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_23_ZEL_B_tsA1V.png,True,3534
+6,RZD Żelisławki,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_24_ZEL_C_qrfTd.png,True,3534
+6,RZD Żelisławki,D,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_25_ZEL_D_nvS0b.png,True,3591
+6,RZD Żelisławki,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_22_ZEL_A_XMBc4.png,True,3534
+6,RZD Żelisławki,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_23_ZEL_B_jH6It.png,True,3534
+6,RZD Żelisławki,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_24_ZEL_C_wSD9u.png,True,3534
+6,RZD Żelisławki,D,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_25_ZEL_D_3GGKf.png,True,3591
+6,RZD Żelisławki,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_22_ZEL_A_W1L0M.png,True,3146
+6,RZD Żelisławki,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_23_ZEL_B_5g8HB.png,True,3146
+6,RZD Żelisławki,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_24_ZEL_C_FgJ7q.png,True,3146
+6,RZD Żelisławki,D,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_25_ZEL_D_Xj9ZY.png,True,3146
+6,RZD Żelisławki,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_22_ZEL_A_Sx0dG.png,True,3146
+6,RZD Żelisławki,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_23_ZEL_B_10CCe.png,True,3146
+6,RZD Żelisławki,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_24_ZEL_C_tCmnc.png,True,3146
+6,RZD Żelisławki,D,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_25_ZEL_D_wRWzl.png,True,3146
+6,RZD Żelisławki,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_22_ZEL_A_NVWI0.png,True,2469
+6,RZD Żelisławki,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_23_ZEL_B_DCz0D.png,True,2370
+6,RZD Żelisławki,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_24_ZEL_C_mV70m.png,True,2370
+6,RZD Żelisławki,D,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_25_ZEL_D_gkXmS.png,True,2370
+6,RZD Żelisławki,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_22_ZEL_A_VnsNm.png,True,2470
+6,RZD Żelisławki,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_23_ZEL_B_Ai4X4.png,True,2371
+6,RZD Żelisławki,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_24_ZEL_C_tqsCy.png,True,2371
+6,RZD Żelisławki,D,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_25_ZEL_D_otu0D.png,True,2371
+8,IHAR Małyszyn,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_29_MAL_A_HIKOI.png,True,3587
+8,IHAR Małyszyn,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_30_MAL_B_VEnbD.png,True,3587
+8,IHAR Małyszyn,D,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_79_MAL_D_migdx.png,True,3587
+8,IHAR Małyszyn,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_29_MAL_A_nxgdA.png,True,3587
+8,IHAR Małyszyn,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_30_MAL_B_BGgNd.png,True,3587
+8,IHAR Małyszyn,D,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_79_MAL_D_v2tUr.png,True,0
+8,IHAR Małyszyn,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_29_MAL_A_QNkja.png,True,3489
+8,IHAR Małyszyn,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_30_MAL_B_txIFm.png,True,3439
+8,IHAR Małyszyn,D,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_79_MAL_D_ajQ0u.png,True,3515
+8,IHAR Małyszyn,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_29_MAL_A_VMFXg.png,True,3489
+8,IHAR Małyszyn,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_30_MAL_B_QKrXL.png,True,3439
+8,IHAR Małyszyn,D,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_79_MAL_D_AV6b0.png,True,0
+8,IHAR Małyszyn,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_29_MAL_A_x8QNh.png,True,3397
+8,IHAR Małyszyn,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_30_MAL_B_w0roi.png,True,3397
+8,IHAR Małyszyn,D,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_79_MAL_D_f9eCO.png,True,3397
+8,IHAR Małyszyn,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_29_MAL_A_vIH8q.png,True,3397
+8,IHAR Małyszyn,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_30_MAL_B_dHSu3.png,True,3397
+8,IHAR Małyszyn,D,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_79_MAL_D_Edc9y.png,True,0
+8,IHAR Małyszyn,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_29_MAL_A_aK1VK.png,True,3686
+8,IHAR Małyszyn,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_30_MAL_B_GLuY8.png,True,3686
+8,IHAR Małyszyn,D,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_79_MAL_D_ixJP8.png,True,3686
+8,IHAR Małyszyn,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_29_MAL_A_XTXkS.png,True,3686
+8,IHAR Małyszyn,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_30_MAL_B_4ohqg.png,True,3686
+8,IHAR Małyszyn,D,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_79_MAL_D_ELK9c.png,True,0
+8,IHAR Małyszyn,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_29_MAL_A_pNjOC.png,True,3059
+8,IHAR Małyszyn,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_30_MAL_B_3GmbS.png,True,3534
+8,IHAR Małyszyn,D,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_79_MAL_D_tM9ky.png,True,3534
+8,IHAR Małyszyn,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_29_MAL_A_XtE3W.png,True,3059
+8,IHAR Małyszyn,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_30_MAL_B_aGSlx.png,True,3534
+8,IHAR Małyszyn,D,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_79_MAL_D_J2yyZ.png,True,0
+8,IHAR Małyszyn,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_29_MAL_A_4iXXx.png,True,3606
+8,IHAR Małyszyn,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_30_MAL_B_yDmYD.png,True,3606
+8,IHAR Małyszyn,D,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_79_MAL_D_SMNbf.png,True,3606
+8,IHAR Małyszyn,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_29_MAL_A_J52cj.png,True,3606
+8,IHAR Małyszyn,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_30_MAL_B_cDFpx.png,True,3606
+8,IHAR Małyszyn,D,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_79_MAL_D_ilKKU.png,True,0
+8,IHAR Małyszyn,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_29_MAL_A_vIXAI.png,True,3477
+8,IHAR Małyszyn,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_30_MAL_B_zR8OK.png,True,3477
+8,IHAR Małyszyn,D,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_79_MAL_D_xjrUL.png,True,3477
+8,IHAR Małyszyn,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_29_MAL_A_spsUq.png,True,3477
+8,IHAR Małyszyn,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_30_MAL_B_8pZSm.png,True,3477
+8,IHAR Małyszyn,D,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_79_MAL_D_T4Jtt.png,True,0
+9,Bodaczki,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_32_BOD_A_qybNO.png,True,3606
+9,Bodaczki,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_33_BOD_B_RgQTF.png,True,3606
+9,Bodaczki,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_34_BOD_C_KCniS.png,True,3606
+9,Bodaczki,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_32_BOD_A_U55Qy.png,True,3606
+9,Bodaczki,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_33_BOD_B_S3QMX.png,True,3606
+9,Bodaczki,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_34_BOD_C_qzTDq.png,True,3606
+9,Bodaczki,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_32_BOD_A_BGMjP.png,True,2979
+9,Bodaczki,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_33_BOD_B_0ytoj.png,True,2979
+9,Bodaczki,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_34_BOD_C_YUfyX.png,True,2979
+9,Bodaczki,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_32_BOD_A_4LiZp.png,True,2979
+9,Bodaczki,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_33_BOD_B_Z4g3l.png,True,2979
+9,Bodaczki,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_34_BOD_C_qJWfY.png,True,2979
+9,Bodaczki,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_32_BOD_A_KGmnj.png,True,3055
+9,Bodaczki,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_33_BOD_B_N5U6W.png,True,3049
+9,Bodaczki,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_34_BOD_C_4OKjG.png,True,3055
+9,Bodaczki,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_32_BOD_A_100kW.png,True,3055
+9,Bodaczki,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_33_BOD_B_yBGzt.png,True,3050
+9,Bodaczki,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_34_BOD_C_N0zTP.png,True,3055
+9,Bodaczki,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_32_BOD_A_3RGeN.png,True,3284
+9,Bodaczki,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_33_BOD_B_CfqJg.png,True,3309
+9,Bodaczki,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_34_BOD_C_JjOAq.png,True,3303
+9,Bodaczki,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_32_BOD_A_bca5D.png,True,3287
+9,Bodaczki,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_33_BOD_B_nOrUD.png,True,3310
+9,Bodaczki,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_34_BOD_C_i3ipM.png,True,3305
+9,Bodaczki,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_32_BOD_A_P0sMS.png,True,2974
+9,Bodaczki,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_33_BOD_B_hZ2OL.png,True,2974
+9,Bodaczki,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_34_BOD_C_a6R7a.png,True,2884
+9,Bodaczki,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_32_BOD_A_Bv5NN.png,True,2975
+9,Bodaczki,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_33_BOD_B_rZmLC.png,True,2975
+9,Bodaczki,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_34_BOD_C_fKSGQ.png,True,2886
+9,Bodaczki,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_32_BOD_A_hGVkj.png,True,3032
+9,Bodaczki,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_33_BOD_B_ObmNa.png,True,3032
+9,Bodaczki,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_34_BOD_C_AW2EE.png,True,3032
+9,Bodaczki,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_32_BOD_A_tJXFo.png,True,3070
+9,Bodaczki,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_33_BOD_B_9gMyw.png,True,3070
+9,Bodaczki,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_34_BOD_C_eA2Hf.png,True,3070
+9,Bodaczki,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_32_BOD_A_04vtJ.png,True,2276
+9,Bodaczki,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_33_BOD_B_LC4Ae.png,True,2276
+9,Bodaczki,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_34_BOD_C_r5A2T.png,True,2276
+9,Bodaczki,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_32_BOD_A_65gMg.png,True,2276
+9,Bodaczki,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_33_BOD_B_O0UnB.png,True,2276
+9,Bodaczki,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_34_BOD_C_A0hGX.png,True,2276
+10,Annosław,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_35_ANN_A_LrYIX.png,True,3420
+10,Annosław,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_36_ANN_B_fSWT4.png,True,3420
+10,Annosław,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_37_ANN_C_j7YuG.png,True,3420
+10,Annosław,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_35_ANN_A_0n1wi.png,True,3420
+10,Annosław,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_36_ANN_B_SgNjv.png,True,3420
+10,Annosław,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_37_ANN_C_XWMLD.png,True,3420
+10,Annosław,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_35_ANN_A_ZfVay.png,True,3648
+10,Annosław,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_36_ANN_B_Bxs5j.png,True,3648
+10,Annosław,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_37_ANN_C_0mvnp.png,True,3648
+10,Annosław,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_35_ANN_A_waTCc.png,True,3648
+10,Annosław,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_36_ANN_B_aZ1Vj.png,True,3648
+10,Annosław,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_37_ANN_C_xrfJh.png,True,3648
+10,Annosław,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_35_ANN_A_EBx5g.png,True,3397
+10,Annosław,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_36_ANN_B_Drt2K.png,True,3397
+10,Annosław,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_37_ANN_C_JpjQQ.png,True,3397
+10,Annosław,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_35_ANN_A_NxzWa.png,True,3397
+10,Annosław,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_36_ANN_B_UaMnX.png,True,3397
+10,Annosław,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_37_ANN_C_SsRjN.png,True,3397
+10,Annosław,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_35_ANN_A_QO8uE.png,True,3686
+10,Annosław,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_36_ANN_B_SeQfK.png,True,3686
+10,Annosław,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_37_ANN_C_2fJ7F.png,True,3686
+10,Annosław,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_35_ANN_A_myQnA.png,True,3686
+10,Annosław,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_36_ANN_B_bdzIN.png,True,3686
+10,Annosław,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_37_ANN_C_r4Ded.png,True,3686
+10,Annosław,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_35_ANN_A_cpQiM.png,True,3591
+10,Annosław,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_36_ANN_B_NkuSd.png,True,3591
+10,Annosław,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_37_ANN_C_H3ue7.png,True,3591
+10,Annosław,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_35_ANN_A_20ELb.png,True,3591
+10,Annosław,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_36_ANN_B_npZsT.png,True,3591
+10,Annosław,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_37_ANN_C_ivNy5.png,True,3591
+10,Annosław,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_35_ANN_A_zhstj.png,True,3686
+10,Annosław,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_36_ANN_B_YyjdD.png,True,3686
+10,Annosław,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_37_ANN_C_EyWAG.png,True,3686
+10,Annosław,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_35_ANN_A_RkPDs.png,True,3686
+10,Annosław,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_36_ANN_B_RV9an.png,True,3686
+10,Annosław,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_37_ANN_C_W4e54.png,True,3686
+10,Annosław,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_35_ANN_A_VjvK7.png,True,3013
+10,Annosław,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_36_ANN_B_e2kDr.png,True,3070
+10,Annosław,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_35_ANN_A_eUbOb.png,True,3013
+10,Annosław,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_36_ANN_B_PYBAB.png,True,3070
+11,Królikowo,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_39_KR_B_DWxe8.png,True,3572
+11,Królikowo,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_40_KR_C_SCsW2.png,True,3572
+11,Królikowo,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_39_KR_B_9dUrA.png,True,3572
+11,Królikowo,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_40_KR_C_B4SsA.png,True,3572
+11,Królikowo,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_39_KR_B_9y4vy.png,True,3648
+11,Królikowo,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_40_KR_C_m03gu.png,True,3648
+11,Królikowo,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_39_KR_B_DUGKf.png,True,3648
+11,Królikowo,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_40_KR_C_SrPXo.png,True,3648
+11,Królikowo,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_39_KR_B_aBIvd.png,True,3397
+11,Królikowo,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_40_KR_C_dcGXH.png,True,3397
+11,Królikowo,D,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_84_KR_D_8WYpC.png,True,3397
+11,Królikowo,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_39_KR_B_CduX4.png,True,3397
+11,Królikowo,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_40_KR_C_QaYxO.png,True,3397
+11,Królikowo,D,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_84_KR_D_GMcXJ.png,True,0
+11,Królikowo,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_39_KR_B_9sPOF.png,True,3686
+11,Królikowo,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_40_KR_C_sjh7s.png,True,3686
+11,Królikowo,D,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_84_KR_D_dEKbT.png,True,3686
+11,Królikowo,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_39_KR_B_iEmny.png,True,3686
+11,Królikowo,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_40_KR_C_DVFwd.png,True,3686
+11,Królikowo,D,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_84_KR_D_sZcDW.png,True,0
+11,Królikowo,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_39_KR_B_DJtip.png,True,3667
+11,Królikowo,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_40_KR_C_sHuSK.png,True,3667
+11,Królikowo,D,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_84_KR_D_u3K75.png,True,3667
+11,Królikowo,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_39_KR_B_IJlrf.png,True,3667
+11,Królikowo,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_40_KR_C_629HC.png,True,3667
+11,Królikowo,D,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_84_KR_D_Z3nYW.png,True,0
+11,Królikowo,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_39_KR_B_M1kLn.png,True,3477
+11,Królikowo,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_40_KR_C_3Nkl5.png,True,3477
+11,Królikowo,D,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_84_KR_D_dyaKA.png,True,3477
+11,Królikowo,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_39_KR_B_jpJvP.png,True,3477
+11,Królikowo,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_40_KR_C_lYc7S.png,True,3477
+11,Królikowo,D,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_84_KR_D_wgj3V.png,True,0
+11,Królikowo,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_39_KR_B_75bcW.png,True,3701
+11,Królikowo,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_40_KR_C_IokIR.png,True,3701
+11,Królikowo,D,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_84_KR_D_THY0c.png,True,3701
+11,Królikowo,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_39_KR_B_xp8AD.png,True,3701
+11,Królikowo,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_40_KR_C_498PP.png,True,3701
+11,Królikowo,D,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_84_KR_D_RDs8M.png,True,0
+12,Słodkowo,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_41_SLOD_A_KXUOK.png,True,3000
+12,Słodkowo,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_42_SLOD_B_HKLTH.png,True,3000
+12,Słodkowo,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_62_SLOD_C_vJoPI.png,True,3120
+12,Słodkowo,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_41_SLOD_A_7oJ3Z.png,True,3000
+12,Słodkowo,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_42_SLOD_B_2oNQy.png,True,3000
+12,Słodkowo,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_62_SLOD_C_Zaxbq.png,True,3120
+12,Słodkowo,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_41_SLOD_A_yD02Q.png,True,3245
+12,Słodkowo,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_42_SLOD_B_xrn1A.png,True,3242
+12,Słodkowo,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_62_SLOD_C_F0Znc.png,True,3242
+12,Słodkowo,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_41_SLOD_A_lfRZj.png,True,3245
+12,Słodkowo,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_42_SLOD_B_slul4.png,True,3242
+12,Słodkowo,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_62_SLOD_C_jpwOt.png,True,3242
+12,Słodkowo,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_41_SLOD_A_foGru.png,True,2
+12,Słodkowo,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_42_SLOD_B_r21pw.png,True,36
+12,Słodkowo,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_62_SLOD_C_2YJGo.png,True,68
+12,Słodkowo,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_41_SLOD_A_2nNzH.png,True,15
+12,Słodkowo,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_42_SLOD_B_lEUfs.png,True,36
+12,Słodkowo,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_62_SLOD_C_Q3EUt.png,True,68
+12,Słodkowo,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_41_SLOD_A_MuSqM.png,True,3245
+12,Słodkowo,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_42_SLOD_B_4eIka.png,True,3245
+12,Słodkowo,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_62_SLOD_C_7KrG6.png,True,3245
+12,Słodkowo,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_41_SLOD_A_QiUfX.png,True,3245
+12,Słodkowo,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_42_SLOD_B_5jn9O.png,True,3245
+12,Słodkowo,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_62_SLOD_C_toCyy.png,True,3245
+12,Słodkowo,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_41_SLOD_A_u2ytm.png,True,3454
+12,Słodkowo,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_42_SLOD_B_LLmSI.png,True,3454
+12,Słodkowo,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_62_SLOD_C_GGiAv.png,True,3454
+12,Słodkowo,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_41_SLOD_A_XwlZD.png,True,3454
+12,Słodkowo,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_42_SLOD_B_j5cuB.png,True,3454
+12,Słodkowo,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_62_SLOD_C_P6dyg.png,True,3454
+12,Słodkowo,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_41_SLOD_A_WgJed.png,True,3477
+12,Słodkowo,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_42_SLOD_B_24B4e.png,True,3477
+12,Słodkowo,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_62_SLOD_C_iZ5C5.png,True,3477
+12,Słodkowo,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_41_SLOD_A_GoSSe.png,True,3477
+12,Słodkowo,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_42_SLOD_B_BCzD0.png,True,3477
+12,Słodkowo,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_62_SLOD_C_XWnyo.png,True,3477
+12,Słodkowo,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_41_SLOD_A_8VCYC.png,True,3002
+12,Słodkowo,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_42_SLOD_B_gM4Bl.png,True,3002
+12,Słodkowo,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_62_SLOD_C_gb4eq.png,True,3002
+12,Słodkowo,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_41_SLOD_A_PRsLJ.png,True,3002
+12,Słodkowo,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_42_SLOD_B_F4NGn.png,True,3002
+12,Słodkowo,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_62_SLOD_C_xNakM.png,True,3002
+13,Płońsk,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_44_PL_A_dPkw0.png,True,3237
+13,Płońsk,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_45_PL_B_tXBuZ.png,True,3283
+13,Płońsk,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_46_PL_C_cwC9p.png,True,3283
+13,Płońsk,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_44_PL_A_Jy9X7.png,True,3237
+13,Płońsk,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_45_PL_B_0eqeZ.png,True,3283
+13,Płońsk,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_46_PL_C_9dnjS.png,True,3283
+13,Płońsk,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_44_PL_A_Yrvwv.png,True,3648
+13,Płońsk,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_45_PL_B_P0QDs.png,True,3648
+13,Płońsk,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_46_PL_C_ItygD.png,True,3648
+13,Płońsk,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_44_PL_A_BvgZb.png,True,3648
+13,Płońsk,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_45_PL_B_Xg2zl.png,True,3648
+13,Płońsk,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_46_PL_C_rlMZs.png,True,3648
+13,Płońsk,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_44_PL_A_TE56k.png,True,3667
+13,Płońsk,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_45_PL_B_9kLJS.png,True,3667
+13,Płońsk,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_46_PL_C_6Akxx.png,True,3667
+13,Płońsk,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_44_PL_A_T6ffs.png,True,3667
+13,Płońsk,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_45_PL_B_IjspE.png,True,3667
+13,Płońsk,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_46_PL_C_4XoL1.png,True,3667
+13,Płońsk,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_44_PL_A_mvjwF.png,True,3686
+13,Płońsk,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_45_PL_B_s06kD.png,True,3686
+13,Płońsk,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_46_PL_C_vbN62.png,True,3549
+13,Płońsk,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_44_PL_A_9SUL6.png,True,3686
+13,Płońsk,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_45_PL_B_Jp1Am.png,True,3686
+13,Płońsk,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_46_PL_C_fPdgB.png,True,3549
+13,Płońsk,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_44_PL_A_c6vPG.png,True,2941
+13,Płońsk,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_45_PL_B_atx87.png,True,2941
+13,Płońsk,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_46_PL_C_5g7y7.png,True,2914
+13,Płońsk,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_44_PL_A_IvyMA.png,True,2941
+13,Płońsk,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_45_PL_B_MPHVe.png,True,2941
+13,Płońsk,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_46_PL_C_TLogT.png,True,2914
+13,Płońsk,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_44_PL_A_0oIa2.png,True,3686
+13,Płońsk,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_45_PL_B_QBFYf.png,True,3686
+13,Płońsk,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_46_PL_C_9Z4XF.png,True,3686
+13,Płońsk,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_44_PL_A_eSgiK.png,True,3686
+13,Płońsk,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_45_PL_B_IElYI.png,True,3686
+13,Płońsk,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_46_PL_C_0o1Sw.png,True,3686
+13,Płońsk,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_44_PL_A_wtwGO.png,True,1603
+13,Płońsk,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_45_PL_B_dzHGC.png,True,1603
+13,Płońsk,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_46_PL_C_t0dtC.png,True,1603
+13,Płońsk,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_44_PL_A_Mnyc3.png,True,1603
+13,Płońsk,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_45_PL_B_4gO3g.png,True,1603
+13,Płońsk,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_46_PL_C_JGXHU.png,True,1603
+14,Chełchy,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_47_CHE_A_E1Stq.png,True,3606
+14,Chełchy,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_48_CHE_B_8xcD0.png,True,3606
+14,Chełchy,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_49_CHE_C_pSi91.png,True,3606
+14,Chełchy,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_47_CHE_A_5Xq4D.png,True,3606
+14,Chełchy,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_48_CHE_B_bmNfP.png,True,3606
+14,Chełchy,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_49_CHE_C_pUkXf.png,True,3606
+14,Chełchy,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_47_CHE_A_RWnwH.png,True,3253
+14,Chełchy,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_48_CHE_B_BLWkV.png,True,3268
+14,Chełchy,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_49_CHE_C_Jc1zE.png,True,3265
+14,Chełchy,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_47_CHE_A_WTLzI.png,True,3254
+14,Chełchy,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_48_CHE_B_kXL5G.png,True,3268
+14,Chełchy,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_49_CHE_C_YPKv3.png,True,3266
+14,Chełchy,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_47_CHE_A_qMnyg.png,True,3477
+14,Chełchy,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_48_CHE_B_nsBzB.png,True,3477
+14,Chełchy,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_49_CHE_C_jgmK7.png,True,3477
+14,Chełchy,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_47_CHE_A_mBR4Y.png,True,3477
+14,Chełchy,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_48_CHE_B_iJwTb.png,True,3477
+14,Chełchy,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_49_CHE_C_1Yp2q.png,True,3477
+14,Chełchy,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_47_CHE_A_Sdmgx.png,True,3482
+14,Chełchy,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_48_CHE_B_ndiXd.png,True,3686
+14,Chełchy,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_49_CHE_C_unBNb.png,True,3482
+14,Chełchy,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_47_CHE_A_kkPo4.png,True,3482
+14,Chełchy,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_48_CHE_B_q1tye.png,True,3686
+14,Chełchy,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_49_CHE_C_k4Keh.png,True,3482
+14,Chełchy,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_47_CHE_A_8dEjb.png,True,3534
+14,Chełchy,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_48_CHE_B_rRBcn.png,True,3534
+14,Chełchy,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_49_CHE_C_uAljn.png,True,3534
+14,Chełchy,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_47_CHE_A_5VFtn.png,True,3534
+14,Chełchy,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_48_CHE_B_OAmrY.png,True,3534
+14,Chełchy,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_49_CHE_C_E8KTt.png,True,3534
+14,Chełchy,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_47_CHE_A_t2eWQ.png,True,3686
+14,Chełchy,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_48_CHE_B_g6hY0.png,True,3686
+14,Chełchy,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_49_CHE_C_rgJbK.png,True,3686
+14,Chełchy,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_47_CHE_A_lTt8k.png,True,3686
+14,Chełchy,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_48_CHE_B_UUL0i.png,True,3686
+14,Chełchy,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_49_CHE_C_5EXjF.png,True,3686
+14,Chełchy,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_47_CHE_A_6Nwb9.png,True,3496
+14,Chełchy,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_48_CHE_B_wc4Uo.png,True,3496
+14,Chełchy,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_49_CHE_C_QiwaL.png,True,3496
+14,Chełchy,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_47_CHE_A_9caCq.png,True,3496
+14,Chełchy,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_48_CHE_B_8dAme.png,True,3496
+14,Chełchy,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_49_CHE_C_0sgZn.png,True,3496
+15,Dobra,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_50_DOB_A_VOq5R.png,True,3401
+15,Dobra,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_51_DOB_B_RNGU2.png,True,3401
+15,Dobra,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_52_DOB_C_tV33n.png,True,3401
+15,Dobra,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_50_DOB_A_j1Cn1.png,True,3401
+15,Dobra,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_51_DOB_B_Cw6ST.png,True,3401
+15,Dobra,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_52_DOB_C_lUNQu.png,True,3401
+15,Dobra,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_50_DOB_A_A9WBX.png,True,3454
+15,Dobra,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_51_DOB_B_qX2gx.png,True,3454
+15,Dobra,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_52_DOB_C_vUOmV.png,True,3454
+15,Dobra,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_50_DOB_A_Q1djh.png,True,3454
+15,Dobra,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_51_DOB_B_AKC90.png,True,3454
+15,Dobra,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_52_DOB_C_PgCHt.png,True,3454
+15,Dobra,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_50_DOB_A_dk3Tm.png,True,3135
+15,Dobra,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_51_DOB_B_5uLbw.png,True,3135
+15,Dobra,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_52_DOB_C_wqivw.png,True,3135
+15,Dobra,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_50_DOB_A_Wdf2R.png,True,3135
+15,Dobra,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_51_DOB_B_79BbA.png,True,3135
+15,Dobra,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_52_DOB_C_uzNyZ.png,True,3135
+15,Dobra,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_50_DOB_A_XNPhv.png,True,3686
+15,Dobra,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_51_DOB_B_i5FGW.png,True,3686
+15,Dobra,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_52_DOB_C_0hja5.png,True,3686
+15,Dobra,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_50_DOB_A_F8ECu.png,True,3686
+15,Dobra,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_51_DOB_B_fts4C.png,True,3686
+15,Dobra,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_52_DOB_C_YmMKd.png,True,3686
+15,Dobra,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_50_DOB_A_yTWyM.png,True,3340
+15,Dobra,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_51_DOB_B_4NTkK.png,True,3340
+15,Dobra,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_52_DOB_C_F7ZAW.png,True,3340
+15,Dobra,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_50_DOB_A_yACrX.png,True,3340
+15,Dobra,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_51_DOB_B_Xk30k.png,True,3340
+15,Dobra,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_52_DOB_C_YMecY.png,True,3340
+15,Dobra,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_50_DOB_A_JUdFB.png,True,3686
+15,Dobra,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_51_DOB_B_IzYhj.png,True,3686
+15,Dobra,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_52_DOB_C_e46xO.png,True,3686
+15,Dobra,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_50_DOB_A_mP3Lh.png,True,3686
+15,Dobra,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_51_DOB_B_ZgUaJ.png,True,3686
+15,Dobra,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_52_DOB_C_6t7Or.png,True,3686
+15,Dobra,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_50_DOB_A_HGlKI.png,True,2924
+15,Dobra,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_51_DOB_B_Wkro3.png,True,3052
+15,Dobra,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_52_DOB_C_FCEDJ.png,True,2924
+15,Dobra,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_50_DOB_A_WxJE1.png,True,2926
+15,Dobra,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_51_DOB_B_LjpT9.png,True,3052
+15,Dobra,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_52_DOB_C_sAeaE.png,True,2926
+16,Giewartów - Holendry,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_53_GH_A_khqhO.png,True,3484
+16,Giewartów - Holendry,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_54_GH_B_CdFH4.png,True,3518
+16,Giewartów - Holendry,D,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_80_GH_D_YNrlK.png,True,3489
+16,Giewartów - Holendry,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_53_GH_A_r2VM4.png,True,3485
+16,Giewartów - Holendry,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_54_GH_B_4FdAd.png,True,3519
+16,Giewartów - Holendry,D,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_80_GH_D_0Rhsl.png,True,0
+16,Giewartów - Holendry,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_53_GH_A_cgX4S.png,True,3002
+16,Giewartów - Holendry,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_54_GH_B_KJacP.png,True,3002
+16,Giewartów - Holendry,D,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_80_GH_D_thx60.png,True,3002
+16,Giewartów - Holendry,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_53_GH_A_jThYG.png,True,3002
+16,Giewartów - Holendry,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_54_GH_B_PcObO.png,True,3002
+16,Giewartów - Holendry,D,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_80_GH_D_cus68.png,True,0
+16,Giewartów - Holendry,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_53_GH_A_h4WKQ.png,True,3397
+16,Giewartów - Holendry,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_54_GH_B_AqnAK.png,True,3397
+16,Giewartów - Holendry,D,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_80_GH_D_KiF1e.png,True,3397
+16,Giewartów - Holendry,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_53_GH_A_AqYjp.png,True,3397
+16,Giewartów - Holendry,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_54_GH_B_Ql5Ou.png,True,3397
+16,Giewartów - Holendry,D,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_80_GH_D_rQqEZ.png,True,0
+16,Giewartów - Holendry,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_53_GH_A_sHi6y.png,True,3686
+16,Giewartów - Holendry,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_54_GH_B_Wbh4m.png,True,3686
+16,Giewartów - Holendry,D,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_80_GH_D_Z7DBz.png,True,3686
+16,Giewartów - Holendry,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_53_GH_A_Ffdvp.png,True,3686
+16,Giewartów - Holendry,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_54_GH_B_IUs3g.png,True,3686
+16,Giewartów - Holendry,D,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_80_GH_D_mebE6.png,True,0
+16,Giewartów - Holendry,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_53_GH_A_UIJyQ.png,True,3279
+16,Giewartów - Holendry,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_54_GH_B_iPueq.png,True,3279
+16,Giewartów - Holendry,D,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_80_GH_D_MolZO.png,True,3279
+16,Giewartów - Holendry,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_53_GH_A_dFWc1.png,True,3279
+16,Giewartów - Holendry,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_54_GH_B_tkl1M.png,True,3279
+16,Giewartów - Holendry,D,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_80_GH_D_OhlOK.png,True,0
+16,Giewartów - Holendry,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_53_GH_A_jJUa5.png,True,3287
+16,Giewartów - Holendry,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_54_GH_B_VXmvw.png,True,3287
+16,Giewartów - Holendry,D,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_80_GH_D_52Zro.png,True,3287
+16,Giewartów - Holendry,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_53_GH_A_sew8n.png,True,3287
+16,Giewartów - Holendry,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_54_GH_B_0e2oO.png,True,3287
+16,Giewartów - Holendry,D,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_80_GH_D_Uzmb5.png,True,0
+16,Giewartów - Holendry,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_53_GH_A_pUM7k.png,True,3469
+16,Giewartów - Holendry,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_54_GH_B_sCj4O.png,True,3469
+16,Giewartów - Holendry,D,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_80_GH_D_UKYjF.png,True,3469
+16,Giewartów - Holendry,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_53_GH_A_BIDkC.png,True,3469
+16,Giewartów - Holendry,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_54_GH_B_iubg2.png,True,3469
+16,Giewartów - Holendry,D,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_80_GH_D_bueGa.png,True,0
+17,Polskie Olędry,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_56_PO_A_UQ2WA.png,True,3686
+17,Polskie Olędry,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_57_PO_B_l1xBI.png,True,3686
+17,Polskie Olędry,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_58_PO_C_RItjb.png,True,3686
+17,Polskie Olędry,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_56_PO_A_oIyr6.png,True,1940
+17,Polskie Olędry,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_57_PO_B_3ElRT.png,True,1940
+17,Polskie Olędry,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_58_PO_C_i8zJ3.png,True,1940
+17,Polskie Olędry,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_56_PO_A_NlY3w.png,True,2736
+17,Polskie Olędry,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_57_PO_B_NQL1K.png,True,2736
+17,Polskie Olędry,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_58_PO_C_MyVaB.png,True,2736
+17,Polskie Olędry,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_56_PO_A_LqDFn.png,True,1440
+17,Polskie Olędry,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_57_PO_B_iZWzI.png,True,1440
+17,Polskie Olędry,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_58_PO_C_WOf28.png,True,1440
+17,Polskie Olędry,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_56_PO_A_oadyc.png,True,3397
+17,Polskie Olędry,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_57_PO_B_8gTgN.png,True,3397
+17,Polskie Olędry,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_58_PO_C_RaOVi.png,True,3397
+17,Polskie Olędry,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_56_PO_A_96FXo.png,True,1788
+17,Polskie Olędry,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_57_PO_B_btKU3.png,True,1788
+17,Polskie Olędry,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_58_PO_C_0t6Y1.png,True,1788
+17,Polskie Olędry,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_56_PO_A_KM1lg.png,True,3002
+17,Polskie Olędry,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_57_PO_B_sBdrO.png,True,3002
+17,Polskie Olędry,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_58_PO_C_T3rWD.png,True,3002
+17,Polskie Olędry,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_56_PO_A_ntXID.png,True,1580
+17,Polskie Olędry,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_57_PO_B_0KbSi.png,True,1580
+17,Polskie Olędry,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_58_PO_C_UxNRy.png,True,1580
+17,Polskie Olędry,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_56_PO_A_VaRMs.png,True,1117
+17,Polskie Olędry,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_57_PO_B_J7qej.png,True,1117
+17,Polskie Olędry,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_58_PO_C_KRui5.png,True,1117
+17,Polskie Olędry,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_56_PO_A_uiegH.png,True,588
+17,Polskie Olędry,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_57_PO_B_rsf69.png,True,588
+17,Polskie Olędry,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_58_PO_C_zSaW7.png,True,588
+17,Polskie Olędry,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_56_PO_A_vvCsK.png,True,3686
+17,Polskie Olędry,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_57_PO_B_9RiOo.png,True,3686
+17,Polskie Olędry,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_58_PO_C_LlqKQ.png,True,3686
+17,Polskie Olędry,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_56_PO_A_JFg5D.png,True,1940
+17,Polskie Olędry,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_57_PO_B_vPtbZ.png,True,1940
+17,Polskie Olędry,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_58_PO_C_HtwR7.png,True,1940
+17,Polskie Olędry,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_56_PO_A_9vvth.png,True,3701
+17,Polskie Olędry,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_57_PO_B_NHfEL.png,True,3701
+17,Polskie Olędry,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_58_PO_C_5wzKd.png,True,3701
+17,Polskie Olędry,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_56_PO_A_pOLAB.png,True,1948
+17,Polskie Olędry,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_57_PO_B_kXVH4.png,True,1948
+17,Polskie Olędry,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_58_PO_C_BEwmZ.png,True,1948
+20,Kruszyny,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_66_KRS_A_D6QER.png,True,3606
+20,Kruszyny,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_67_KRS_B_L2b2k.png,True,3606
+20,Kruszyny,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_68_KRS_C_g5LDk.png,True,3606
+20,Kruszyny,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_66_KRS_A_7R1wW.png,True,3606
+20,Kruszyny,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_67_KRS_B_gAq7b.png,True,3606
+20,Kruszyny,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_68_KRS_C_3QY2L.png,True,3606
+20,Kruszyny,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_66_KRS_A_mZhkw.png,True,3648
+20,Kruszyny,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_67_KRS_B_IOoZ1.png,True,3648
+20,Kruszyny,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_68_KRS_C_aveyQ.png,True,3648
+20,Kruszyny,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_66_KRS_A_TVwSA.png,True,3648
+20,Kruszyny,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_67_KRS_B_VTHZV.png,True,3648
+20,Kruszyny,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_68_KRS_C_BnjUK.png,True,3648
+20,Kruszyny,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_66_KRS_A_cYjei.png,True,3302
+20,Kruszyny,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_67_KRS_B_SblU9.png,True,3231
+20,Kruszyny,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_68_KRS_C_Lf08F.png,True,3328
+20,Kruszyny,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_66_KRS_A_SxEC8.png,True,3302
+20,Kruszyny,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_67_KRS_B_yqzn7.png,True,3231
+20,Kruszyny,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_68_KRS_C_yq57A.png,True,3328
+20,Kruszyny,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_66_KRS_A_lXDPK.png,True,3625
+20,Kruszyny,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_67_KRS_B_O3SiB.png,True,3686
+20,Kruszyny,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_68_KRS_C_cm48V.png,True,3686
+20,Kruszyny,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_66_KRS_A_qATFi.png,True,3625
+20,Kruszyny,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_67_KRS_B_BrcTV.png,True,3686
+20,Kruszyny,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_68_KRS_C_STWgc.png,True,3686
+20,Kruszyny,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_66_KRS_A_HvWso.png,True,3591
+20,Kruszyny,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_67_KRS_B_jah2Z.png,True,3591
+20,Kruszyny,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_68_KRS_C_an8Gz.png,True,3591
+20,Kruszyny,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_66_KRS_A_VpAve.png,True,3591
+20,Kruszyny,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_67_KRS_B_JRavS.png,True,3591
+20,Kruszyny,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_68_KRS_C_E9Ur6.png,True,3591
+20,Kruszyny,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_66_KRS_A_JO4OV.png,True,3686
+20,Kruszyny,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_67_KRS_B_WJRam.png,True,3686
+20,Kruszyny,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_68_KRS_C_qJWzz.png,True,3686
+20,Kruszyny,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_66_KRS_A_Py5nG.png,True,3686
+20,Kruszyny,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_67_KRS_B_QlWME.png,True,3686
+20,Kruszyny,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_68_KRS_C_tiJNP.png,True,3686
+20,Kruszyny,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_66_KRS_A_C7UYl.png,True,3606
+20,Kruszyny,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_67_KRS_B_IcEoT.png,True,3606
+20,Kruszyny,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_68_KRS_C_dZHvM.png,True,3606
+20,Kruszyny,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_66_KRS_A_8tLWp.png,True,3606
+20,Kruszyny,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_67_KRS_B_j8J99.png,True,3606
+20,Kruszyny,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_68_KRS_C_0uIOP.png,True,3606
+21,Skieblewo,A,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_69_SK_A_sWSxi.png,True,3454
+21,Skieblewo,B,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_70_SK_B_VIyCo.png,True,3454
+21,Skieblewo,C,2020,w,https://susza.iung.pulawy.pl/charts/2020;wilg_2020_71_SK_C_ukAMM.png,True,3454
+21,Skieblewo,A,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_69_SK_A_0SlDt.png,True,0
+21,Skieblewo,B,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_70_SK_B_wyrdQ.png,True,0
+21,Skieblewo,C,2020,p,https://susza.iung.pulawy.pl/charts/2020;pf_2020_71_SK_C_uqiOW.png,True,0
+21,Skieblewo,A,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_69_SK_A_1oBTY.png,True,3648
+21,Skieblewo,B,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_70_SK_B_mSIsS.png,True,3648
+21,Skieblewo,C,2021,w,https://susza.iung.pulawy.pl/charts/2021;wilg_2021_71_SK_C_jcf3x.png,True,3648
+21,Skieblewo,A,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_69_SK_A_6ol6D.png,True,0
+21,Skieblewo,B,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_70_SK_B_Re8wJ.png,True,0
+21,Skieblewo,C,2021,p,https://susza.iung.pulawy.pl/charts/2021;pf_2021_71_SK_C_9qrjN.png,True,0
+21,Skieblewo,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_69_SK_A_DnThd.png,True,3397
+21,Skieblewo,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_70_SK_B_jQZmJ.png,True,3397
+21,Skieblewo,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_71_SK_C_dL43t.png,True,3397
+21,Skieblewo,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_69_SK_A_hdTLo.png,True,0
+21,Skieblewo,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_70_SK_B_xJ69R.png,True,0
+21,Skieblewo,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_71_SK_C_YcoBj.png,True,0
+21,Skieblewo,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_69_SK_A_TOgZl.png,True,3686
+21,Skieblewo,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_70_SK_B_yUhiT.png,True,3686
+21,Skieblewo,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_71_SK_C_eHofX.png,True,3686
+21,Skieblewo,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_69_SK_A_n8yFp.png,True,0
+21,Skieblewo,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_70_SK_B_V5WJA.png,True,0
+21,Skieblewo,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_71_SK_C_zYhsp.png,True,0
+21,Skieblewo,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_69_SK_A_vA1kC.png,True,3452
+21,Skieblewo,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_70_SK_B_FSmry.png,True,3473
+21,Skieblewo,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_71_SK_C_tW5G6.png,True,3440
+21,Skieblewo,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_69_SK_A_oM4Pq.png,True,0
+21,Skieblewo,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_70_SK_B_5cNOl.png,True,0
+21,Skieblewo,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_71_SK_C_jva0y.png,True,0
+21,Skieblewo,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_69_SK_A_O8jd7.png,True,3686
+21,Skieblewo,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_70_SK_B_2NGwq.png,True,3686
+21,Skieblewo,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_71_SK_C_V1IxN.png,True,3686
+21,Skieblewo,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_69_SK_A_SrbhH.png,True,0
+21,Skieblewo,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_70_SK_B_oPrtc.png,True,0
+21,Skieblewo,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_71_SK_C_UJM9Q.png,True,0
+21,Skieblewo,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_69_SK_A_k3wK4.png,True,2542
+21,Skieblewo,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_70_SK_B_ey2aX.png,True,2542
+21,Skieblewo,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_71_SK_C_xACvm.png,True,2542
+21,Skieblewo,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_69_SK_A_f4QGk.png,True,0
+21,Skieblewo,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_70_SK_B_eg94V.png,True,0
+21,Skieblewo,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_71_SK_C_P3nyl.png,True,0
+23,Solec k/W-wy,D,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_89_SOL_D_1JOPo.png,True,1672
+23,Solec k/W-wy,E,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_90_SOL_E_VIpX9.png,True,1216
+23,Solec k/W-wy,F,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_91_SOL_F_sX7VF.png,True,1216
+23,Solec k/W-wy,D,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_89_SOL_D_XUxW6.png,True,0
+23,Solec k/W-wy,E,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_90_SOL_E_pjXIL.png,True,0
+23,Solec k/W-wy,F,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_91_SOL_F_fvasj.png,True,0
+23,Solec k/W-wy,D,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_89_SOL_D_b72ei.png,True,3346
+23,Solec k/W-wy,E,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_90_SOL_E_rpOb2.png,True,3420
+23,Solec k/W-wy,F,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_91_SOL_F_hkzDx.png,True,3375
+23,Solec k/W-wy,D,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_89_SOL_D_L54AY.png,True,0
+23,Solec k/W-wy,E,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_90_SOL_E_WiUk1.png,True,0
+23,Solec k/W-wy,F,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_91_SOL_F_7FjNx.png,True,0
+23,Solec k/W-wy,D,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_89_SOL_D_cqwCf.png,True,3701
+23,Solec k/W-wy,E,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_90_SOL_E_rDXMK.png,True,3701
+23,Solec k/W-wy,F,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_91_SOL_F_jfSUK.png,True,3701
+23,Solec k/W-wy,D,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_89_SOL_D_6OYzx.png,True,0
+23,Solec k/W-wy,E,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_90_SOL_E_8p5pg.png,True,0
+23,Solec k/W-wy,F,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_91_SOL_F_ucisK.png,True,0
+24,Kożuchy Małe,A,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_81_KOZ_A_edHoT.png,True,2828
+24,Kożuchy Małe,B,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_82_KOZ_B_GZ2FE.png,True,2819
+24,Kożuchy Małe,C,2022,w,https://susza.iung.pulawy.pl/charts/2022;wilg_2022_83_KOZ_C_WZP0M.png,True,2652
+24,Kożuchy Małe,A,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_81_KOZ_A_suyeU.png,True,0
+24,Kożuchy Małe,B,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_82_KOZ_B_o7TOL.png,True,0
+24,Kożuchy Małe,C,2022,p,https://susza.iung.pulawy.pl/charts/2022;pf_2022_83_KOZ_C_fcd7U.png,True,0
+24,Kożuchy Małe,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_81_KOZ_A_uf225.png,True,2983
+24,Kożuchy Małe,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_82_KOZ_B_METna.png,True,2983
+24,Kożuchy Małe,C,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_83_KOZ_C_aBkGM.png,True,2983
+24,Kożuchy Małe,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_81_KOZ_A_6I4XC.png,True,0
+24,Kożuchy Małe,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_82_KOZ_B_YeinO.png,True,0
+24,Kożuchy Małe,C,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_83_KOZ_C_RGtPk.png,True,0
+24,Kożuchy Małe,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_81_KOZ_A_GGoyl.png,True,2580
+24,Kożuchy Małe,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_82_KOZ_B_fOHdv.png,True,2580
+24,Kożuchy Małe,C,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_83_KOZ_C_91WiR.png,True,2580
+24,Kożuchy Małe,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_81_KOZ_A_m2NJN.png,True,0
+24,Kożuchy Małe,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_82_KOZ_B_1Xf3E.png,True,0
+24,Kożuchy Małe,C,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_83_KOZ_C_HSCBG.png,True,0
+24,Kożuchy Małe,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_81_KOZ_A_HGjQL.png,True,2070
+24,Kożuchy Małe,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_82_KOZ_B_C9nWL.png,True,2127
+24,Kożuchy Małe,C,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_83_KOZ_C_2I8xq.png,True,2127
+24,Kożuchy Małe,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_81_KOZ_A_TGITN.png,True,0
+24,Kożuchy Małe,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_82_KOZ_B_Etg0f.png,True,0
+24,Kożuchy Małe,C,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_83_KOZ_C_c2On9.png,True,0
+24,Kożuchy Małe,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_81_KOZ_A_RS0vY.png,True,2137
+24,Kożuchy Małe,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_82_KOZ_B_Qkal1.png,True,2157
+24,Kożuchy Małe,C,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_83_KOZ_C_Xg05O.png,True,2211
+24,Kożuchy Małe,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_81_KOZ_A_bbnTE.png,True,0
+24,Kożuchy Małe,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_82_KOZ_B_snyLu.png,True,0
+24,Kożuchy Małe,C,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_83_KOZ_C_fKcOc.png,True,0
+25,Czeberaki,A,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_85_CZB_A_fqpxC.png,True,2318
+25,Czeberaki,B,2023,w,https://susza.iung.pulawy.pl/charts/2023;wilg_2023_86_CZB_B_xJk5A.png,True,2318
+25,Czeberaki,A,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_85_CZB_A_PVorB.png,True,2318
+25,Czeberaki,B,2023,p,https://susza.iung.pulawy.pl/charts/2023;pf_2023_86_CZB_B_3iAUa.png,True,2318
+25,Czeberaki,A,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_85_CZB_A_A3tr7.png,True,3515
+25,Czeberaki,B,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_86_CZB_B_jxDAG.png,True,3515
+25,Czeberaki,D,2024,w,https://susza.iung.pulawy.pl/charts/2024;wilg_2024_88_CZB_D_d5TrE.png,True,3173
+25,Czeberaki,A,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_85_CZB_A_f8D5i.png,True,3515
+25,Czeberaki,B,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_86_CZB_B_Yg8vp.png,True,3515
+25,Czeberaki,D,2024,p,https://susza.iung.pulawy.pl/charts/2024;pf_2024_88_CZB_D_hBJb8.png,True,0
+25,Czeberaki,A,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_85_CZB_A_VRnDP.png,True,3211
+25,Czeberaki,B,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_86_CZB_B_aLYiT.png,True,3211
+25,Czeberaki,D,2025,w,https://susza.iung.pulawy.pl/charts/2025;wilg_2025_88_CZB_D_p6xKr.png,True,3211
+25,Czeberaki,A,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_85_CZB_A_K22AJ.png,True,3211
+25,Czeberaki,B,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_86_CZB_B_HI9J3.png,True,3211
+25,Czeberaki,D,2025,p,https://susza.iung.pulawy.pl/charts/2025;pf_2025_88_CZB_D_1jX3n.png,True,0
+25,Czeberaki,A,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_85_CZB_A_3xVfC.png,True,3549
+25,Czeberaki,B,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_86_CZB_B_kvi9h.png,True,3549
+25,Czeberaki,D,2026,w,https://susza.iung.pulawy.pl/charts/2026;wilg_2026_88_CZB_D_DBf6x.png,True,3549
+25,Czeberaki,A,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_85_CZB_A_OXZmL.png,True,3549
+25,Czeberaki,B,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_86_CZB_B_2zYVZ.png,True,3549
+25,Czeberaki,D,2026,p,https://susza.iung.pulawy.pl/charts/2026;pf_2026_88_CZB_D_M6H2L.png,True,0

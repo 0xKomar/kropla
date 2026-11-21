@@ -1,0 +1,22 @@
+station_id,station,lat,lon,voivodeship,county,coord_confidence,note
+1,RZD Błonie-Topola,,,,,unknown,no unambiguous gazetteer match; ask IUNG
+2,SD Baborówko,52.5852,16.6299,wielkopolskie,szamotulski,village_centroid,
+3,SD Osiny,51.4645,22.0686,lubelskie,puławski,village_centroid,IUNG experimental station
+4,SD Jelcz-Laskowice,51.0398,17.3499,dolnośląskie,oławski,town_centroid,IUNG experimental station
+5,RZD Werbkowice,50.7509,23.7674,lubelskie,hrubieszowski,village_centroid,
+6,RZD Żelisławki,54.1566,18.6525,pomorskie,gdański,village_centroid,
+8,IHAR Małyszyn,52.7387,15.1704,lubuskie,Gorzów Wlkp.,village_centroid,IHAR station in Gorzów Wielkopolski
+9,Bodaczki,52.6861,22.9734,podlaskie,bielski,village_centroid,
+10,Annosław,51.7645,20.4257,łódzkie,rawski,village_centroid,
+11,Królikowo,,,,,ambiguous,candidates: olsztyński (W-M); nakielski (K-P); sztumski (pom.)
+12,Słodkowo,53.2943,15.3191,zachodniopomorskie,stargardzki,village_centroid,
+13,Płońsk,52.6226,20.3705,mazowieckie,płoński,town_centroid,
+14,Chełchy,,,,,ambiguous,candidates: ełcki; kolneński; olecki; makowski
+15,Dobra,,,,,ambiguous,candidates: turecki (wlkp.); łobeski (zach.-pom.); słupski (pom.)
+16,Giewartów - Holendry,52.3818,17.9672,wielkopolskie,słupecki,village_centroid,
+17,Polskie Olędry,51.8527,17.5431,wielkopolskie,pleszewski,village_centroid,
+20,Kruszyny,,,,,ambiguous,candidates: wrzesiński; brodnicki; garwoliński; kielecki
+21,Skieblewo,53.7710,23.4197,podlaskie,augustowski,village_centroid,
+23,Solec k/W-wy,52.0359,21.1088,mazowieckie,piaseczyński,low,'k/W-wy' read as near Warsaw; verify
+24,Kożuchy Małe,,,,,ambiguous,candidates: giżycki; piski
+25,Czeberaki,,,,,ambiguous,candidates: łosicki (maz.); parczewski (lub.)
