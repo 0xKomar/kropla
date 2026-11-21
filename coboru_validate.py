@@ -139,9 +139,14 @@ def simulate(row: dict, variant: dict | None = None) -> dict:
         inp.parent.mkdir(parents=True, exist_ok=True)
         inp.write_bytes(pickle.dumps((prof, met)))
     model_kw = {k: v for k, v in variant.items() if k != "soil"}
-    if variant.get("gwl") == "fan":                    # site-specific water table from Fan et al. map
+    if variant.get("gwl") in ("fan", "head"):          # site-specific water table
         from dzialki import groundwater
-        wtd = float(groundwater.wtd_at([lon], [lat])[0])
+        if variant["gwl"] == "fan":
+            wtd = float(groundwater.wtd_at([lon], [lat])[0])
+        else:                                          # head model: LiDAR z + Fan + nearby wells
+            from pyproj import Transformer
+            e_, n_ = Transformer.from_crs(4326, 2180, always_xy=True).transform(lon, lat)
+            wtd = float(groundwater.wtd_head_model([e_], [n_])[0])
         model_kw["gwl"] = (-max(wtd * 100, 80.0) if wtd <= 2.0 else -200.0 if wtd <= 4.0 else None)
         row = {**row, "fan_wtd_m": wtd}
     if variant.get("soil") == "class":
