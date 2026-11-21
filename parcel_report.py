@@ -178,7 +178,7 @@ def pond_relations(g: dict, ponds: list[dict]) -> None:
         steps = dijkstra(upstream, indices=i, limit=4000)
         hits = np.count_nonzero(pm & (steps > 0) & np.isfinite(steps))
         p["drains_into_parcel"] = bool(into) and not bool(pm[i])
-        p["parcel_share_draining_here_pct"] = round(100 * hits / parcel_cells, 1) if parcel_cells else 0.0
+        p["parcel_share_draining_here_pct"] = round(100 * (hits / parcel_cells), 1) if parcel_cells else 0.0
 
 
 def depression_parts(geom, min_m2: float = 30.0, max_n: int = 250):

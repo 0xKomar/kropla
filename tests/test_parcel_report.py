@@ -166,3 +166,24 @@ def test_slow_soil_probe_preserves_valid_contours_and_does_not_retry(tmp_path, m
     assert soil["hits"] == 4
     assert soil["awc_source"] == "soil_map_complex"
     assert soil["complex"] == "2"
+
+
+def test_pond_drainage_keeps_the_original_step_limit_and_rounding():
+    rec = (np.arange(4002) - 1).reshape(1, -1)
+    mask = np.zeros_like(rec, dtype=bool)
+    mask[0, [4000, 4001]] = True
+    pond = {"x": 0, "y": 0}
+    parcel_report.pond_relations({
+        "rec": rec, "pmask": mask, "x0": 0, "ytop": 0, "cell": 1,
+    }, [pond])
+    assert pond["parcel_share_draining_here_pct"] == 50.0
+    assert not pond["drains_into_parcel"]
+
+    rec = np.full((1, 2001), -1, dtype=int)
+    rec[0, 1:8] = 0
+    mask = np.ones_like(rec, dtype=bool)
+    mask[0, 0] = False
+    parcel_report.pond_relations({
+        "rec": rec, "pmask": mask, "x0": 0, "ytop": 0, "cell": 1,
+    }, [pond])
+    assert pond["parcel_share_draining_here_pct"] == round(100 * (7 / 2000), 1)
