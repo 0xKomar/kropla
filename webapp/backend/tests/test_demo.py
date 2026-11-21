@@ -41,14 +41,54 @@ def test_demo_report_labels_archived_evidence_and_scenarios() -> None:
     assert candidates[0]["storm_runoff"][1] == {"rainfall_mm": 35, "runoff_m3": 690.8}
 
 
-def test_demo_report_rejects_other_parcels() -> None:
+def test_demo_partial_report_exposes_available_and_missing_evidence() -> None:
     with TestClient(app) as client:
-        response = client.get("/api/demo/report", params={"parcel_id": "300106_5.0002.6/1"})
+        legacy = client.get("/api/demo/report")
+        partial = client.get("/api/demo/partial-report")
+
+    assert legacy.status_code == partial.status_code == 200
+    report = partial.json()
+    assert report.pop("evidence") == {
+        "terrain": {"status": "available", "evidence_type": "modeled"},
+        "water_deficit": {
+            "status": "unavailable",
+            "reason": (
+                "Ten przykład zawiera archiwalny model terenu. "
+                "Brakuje danych o uprawie oraz danych do oceny bieżącego "
+                "i wieloletniego niedoboru wody."
+            ),
+        },
+        "recommendations": {
+            "status": "not_generated",
+            "reason": "Zalecenia wymagają oceny niedoboru wody, której brakuje w tym przykładzie.",
+        },
+    }
+    assert report == legacy.json()
+    assert "evidence" not in legacy.json()
+
+    schema = app.openapi()
+    operations = schema["paths"]
+    assert operations["/api/demo/report"]["get"]["responses"]["200"]["content"]["application/json"][
+        "schema"
+    ] == {"$ref": "#/components/schemas/DemoReport"}
+    assert operations["/api/demo/partial-report"]["get"]["responses"]["200"]["content"][
+        "application/json"
+    ]["schema"] == {"$ref": "#/components/schemas/DemoPartialReport"}
+    models = schema["components"]["schemas"]
+    assert models["DemoReport"]["additionalProperties"] is False
+    assert "evidence" not in models["DemoReport"]["properties"]
+    assert "evidence" in models["DemoPartialReport"]["required"]
+
+
+@pytest.mark.parametrize("path", ["/api/demo/report", "/api/demo/partial-report"])
+def test_demo_report_rejects_other_parcels(path: str) -> None:
+    with TestClient(app) as client:
+        response = client.get(path, params={"parcel_id": "300106_5.0002.6/1"})
 
     assert response.status_code == 404
     assert response.json() == {"detail": "Ta działka nie jest dostępna w demonstracji."}
 
-    operation = app.openapi()["paths"]["/api/demo/report"]["get"]
+    operation = app.openapi()["paths"][path]["get"]
     error_schema = operation["responses"]["404"]["content"]["application/json"]["schema"]
     assert error_schema == {"$ref": "#/components/schemas/DemoReportNotFound"}
 
