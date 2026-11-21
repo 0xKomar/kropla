@@ -403,8 +403,8 @@ def water_partner(ctx: Ctx, kind: str, action_ids: list[str]) -> str:
 
 
 ROAD_MANAGERS: dict[str, tuple[str, str]] = {
-    "gminna": ("R-G", "Zarząd drogi gminnej (urząd gminy {commune})"),
-    "powiatowa": ("R-P", "Zarząd dróg powiatowych (powiat {county})"),
+    "gminna": ("R-G", "Zarząd drogi gminnej{commune}"),
+    "powiatowa": ("R-P", "Zarząd dróg powiatowych{county}"),
     "wojewódzka": ("R-W", "Zarząd Dróg Wojewódzkich"),
     "krajowa": ("R-K", "GDDKiA – zarządca drogi krajowej"),
 }
@@ -430,9 +430,11 @@ def road_partners(ctx: Ctx) -> None:
         if crossings == 0 and not near:
             continue
         pid, name = ROAD_MANAGERS[manager]
+        commune = g(ctx.parcel, "commune", default="")
+        county = str(g(ctx.parcel, "county", default="")).replace("powiat ", "")
         name = name.format(
-            commune=g(ctx.parcel, "commune", default=""),
-            county=str(g(ctx.parcel, "county", default="")).replace("powiat ", ""),
+            commune=f" (urząd gminy {commune})" if commune else "",
+            county=f" (powiat {county})" if county else "",
         )
         nr = o.get("road_number")
         adj = ROAD_ADJ.get(manager, manager)

@@ -68,7 +68,9 @@ def get_parcel_at(
         raise HTTPException(status_code=e.status, detail=uldk_transport.DETAILS[e.status]) from e
     if parcel is None:
         raise HTTPException(status_code=404, detail="W tym miejscu nie ma działki ewidencyjnej.")
-    return _summary(parcel)
+    summary = _summary(parcel)
+    analysis_runner.remember_parcel(parcel)
+    return summary
 
 
 @router.get("/parcels/search", operation_id="searchParcel", responses=LOOKUP_ERRORS)
@@ -96,7 +98,9 @@ def search_parcel(q: Annotated[str, Query(min_length=3, max_length=80)]) -> Parc
             detail="Nie znaleziono działki. Podaj pełny identyfikator (np. 260305_5.0022.271/2) "
             "albo nazwę obrębu i numer działki (np. Zakrzów 271/2).",
         )
-    return _summary(parcel)
+    summary = _summary(parcel)
+    analysis_runner.remember_parcel(parcel)
+    return summary
 
 
 def earliest_date(today: date) -> date:

@@ -10,11 +10,12 @@ import threading
 import time
 from collections import OrderedDict
 from concurrent.futures import Future, ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
 
+from kowr_api import uldk
 from kowr_api.uldk_transport import DETAILS as ULDK_DETAILS
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -24,6 +25,8 @@ HARD_LIMIT_S = 900.0
 MAX_ACTIVE = 2
 CACHE_SIZE = 32
 ERROR_TTL_S = 10.0
+SELECTION_TTL_S = 15 * 60
+SELECTION_LIMIT = 128
 
 type Raw = dict[str, Any]
 type Key = tuple[str, str, str]
@@ -57,6 +60,7 @@ class _Job:
 
 _cache: OrderedDict[Key, Result | tuple[AnalysisError, float]] = OrderedDict()
 _jobs: dict[Key, _Job] = {}
+_selections: OrderedDict[str, tuple[uldk.Parcel, float]] = OrderedDict()
 _lock = threading.Lock()
 _pool = ThreadPoolExecutor(max_workers=MAX_ACTIVE, thread_name_prefix="parcel-report")
 
@@ -64,6 +68,33 @@ _pool = ThreadPoolExecutor(max_workers=MAX_ACTIVE, thread_name_prefix="parcel-re
 def python_path() -> str:
     executable = Path("Scripts/python.exe") if os.name == "nt" else Path("bin/python")
     return os.environ.get("PARCELS_PYTHON") or str(REPO_ROOT / ".venv" / executable)
+
+
+def remember_parcel(parcel: uldk.Parcel) -> None:
+    """Keep an official selection for the subsequent analysis request."""
+    with _lock:
+        _selections[parcel.id] = (parcel, time.monotonic() + SELECTION_TTL_S)
+        _selections.move_to_end(parcel.id)
+        while len(_selections) > SELECTION_LIMIT:
+            _selections.popitem(last=False)
+
+
+def _resolve_parcel(parcel_id: str) -> uldk.Parcel:
+    with _lock:
+        selected = _selections.get(parcel_id)
+        if selected is not None:
+            selected_parcel, expires = selected
+            if expires > time.monotonic():
+                _selections.move_to_end(parcel_id)
+                return selected_parcel
+            del _selections[parcel_id]
+    try:
+        parcel = uldk.by_id(parcel_id)
+    except uldk.UldkError as error:
+        raise AnalysisError(error.status, ULDK_DETAILS[error.status]) from error
+    if parcel is None:
+        raise AnalysisError(404, "Nie znaleziono działki o podanym identyfikatorze.")
+    return parcel
 
 
 def _run(parcel_id: str, analysis_date: date, crop: str, progress: Path) -> Result:
@@ -79,6 +110,10 @@ def _run(parcel_id: str, analysis_date: date, crop: str, progress: Path) -> Resu
         str(progress),
     ]
     started = time.monotonic()
+    parcel = _resolve_parcel(parcel_id)
+    parcel_path = progress.with_name("parcel.json")
+    parcel_path.write_text(json.dumps(asdict(parcel), allow_nan=False), encoding="utf-8")
+    cmd.extend(("--selected-parcel", str(parcel_path)))
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
         try:
             proc = subprocess.Popen(
@@ -204,3 +239,4 @@ def run_report(parcel_id: str, analysis_date: date, crop: str) -> Result | Pendi
 def clear_cache() -> None:
     with _lock:
         _cache.clear()
+        _selections.clear()

@@ -37,6 +37,10 @@ export function ParcelCard({
   const max = isoDay(today);
   const min = minAnalysisDay(today);
 
+  const place = [parcel.precinct, parcel.commune && `gm. ${parcel.commune}`]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <form
       className="parcel-card"
@@ -71,18 +75,18 @@ export function ParcelCard({
       <h2 id="parcel-title" className="parcel-title">
         Działka {parcel.number}
       </h2>
-      <p className="parcel-place">
-        {parcel.precinct} · gm. {parcel.commune}
-      </p>
+      {place ? <p className="parcel-place">{place}</p> : null}
       <dl className="parcel-facts">
         <div>
           <dt>Powierzchnia</dt>
           <dd>{formatHectares(parcel.area_ha)}</dd>
         </div>
-        <div>
-          <dt>Powiat</dt>
-          <dd>{parcel.county}</dd>
-        </div>
+        {parcel.county ? (
+          <div>
+            <dt>Powiat</dt>
+            <dd>{parcel.county}</dd>
+          </div>
+        ) : null}
       </dl>
 
       <label className="field" htmlFor={cropId}>

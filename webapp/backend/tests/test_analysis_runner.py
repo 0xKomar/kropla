@@ -5,16 +5,38 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
-from kowr_api import analysis_runner
+from kowr_api import analysis_runner, uldk, uldk_transport
+from kowr_api.main import app
 
 DAY = date(2024, 6, 15)
+PARCEL = uldk.Parcel(
+    id="200702_2.0006.118",
+    number="118",
+    precinct="Czaplice",
+    commune="Czyżew",
+    county="wysokomazowiecki",
+    voivodeship="podlaskie",
+    source_url=uldk_transport.EGIB_WFS_URL,
+    polygons=[
+        [
+            [
+                (22.321987654, 52.782123456),
+                (22.33, 52.78),
+                (22.33, 52.79),
+                (22.321987654, 52.782123456),
+            ]
+        ],
+    ],
+)
 
 
 def test_missing_model_interpreter_explains_local_setup(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(analysis_runner, "python_path", lambda: str(tmp_path / "missing"))
+    monkeypatch.setattr(uldk, "by_id", lambda _: PARCEL)
     with pytest.raises(analysis_runner.AnalysisError) as failed:
         analysis_runner._run("missing-environment", DAY, "maize", tmp_path / "progress.json")
     assert failed.value.status == 500
@@ -26,6 +48,7 @@ def configure_worker(monkeypatch: pytest.MonkeyPatch, script: Path) -> None:
     monkeypatch.setattr(analysis_runner, "SCRIPT", str(script))
     monkeypatch.setattr(analysis_runner, "python_path", lambda: sys.executable)
     monkeypatch.setattr(analysis_runner, "WAIT_S", 0.02)
+    monkeypatch.setattr(uldk, "by_id", lambda _: PARCEL)
 
 
 def test_running_job_exposes_snapshot_and_reuses_process(
@@ -40,7 +63,7 @@ import sys
 import time
 from pathlib import Path
 
-progress = Path(sys.argv[-1])
+progress = Path(sys.argv[sys.argv.index("--progress-file") + 1])
 payload = {"pid": os.getpid(), "phase": "terrain"}
 staging = progress.with_suffix(".tmp")
 staging.write_text(json.dumps(payload))
@@ -111,3 +134,43 @@ time.sleep(30)
         analysis_runner.run_report("timeout-test", DAY, "maize")
     assert failed.value.status == 504
     analysis_runner.clear_cache()
+
+
+@pytest.mark.parametrize("selected", [True, False])
+def test_verified_parcel_reaches_report_worker_at_full_precision(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, selected: bool
+) -> None:
+    script = tmp_path / "worker.py"
+    script.write_text(
+        "from pathlib import Path\nimport sys\n"
+        "path = sys.argv[sys.argv.index('--selected-parcel') + 1]\n"
+        "print(Path(path).read_text(encoding='utf-8'))\n",
+        encoding="utf-8",
+    )
+    configure_worker(monkeypatch, script)
+    monkeypatch.setattr(analysis_runner, "WAIT_S", 3.0)
+    lookups = []
+
+    def by_id(parcel_id: str) -> uldk.Parcel:
+        assert parcel_id == PARCEL.id
+        lookups.append(parcel_id)
+        return PARCEL
+
+    monkeypatch.setattr(uldk, "by_id", by_id)
+    if selected:
+        monkeypatch.setattr(uldk, "at_point", lambda *_: PARCEL)
+        with TestClient(app) as client:
+            response = client.get("/api/parcels/at", params={"lon": 22.33, "lat": 52.78})
+        assert response.status_code == 200
+        assert response.json()["id"] == PARCEL.id
+
+    try:
+        result = analysis_runner.run_report(PARCEL.id, DAY, "maize")
+        assert not isinstance(result, analysis_runner.PendingAnalysis)
+        raw, _ = result
+        assert raw["polygons"][0][0][0] == [22.321987654, 52.782123456]
+        assert raw["commune"] == "Czyżew"
+        assert raw["source_url"] == uldk_transport.EGIB_WFS_URL
+        assert lookups == ([] if selected else [PARCEL.id])
+    finally:
+        analysis_runner.clear_cache()

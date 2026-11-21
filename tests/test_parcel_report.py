@@ -7,7 +7,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 import numpy as np
-from shapely.geometry import box
+from shapely.geometry import MultiPolygon, Polygon, box, mapping
 
 import parcel_report
 
@@ -44,6 +44,12 @@ class TerrainProgressTests(TestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             progress = Path(directory) / "terrain.json"
+            selection = Path(directory) / "parcel.json"
+            selection.write_text(json.dumps({
+                **{key: value for key, value in info.items() if key != "geom"},
+                "polygons": [mapping(parcel_report.webmap._wgs(geom))["coordinates"]],
+                "source_url": parcel_report.sources.uldk_transport.EGIB_WFS_URL,
+            }), encoding="utf-8")
 
             def weather(*args):
                 deadline = time.monotonic() + 2
@@ -54,21 +60,24 @@ class TerrainProgressTests(TestCase):
                 return {"status": "available", "seasons": [{"year": 2024}]}
 
             with (
-                patch("parcel_report.parcel_info", return_value=info),
+                patch("parcel_report.parcel_info", side_effect=AssertionError("duplicate ULDK lookup")),
                 patch("parcel_report.soil_info", return_value={"awc_mm": 120.0}),
                 patch("parcel_report.imgw.wind_rose", return_value=(None, None, [], [])),
                 patch("parcel_report.bdot.prepare"),
-                patch("parcel_terrain.analyze", return_value=terrain),
+                patch("parcel_terrain.analyze", return_value=terrain) as analyze,
                 patch("parcel_terrain.sources.parcel_at", side_effect=ValueError("bad ULDK record")),
                 patch("parcel_report.risk.zones", return_value=zones),
                 patch("parcel_report.waterhistory.history", side_effect=weather),
             ):
                 status, final = parcel_report.run(
-                    info["id"], date(2024, 6, 15), "maize", 150, 300, progress,
+                    info["id"], date(2024, 6, 15), "maize", 150, 300, progress, selection,
                 )
             partial = json.loads(progress.read_text())
 
         self.assertEqual(status, 0)
+        self.assertTrue(analyze.call_args.kwargs["geom"].equals_exact(geom, 1e-6))
+        self.assertEqual(final["parcel"]["commune"], info["commune"])
+        self.assertEqual(final["sources"][0]["url"], parcel_report.sources.uldk_transport.EGIB_WFS_URL)
         self.assertEqual(partial["analysis_date"], "2024-06-15")
         self.assertEqual(partial["terrain"]["storm_runoff_mm_CN78"], {"35mm": 4.6})
         self.assertEqual(partial["water"], {"status": "unavailable", "reason": "processing", "seasons": []})
@@ -78,3 +87,23 @@ class TerrainProgressTests(TestCase):
         self.assertTrue(partial["neighbour_cadastre_incomplete"])
         self.assertTrue(final["neighbour_cadastre_incomplete"])
         self.assertNotIn("from_parcel", final["inflow_points"][0])
+
+    def test_selected_geometry_preserves_multipart_boundaries_and_holes(self):
+        first = box(21, 52, 21.01, 52.01)
+        hole = box(21.002, 52.002, 21.008, 52.008)
+        second = box(21.02, 52, 21.03, 52.01)
+        shape = MultiPolygon([Polygon(first.exterior, [hole.exterior]), second])
+        parcel_id = "200702_2.0006.118"
+
+        with tempfile.TemporaryDirectory() as directory:
+            selection = Path(directory) / "parcel.json"
+            selection.write_text(json.dumps({
+                "id": parcel_id, "polygons": mapping(shape)["coordinates"],
+            }), encoding="utf-8")
+            result = parcel_report.selected_parcel_info(parcel_id, selection)
+            with self.assertRaisesRegex(ValueError, "Selected parcel ID"):
+                parcel_report.selected_parcel_info("other", selection)
+
+        recovered = parcel_report.webmap._wgs(result["geom"])
+        self.assertTrue(recovered.equals_exact(shape, 1e-10))
+        self.assertGreater(result["geom"].area, 1000)

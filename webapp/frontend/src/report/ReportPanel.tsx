@@ -104,6 +104,12 @@ export function ReportPanel({
   }, [scrollRequest, expandedActionId]);
 
   const { parcel } = report;
+  const district = [
+    parcel.commune && `gm. ${parcel.commune}`,
+    parcel.county && `pow. ${parcel.county}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
   const assessmentReason =
     report.water.assessment_unavailable_reason ??
     (report.water.status === "unavailable"
@@ -121,10 +127,11 @@ export function ReportPanel({
           {isDemo ? " · dane przykładowe" : ""}
         </p>
         <h2 id="report-title" className="report-title">
-          Działka {parcel.number} · {parcel.precinct}
+          Działka {parcel.number}
+          {parcel.precinct ? ` · ${parcel.precinct}` : ""}
         </h2>
         <p className="report-meta">
-          gm. {parcel.commune}, pow. {parcel.county} ·{" "}
+          {district ? `${district} · ` : ""}
           {formatHectares(parcel.area_ha)}
         </p>
         <p className="report-meta">
