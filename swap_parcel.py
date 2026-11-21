@@ -38,7 +38,7 @@ def km(lat1, lon1, lat2, lon2):
 
 
 # ---------------------------------------------------------------- data
-def gather(parcel_id: str, season: int) -> dict:
+def gather(parcel_id: str, season: int, measured: bool = True) -> dict:
     t0 = time.time()
     rows = sources._uldk({"request": "GetParcelById", "id": parcel_id,
                           "result": "geom_wkt", "srid": "2180"})
@@ -52,7 +52,7 @@ def gather(parcel_id: str, season: int) -> dict:
     with ThreadPoolExecutor(4) as ex:
         f_soil = ex.submit(sources.soil_at, rp.x, rp.y)
         f_prof = ex.submit(soilhydro.profiles_for_points, [lon], [lat], 0.004)
-        f_met = ex.submit(swapweather.weather_for_swap, st_w, [season - 1, season], lat)
+        f_met = ex.submit(swapweather.weather_for_swap, st_w, [season - 1, season], lat, measured)
         try:
             from dzialki.crops import crop_for_parcels
             from shapely.geometry import mapping
@@ -237,7 +237,8 @@ def figure(d, res, season, png):
     fig.suptitle(
         f"Parcel {d['parcel_id']} — SWAP 4 + WOFOST, season {season}\n"
         f"{d['geom'].area/1e4:.2f} ha · soil complex {soil.get('kompleks')} · type {soil.get('typ')} on "
-        f"{soil.get('podloze')} · declared crop: {d['crop']} · weather: {', '.join(d['stations'])}\n"
+        f"{soil.get('podloze')} · declared crop: {d['crop']} · weather: {', '.join(d['stations'])} "
+        f"(humidity & wind measured on {d['met_measured_pct']:.0f}% of days)\n"
         f"Grain yield: potential {yp:.1f} t/ha, water-limited {ya:.1f} t/ha  ·  "
         f"transpiration {ta:.0f} of {tp:.0f} mm  ·  rain {(c.rain*10).sum():.0f} mm",
         fontsize=10.5, x=0.09, ha="left")
@@ -250,14 +251,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("parcel_id", nargs="?", default="260305_5.0022.271/2")
     ap.add_argument("--season", type=int, default=2025)
+    ap.add_argument("--weather", choices=["measured", "estimated"], default="measured",
+                    help="humidity & wind from IMGW hourly data, or FAO-56 estimates")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    d = gather(a.parcel_id, a.season)
+    d = gather(a.parcel_id, a.season, measured=a.weather == "measured")
+    m = d["met"].loc[f"{a.season-1}-08-01":f"{a.season}-08-31"]
+    d["met_measured_pct"] = 100 * ((m.SRC_HUM == "measured") & (m.SRC_WIND == "measured")).mean()
     t1 = time.time()
     ml = build_model(d, a.season)
     res = ml.run(str(OUT))
     t2 = time.time()
-    png = OUT / f"{a.parcel_id.replace('/', '_')}_{a.season}.png"
+    png = OUT / f"{a.parcel_id.replace('/', '_')}_{a.season}_{a.weather}.png"
     stats = figure(d, res, a.season, png)
     print(f"data {d['t_data']:.1f} s | SWAP {t2-t1:.1f} s | figure {time.time()-t2:.1f} s")
     print({k: round(v, 2) for k, v in stats.items()}, "->", png)

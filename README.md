@@ -15,7 +15,7 @@ Test area: gmina **Skalbmierz** (świętokrzyskie, black soils on loess).
 | van Genuchten parameters | Rosetta 3 pedotransfer (`rosetta-soil`) |
 | Declared crop per field | ARiMR GSA (`gsa_public` WFS, 2025–26; shapefiles 2020–24) |
 | Fallback crop map | JRC EUCROPMAP 2022 |
-| Weather | IMGW daily synop |
+| Weather | IMGW synop: daily (T, rain, sunshine) + hourly (wind, vapour pressure) |
 | Yields, prices, gmina statistics | GUS BDL API |
 
 ## Code
