@@ -22,6 +22,7 @@ import { Actions } from "./Actions";
 import { Findings } from "./Findings";
 import { Partners } from "./Partners";
 import { PrintMap } from "./PrintMap";
+import { RegionalSwi } from "./RegionalSwi";
 import { Risks } from "./Risks";
 import { Section } from "./Section";
 import { SourcesSection } from "./SourcesSection";
@@ -244,6 +245,9 @@ export function ReportPanel({
         onToggle={toggle("water")}
       >
         <WaterSection water={report.water} sources={report.sources} />
+        {!isDemo && !isPartial && report.regional_swi ? (
+          <RegionalSwi swi={report.regional_swi} />
+        ) : null}
       </Section>
 
       <Section

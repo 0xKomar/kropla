@@ -25,7 +25,7 @@ Aplikacja udostępnia następujące trasy. Wynik analizy zależy od dostępnośc
 
 Raport liczy moduł analityczny Parcels (`parcel_report.py` w katalogu głównym repozytorium). Backend uruchamia go jako osobny proces interpreterem ze zmiennej `PARCELS_PYTHON`. Domyślnie jest to `<repozytorium>/.venv/bin/python`, czyli środowisko z numpy, scipy, shapely, rasterio i pyproj. Wynik trafia do pamięci podręcznej według działki, daty i uprawy.
 
-Pierwsza analiza może pobrać duże pliki NMT i BDOT10k. Czas odpowiedzi zależy od źródeł i stanu lokalnej pamięci podręcznej. Dane trafiają do `data/raw` i `data/cache`. [Czytnik WCS](../notes/terrain-window-reader.md) pozostaje osobnym narzędziem pomiarowym. Ocena satelitarna jest do wdrożenia.
+Pierwsza analiza może pobrać duże pliki NMT i BDOT10k. Czas odpowiedzi zależy od źródeł i stanu lokalnej pamięci podręcznej. Dane trafiają do `data/raw` i `data/cache`. [Czytnik WCS](../notes/terrain-window-reader.md) pozostaje osobnym narzędziem pomiarowym. Przygotowany Copernicus SWI jest osobnym kontekstem regionalnym w pełnym raporcie i na wydruku. Model bilansu wody i zalecenia korzystają z dotychczasowych źródeł lokalnych.
 
 Przykładowa pełna odpowiedź dla działki w Zakrzowie: `backend/kowr_api/demo_data/report_example.json`.
 
@@ -42,7 +42,7 @@ uv run --locked uvicorn kowr_api.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 Raport na żywo wymaga środowiska analitycznego w katalogu głównym (`uv sync --locked` według [README repozytorium](../README.md)). Inny interpreter wskaż zmienną, np. `PARCELS_PYTHON=/ścieżka/do/python uv run --locked uvicorn …`.
-Przygotowanie regionalnych danych NMT, BDOT10k i IMGW przed pierwszym zapytaniem opisuje [instrukcja wraz z pomiarami](../notes/report-regional-performance.md).
+Przygotowanie regionalnych danych NMT, BDOT10k i IMGW przed pierwszym zapytaniem opisuje [instrukcja wraz z pomiarami](../notes/report-regional-performance.md). Dołącz bazę SWI jako `KOWR_SWI_CACHE=/pełna/ścieżka/do/regional.sqlite3`, zgodnie z [instrukcją przygotowania SWI](../docs/swi-regional-cache.md).
 
 W drugim terminalu, z katalogu repozytorium:
 

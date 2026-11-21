@@ -483,6 +483,13 @@ def run(
         layers["shelter"] = fc([(shelter_geom, {"reach_m": 15 * parcel_terrain.TREE_H})])
     timing.update(job_timing)
     timing["water_including_soil_wait"] = water["compute_s"]
+    from dzialki import swi_region
+
+    started = time.perf_counter()
+    result["regional_swi"] = _safe(swi_region.latest, lon, lat, analysis) or {
+        "status": "unavailable", "requested_date": analysis.isoformat(), "reason": "cache_unavailable",
+    }
+    timing["regional_swi"] = round(time.perf_counter() - started, 3)
     timing["total"] = round(time.perf_counter() - t0, 2)
     result.update(
         generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),

@@ -45,9 +45,45 @@ test("a mobile user can view available terrain and wait for a full report", asyn
     if (attempts.length < 3) {
       return route.fulfill({ status: 202, json: pending });
     }
-    return route.fulfill({
-      json: { ...zakrzowReport, crop: "maize", analysis_date: "2025-06-10" },
-    });
+    const final: ParcelReport = {
+      ...zakrzowReport,
+      crop: "maize",
+      analysis_date: "2025-06-10",
+      regional_swi: {
+        status: "available",
+        requested_date: "2025-06-10",
+        observed_date: "2025-06-09",
+        collection: "swi_europe_1km_daily_v1",
+        version: "1.0.3",
+        source_url: "https://example.test/copernicus.nc",
+        scope: "regional",
+        unit: "index_0_to_100",
+        nominal_resolution_m: 1000,
+        max_age_days: 7,
+        cell: {
+          id: "103:210",
+          longitude: 20.34,
+          latitude: 50.12,
+          bounds: [20.33, 50.11, 20.35, 50.13],
+        },
+        swi010: 38,
+        swi020: 41.5,
+        qflag010: 96,
+        qflag020: 97,
+        ssf: 1,
+        recent: [
+          {
+            observed_date: "2025-06-05",
+            swi010: null,
+            swi020: 41,
+            qflag010: 40,
+            qflag020: 97,
+            ssf: 1,
+          },
+        ],
+      },
+    };
+    return route.fulfill({ json: final });
   });
 
   await page.goto("/");
@@ -73,6 +109,8 @@ test("a mobile user can view available terrain and wait for a full report", asyn
   await expect(
     page.getByRole("button", { name: /Co warto zrobić/ }),
   ).toHaveCount(0);
+  const swi = page.getByRole("region", { name: "Wilgotność w okolicy (SWI)" });
+  await expect(swi).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Czekaj na pełny raport" }),
   ).toBeVisible();
@@ -94,6 +132,10 @@ test("a mobile user can view available terrain and wait for a full report", asyn
   await expect(
     page.getByRole("button", { name: /Co warto zrobić/ }),
   ).toBeVisible();
+  await expect(swi.getByText(/odczyt z 9 czerwca 2025/i)).toBeVisible();
+  await expect(
+    swi.getByText(/5 czerwca 2025.*9 czerwca 2025.*\+0,5 pkt/),
+  ).toBeVisible();
   expect(attempts).toHaveLength(3);
   for (const url of attempts) {
     expect(url.searchParams.get("parcel_id")).toBe("260305_5.0022.271/2");
@@ -109,6 +151,11 @@ test("a mobile user can view available terrain and wait for a full report", asyn
   await expect(
     page.getByRole("button", { name: "Warstwy mapy" }),
   ).toBeFocused();
+  await page.emulateMedia({ media: "print" });
+  await expect(swi.getByText(/41,5 \/ 100/)).toBeVisible();
+  await expect(
+    swi.getByRole("link", { name: /Źródło: Copernicus/ }),
+  ).toBeVisible();
 });
 
 test("a pending report without terrain keeps the selected parcel visible", async ({

@@ -2,7 +2,7 @@ import re
 from typing import Any
 
 from kowr_api.report_builder import build_report, num, rain_on, sector8, tankers
-from kowr_api.report_models import ParcelReport
+from kowr_api.report_models import ParcelReport, RegionalSwiAvailable, RegionalSwiUnavailable
 from tests.synthetic import raw_report
 
 JARGON = re.compile(r"\b(D8|SCS|CN|TWI|ET0|ETc|zlewnia|zlewni)\b")
@@ -77,6 +77,59 @@ def test_water_history_and_risks() -> None:
     assert risks["inflow"].level == "high"
     assert "z zachodu" in risks["wind"].title or "z zachodu" in risks["wind"].text
     assert any(f.id == "now" for f in report.findings)
+
+
+def test_regional_swi_is_separate_from_water_and_actions() -> None:
+    raw = raw_report()
+    reference = build_report(raw, 1.0)
+    raw["regional_swi"] = {
+        "status": "available",
+        "requested_date": "2026-06-15",
+        "observed_date": "2026-06-14",
+        "collection": "swi_europe_1km_daily_v2",
+        "version": "2.0.1",
+        "source_url": "https://example.test/observation.nc",
+        "cell": {
+            "id": "103:210",
+            "longitude": 20.34,
+            "latitude": 50.12,
+            "bounds": [20.33, 50.11, 20.35, 50.13],
+        },
+        "swi010": None,
+        "swi020": 0,
+        "qflag010": 40,
+        "qflag020": 97.5,
+        "ssf": 1,
+        "recent": [
+            {
+                "observed_date": "2026-06-09",
+                "swi010": 75.5,
+                "swi020": 70.0,
+                "qflag010": 90,
+                "qflag020": 91,
+                "ssf": 1,
+            }
+        ],
+    }
+    report = build_report(raw, 1.0)
+    assert report.model_dump(exclude={"regional_swi"}) == reference.model_dump(
+        exclude={"regional_swi"}
+    )
+    assert isinstance(report.regional_swi, RegionalSwiAvailable)
+    assert report.regional_swi.swi020 == 0
+    assert report.regional_swi.nominal_resolution_m == 1000
+
+    for replacement in (
+        {"observed_date": "2026-06-16"},
+        {"qflag020": 52.5},
+        {"ssf": 2},
+        {"requested_date": "2026-06-14"},
+    ):
+        invalid = build_report({**raw, "regional_swi": {**raw["regional_swi"], **replacement}}, 1.0)
+        assert isinstance(invalid.regional_swi, RegionalSwiUnavailable)
+        assert invalid.regional_swi.reason == "cache_unavailable"
+        assert invalid.water == reference.water
+        assert invalid.actions == reference.actions
 
 
 def test_layers_defaults_and_cleanup() -> None:

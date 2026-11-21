@@ -1650,7 +1650,8 @@ button {
   color: var(--good);
 }
 
-.soil {
+.soil,
+.regional-swi {
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: 12px;
@@ -1663,6 +1664,25 @@ button {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.regional-swi-values {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.regional-swi-values dt {
+  font-weight: 600;
+}
+
+.regional-swi-values dd {
+  margin: 0;
+}
+
+.regional-swi a {
+  display: inline-block;
+  margin-top: 6px;
 }
 
 /* Water chart */
@@ -2016,6 +2036,10 @@ button {
 
   .print-only {
     display: block;
+  }
+
+  .regional-swi {
+    break-inside: avoid;
   }
 
   .sheet {
