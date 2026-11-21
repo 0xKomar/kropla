@@ -122,6 +122,7 @@ RATING_PL: dict[str, str] = {
 SOURCE_USE = {
     "parcel geometry": "granice i powierzchnia działki",
     "terrain": "spływ wody, zagłębienia, miejsca na zbiornik, erozja",
+    "terrain_overview": "pogląd ukształtowania terenu w siatce 5 m",
     "roads, ditches, forest, buildings": "drogi, rowy, cieki, lasy, budynki i ich zarządcy",
     "water history": "opady i parowanie w ostatnich 10 sezonach",
     "wind": "kierunek i siła wiatru w okresie wegetacji",
@@ -1727,7 +1728,11 @@ def build_layers(ctx: Ctx) -> list[MapLayer]:
 def build_sources(ctx: Ctx) -> list[Source]:
     out: list[Source] = []
     for s in ctx.raw.get("sources", []):
+        source_id = str(s.get("id"))
         name = str(s.get("name", ""))
+        use = str(s.get("used_for", ""))
+        if ctx.overview and source_id.startswith("nmt"):
+            use = "terrain_overview"
         extra = []
         if s.get("stations"):
             extra.append("stacje: " + ", ".join(str(x) for x in s["stations"]))
@@ -1738,12 +1743,12 @@ def build_sources(ctx: Ctx) -> list[Source]:
             extra.append(f"średni błąd wysokości wg GUGiK {error} m")
         out.append(
             Source(
-                id=str(s.get("id")),
+                id=source_id,
                 name=name + (f" ({'; '.join(extra)})" if extra else ""),
                 provider=str(s.get("provider", "")),
                 url=str(s.get("url", "")),
                 data_date=str(s.get("data_date") or "brak daty"),
-                used_for=SOURCE_USE.get(str(s.get("used_for")), str(s.get("used_for", ""))),
+                used_for=SOURCE_USE.get(use, use),
             )
         )
     return out

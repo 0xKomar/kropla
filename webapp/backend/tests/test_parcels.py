@@ -71,6 +71,10 @@ def test_overview_report_keeps_water_and_omits_unreliable_local_advice(
     assert all(action["kind"] == "soil" for action in report["actions"])
     assert all(layer["id"] != "flow" for layer in report["layers"])
     assert "5 m" in report["limitations"][0]
+    terrain = [src for src in report["sources"] if src["id"].startswith("nmt")]
+    assert terrain and all(
+        src["used_for"] == "pogląd ukształtowania terenu w siatce 5 m" for src in terrain
+    )
 
 
 @pytest.mark.parametrize(
