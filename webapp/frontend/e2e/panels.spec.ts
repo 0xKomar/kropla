@@ -48,10 +48,17 @@ for (const viewport of [
     await page.keyboard.press("Tab");
     const close = legend.getByRole("button", { name: "Zamknij warstwy" });
     await expect(close).toBeFocused();
+    const settings = legend.getByRole("button", {
+      name: "Ustawienia działki i analiza",
+    });
+    await page.keyboard.press("Tab");
+    await expect(settings).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(cadastre).toBeFocused();
     await page.keyboard.press("Space");
     await expect(cadastre).not.toBeChecked();
+    await page.keyboard.press("Shift+Tab");
+    await expect(settings).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(close).toBeFocused();
     await page.keyboard.press("Enter");
