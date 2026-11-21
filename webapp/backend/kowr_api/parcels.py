@@ -1,0 +1,120 @@
+"""Live parcel lookup (ULDK) and the parcel water report."""
+
+import logging
+from datetime import date
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query
+
+from kowr_api import analysis_runner, uldk
+from kowr_api.report_builder import build_report, crop_list
+from kowr_api.report_models import ApiError, Crop, CropCode, Geometry, ParcelReport, ParcelSummary
+
+router = APIRouter(tags=["parcels"])
+log = logging.getLogger(__name__)
+
+ERRORS: dict[int | str, dict[str, object]] = {
+    404: {"model": ApiError, "description": "Nie znaleziono działki."},
+    422: {"description": "Błędne parametry."},
+    502: {"model": ApiError, "description": "Źródło danych nie odpowiada."},
+}
+ULDK_DOWN = "Usługa ULDK (GUGiK) nie odpowiada. Spróbuj ponownie za chwilę."
+HISTORY_YEARS = 10
+
+
+def _summary(p: uldk.Parcel) -> ParcelSummary:
+    lon, lat = p.centroid
+    return ParcelSummary(
+        id=p.id,
+        number=p.number,
+        precinct=p.precinct,
+        commune=p.commune,
+        county=p.county,
+        voivodeship=p.voivodeship,
+        area_ha=round(p.area_ha, 4),
+        geometry=Geometry.model_validate(p.geometry()),
+        centroid=(lon, lat),
+    )
+
+
+@router.get("/crops", operation_id="listCrops")
+def list_crops() -> list[Crop]:
+    return crop_list()
+
+
+@router.get("/parcels/at", operation_id="getParcelAt", responses=ERRORS)
+def get_parcel_at(
+    lon: Annotated[float, Query(ge=14, le=24.5)], lat: Annotated[float, Query(ge=49, le=55)]
+) -> ParcelSummary:
+    try:
+        parcel = uldk.at_point(lon, lat)
+    except uldk.UldkError as e:
+        log.warning("ULDK at %s,%s: %s", lon, lat, e)
+        raise HTTPException(status_code=502, detail=ULDK_DOWN) from e
+    if parcel is None:
+        raise HTTPException(status_code=404, detail="W tym miejscu nie ma działki ewidencyjnej.")
+    return _summary(parcel)
+
+
+@router.get("/parcels/search", operation_id="searchParcel", responses=ERRORS)
+def search_parcel(q: Annotated[str, Query(min_length=3, max_length=80)]) -> ParcelSummary:
+    """Full TERYT id (e.g. 260305_5.0022.271/2) or precinct name and number
+    (e.g. 'Zakrzów 271/2'), optionally with the gmina in any order ('Zakrzów Skalbmierz 271/2').
+    When the name and number match parcels in several gminas the answer is 404 with the list."""
+    try:
+        parcel = uldk.search(q)
+    except uldk.AmbiguousParcel as e:
+        places = ", ".join(sorted({f"{p.precinct} (gm. {p.commune})" for p in e.candidates}))
+        example = e.candidates[0]
+        raise HTTPException(
+            status_code=404,
+            detail=f"Działek o tym numerze jest kilka: {places}. Dopisz nazwę gminy, np. "
+            f"„{example.precinct} {example.commune} {example.number}”, albo podaj pełny "
+            "identyfikator działki.",
+        ) from e
+    except uldk.UldkError as e:
+        log.warning("ULDK search %r: %s", q, e)
+        raise HTTPException(status_code=502, detail=ULDK_DOWN) from e
+    if parcel is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Nie znaleziono działki. Podaj pełny identyfikator (np. 260305_5.0022.271/2) "
+            "albo nazwę obrębu i numer działki (np. Zakrzów 271/2).",
+        )
+    return _summary(parcel)
+
+
+def earliest_date(today: date) -> date:
+    try:
+        return today.replace(year=today.year - HISTORY_YEARS)
+    except ValueError:  # 29 February
+        return today.replace(year=today.year - HISTORY_YEARS, day=28)
+
+
+@router.get("/report", operation_id="getParcelReport", responses=ERRORS)
+def get_report(
+    parcel_id: Annotated[str, Query(min_length=3, max_length=80)],
+    crop: CropCode = "winter_wheat",
+    analysis_date: Annotated[date | None, Query(alias="date")] = None,
+) -> ParcelReport:
+    today = date.today()
+    day = analysis_date or today
+    if day > today:
+        raise HTTPException(status_code=422, detail="Data analizy nie może być z przyszłości.")
+    if day < earliest_date(today):
+        raise HTTPException(
+            status_code=422,
+            detail=f"Data analizy musi przypadać w ostatnich {HISTORY_YEARS} latach "
+            f"(od {earliest_date(today).isoformat()}).",
+        )
+    try:
+        raw, seconds = analysis_runner.run_report(parcel_id.strip(), day, crop)
+    except analysis_runner.AnalysisError as e:
+        raise HTTPException(status_code=e.status, detail=e.detail) from e
+    try:
+        return build_report(raw, seconds)
+    except Exception as e:
+        log.exception("report builder failed for %s", parcel_id)
+        raise HTTPException(
+            status_code=502, detail="Nie udało się złożyć raportu z pobranych danych."
+        ) from e

@@ -4,6 +4,7 @@
       "**",
       "!**/openapi.json",
       "!**/schema.d.ts",
+      "!**/src/mocks/*.json",
       "!!**/dist",
       "!!**/playwright-report",
       "!!**/test-results"
@@ -12,5 +13,16 @@
   "formatter": {
     "indentStyle": "space",
     "indentWidth": 2
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.css"],
+      "linter": {
+        "rules": {
+          "complexity": { "noImportantStyles": "off" },
+          "style": { "noDescendingSpecificity": "off" }
+        }
+      }
+    }
+  ]
 }

@@ -9,6 +9,8 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
+import threading
 import time
 import zipfile
 from pathlib import Path
@@ -24,35 +26,47 @@ SESSION = requests.Session()
 SESSION.headers["User-Agent"] = "dzialki-research/0.1"
 
 _last_call: dict[str, float] = {}
+_host_locks: dict[str, threading.Lock] = {}
+_locks_guard = threading.Lock()
 
 
 def _throttle(host: str, min_interval: float) -> None:
-    wait = _last_call.get(host, 0) + min_interval - time.time()
-    if wait > 0:
-        time.sleep(wait)
-    _last_call[host] = time.time()
+    """Keep min_interval between calls to one host (thread-safe: callers queue per host)."""
+    with _locks_guard:
+        lock = _host_locks.setdefault(host, threading.Lock())
+    with lock:
+        wait = _last_call.get(host, 0) + min_interval - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        _last_call[host] = time.time()
 
 
 def cached_get(url: str, params: dict | None = None, *, binary=False,
-               min_interval=0.2, retries=6) -> bytes | str:
+               min_interval=0.2, retries=6, timeout=60.0, backoff=15.0) -> bytes | str:
     key = hashlib.sha1((url + json.dumps(params or {}, sort_keys=True)).encode()).hexdigest()
     path = CACHE / key
     if path.exists():
         data = path.read_bytes()
         return data if binary else data.decode("utf-8")
     host = requests.utils.urlparse(url).netloc
-    delay = 15.0
+    delay = backoff
     for attempt in range(retries):
         _throttle(host, min_interval)
         try:
-            r = SESSION.get(url, params=params, timeout=60)
+            r = SESSION.get(url, params=params, timeout=timeout)
         except requests.RequestException:
-            time.sleep(delay); delay *= 2; continue
+            if attempt < retries - 1:
+                time.sleep(delay); delay *= 2
+            continue
         if r.status_code == 200 and b"Przekroczono limit" not in r.content[:300]:
-            path.write_bytes(r.content)
+            tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
+            tmp.write_bytes(r.content)
+            tmp.replace(path)                     # atomic: parallel readers never see half a file
             return r.content if binary else r.text
         if r.status_code in (429, 500, 502, 503, 504) or b"Przekroczono limit" in r.content[:300]:
-            time.sleep(delay); delay = min(delay * 2, 300); continue
+            if attempt < retries - 1:
+                time.sleep(delay); delay = min(delay * 2, 300)
+            continue
         r.raise_for_status()
     raise RuntimeError(f"giving up on {url} {params}")
 
@@ -119,14 +133,15 @@ SG_DEPTHS = [("0-5cm", 50), ("5-15cm", 100), ("15-30cm", 150),
              ("30-60cm", 300), ("60-100cm", 400)]
 
 
-def soilgrids_awc(lon: float, lat: float) -> dict | None:
+def soilgrids_awc(lon: float, lat: float, *, retries: int = 6, timeout: float = 60.0) -> dict | None:
     """Plant-available water (mm) in 0-100 cm, from water content at
     field capacity (33 kPa) minus wilting point (1500 kPa), plus texture."""
     lon_r, lat_r = round(lon / 0.002) * 0.002, round(lat / 0.002) * 0.002  # ~250 m cell
     params = {"lon": f"{lon_r:.4f}", "lat": f"{lat_r:.4f}", "value": "mean",
               "property": ["wv0033", "wv1500", "clay", "sand", "soc"],
               "depth": [d for d, _ in SG_DEPTHS]}
-    txt = cached_get(SOILGRIDS, params, min_interval=12.5)
+    txt = cached_get(SOILGRIDS, params, min_interval=12.5, retries=retries, timeout=timeout,
+                     backoff=15.0 if retries > 1 else 0.0)
     layers = {l["name"]: {d["label"]: d["values"]["mean"] for d in l["depths"]}
               for l in json.loads(txt)["properties"]["layers"]}
     try:

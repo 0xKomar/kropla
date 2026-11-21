@@ -1,6 +1,161 @@
 {
   "components": {
     "schemas": {
+      "Action": {
+        "additionalProperties": false,
+        "description": "A concrete thing to do, ranked by benefit for the farmer.",
+        "properties": {
+          "benefit": {
+            "description": "Plain effect, e.g. 'zatrzyma ok. 520 m³ wody po ulewie'",
+            "title": "Benefit",
+            "type": "string"
+          },
+          "effort": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Effort",
+            "type": "string"
+          },
+          "id": {
+            "description": "Short map label, e.g. P1, Z2, W",
+            "title": "Id",
+            "type": "string"
+          },
+          "in_own_parcel": {
+            "title": "In Own Parcel",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "pond",
+              "weir",
+              "windbreak",
+              "depression",
+              "soil",
+              "drainage"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "layer_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Layer Ids",
+            "type": "array"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Geometry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "on_parcel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Parcel Id"
+          },
+          "partner_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Partner Ids",
+            "type": "array"
+          },
+          "permits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permits",
+            "type": "array"
+          },
+          "priority": {
+            "minimum": 1.0,
+            "title": "Priority",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "where": {
+            "description": "Plain location, e.g. 'na działce sąsiada 271/5'",
+            "title": "Where",
+            "type": "string"
+          },
+          "why": {
+            "$ref": "#/components/schemas/Explanation"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "priority",
+          "title",
+          "where",
+          "benefit",
+          "effort",
+          "in_own_parcel",
+          "why"
+        ],
+        "title": "Action",
+        "type": "object"
+      },
+      "ApiError": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ApiError",
+        "type": "object"
+      },
+      "Crop": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "winter_wheat",
+              "winter_rapeseed",
+              "spring_barley",
+              "maize",
+              "potato",
+              "sugar_beet",
+              "grassland"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label"
+        ],
+        "title": "Crop",
+        "type": "object"
+      },
       "DemoParcel": {
         "additionalProperties": false,
         "properties": {
@@ -166,6 +321,174 @@
         "title": "DemoTerrain",
         "type": "object"
       },
+      "Explanation": {
+        "additionalProperties": false,
+        "description": "'Skąd to wiemy?': shown collapsed under every conclusion.",
+        "properties": {
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/Fact"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary",
+          "facts",
+          "method",
+          "source_ids"
+        ],
+        "title": "Explanation",
+        "type": "object"
+      },
+      "Fact": {
+        "additionalProperties": false,
+        "description": "One number behind a conclusion, e.g. label 'Zlewnia', value '8,8 ha'.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "Fact",
+        "type": "object"
+      },
+      "Feature": {
+        "additionalProperties": false,
+        "properties": {
+          "geometry": {
+            "$ref": "#/components/schemas/Geometry"
+          },
+          "properties": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Properties",
+            "type": "object"
+          },
+          "type": {
+            "const": "Feature",
+            "default": "Feature",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "geometry"
+        ],
+        "title": "Feature",
+        "type": "object"
+      },
+      "FeatureCollection": {
+        "additionalProperties": false,
+        "properties": {
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/Feature"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "type": {
+            "const": "FeatureCollection",
+            "default": "FeatureCollection",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "features"
+        ],
+        "title": "FeatureCollection",
+        "type": "object"
+      },
+      "Finding": {
+        "additionalProperties": false,
+        "description": "A headline conclusion ('Najważniejsze'). 3-5 per report, most important first.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "layer_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Layer Ids",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "good",
+              "info",
+              "warning",
+              "alert"
+            ],
+            "title": "Tone",
+            "type": "string"
+          },
+          "why": {
+            "$ref": "#/components/schemas/Explanation"
+          }
+        },
+        "required": [
+          "id",
+          "tone",
+          "title",
+          "text",
+          "why"
+        ],
+        "title": "Finding",
+        "type": "object"
+      },
       "GeoJsonPoint": {
         "additionalProperties": false,
         "properties": {
@@ -209,6 +532,35 @@
         "title": "GeoJsonPolygon",
         "type": "object"
       },
+      "Geometry": {
+        "additionalProperties": false,
+        "description": "GeoJSON geometry in WGS84, coordinates as [lon, lat].",
+        "properties": {
+          "coordinates": {
+            "items": {},
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "Point",
+              "MultiPoint",
+              "LineString",
+              "MultiLineString",
+              "Polygon",
+              "MultiPolygon"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "Geometry",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -241,6 +593,63 @@
         "minimum": -90.0,
         "type": "number"
       },
+      "LayerStyle": {
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "title": "Color",
+            "type": "string"
+          },
+          "dash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dash"
+          },
+          "fill_opacity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fill Opacity"
+          },
+          "kind": {
+            "enum": [
+              "line",
+              "fill",
+              "point"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "kind",
+          "color"
+        ],
+        "title": "LayerStyle",
+        "type": "object"
+      },
       "LinearRing": {
         "items": {
           "$ref": "#/components/schemas/Position"
@@ -252,6 +661,55 @@
         "maximum": 180.0,
         "minimum": -180.0,
         "type": "number"
+      },
+      "MapLayer": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FeatureCollection"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "group": {
+            "enum": [
+              "water",
+              "retention",
+              "risk",
+              "context"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "style": {
+            "$ref": "#/components/schemas/LayerStyle"
+          },
+          "title": {
+            "description": "Plain name, e.g. 'Którędy spływa woda'",
+            "title": "Title",
+            "type": "string"
+          },
+          "visible": {
+            "title": "Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "group",
+          "visible",
+          "style",
+          "data"
+        ],
+        "title": "MapLayer",
+        "type": "object"
       },
       "ModeledDepressions": {
         "additionalProperties": false,
@@ -312,6 +770,254 @@
         "minimum": 0.0,
         "type": "number"
       },
+      "ParcelReport": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "analysis_date": {
+            "format": "date",
+            "title": "Analysis Date",
+            "type": "string"
+          },
+          "compute_seconds": {
+            "title": "Compute Seconds",
+            "type": "number"
+          },
+          "crop": {
+            "enum": [
+              "winter_wheat",
+              "winter_rapeseed",
+              "spring_barley",
+              "maize",
+              "potato",
+              "sugar_beet",
+              "grassland"
+            ],
+            "title": "Crop",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "headline": {
+            "description": "One sentence: the most important conclusion",
+            "title": "Headline",
+            "type": "string"
+          },
+          "layers": {
+            "items": {
+              "$ref": "#/components/schemas/MapLayer"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "parcel": {
+            "$ref": "#/components/schemas/ParcelSummary"
+          },
+          "partners": {
+            "items": {
+              "$ref": "#/components/schemas/Partner"
+            },
+            "title": "Partners",
+            "type": "array"
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/Risk"
+            },
+            "title": "Risks",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "water": {
+            "$ref": "#/components/schemas/WaterHistory"
+          }
+        },
+        "required": [
+          "parcel",
+          "analysis_date",
+          "crop",
+          "generated_at",
+          "headline",
+          "findings",
+          "water",
+          "actions",
+          "partners",
+          "risks",
+          "layers",
+          "sources",
+          "limitations",
+          "compute_seconds"
+        ],
+        "title": "ParcelReport",
+        "type": "object"
+      },
+      "ParcelSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "area_ha": {
+            "minimum": 0.0,
+            "title": "Area Ha",
+            "type": "number"
+          },
+          "centroid": {
+            "description": "[lon, lat]",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Centroid",
+            "type": "array"
+          },
+          "commune": {
+            "description": "Gmina",
+            "title": "Commune",
+            "type": "string"
+          },
+          "county": {
+            "description": "Powiat",
+            "title": "County",
+            "type": "string"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/Geometry"
+          },
+          "id": {
+            "description": "TERYT parcel id, e.g. 260305_5.0022.271/2",
+            "title": "Id",
+            "type": "string"
+          },
+          "number": {
+            "description": "Parcel number within the precinct, e.g. 271/2",
+            "title": "Number",
+            "type": "string"
+          },
+          "precinct": {
+            "description": "Obręb ewidencyjny",
+            "title": "Precinct",
+            "type": "string"
+          },
+          "voivodeship": {
+            "description": "Województwo",
+            "title": "Voivodeship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "precinct",
+          "commune",
+          "county",
+          "voivodeship",
+          "area_ha",
+          "geometry",
+          "centroid"
+        ],
+        "title": "ParcelSummary",
+        "type": "object"
+      },
+      "Partner": {
+        "additionalProperties": false,
+        "description": "Someone worth talking to, because the best solution lies on or crosses their land.",
+        "properties": {
+          "action_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Action Ids",
+            "type": "array"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Geometry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "neighbour",
+              "road_manager",
+              "forest",
+              "railway",
+              "water_authority",
+              "kowr"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "description": "e.g. 'Właściciel działki 271/5' or 'Zarząd drogi gminnej'",
+            "title": "Name",
+            "type": "string"
+          },
+          "parcel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parcel Id"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "reason"
+        ],
+        "title": "Partner",
+        "type": "object"
+      },
       "Position": {
         "maxItems": 2,
         "minItems": 2,
@@ -325,10 +1031,260 @@
         ],
         "type": "array"
       },
+      "Risk": {
+        "additionalProperties": false,
+        "description": "A place or condition on the parcel that is exposed ('Miejsca narażone').",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "erosion",
+              "waterlogging",
+              "drying",
+              "wind",
+              "inflow",
+              "drought"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "layer_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Layer Ids",
+            "type": "array"
+          },
+          "level": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "share_of_parcel_pct": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Of Parcel Pct"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "why": {
+            "$ref": "#/components/schemas/Explanation"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "level",
+          "title",
+          "text",
+          "why"
+        ],
+        "title": "Risk",
+        "type": "object"
+      },
+      "SeasonWater": {
+        "additionalProperties": false,
+        "properties": {
+          "balance_mm": {
+            "description": "Climatic water balance: rain minus ET0",
+            "title": "Balance Mm",
+            "type": "number"
+          },
+          "crop_deficit_mm": {
+            "description": "Water the crop missed (ETc - ETa)",
+            "title": "Crop Deficit Mm",
+            "type": "number"
+          },
+          "et0_mm": {
+            "title": "Et0 Mm",
+            "type": "number"
+          },
+          "partial": {
+            "description": "True when the season is cut at the analysis date",
+            "title": "Partial",
+            "type": "boolean"
+          },
+          "rain_mm": {
+            "title": "Rain Mm",
+            "type": "number"
+          },
+          "rating": {
+            "enum": [
+              "wet",
+              "normal",
+              "dry",
+              "very_dry"
+            ],
+            "title": "Rating",
+            "type": "string"
+          },
+          "stress_days": {
+            "title": "Stress Days",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "partial",
+          "rain_mm",
+          "et0_mm",
+          "balance_mm",
+          "crop_deficit_mm",
+          "stress_days",
+          "rating"
+        ],
+        "title": "SeasonWater",
+        "type": "object"
+      },
       "SlopeDegrees": {
         "maximum": 90.0,
         "minimum": 0.0,
         "type": "number"
+      },
+      "SoilInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "awc_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Awc Mm"
+          },
+          "complex_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complex Code"
+          },
+          "complex_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Complex Name"
+          },
+          "plain": {
+            "title": "Plain",
+            "type": "string"
+          },
+          "soil_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soil Type"
+          },
+          "water_capacity": {
+            "anyOf": [
+              {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How much water the soil can hold",
+            "title": "Water Capacity"
+          }
+        },
+        "required": [
+          "complex_code",
+          "complex_name",
+          "soil_type",
+          "water_capacity",
+          "awc_mm",
+          "plain"
+        ],
+        "title": "SoilInfo",
+        "type": "object"
+      },
+      "Source": {
+        "additionalProperties": false,
+        "properties": {
+          "data_date": {
+            "description": "Date or range of the data used, e.g. '2023-05-09'",
+            "title": "Data Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "used_for": {
+            "title": "Used For",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "provider",
+          "url",
+          "data_date",
+          "used_for"
+        ],
+        "title": "Source",
+        "type": "object"
       },
       "StormDepth": {
         "enum": [
@@ -461,6 +1417,80 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WaterHistory": {
+        "additionalProperties": false,
+        "description": "Last 10 growing seasons for the chosen crop (meteo + soil).",
+        "properties": {
+          "crop": {
+            "enum": [
+              "winter_wheat",
+              "winter_rapeseed",
+              "spring_barley",
+              "maize",
+              "potato",
+              "sugar_beet",
+              "grassland"
+            ],
+            "title": "Crop",
+            "type": "string"
+          },
+          "dry_seasons": {
+            "title": "Dry Seasons",
+            "type": "integer"
+          },
+          "seasons": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonWater"
+            },
+            "title": "Seasons",
+            "type": "array"
+          },
+          "soil": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SoilInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Stations",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "why": {
+            "$ref": "#/components/schemas/Explanation"
+          }
+        },
+        "required": [
+          "status",
+          "crop",
+          "summary",
+          "seasons",
+          "dry_seasons",
+          "soil",
+          "stations",
+          "why"
+        ],
+        "title": "WaterHistory",
+        "type": "object"
       }
     }
   },
@@ -470,6 +1500,31 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/crops": {
+      "get": {
+        "operationId": "listCrops",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Crop"
+                  },
+                  "title": "Response Listcrops",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Crops",
+        "tags": [
+          "parcels"
+        ]
+      }
+    },
     "/api/demo/report": {
       "get": {
         "description": "Return the archived terrain example for the single supported demonstration parcel.",
@@ -540,6 +1595,225 @@
           }
         },
         "summary": "Get Health"
+      }
+    },
+    "/api/parcels/at": {
+      "get": {
+        "operationId": "getParcelAt",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lon",
+            "required": true,
+            "schema": {
+              "maximum": 24.5,
+              "minimum": 14,
+              "title": "Lon",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lat",
+            "required": true,
+            "schema": {
+              "maximum": 55,
+              "minimum": 49,
+              "title": "Lat",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParcelSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Nie znaleziono działki."
+          },
+          "422": {
+            "description": "Błędne parametry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Źródło danych nie odpowiada."
+          }
+        },
+        "summary": "Get Parcel At",
+        "tags": [
+          "parcels"
+        ]
+      }
+    },
+    "/api/parcels/search": {
+      "get": {
+        "description": "Full TERYT id (e.g. 260305_5.0022.271/2) or precinct name and number\n(e.g. 'Zakrzów 271/2'), optionally with the gmina in any order ('Zakrzów Skalbmierz 271/2').\nWhen the name and number match parcels in several gminas the answer is 404 with the list.",
+        "operationId": "searchParcel",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 3,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParcelSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Nie znaleziono działki."
+          },
+          "422": {
+            "description": "Błędne parametry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Źródło danych nie odpowiada."
+          }
+        },
+        "summary": "Search Parcel",
+        "tags": [
+          "parcels"
+        ]
+      }
+    },
+    "/api/report": {
+      "get": {
+        "operationId": "getParcelReport",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "parcel_id",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 3,
+              "title": "Parcel Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "crop",
+            "required": false,
+            "schema": {
+              "default": "winter_wheat",
+              "enum": [
+                "winter_wheat",
+                "winter_rapeseed",
+                "spring_barley",
+                "maize",
+                "potato",
+                "sugar_beet",
+                "grassland"
+              ],
+              "title": "Crop",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParcelReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Nie znaleziono działki."
+          },
+          "422": {
+            "description": "Błędne parametry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Źródło danych nie odpowiada."
+          }
+        },
+        "summary": "Get Report",
+        "tags": [
+          "parcels"
+        ]
       }
     }
   }

@@ -22,6 +22,17 @@ Test area: gmina **Skalbmierz** (świętokrzyskie, black soils on loess).
 - `run.py`: samples parcels in a gmina and runs a simple water-balance model per parcel (FAO-56 water balance plus FAO-33 yield response). Parcel yields are calibrated to the GUS regional yield. Outputs go to `data/out/`, including a year-by-year check against GUS yields.
 - `swap_parcel.py`: physics-based season simulation for one parcel. SWAP solves the Richards equation for water movement in a 2 m profile with free drainage at the bottom; WOFOST simulates winter wheat. Writes a figure to `data/swap/`.
 - `dzialki/sources.py`: API clients with an on-disk cache. `soilhydro.py`: SoilGrids → Rosetta. `crops.py`: declared crops. `swapweather.py`: IMGW → SWAP weather file. `model.py`: water-balance model.
+- `parcel_terrain.py`: surface-water flow on the 1 m LiDAR terrain model around one parcel, with BDOT10k masks
+  (roads, buildings, forest, water excluded; ditches and streams burnt into the terrain). Proposes ponds (with basin
+  volume for 1/1.5/2 m embankments and the neighbouring parcel they sit on), weirs on ditches and a windbreak.
+  Writes `data/terrain/<parcel>.png`, `.json` and an interactive Leaflet map `.html`.
+  `dzialki/terrain.py`: DEM download, depression filling, D8 flow. `dzialki/bdot.py`: BDOT10k layers and masks.
+  `dzialki/webmap.py`: the interactive map.
+- `parcel_report.py <parcel_id> --date YYYY-MM-DD --crop <code>`: one JSON object on stdout with everything the live
+  web report needs: parcel (ULDK), terrain results from `parcel_terrain.analyze()`, risk zones (erosion, waterlogging,
+  drying; `dzialki/risk.py`), soil, a 10-season FAO-56 water history for the crop from the nearest IMGW synop stations
+  (`dzialki/waterhistory.py`, station table and data access in `dzialki/imgw.py`), GeoJSON map layers and sources.
+  Logs go to stderr. The web backend runs it as a subprocess.
 - Reports: `water_retention_model_studies.md`, `german_melioration_report.md`, `notes/`.
 
 ## Setup

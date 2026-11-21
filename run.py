@@ -18,15 +18,12 @@ from pyproj import Transformer
 from shapely.geometry import Point, mapping
 from shapely.ops import transform as shp_transform
 
-from dzialki import model, sources
+from dzialki import imgw, model, sources
 
 TO_WGS = Transformer.from_crs(2180, 4326, always_xy=True)
 
-# IMGW synoptic stations: code -> (name, lat, lon)
-STATIONS = {566: ("Kraków-Balice", 50.078, 19.785), 570: ("Kielce-Suków", 50.810, 20.700),
-            575: ("Tarnów", 50.030, 20.981), 560: ("Katowice", 50.241, 19.033),
-            580: ("Rzeszów-Jasionka", 50.114, 22.042), 595: ("Lesko", 49.467, 22.342),
-            500: ("Kłodzko", 50.437, 16.614)}
+# IMGW synoptic stations: code -> (name, lat, lon); full table in dzialki/imgw.py
+STATIONS = {code: v[:3] for code, v in imgw.STATIONS.items()}
 
 BDL_VARS = {"wheat_yield_dt_ha": 4332, "wheat_area_ha": 4331,          # region level
             "ag_land_ares_2002": 9283, "irrigation_abstraction_dam3": 2113,  # gmina

@@ -1,0 +1,123 @@
+import createClient from "openapi-fetch";
+import type { paths } from "./schema";
+import type { Crop, CropCode, ParcelReport, ParcelSummary } from "./types";
+
+export type ApiErrorKind =
+  | "not_found"
+  | "bad_request"
+  | "unavailable"
+  | "network"
+  | "aborted";
+
+const messages: Record<ApiErrorKind, string> = {
+  not_found: "Nie znaleźliśmy tu działki.",
+  bad_request: "Coś jest nie tak z podanymi danymi.",
+  unavailable:
+    "Jedno ze źródeł danych chwilowo nie odpowiada. Spróbuj ponownie za chwilę.",
+  network: "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
+  aborted: "Przerwano.",
+};
+
+export class ApiRequestError extends Error {
+  readonly kind: ApiErrorKind;
+
+  constructor(kind: ApiErrorKind, detail?: string) {
+    super(detail && kind !== "unavailable" ? detail : messages[kind]);
+    this.kind = kind;
+    this.name = "ApiRequestError";
+  }
+}
+
+export interface ReportQuery {
+  parcelId: string;
+  crop: CropCode;
+  /** ISO date (YYYY-MM-DD); omitted means today. */
+  date?: string;
+}
+
+/** Everything the interface needs from the backend. */
+export interface ApiService {
+  crops(signal?: AbortSignal): Promise<Crop[]>;
+  parcelAt(
+    lon: number,
+    lat: number,
+    signal?: AbortSignal,
+  ): Promise<ParcelSummary>;
+  searchParcel(query: string, signal?: AbortSignal): Promise<ParcelSummary>;
+  report(query: ReportQuery, signal?: AbortSignal): Promise<ParcelReport>;
+}
+
+function kindForStatus(status: number): ApiErrorKind {
+  if (status === 404) return "not_found";
+  if (status === 400 || status === 422) return "bad_request";
+  return "unavailable";
+}
+
+function detailOf(error: unknown): string | undefined {
+  if (error && typeof error === "object" && "detail" in error) {
+    const { detail } = error as { detail: unknown };
+    if (typeof detail === "string") return detail;
+  }
+  return undefined;
+}
+
+/**
+ * Resolves an openapi-fetch call to its data or a friendly error. The caller states the
+ * contract type explicitly (openapi-fetch widens tuples such as `centroid` to arrays).
+ */
+async function unwrap<T>(
+  call: Promise<{ data?: unknown; error?: unknown; response: Response }>,
+  signal?: AbortSignal,
+): Promise<T> {
+  let result: Awaited<typeof call>;
+  try {
+    result = await call;
+  } catch (cause) {
+    if (signal?.aborted) throw new ApiRequestError("aborted");
+    throw new ApiRequestError("network", String(cause));
+  }
+  const { data, error, response } = result;
+  if (data !== undefined && response.ok) return data as T;
+  throw new ApiRequestError(kindForStatus(response.status), detailOf(error));
+}
+
+export function createApiService(
+  baseUrl: string,
+  request: typeof fetch = (...args) => fetch(...args),
+): ApiService {
+  const client = createClient<paths>({ baseUrl, fetch: request });
+
+  return {
+    crops: (signal) =>
+      unwrap<Crop[]>(
+        client.GET("/api/crops", { signal: signal ?? null }),
+        signal,
+      ),
+    parcelAt: (lon, lat, signal) =>
+      unwrap<ParcelSummary>(
+        client.GET("/api/parcels/at", {
+          params: { query: { lon, lat } },
+          signal: signal ?? null,
+        }),
+        signal,
+      ),
+    searchParcel: (q, signal) =>
+      unwrap<ParcelSummary>(
+        client.GET("/api/parcels/search", {
+          params: { query: { q } },
+          signal: signal ?? null,
+        }),
+        signal,
+      ),
+    report: ({ parcelId, crop, date }, signal) =>
+      unwrap<ParcelReport>(
+        client.GET("/api/report", {
+          params: {
+            query: { parcel_id: parcelId, crop, ...(date ? { date } : {}) },
+          },
+          signal: signal ?? null,
+        }),
+        signal,
+      ),
+  };
+}

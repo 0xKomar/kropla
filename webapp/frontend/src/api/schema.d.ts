@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/crops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Crops */
+        get: operations["listCrops"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/demo/report": {
         parameters: {
             query?: never;
@@ -41,10 +58,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/parcels/at": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Parcel At */
+        get: operations["getParcelAt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/parcels/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Parcel
+         * @description Full TERYT id (e.g. 260305_5.0022.271/2) or precinct name and number
+         *     (e.g. 'Zakrzów 271/2'), optionally with the gmina in any order ('Zakrzów Skalbmierz 271/2').
+         *     When the name and number match parcels in several gminas the answer is 404 with the list.
+         */
+        get: operations["searchParcel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Report */
+        get: operations["getParcelReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * Action
+         * @description A concrete thing to do, ranked by benefit for the farmer.
+         */
+        Action: {
+            /**
+             * Benefit
+             * @description Plain effect, e.g. 'zatrzyma ok. 520 m³ wody po ulewie'
+             */
+            benefit: string;
+            /**
+             * Effort
+             * @enum {string}
+             */
+            effort: "low" | "medium" | "high";
+            /**
+             * Id
+             * @description Short map label, e.g. P1, Z2, W
+             */
+            id: string;
+            /** In Own Parcel */
+            in_own_parcel: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pond" | "weir" | "windbreak" | "depression" | "soil" | "drainage";
+            /** Layer Ids */
+            layer_ids?: string[];
+            location?: components["schemas"]["Geometry"] | null;
+            /** On Parcel Id */
+            on_parcel_id?: string | null;
+            /** Partner Ids */
+            partner_ids?: string[];
+            /** Permits */
+            permits?: string[];
+            /** Priority */
+            priority: number;
+            /** Title */
+            title: string;
+            /**
+             * Where
+             * @description Plain location, e.g. 'na działce sąsiada 271/5'
+             */
+            where: string;
+            why: components["schemas"]["Explanation"];
+        };
+        /** ApiError */
+        ApiError: {
+            /** Detail */
+            detail: string;
+        };
+        /** Crop */
+        Crop: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
+            /** Label */
+            label: string;
+        };
         /** DemoParcel */
         DemoParcel: {
             /** Area Ha */
@@ -114,6 +249,75 @@ export interface components {
             storm_runoff_method: "SCS-CN";
             upslope_contributing_area_ha: components["schemas"]["NonNegative"];
         };
+        /**
+         * Explanation
+         * @description 'Skąd to wiemy?': shown collapsed under every conclusion.
+         */
+        Explanation: {
+            /** Facts */
+            facts: components["schemas"]["Fact"][];
+            /** Method */
+            method: string;
+            /** Source Ids */
+            source_ids: string[];
+            /** Summary */
+            summary: string;
+        };
+        /**
+         * Fact
+         * @description One number behind a conclusion, e.g. label 'Zlewnia', value '8,8 ha'.
+         */
+        Fact: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
+        /** Feature */
+        Feature: {
+            geometry: components["schemas"]["Geometry"];
+            /** Properties */
+            properties?: {
+                [key: string]: string | number | boolean | null;
+            };
+            /**
+             * Type
+             * @default Feature
+             * @constant
+             */
+            type: "Feature";
+        };
+        /** FeatureCollection */
+        FeatureCollection: {
+            /** Features */
+            features: components["schemas"]["Feature"][];
+            /**
+             * Type
+             * @default FeatureCollection
+             * @constant
+             */
+            type: "FeatureCollection";
+        };
+        /**
+         * Finding
+         * @description A headline conclusion ('Najważniejsze'). 3-5 per report, most important first.
+         */
+        Finding: {
+            /** Id */
+            id: string;
+            /** Layer Ids */
+            layer_ids?: string[];
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "good" | "info" | "warning" | "alert";
+            why: components["schemas"]["Explanation"];
+        };
         /** GeoJsonPoint */
         GeoJsonPoint: {
             coordinates: components["schemas"]["Position"];
@@ -133,6 +337,19 @@ export interface components {
              */
             type: "Polygon";
         };
+        /**
+         * Geometry
+         * @description GeoJSON geometry in WGS84, coordinates as [lon, lat].
+         */
+        Geometry: {
+            /** Coordinates */
+            coordinates: unknown[];
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "Point" | "MultiPoint" | "LineString" | "MultiLineString" | "Polygon" | "MultiPolygon";
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -147,8 +364,45 @@ export interface components {
             status: "ok";
         };
         Latitude: number;
+        /** LayerStyle */
+        LayerStyle: {
+            /** Color */
+            color: string;
+            /** Dash */
+            dash?: string | null;
+            /** Fill Opacity */
+            fill_opacity?: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "line" | "fill" | "point";
+            /** Weight */
+            weight?: number | null;
+        };
         LinearRing: components["schemas"]["Position"][];
         Longitude: number;
+        /** MapLayer */
+        MapLayer: {
+            data: components["schemas"]["FeatureCollection"];
+            /** Description */
+            description: string;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "water" | "retention" | "risk" | "context";
+            /** Id */
+            id: string;
+            style: components["schemas"]["LayerStyle"];
+            /**
+             * Title
+             * @description Plain name, e.g. 'Którędy spływa woda'
+             */
+            title: string;
+            /** Visible */
+            visible: boolean;
+        };
         /** ModeledDepressions */
         ModeledDepressions: {
             area_m2: components["schemas"]["NonNegative"];
@@ -166,11 +420,215 @@ export interface components {
             runoff_m3: components["schemas"]["NonNegative"];
         };
         NonNegative: number;
+        /** ParcelReport */
+        ParcelReport: {
+            /** Actions */
+            actions: components["schemas"]["Action"][];
+            /**
+             * Analysis Date
+             * Format: date
+             */
+            analysis_date: string;
+            /** Compute Seconds */
+            compute_seconds: number;
+            /**
+             * Crop
+             * @enum {string}
+             */
+            crop: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
+            /** Findings */
+            findings: components["schemas"]["Finding"][];
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /**
+             * Headline
+             * @description One sentence: the most important conclusion
+             */
+            headline: string;
+            /** Layers */
+            layers: components["schemas"]["MapLayer"][];
+            /** Limitations */
+            limitations: string[];
+            parcel: components["schemas"]["ParcelSummary"];
+            /** Partners */
+            partners: components["schemas"]["Partner"][];
+            /** Risks */
+            risks: components["schemas"]["Risk"][];
+            /** Sources */
+            sources: components["schemas"]["Source"][];
+            water: components["schemas"]["WaterHistory"];
+        };
+        /** ParcelSummary */
+        ParcelSummary: {
+            /** Area Ha */
+            area_ha: number;
+            /**
+             * Centroid
+             * @description [lon, lat]
+             */
+            centroid: [
+                number,
+                number
+            ];
+            /**
+             * Commune
+             * @description Gmina
+             */
+            commune: string;
+            /**
+             * County
+             * @description Powiat
+             */
+            county: string;
+            geometry: components["schemas"]["Geometry"];
+            /**
+             * Id
+             * @description TERYT parcel id, e.g. 260305_5.0022.271/2
+             */
+            id: string;
+            /**
+             * Number
+             * @description Parcel number within the precinct, e.g. 271/2
+             */
+            number: string;
+            /**
+             * Precinct
+             * @description Obręb ewidencyjny
+             */
+            precinct: string;
+            /**
+             * Voivodeship
+             * @description Województwo
+             */
+            voivodeship: string;
+        };
+        /**
+         * Partner
+         * @description Someone worth talking to, because the best solution lies on or crosses their land.
+         */
+        Partner: {
+            /** Action Ids */
+            action_ids?: string[];
+            geometry?: components["schemas"]["Geometry"] | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "neighbour" | "road_manager" | "forest" | "railway" | "water_authority" | "kowr";
+            /**
+             * Name
+             * @description e.g. 'Właściciel działki 271/5' or 'Zarząd drogi gminnej'
+             */
+            name: string;
+            /** Parcel Id */
+            parcel_id?: string | null;
+            /** Reason */
+            reason: string;
+        };
         Position: [
             components["schemas"]["Longitude"],
             components["schemas"]["Latitude"]
         ];
+        /**
+         * Risk
+         * @description A place or condition on the parcel that is exposed ('Miejsca narażone').
+         */
+        Risk: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "erosion" | "waterlogging" | "drying" | "wind" | "inflow" | "drought";
+            /** Layer Ids */
+            layer_ids?: string[];
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "low" | "medium" | "high";
+            /** Share Of Parcel Pct */
+            share_of_parcel_pct?: number | null;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+            why: components["schemas"]["Explanation"];
+        };
+        /** SeasonWater */
+        SeasonWater: {
+            /**
+             * Balance Mm
+             * @description Climatic water balance: rain minus ET0
+             */
+            balance_mm: number;
+            /**
+             * Crop Deficit Mm
+             * @description Water the crop missed (ETc - ETa)
+             */
+            crop_deficit_mm: number;
+            /** Et0 Mm */
+            et0_mm: number;
+            /**
+             * Partial
+             * @description True when the season is cut at the analysis date
+             */
+            partial: boolean;
+            /** Rain Mm */
+            rain_mm: number;
+            /**
+             * Rating
+             * @enum {string}
+             */
+            rating: "wet" | "normal" | "dry" | "very_dry";
+            /** Stress Days */
+            stress_days: number;
+            /** Year */
+            year: number;
+        };
         SlopeDegrees: number;
+        /** SoilInfo */
+        SoilInfo: {
+            /** Awc Mm */
+            awc_mm: number | null;
+            /** Complex Code */
+            complex_code: string | null;
+            /** Complex Name */
+            complex_name: string | null;
+            /** Plain */
+            plain: string;
+            /** Soil Type */
+            soil_type: string | null;
+            /**
+             * Water Capacity
+             * @description How much water the soil can hold
+             */
+            water_capacity: ("low" | "medium" | "high") | null;
+        };
+        /** Source */
+        Source: {
+            /**
+             * Data Date
+             * @description Date or range of the data used, e.g. '2023-05-09'
+             */
+            data_date: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Provider */
+            provider: string;
+            /** Url */
+            url: string;
+            /** Used For */
+            used_for: string;
+        };
         /** @enum {integer} */
         StormDepth: 20 | 35 | 50;
         /** TerrainCandidate */
@@ -223,6 +681,32 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /**
+         * WaterHistory
+         * @description Last 10 growing seasons for the chosen crop (meteo + soil).
+         */
+        WaterHistory: {
+            /**
+             * Crop
+             * @enum {string}
+             */
+            crop: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
+            /** Dry Seasons */
+            dry_seasons: number;
+            /** Seasons */
+            seasons: components["schemas"]["SeasonWater"][];
+            soil: components["schemas"]["SoilInfo"] | null;
+            /** Stations */
+            stations: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Summary */
+            summary: string;
+            why: components["schemas"]["Explanation"];
+        };
     };
     responses: never;
     parameters: never;
@@ -232,6 +716,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listCrops: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Crop"][];
+                };
+            };
+        };
+    };
     getDemoReport: {
         parameters: {
             query?: {
@@ -288,6 +792,150 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    getParcelAt: {
+        parameters: {
+            query: {
+                lon: number;
+                lat: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParcelSummary"];
+                };
+            };
+            /** @description Nie znaleziono działki. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Błędne parametry. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Źródło danych nie odpowiada. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    searchParcel: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParcelSummary"];
+                };
+            };
+            /** @description Nie znaleziono działki. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Błędne parametry. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Źródło danych nie odpowiada. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getParcelReport: {
+        parameters: {
+            query: {
+                parcel_id: string;
+                crop?: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParcelReport"];
+                };
+            };
+            /** @description Nie znaleziono działki. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Błędne parametry. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Źródło danych nie odpowiada. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };

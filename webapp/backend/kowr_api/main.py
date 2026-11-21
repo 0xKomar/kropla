@@ -4,9 +4,11 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from kowr_api.demo import router as demo_router
+from kowr_api.parcels import router as parcels_router
 
 app = FastAPI(title="KOWR API", version="0.1.0")
 app.include_router(demo_router, prefix="/api")
+app.include_router(parcels_router, prefix="/api")
 
 
 class HealthResponse(BaseModel):
