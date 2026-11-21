@@ -104,6 +104,41 @@ export function LayersPanel({
           <CloseIcon size={16} />
         </button>
       </div>
+      {parcelNumber ? (
+        <div className="layer-group layer-context">
+          <h3>Działka {parcelNumber}</h3>
+          {analysis ? (
+            <button
+              type="button"
+              className="button button-primary button-block"
+              onClick={onOpenAnalysis}
+            >
+              {analysis === "settings"
+                ? "Ustawienia działki i analiza"
+                : analysis === "working"
+                  ? "Pokaż postęp analizy"
+                  : "Wróć do analizy"}
+            </button>
+          ) : null}
+          {analysis === "settings" ? (
+            <>
+              <p className="muted">
+                Przykładowe warstwy po analizie, zależnie od dostępnych danych
+              </p>
+              <ul>
+                <li>Którędy spływa woda</li>
+                <li>Gdzie stoi woda po deszczu</li>
+                <li>Miejsca na zbiornik</li>
+              </ul>
+            </>
+          ) : null}
+        </div>
+      ) : (
+        <p className="muted layers-note">
+          Kliknij działkę na mapie lub wyszukaj jej numer, aby rozpocząć
+          analizę.
+        </p>
+      )}
       <div className="layer-group">
         <Switch
           label="Granice działek"
@@ -164,41 +199,6 @@ export function LayersPanel({
           );
         })}
       </div>
-      {parcelNumber ? (
-        <div className="layer-group layer-context">
-          <h3>Działka {parcelNumber}</h3>
-          {analysis ? (
-            <button
-              type="button"
-              className="button button-primary button-block"
-              onClick={onOpenAnalysis}
-            >
-              {analysis === "settings"
-                ? "Ustawienia działki i analiza"
-                : analysis === "working"
-                  ? "Pokaż postęp analizy"
-                  : "Wróć do analizy"}
-            </button>
-          ) : null}
-          {analysis === "settings" ? (
-            <>
-              <p className="muted">
-                Przykładowe warstwy po analizie, zależnie od dostępnych danych
-              </p>
-              <ul>
-                <li>Którędy spływa woda</li>
-                <li>Gdzie stoi woda po deszczu</li>
-                <li>Miejsca na zbiornik</li>
-              </ul>
-            </>
-          ) : null}
-        </div>
-      ) : (
-        <p className="muted layers-note">
-          Kliknij działkę na mapie lub wyszukaj jej numer, aby rozpocząć
-          analizę.
-        </p>
-      )}
       {groups.map((group) => {
         const inGroup = layers.filter(
           (layer) => layer.group === group && !topographyIdOf(layer.id),

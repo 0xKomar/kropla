@@ -103,7 +103,7 @@ for (const viewport of [
       await expect(
         legend.getByRole("heading", { name: "Działka 157/3" }),
       ).toBeVisible();
-      await layersCount(4);
+      await layersCount(8);
       await expect(
         legend.getByText("Miejsca na zbiornik", { exact: true }),
       ).toBeVisible();
@@ -127,7 +127,7 @@ for (const viewport of [
       await expect(
         legend.getByRole("button", { name: "Pokaż postęp analizy" }),
       ).toBeVisible();
-      await layersCount(4 + partial.partial_report.layers.length);
+      await layersCount(8 + partial.partial_report.layers.length);
       await legend
         .getByRole("button", { name: "Pokaż postęp analizy" })
         .click();
@@ -176,7 +176,7 @@ for (const viewport of [
         parcel.getByRole("heading", { name: "Działka 157/4" }),
       ).toBeVisible();
       await openLegend();
-      await layersCount(4);
+      await layersCount(8);
       await expect(
         legend.getByRole("switch", { name: /^Działki sąsiadów/ }),
       ).toHaveCount(0);
@@ -189,11 +189,12 @@ test("backend status recovers after an initial preview restart", async ({
   page,
 }) => {
   let healthChecks = 0;
+  let healthy = false;
   await page.route("**/api/health", (route) => {
     healthChecks++;
     return route.fulfill({
-      status: healthChecks === 1 ? 503 : 200,
-      json: { status: healthChecks === 1 ? "starting" : "ok" },
+      status: healthy ? 200 : 503,
+      json: { status: healthy ? "ok" : "starting" },
     });
   });
   await page.goto("/");
@@ -201,6 +202,7 @@ test("backend status recovers after an initial preview restart", async ({
     exact: false,
   });
   await expect(banner).toBeVisible();
+  healthy = true;
   await expect(banner).toBeHidden();
   expect(healthChecks).toBeGreaterThan(1);
 });

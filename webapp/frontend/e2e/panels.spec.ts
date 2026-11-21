@@ -116,7 +116,9 @@ for (const viewport of [
     await legend.getByText("Granice działek", { exact: true }).click();
     await expect(cadastre).not.toBeChecked();
     await expect(
-      legend.getByText(/^(Działki z ewidencji gruntów|Przybliż mapę)/),
+      legend.getByText(
+        /^(Działki z ewidencji gruntów|Przybliż mapę, aby zobaczyć granice sąsiednich działek)/,
+      ),
     ).toBeVisible();
     await page.evaluate(async () => {
       await document.fonts.ready;
