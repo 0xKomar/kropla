@@ -17,6 +17,9 @@ import json
 import os
 import sys
 import time
+
+process_started = time.perf_counter()
+
 import traceback
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -357,10 +360,13 @@ def main() -> int:
     except ValueError:
         print(json.dumps({"error": "bad_date"}))
         return 2
+    startup_s = time.perf_counter() - process_started
     out_stream = sys.stdout
     with contextlib.redirect_stdout(sys.stderr):       # libraries that print must not spoil stdout
         code, result = run(a.parcel_id, analysis, a.crop, a.radius, a.buffer,
                            a.progress_file, a.selected_parcel, a.terrain_mode)
+    if code == 0:
+        result["timing_s"]["startup"] = round(startup_s, 3)
     out_stream.write(json.dumps(result, ensure_ascii=False, default=_json_default, separators=(",", ":")))
     out_stream.write("\n")
     return code
@@ -380,10 +386,10 @@ def run(
     parcel_id: str, analysis: date, crop: str, radius: float, buffer: float,
     progress_file: Path | None = None, selected_parcel: Path | None = None, terrain_mode: str = "native",
 ) -> tuple[int, dict]:
+    t0 = time.perf_counter()
     import parcel_terrain
 
-    t0 = time.perf_counter()
-    timing: dict[str, float] = {}
+    timing: dict[str, float] = {"terrain_import": round(time.perf_counter() - t0, 3)}
     overview = terrain_mode == "overview"
     try:
         info = selected_parcel_info(parcel_id, selected_parcel) if selected_parcel else parcel_info(parcel_id)
@@ -491,7 +497,9 @@ def run(
     versions = [f.get("version") for f in r["feats"] if f.get("version")]
     timing["layers"] = round(time.perf_counter() - t, 2)
 
+    t = time.perf_counter()
     _safe(pond_relations, g, st["pond_candidates"])
+    timing["pond_relations"] = round(time.perf_counter() - t, 3)
     ponds = []
     for p in st["pond_candidates"]:
         ponds.append({
