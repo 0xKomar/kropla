@@ -98,12 +98,15 @@ function TopographyOverlay({
     };
     if (kind === "main-rivers") {
       const image = createMainRiversLayer();
-      image.on("load", () => update("available"));
-      image.on("error", () => update("error"));
+      const loaded = () => update("available");
+      const failed = () => update("error");
+      image.on("load", loaded);
+      image.on("error", failed);
       update("loading");
       image.addTo(map);
       return () => {
-        image.off();
+        image.off("load", loaded);
+        image.off("error", failed);
         image.remove();
       };
     }

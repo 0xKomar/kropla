@@ -212,8 +212,10 @@ def test_terrain_archive_note_discloses_earlier_method_year_and_vertical_error()
     assert terrain.url.endswith("terrain-2023.asc")
     assert "zdj. lotnicze, 1.00 m" in terrain.name
     assert "błąd wysokości wg GUGiK 0,50 m" in terrain.name
-    assert any("2024 r. miał uszkodzony plik" in limit and "2023 r." in limit
-               for limit in report.limitations)
+    assert any(
+        "2024 r. miał uszkodzony plik" in limit and "2023 r." in limit
+        for limit in report.limitations
+    )
 
 
 def test_missing_neighbour_parcel_suppresses_unattributed_pond_recommendation() -> None:
