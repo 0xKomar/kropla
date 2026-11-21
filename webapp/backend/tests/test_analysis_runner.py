@@ -11,6 +11,16 @@ from kowr_api import analysis_runner
 DAY = date(2024, 6, 15)
 
 
+def test_missing_model_interpreter_explains_local_setup(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(analysis_runner, "python_path", lambda: str(tmp_path / "missing"))
+    with pytest.raises(analysis_runner.AnalysisError) as failed:
+        analysis_runner._run("missing-environment", DAY, "maize", tmp_path / "progress.json")
+    assert failed.value.status == 500
+    assert "Brakuje środowiska analizy" in failed.value.detail
+
+
 def configure_worker(monkeypatch: pytest.MonkeyPatch, script: Path) -> None:
     analysis_runner.clear_cache()
     monkeypatch.setattr(analysis_runner, "SCRIPT", str(script))

@@ -4,6 +4,7 @@ import { CloseIcon, DropIcon, SearchIcon, WaveIcon } from "./icons";
 interface SearchBarProps {
   pending: boolean;
   error: string | null;
+  onRetry?: (() => void) | undefined;
   onSearch: (query: string) => void;
   onClearError: () => void;
 }
@@ -11,6 +12,7 @@ interface SearchBarProps {
 export function SearchBar({
   pending,
   error,
+  onRetry,
   onSearch,
   onClearError,
 }: SearchBarProps) {
@@ -76,16 +78,23 @@ export function SearchBar({
             <SearchIcon />
           )}
         </button>
-        {pending ? (
-          <span className="visually-hidden" role="status">
-            Szukam działki
-          </span>
-        ) : null}
       </form>
-      {error ? (
-        <p id={errorId} className="search-error" role="alert">
-          {error}
+      {pending ? (
+        <p className="search-progress" role="status">
+          Szukam działki…
         </p>
+      ) : null}
+      {error ? (
+        <div className="search-error">
+          <p id={errorId} role="alert">
+            {error}
+          </p>
+          {onRetry ? (
+            <button type="button" className="button" onClick={onRetry}>
+              Spróbuj ponownie
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </search>
   );

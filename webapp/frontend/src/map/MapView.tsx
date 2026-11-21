@@ -57,7 +57,6 @@ interface MapViewProps {
   focus: FocusRequest | null;
   selectedActionId: string | null;
   panelOpen: boolean;
-  interactive: boolean;
   overviewOpen: boolean;
   onCloseOverview: () => void;
   onMapClick: (lon: number, lat: number) => void;
@@ -209,7 +208,6 @@ export function MapView({
   focus,
   selectedActionId,
   panelOpen,
-  interactive,
   overviewOpen,
   onCloseOverview,
   onMapClick,
@@ -250,8 +248,6 @@ export function MapView({
     onZoomChange,
     onCadastreStatusChange,
   };
-  const interactiveRef = useRef(interactive);
-  interactiveRef.current = interactive;
   const panelOpenRef = useRef(panelOpen);
   panelOpenRef.current = panelOpen;
   const parcelRef = useRef(parcel);
@@ -350,7 +346,6 @@ export function MapView({
       if (pane) pane.style.pointerEvents = "none";
     }
     map.on("click", (event: L.LeafletMouseEvent) => {
-      if (!interactiveRef.current) return;
       callbacks.current.onMapClick(event.latlng.lng, event.latlng.lat);
     });
     function updateScale() {
@@ -519,6 +514,7 @@ export function MapView({
         title: `${action.id}: ${action.title}`,
         alt: `${action.id}: ${action.title}`,
         keyboard: true,
+        bubblingMouseEvents: false,
         riseOnHover: true,
         zIndexOffset: action.id === selectedActionId ? 1000 : -action.priority,
       });
@@ -585,13 +581,12 @@ export function MapView({
       <div
         ref={containerRef}
         className="map"
-        data-selection={interactive}
         role="application"
         aria-label="Mapa. Strzałki przesuwają widok, plus i minus zmieniają skalę, Enter wybiera działkę w środku, zero przywraca widok."
         onKeyDown={(event) => {
           if (event.target !== event.currentTarget) return;
           const map = mapRef.current;
-          if (event.key === "Enter" && map && interactive) {
+          if (event.key === "Enter" && map) {
             const center = map.getCenter();
             onMapClick(center.lng, center.lat);
           } else if (event.key === "0") {

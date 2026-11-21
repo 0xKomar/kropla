@@ -1965,6 +1965,26 @@
               }
             },
             "description": "Źródło danych nie odpowiada."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Usługa GUGiK jest chwilowo niedostępna."
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upłynął czas wyszukiwania działki."
           }
         },
         "summary": "Get Parcel At",
@@ -2023,6 +2043,26 @@
               }
             },
             "description": "Źródło danych nie odpowiada."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Usługa GUGiK jest chwilowo niedostępna."
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Upłynął czas wyszukiwania działki."
           }
         },
         "summary": "Search Parcel",

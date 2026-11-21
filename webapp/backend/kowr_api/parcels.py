@@ -7,7 +7,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Response
 from fastapi.responses import JSONResponse
 
-from kowr_api import analysis_runner, uldk
+from kowr_api import analysis_runner, uldk, uldk_transport
 from kowr_api.report_builder import build_report, crop_list
 from kowr_api.report_models import (
     ApiError,
@@ -28,7 +28,11 @@ ERRORS: dict[int | str, dict[str, object]] = {
     422: {"description": "Błędne parametry."},
     502: {"model": ApiError, "description": "Źródło danych nie odpowiada."},
 }
-ULDK_DOWN = "Usługa ULDK (GUGiK) nie odpowiada. Spróbuj ponownie za chwilę."
+LOOKUP_ERRORS = {
+    **ERRORS,
+    503: {"model": ApiError, "description": "Usługa GUGiK jest chwilowo niedostępna."},
+    504: {"model": ApiError, "description": "Upłynął czas wyszukiwania działki."},
+}
 HISTORY_YEARS = 10
 POLL_INTERVAL_S = 3
 
@@ -53,7 +57,7 @@ def list_crops() -> list[Crop]:
     return crop_list()
 
 
-@router.get("/parcels/at", operation_id="getParcelAt", responses=ERRORS)
+@router.get("/parcels/at", operation_id="getParcelAt", responses=LOOKUP_ERRORS)
 def get_parcel_at(
     lon: Annotated[float, Query(ge=14, le=24.5)], lat: Annotated[float, Query(ge=49, le=55)]
 ) -> ParcelSummary:
@@ -61,13 +65,13 @@ def get_parcel_at(
         parcel = uldk.at_point(lon, lat)
     except uldk.UldkError as e:
         log.warning("ULDK at %s,%s: %s", lon, lat, e)
-        raise HTTPException(status_code=502, detail=ULDK_DOWN) from e
+        raise HTTPException(status_code=e.status, detail=uldk_transport.DETAILS[e.status]) from e
     if parcel is None:
         raise HTTPException(status_code=404, detail="W tym miejscu nie ma działki ewidencyjnej.")
     return _summary(parcel)
 
 
-@router.get("/parcels/search", operation_id="searchParcel", responses=ERRORS)
+@router.get("/parcels/search", operation_id="searchParcel", responses=LOOKUP_ERRORS)
 def search_parcel(q: Annotated[str, Query(min_length=3, max_length=80)]) -> ParcelSummary:
     """Full TERYT id (e.g. 260305_5.0022.271/2) or precinct name and number
     (e.g. 'Zakrzów 271/2'), optionally with the gmina in any order ('Zakrzów Skalbmierz 271/2').
@@ -85,7 +89,7 @@ def search_parcel(q: Annotated[str, Query(min_length=3, max_length=80)]) -> Parc
         ) from e
     except uldk.UldkError as e:
         log.warning("ULDK search %r: %s", q, e)
-        raise HTTPException(status_code=502, detail=ULDK_DOWN) from e
+        raise HTTPException(status_code=e.status, detail=uldk_transport.DETAILS[e.status]) from e
     if parcel is None:
         raise HTTPException(
             status_code=404,

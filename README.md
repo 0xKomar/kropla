@@ -71,5 +71,7 @@ If PyPI downloads stall on your network, download the wheels listed in `uv.lock`
 ## KOWR web application
 
 The web application for the KOWR challenge lives in [webapp/](webapp/README.md). Its backend uses
-its own uv environment. See the [KOWR task requirements and judging criteria](docs/kowr-task.md)
+its own uv environment. From the repository root, run
+`uv run --no-project --python 3.12 python webapp/dev.py` to install the locked dependencies
+and start the app. See the [KOWR task requirements and judging criteria](docs/kowr-task.md)
 and the [required source documents](AGENTS.md#obowiązkowe-źródła-zadania-kowr).

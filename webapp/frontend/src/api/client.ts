@@ -78,7 +78,7 @@ async function unwrap<T>(
   }
   const { data, error, response } = result;
   if (data !== undefined && response.ok) return data as T;
-  const detail = [404, 422, 503, 504].includes(response.status)
+  const detail = [404, 422, 502, 503, 504].includes(response.status)
     ? detailOf(error)
     : undefined;
   throw new ApiRequestError(kindForStatus(response.status), detail);

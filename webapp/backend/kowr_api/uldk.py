@@ -1,4 +1,4 @@
-"""Parcel lookup in GUGiK ULDK (https://uldk.gugik.gov.pl/), standard library only.
+"""Parcel lookup in GUGiK ULDK (https://uldk.gugik.gov.pl/).
 
 Geometry is requested in WGS84 (srid=4326). The area is computed on a local tangent plane of
 the GRS80 ellipsoid around the parcel (meridian and prime-vertical radii of curvature at the
@@ -7,27 +7,24 @@ centroid latitude); for parcels of a few km this is accurate to well under 0.1 %
 
 import math
 import re
-import urllib.error
-import urllib.parse
-import urllib.request
+import time
+from contextvars import ContextVar
 from dataclasses import dataclass
 
-ULDK_URL = "https://uldk.gugik.gov.pl/"
+from kowr_api import uldk_transport
+from kowr_api.uldk_transport import UldkError as UldkError
+
 RESULT = "teryt,voivodeship,county,commune,region,parcel,geom_wkt"
-TIMEOUT_S = 15.0
 TERYT_RE = re.compile(r"^\d{6}_\d\.\d{4}\.\S+$")
 _RING_RE = re.compile(r"\(([^()]+)\)")
 _POLY_RE = re.compile(r"\((\s*\([^()]+\)(?:\s*,\s*\([^()]+\))*\s*)\)")
+_SEARCH_DEADLINE: ContextVar[float | None] = ContextVar("uldk_search_deadline", default=None)
 
 _A = 6378137.0  # GRS80 semi-major axis [m]
 _E2 = 0.00669438002290  # first eccentricity squared
 
 Ring = list[tuple[float, float]]
 Polygon = list[Ring]
-
-
-class UldkError(Exception):
-    """ULDK did not answer or answered with something unreadable."""
 
 
 @dataclass(frozen=True)
@@ -61,13 +58,7 @@ class Parcel:
 
 
 def _fetch(params: dict[str, str]) -> list[str]:
-    url = f"{ULDK_URL}?{urllib.parse.urlencode(params)}"
-    req = urllib.request.Request(url, headers={"User-Agent": "kowr-api/0.1"})
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
-            text: str = resp.read().decode("utf-8", errors="replace")
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
-        raise UldkError(str(e)) from e
+    text = uldk_transport.fetch(params, deadline=_SEARCH_DEADLINE.get())
     return [line for line in text.strip().splitlines() if line.strip()]
 
 
@@ -82,7 +73,10 @@ def _rows(lines: list[str]) -> list[str]:
         raise UldkError(lines[0][:200]) from e
     if status < 0:
         return []
-    return [line for line in lines[1:] if "|" in line]
+    rows = [line for line in lines[1:] if "|" in line]
+    if not rows:
+        raise UldkError("missing parcel records")
+    return rows
 
 
 def _parse_row(row: str) -> Parcel:
@@ -113,10 +107,17 @@ def parse_wkt(wkt: str) -> list[Polygon]:
         for rtxt in _RING_RE.findall(pm.group(1)):
             ring: Ring = []
             for pair in rtxt.split(","):
-                x, y = pair.split()[:2]
-                ring.append((float(x), float(y)))
+                try:
+                    x, y = map(float, pair.split()[:2])
+                except ValueError as exc:
+                    raise UldkError("invalid geometry coordinates") from exc
+                if not (-180 <= x <= 180 and -90 < y < 90):
+                    raise UldkError("geometry coordinates outside WGS84")
+                ring.append((x, y))
             if ring and ring[0] != ring[-1]:
                 ring.append(ring[0])
+            if len(ring) < 4:
+                raise UldkError("geometry ring is too short")
             rings.append(ring)
         if rings:
             out.append(rings)
@@ -232,6 +233,14 @@ def search(q: str) -> Parcel | None:
     """Full TERYT id, or '<obręb> <numer>', optionally with the gmina or powiat name in any
     order ('Zakrzów Skalbmierz 271/2', 'Skalbmierz Zakrzów 271/2', 'Zakrzów, gm. Skalbmierz
     271/2'). Raises AmbiguousParcel when the name and number match parcels in several gminas."""
+    deadline = _SEARCH_DEADLINE.set(time.monotonic() + uldk_transport.TIMEOUT_S)
+    try:
+        return _search(q)
+    finally:
+        _SEARCH_DEADLINE.reset(deadline)
+
+
+def _search(q: str) -> Parcel | None:
     q = " ".join(q.replace(",", " ").split())
     if TERYT_RE.match(q):
         return by_id(q)

@@ -18,6 +18,8 @@ from pathlib import Path
 import requests
 from shapely import wkt
 
+from webapp.backend.kowr_api import uldk_transport
+
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "data" / "cache"
 CACHE.mkdir(parents=True, exist_ok=True)
@@ -83,11 +85,21 @@ def cached_get(url: str, params: dict | None = None, *, binary=False,
 
 
 # ---------------------------------------------------------------- ULDK (GUGiK)
-ULDK = "https://uldk.gugik.gov.pl/"
+ULDK = uldk_transport.URL
 
 
 def _uldk(params: dict) -> list[str]:
-    txt = cached_get(ULDK, params, min_interval=0.15)
+    key = hashlib.sha1((ULDK + json.dumps(params, sort_keys=True)).encode()).hexdigest()
+    path = CACHE / key
+    if path.exists() and path.stat().st_size <= uldk_transport.MAX_BYTES:
+        txt = path.read_text(encoding="utf-8")
+    else:
+        _throttle("uldk.gugik.gov.pl", 0.15)
+        txt = uldk_transport.fetch(params)
+        if txt.lstrip().startswith("0"):
+            tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
+            tmp.write_text(txt, encoding="utf-8")
+            tmp.replace(path)
     lines = [l for l in txt.strip().splitlines() if l.strip()]
     if not lines or lines[0].strip() != "0":
         return []

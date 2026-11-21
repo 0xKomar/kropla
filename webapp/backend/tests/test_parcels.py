@@ -116,7 +116,7 @@ def test_parcel_at_not_found_and_down(client: TestClient, monkeypatch: pytest.Mo
     monkeypatch.setattr(uldk, "_fetch", down)
     response = client.get("/api/parcels/at", params={"lon": 20.0, "lat": 50.0})
     assert response.status_code == 502
-    assert "ULDK" in response.json()["detail"]
+    assert "GUGiK" in response.json()["detail"]
 
 
 def test_wkt_and_area() -> None:
