@@ -115,7 +115,7 @@ def test_revision_2_new_epoch_and_categorical_ssf(tmp_path, monkeypatch):
         store.create_dataset("lat", data=[swi_region.grid_cell(0, 0)["latitude"]])
         for name, readings in zip(swi_source.VARIABLES, (
             [90, 91, 92, 93, 254], [106, 120, 121, 122, 255],
-            [90, 89, 98, 99, 254], [105, 106, 199, 202, 255], [1, 2, 3, 0, 255],
+            [90, 89, 98, 99, 254], [105, 106, 199, 202, 255], [2, 4, 6, 0, 254],
         )):
             band = store.create_dataset(name, data=np.array([[readings]], dtype=np.uint8))
             band.attrs["_FillValue"] = 255

@@ -211,13 +211,17 @@ def _observation_date(dataset):
 def _decode_values(name, dataset, values):
     attrs = dataset.attrs
     fill = int(np.asarray(attrs["_FillValue"]).item())
-    if name == "SSF":
-        # A packed scale attribute on a categorical flag does not change the
-        # published raw codes. Code 1 is Unfrozen, 2 is Frozen in V2.1.1.
-        codes = set(attrs.get("flag_values", range(5)))
-        return {cell: value if value != fill and value in codes else None
-                for cell, value in values.items()}
     scale = float(np.asarray(attrs.get("scale_factor", 1)).item())
+    if name == "SSF":
+        # V2.1.1 uses packed 2/4 for published classes 1/2. Unlike the
+        # continuous bands, the flag_values list names the decoded classes.
+        codes = set(attrs.get("flag_values", range(5))) - {fill}
+
+        def category(value):
+            decoded = value * scale
+            return int(decoded) if value != fill and decoded in codes else None
+
+        return {cell: category(value) for cell, value in values.items()}
     minimum, maximum = np.asarray(attrs.get("valid_range", (0, 200))).tolist()
     return {cell: value * scale if value != fill and minimum <= value <= maximum else None
             for cell, value in values.items()}
