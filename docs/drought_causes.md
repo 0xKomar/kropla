@@ -61,6 +61,11 @@ gain is the reduction in dry-year deficit.
 | Winter cereal instead | crop term | FAO-56 calendars |
 | Irrigation | deficit left after all retention measures | last resort |
 
+> **Update (winter-cereal Kc recalibrated on IUNG soil-moisture probes, see `docs/obs_validation.md`):**
+> Pniewy dry-year deficit 157 mm (141–190); climate 43, soil +46, runoff +0.6, groundwater 0, crop +68 mm;
+> main cause weather 35 % / crop 34 % / soil 31 %; regional yield check r −0.66, LOO +16 %.
+> Skalbmierz 27 mm, crop 68 %. The table below is the earlier calibration.
+
 ## Results (dry-year means over sampled declared field parcels)
 
 Weights: random points sample the gmina by area, so each point counts once. Parcels are weighted by

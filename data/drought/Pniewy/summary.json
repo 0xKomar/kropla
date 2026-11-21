@@ -45,47 +45,47 @@
   "4: heavy (gs/gc/iły): weakly susceptible": 0.012
  },
  "dry_year_deficit_mm_area_weighted": {
-  "central": 183.0,
-  "low": 165.8,
-  "high": 217.3
+  "central": 157.0,
+  "low": 140.7,
+  "high": 190.0
  },
  "dry_year_cause_split_mm_area_weighted": {
-  "climate": 105.8,
-  "soil": 50.5,
-  "runoff": 1.5,
+  "climate": 42.8,
+  "soil": 45.5,
+  "runoff": 0.6,
   "groundwater": -0.0,
-  "crop": 25.2
+  "crop": 68.2
  },
  "climate_baseline_mm": {
-  "mean_all_years": 57.7,
-  "mean_dry_years": 105.8,
+  "mean_all_years": 18.8,
+  "mean_dry_years": 42.8,
   "note": "deficit a well-buffered reference parcel (deep medium loam, no runoff, winter cereal) would still have under this weather"
  },
  "main_cause_area_share": {
-  "climate": 0.695,
-  "crop": 0.134,
-  "soil": 0.171
+  "climate": 0.354,
+  "crop": 0.341,
+  "soil": 0.305
  },
- "main_cause_robust_area_share": 0.756,
+ "main_cause_robust_area_share": 0.671,
  "main_fixable_cause_area_share": {
-  "crop": 0.207,
-  "none significant": 0.256,
-  "soil": 0.537
+  "crop": 0.488,
+  "none significant": 0.146,
+  "soil": 0.366
  },
  "measure_gain_dry_year_mm_area_weighted": {
-  "soil_organic_matter": 6.9,
-  "retain_runoff": 0.8,
+  "soil_organic_matter": 6.6,
+  "retain_runoff": 0.6,
   "raise_water_table_30cm": 0.0,
-  "shelterbelt": 25.0
+  "shelterbelt": 21.9
  },
- "residual_after_all_retention_mm": 150.3,
+ "residual_after_all_retention_mm": 127.9,
  "checks": {
-  "r_gmina_deficit_vs_kbw61_min (SMSR-style, NOT independent)": -0.8,
+  "r_gmina_deficit_vs_kbw61_min (SMSR-style, NOT independent)": -0.82,
   "regional_yield": {
    "target": "GUS wielkopolskie wheat yield (BDL 4332), quadratic trend removed",
    "n_years": 21,
-   "r_deficit_vs_detrended_yield": -0.62,
-   "loo_skill_vs_trend_%": 13.2,
+   "r_deficit_vs_detrended_yield": -0.66,
+   "loo_skill_vs_trend_%": 16.3,
    "note": "gmina weather vs a whole-voivodeship yield: a consistency check of the deficit metric, not a test of the per-parcel cause split"
   }
  },

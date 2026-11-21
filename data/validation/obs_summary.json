@@ -1,0 +1,82 @@
+{
+ "iung": {
+  "stations_used": 14,
+  "probe_points": 48,
+  "1_daily_dynamics_median_r (z-scored, Apr-Sep, per probe point)": {
+   "kbw61": 0.52,
+   "rain30": 0.2,
+   "aw_wintecereal": 0.51,
+   "aw_spring_cereal": 0.48,
+   "aw_maize": 0.33,
+   "awref_wintecereal": 0.51,
+   "awref_spring_cereal": 0.51,
+   "awref_maize": 0.3,
+   "within_yeamodel": 0.47,
+   "within_yeakbw61": 0.57
+  },
+  "1_share_of_points_where_model_beats_kbw61_%": 52,
+  "1_share_of_points_where_model_beats_rain30_%": 94,
+  "2_stress_days": {
+   "n_point_years": 234,
+   "n_stations": 12,
+   "obs_mean_pf4_days": 24.7,
+   "model_mean_ks_lt1_days_winter_cereal": 25.0,
+   "r_all": {
+    "kbw61_mean_AMJJ": -0.04,
+    "model_ks_winter_cereal": 0.1,
+    "model_ks_spring_cereal": 0.11,
+    "model_ks_maize": 0.11,
+    "model_ksref_winter_cereal": 0.08,
+    "model_ksref_spring_cereal": 0.11,
+    "model_ksref_maize": 0.02
+   },
+   "r_year_to_year_within_point": {
+    "kbw61_mean_AMJJ": -0.09,
+    "model_ks_winter_cereal": 0.14,
+    "model_ks_spring_cereal": 0.17,
+    "model_ks_maize": 0.08,
+    "model_ksref_winter_cereal": 0.18,
+    "model_ksref_spring_cereal": 0.2,
+    "model_ksref_maize": 0.04
+   },
+   "3_r_between_stations": {
+    "kbw61_mean_AMJJ": 0.17,
+    "model_ks_winter_cereal": 0.11,
+    "model_ks_spring_cereal": 0.06,
+    "model_ks_maize": 0.2,
+    "model_ksref_winter_cereal": -0.26,
+    "model_ksref_spring_cereal": -0.09,
+    "model_ksref_maize": -0.22
+   }
+  }
+ },
+ "brody": {
+  "period": "2011-03-25 - 2013-12-31",
+  "wtd_observed_m": {
+   "mean": 1.72,
+   "min": 0.92,
+   "max": 4.31,
+   "seasonal_swing": 0.78,
+   "piezometer_means": [
+    1.89,
+    1.71,
+    1.56
+   ]
+  },
+  "wtd_head_model_m": 10.74,
+  "wtd_fan_m": 7.45,
+  "head_model_error_m": 9.02,
+  "soil_profile": "ps:0-100;pgl:100-250",
+  "topsoil_10cm_r (Apr-Sep, z-scored)": {
+   "model_no_groundwater": 0.5,
+   "model_with_observed_water_table": 0.5,
+   "kbw61": 0.46,
+   "rain30": 0.23
+  },
+  "weather": [
+   "Poznań",
+   "Leszno",
+   "Zielona Góra"
+  ]
+ }
+}
