@@ -1,0 +1,80 @@
+{
+  "parcel_id": "260305_5.0022.271/2",
+  "area_ha": 0.992,
+  "dem": [
+    [
+      "M-34-65-B-b-1-3",
+      2023,
+      "Skaning laserowy",
+      "1.00 m"
+    ]
+  ],
+  "elev_min_max_m": [
+    241.9,
+    254.2
+  ],
+  "mean_slope_deg": 5.0,
+  "inflow_from_upslope_ha": 22.04,
+  "total_area_leaving_parcel_ha": 23.03,
+  "closed_depressions_in_parcel": {
+    "cells_m2": 119,
+    "volume_m3": 11.1,
+    "max_depth_m": 0.83
+  },
+  "storm_runoff_mm_CN78": {
+    "20mm": 0.4,
+    "35mm": 4.6,
+    "50mm": 11.9
+  },
+  "pond_candidates": [
+    {
+      "id": "P1",
+      "x": 598758.5,
+      "y": 271140.8,
+      "contributing_area_ha": 14.92,
+      "storm_runoff_m3": {
+        "20mm": 62.1,
+        "35mm": 690.8,
+        "50mm": 1769.5
+      },
+      "local_slope_deg": 5.7,
+      "in_parcel": false
+    },
+    {
+      "id": "P2",
+      "x": 598759.5,
+      "y": 271266.8,
+      "contributing_area_ha": 0.96,
+      "storm_runoff_m3": {
+        "20mm": 4.0,
+        "35mm": 44.6,
+        "50mm": 114.2
+      },
+      "local_slope_deg": 6.0,
+      "in_parcel": false
+    },
+    {
+      "id": "P3",
+      "x": 598817.5,
+      "y": 271154.8,
+      "contributing_area_ha": 0.92,
+      "storm_runoff_m3": {
+        "20mm": 3.8,
+        "35mm": 42.6,
+        "50mm": 109.0
+      },
+      "local_slope_deg": 5.3,
+      "in_parcel": false
+    }
+  ],
+  "wind_growing_season": {
+    "prevailing_from_deg": 247.5,
+    "mean_speed_ms": 2.8,
+    "stations": "Kraków-Balice, Kielce-Suków 2023-25 Apr-Jul"
+  },
+  "timing_s": {
+    "data": 0.3,
+    "flow": 2.0,
+    "wind+rest": 0.7
+  }
+}
