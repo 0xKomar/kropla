@@ -176,3 +176,39 @@ def test_corrected_v2_asset_is_used_when_catalogue_lags(monkeypatch):
     monkeypatch.setattr(swi_source.requests, "get", lambda *args, **kwargs: Catalogue())
     url = swi_source.catalogue_asset(date(2026, 11, 20))
     assert url.endswith("202611201200_CEURO_SCATSAR_V2.1.1.nc")
+
+
+def test_static_window_matches_sqlite_without_future_or_frozen_values(tmp_path, monkeypatch):
+    from dzialki import swi_static
+    from prepare_swi_static import publish
+
+    cache = tmp_path / "swi.sqlite3"
+    static = tmp_path / "swi-v1"
+    with sqlite3.connect(cache) as store:
+        initialize(store)
+        store.executemany("INSERT INTO cells VALUES (?, ?)", [CELL, (CELL[0] + 2, CELL[1])])
+        store.commit()
+        for day, values in (
+            ("2024-07-10", (10, 23, 65, 72, 1)),
+            ("2024-07-13", (25, 31, 45, 53, 1)),
+            ("2024-07-16", (38, 42, 44.5, 76, 1)),
+            ("2024-07-17", (51, 60, 99, 99, 2)),
+            ("2024-07-18", (80, 81, 99, 99, 1)),
+        ):
+            persist(store, batch(day, values), {CELL})
+    publish(cache, static)
+    monkeypatch.delenv(swi_region.CACHE_ENV, raising=False)
+    monkeypatch.setenv(swi_static.ENV, str(static))
+    analysis = date(2024, 7, 17)
+    result = swi_region.latest(*LOCATION, analysis)
+    assert result == swi_region.latest(*LOCATION, analysis, cache)
+    assert result["observed_date"] == "2024-07-16"
+    check = swi_region.grid_cell(CELL[0] + 1, CELL[1])
+    assert swi_region.latest(check["longitude"], check["latitude"], analysis)["reason"] == "outside_coverage"
+    assert swi_region.latest(*LOCATION, date(2024, 7, 26))["reason"] == "no_qualified_observation"
+
+    original = static / "window-2024-07-17.bin.gz"
+    original.write_bytes(b"not the expected archive")
+    assert swi_region.latest(*LOCATION, analysis)["reason"] == "cache_unavailable"
+    monkeypatch.setenv(swi_region.CACHE_ENV, str(cache))
+    assert swi_region.latest(*LOCATION, analysis) == result
