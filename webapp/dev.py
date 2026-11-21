@@ -17,6 +17,7 @@ PREPARED_DATA = {
     "KOWR_PARCEL_INDEX": "egib.sqlite3",
     "PARCELS_BDOT_INDEX": "bdot.sqlite3",
     "PARCELS_IMGW_PREPARED": "imgw",
+    "PARCELS_SOILGRIDS_RETENTION": "soilgrids-retention.tif",
     "KOWR_SWI_CACHE": "swi.sqlite3",
     "KOWR_NMT_REGION": "nmt",
     "KOWR_NMT_COG_MANIFEST": "nmt-cog/index.json",
