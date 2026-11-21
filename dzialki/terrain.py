@@ -309,6 +309,10 @@ def load_dem(bounds, buffer=300.0):
     sheets = find_sheets(area)
     if not sheets:
         raise NmtCoverageUnavailable("No compatible PL-1992/EVRF2007 NMT archive covers the area")
+    from .nmt_coverage import archive_window_impossible
+
+    if archive_window_impossible(area, sheets):
+        raise NmtCoverageUnavailable("Compatible NMT archive extents cannot cover the analysis window")
     result = _assemble_dem(area, sheets)
     if not result[0].size or not np.isfinite(result[0]).all():
         raise NmtCoverageUnavailable("Compatible NMT archives leave gaps in the analysis window")
