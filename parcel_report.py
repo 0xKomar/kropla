@@ -162,6 +162,7 @@ def build_layers(r: dict, zones: dict, neighbours: dict, inflow: list[dict]) -> 
     clip = lambda g: g.intersection(view) if g is not None else None   # noqa: E731
     st = r["stats"]
     feats = r["feats"]
+    attributed_ponds = {p["id"] for p in st["pond_candidates"] if p["on_parcel"]}
 
     def kind(*kinds, simplify=0.5):
         out = []
@@ -185,7 +186,8 @@ def build_layers(r: dict, zones: dict, neighbours: dict, inflow: list[dict]) -> 
                           for pid, (g, role) in neighbours.items()]),
         "flow": fc([(ls, {"cls": k, "ha": round(a / 1e4, 2)}) for ls, k, a in r["flow"]]),
         "depressions": fc(depression_parts(clip(r["depressions"]))),
-        "pond_basins": fc([(g.simplify(0.5), {"id": pid, "dam_h_m": 1.5}) for pid, g in r["basins"] if g is not None]),
+        "pond_basins": fc([(g.simplify(0.5), {"id": pid, "dam_h_m": 1.5})
+                          for pid, g in r["basins"] if g is not None and pid in attributed_ponds]),
         "exclusion": fc([(clip(r["exclusion"]).simplify(1.0) if r["exclusion"] is not None else None, {})]),
         "watercourses": kind("ditch", "stream", "canal"),
         "roads": kind("road", simplify=1.0),
@@ -398,7 +400,7 @@ def run(
     t = time.perf_counter()
     neighbours = {pid: (pg, "pond") for pid, pg in r["neighbours"].items()}
     inflow = [dict(p) for p in st.get("inflow_points", [])]
-    hits = list(ex.map(lambda p: _safe(sources.parcel_at, p["x"], p["y"]), inflow))
+    hits = list(ex.map(lambda p: parcel_terrain.neighbouring_parcel_at(p["x"], p["y"]), inflow))
     for p, hit in zip(inflow, hits):
         if hit and hit[0] != info["id"]:
             p["from_parcel"] = hit[0]
@@ -414,7 +416,11 @@ def run(
     _safe(pond_relations, g, st["pond_candidates"])
     ponds = []
     for p in st["pond_candidates"]:
-        ponds.append({**p, "lonlat": wgs_pt(p["x"], p["y"]), "on_parcel_number": number_of(p["on_parcel"])})
+        ponds.append({
+            **p,
+            "lonlat": wgs_pt(p["x"], p["y"]),
+            "on_parcel_number": number_of(p["on_parcel"]) if p["on_parcel"] else None,
+        })
     weirs = [{**w, "lonlat": wgs_pt(w["x"], w["y"])} for w in st["weir_candidates"]]
     for p in inflow:
         p["lonlat"] = wgs_pt(p["x"], p["y"])
@@ -442,6 +448,9 @@ def run(
                  for k, v in zones.items()},
         "neighbours": [{"id": pid, "number": number_of(pid), "role": role, "geometry": wgs_geom(pg)}
                        for pid, (pg, role) in neighbours.items()],
+        "neighbour_cadastre_incomplete": any(hit is None for hit in hits) or any(
+            not p["in_parcel"] and not p["on_parcel"] for p in ponds
+        ),
         "bdot_objects": objects,
         "soil": {},
         "water": {"status": "unavailable", "reason": "processing", "seasons": []},

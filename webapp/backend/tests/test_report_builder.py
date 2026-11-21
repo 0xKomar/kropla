@@ -161,3 +161,16 @@ def test_terrain_archive_note_discloses_earlier_method_year_and_vertical_error()
     assert "błąd wysokości wg GUGiK 0,50 m" in terrain.name
     assert any("2024 r. miał uszkodzony plik" in limit and "2023 r." in limit
                for limit in report.limitations)
+
+
+def test_missing_neighbour_parcel_suppresses_unattributed_pond_recommendation() -> None:
+    raw = raw_report()
+    raw["ponds"][0].update(on_parcel=None, on_parcel_number=None)
+    raw["neighbour_cadastre_incomplete"] = True
+
+    report = build_report(raw, 1.0)
+    assert report.water.status == "available"
+    assert any(layer.id == "flow" for layer in report.layers)
+    assert "P1" not in {action.id for action in report.actions}
+    assert "Z1" in {action.id for action in report.actions}
+    assert any("numer działki jest nieustalony" in limit for limit in report.limitations)

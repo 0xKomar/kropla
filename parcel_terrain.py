@@ -19,6 +19,7 @@ import pandas as pd
 from matplotlib.path import Path as MPath
 from pyproj import Transformer
 from shapely import wkt
+from shapely.errors import ShapelyError
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -33,6 +34,14 @@ POND_RMAX = 60.0   # max reach of a pond basin from its dam [m]
 WEIR_H = 0.6       # water held by a ditch weir (zastawka) [m]
 DITCH_B, DITCH_M = 0.6, 1.5   # typical ditch bottom width [m] and bank slope 1:m
 TO_WGS = Transformer.from_crs(2180, 4326, always_xy=True)
+
+
+def neighbouring_parcel_at(x: float, y: float):
+    """Optional attribution for a modeled point outside the selected parcel."""
+    try:
+        return sources.parcel_at(x, y)
+    except (OSError, RuntimeError, ValueError, ShapelyError):
+        return None
 
 
 def raster_mask(geom, x0, ytop, cell, shape):
@@ -298,7 +307,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
         from concurrent.futures import ThreadPoolExecutor
 
         with ThreadPoolExecutor(max_workers=min(5, len(outside))) as workers:
-            hits = dict(zip(outside, workers.map(lambda xy: sources.parcel_at(*xy), outside)))
+            hits = dict(zip(outside, workers.map(lambda xy: neighbouring_parcel_at(*xy), outside)))
     else:
         hits = {}
     pond_uldk_s = time.monotonic() - t_pond_uldk
@@ -308,12 +317,11 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
         runoff = {f"{p}mm": round(terrain.scs_runoff_mm(p, CN) / 1000 * ca_ha * 1e4, 1) for p in STORMS}
         bas = pond_basin(z, rec, i, cell, excl)
         inside = bool(geom.contains(p))
-        owner_parcel = parcel_id
-        if not inside:
-            hit = hits[x, y]
-            if hit:
-                owner_parcel = hit[0]
-                neighbours.setdefault(hit[0], hit[1])
+        candidate_parcel = parcel_id if inside else None
+        hit = hits.get((x, y))
+        if hit and hit[0] != parcel_id:
+            candidate_parcel = hit[0]
+            neighbours.setdefault(hit[0], hit[1])
         ponds.append({
             "id": f"P{k}", "x": round(x, 1), "y": round(y, 1),
             "contributing_area_ha": round(ca_ha, 2), "storm_runoff_m3": runoff,
@@ -321,7 +329,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
             "basin": [{kk: v for kk, v in b.items() if kk != "mask"} for b in bas],
             "fills_at_35mm_pct": {f"{b['dam_h_m']}m": (round(100 * runoff["35mm"] / b["volume_m3"])
                                                        if b["volume_m3"] > 0 else None) for b in bas},
-            "in_parcel": inside, "on_parcel": owner_parcel,
+            "in_parcel": inside, "on_parcel": candidate_parcel,
             "distance_to_parcel_m": round(geom.distance(p), 1),
             "near": nearby_labels(p, feats)})
         basins.append((f"P{k}", bas[1]["mask"]))          # 1.5 m dam for the map
