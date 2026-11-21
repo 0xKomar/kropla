@@ -148,10 +148,18 @@ def pond_relations(g: dict, ponds: list[dict]) -> None:
     """For each pond: does water from the pond site run on into the parcel (pond is upslope =
     it protects the parcel), and which share of the parcel drains through the pond site
     (pond is downslope = it catches the parcel's own runoff)."""
+    if not ponds:
+        return
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import dijkstra
+
     rec = g["rec"].ravel()
-    ny, nx = g["rec"].shape
+    nx = g["rec"].shape[1]
     pm = g["pmask"].ravel()
-    cells = np.flatnonzero(pm)
+    parcel_cells = np.count_nonzero(pm)
+    donors = np.flatnonzero(rec >= 0)
+    # Reverse the D8 edges so one bounded search finds all cells draining to each pond.
+    upstream = csr_matrix((np.ones(donors.size), (rec[donors], donors)), shape=(rec.size, rec.size))
     for p in ponds:
         c = int((p["x"] - g["x0"]) / g["cell"])
         rr = int((g["ytop"] - p["y"]) / g["cell"])
@@ -164,15 +172,10 @@ def pond_relations(g: dict, ponds: list[dict]) -> None:
             if pm[j]:
                 into = True
                 break
-        cur, hit = cells.copy(), np.zeros(cells.size, bool)
-        for _ in range(4000):
-            alive = (cur >= 0) & ~hit
-            if not alive.any():
-                break
-            cur = np.where(alive, rec[np.clip(cur, 0, None)], cur)
-            hit |= cur == i
+        steps = dijkstra(upstream, indices=i, limit=4000)
+        hits = np.count_nonzero(pm & (steps > 0) & np.isfinite(steps))
         p["drains_into_parcel"] = bool(into) and not bool(pm[i])
-        p["parcel_share_draining_here_pct"] = round(100 * float(hit.mean()), 1) if cells.size else 0.0
+        p["parcel_share_draining_here_pct"] = round(100 * hits / parcel_cells, 1) if parcel_cells else 0.0
 
 
 def depression_parts(geom, min_m2: float = 30.0, max_n: int = 250):
