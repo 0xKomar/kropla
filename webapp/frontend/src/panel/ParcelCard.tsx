@@ -115,16 +115,14 @@ export function ParcelCard({
             type="checkbox"
             checked={terrainMode === "overview"}
             onChange={(event) =>
-              onTerrainModeChange(
-                event.target.checked ? "overview" : "native",
-              )
+              onTerrainModeChange(event.target.checked ? "overview" : "native")
             }
           />{" "}
           Użyj poglądowego modelu terenu (siatka 5 m)
         </span>
         <span className="field-hint">
-          Obejmuje ogólną ocenę wody. Lokalizacje budowy i szczegółowe
-          mapy ryzyka wymagają dokładniejszego modelu.
+          Obejmuje ogólną ocenę wody. Lokalizacje budowy i szczegółowe mapy
+          ryzyka wymagają dokładniejszego modelu.
         </span>
       </label>
 
