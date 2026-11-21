@@ -1,5 +1,7 @@
 # Aplikacja webowa KOWR
 
+Jeżeli zespół udostępnia przygotowane dane, przed uruchomieniem ustaw `PARCELS_STATIC_DATA_URL` na adres wersji plików. Frontend i backend pracują na Twoim komputerze. Pierwsze uruchomienie pobiera mały pakiet stacji IMGW, a raport korzysta ze wspólnych danych tylko dla wybranej okolicy. [Konfiguracja źródeł](../docs/national-report-data.md#katalog-wielu-regionów)
+
 Punktem startowym aplikacji jest katalog `webapp/` w repozytorium Parcels. Zakres zadania i kryteria oceny opisuje [notatka o zadaniu KOWR](../docs/kowr-task.md). Strona pozwala wybrać działkę na mapie lub wyszukać ją po identyfikatorze. Dokumentacja interaktywna FastAPI jest dostępna pod `http://127.0.0.1:8000/docs` po uruchomieniu backendu.
 
 `GET /api/demo/report` udostępnia archiwalne wyniki modelowania terenu dla działki `260305_5.0022.271/2` w Zakrzowie, w gminie Skalbmierz. Przykład działa na danych zapisanych w repozytorium. Parametr `parcel_id` jest opcjonalny. API zwraca `404` dla pozostałych działek.
@@ -42,8 +44,6 @@ Polecenie przygotowuje osobne środowiska analizy i backendu oraz instaluje fron
 Na świeżej kopii wyszukiwarka i wybór z mapy korzystają z ULDK. Pierwszy pełny raport pobiera niezbędne dane analityczne do `data/raw` i `data/cache`; czas zależy od usług publicznych. Na wypadek wolnego źródła aplikacja pokazuje stan przetwarzania po 30 s oraz możliwość dalszego czekania. Gotowe dane regionalne są opcjonalne. Podgląd przykładu działa pod `http://127.0.0.1:5173/?mock=1&delay=0`.
 
 Opcjonalne dane regionalne przygotuj według [instrukcji NMT, BDOT10k i IMGW](../notes/report-regional-performance.md), [instrukcji SWI](../docs/swi-regional-cache.md) oraz [instrukcji przygotowania indeksu działek](../docs/parcel-index.md).
-
-Gotowe źródła wejściowe można włączyć jednym wersjonowanym adresem `PARCELS_STATIC_DATA_URL`. [Instrukcja operatora](../docs/national-report-data.md) opisuje wymagane pliki i rzeczywiste pokrycie.
 
 Wspólny, opcjonalny katalog danych można wskazać przez `--data-root /srv/parcels`. Launcher rozpoznaje `egib.sqlite3`, `bdot.sqlite3`, `imgw/`, `swi.sqlite3` i `nmt/`. Zmienne środowiskowe mają pierwszeństwo. Bazy i partycje służą jako dane wejściowe. Raport powstaje na żądanie dla działki, daty i uprawy.
 
