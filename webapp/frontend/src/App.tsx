@@ -34,6 +34,7 @@ import {
   MapView,
   mapLayersOf,
 } from "./map/MapView";
+import type { TopographyId } from "./map/topography";
 import { ErrorNotice, WaitingNotice } from "./panel/Notices";
 import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
@@ -128,13 +129,25 @@ export function App() {
   } | null>(null);
   const [apiDown, setApiDown] = useState(false);
 
-  const [baseMap, setBaseMap] = useState<BaseMapId>("photo");
+  const [baseMap, setBaseMap] = useState<BaseMapId>("map");
   const [overlays, setOverlays] = useState<OverlayState>({
     cadastre: true,
     soil: false,
+    topography: {},
   });
   const [zoom, setZoom] = useState(6);
   const [cadastreStatus, setCadastreStatus] = useState<CadastreStatus>("zoom");
+  const [topographyStatus, setTopographyStatus] = useState<
+    Partial<Record<TopographyId, CadastreStatus>>
+  >({});
+  const handleTopographyStatus = useCallback(
+    (id: TopographyId, status: CadastreStatus) => {
+      setTopographyStatus((previous) =>
+        previous[id] === status ? previous : { ...previous, [id]: status },
+      );
+    },
+    [],
+  );
   const [visibleLayers, setVisibleLayers] = useState<Record<string, boolean>>(
     {},
   );
@@ -596,6 +609,8 @@ export function App() {
         onActionClick={handlePinClick}
         onZoomChange={setZoom}
         onCadastreStatusChange={setCadastreStatus}
+        topographyStatus={topographyStatus}
+        onTopographyStatusChange={handleTopographyStatus}
       />
 
       <header className="topbar no-print">
@@ -724,6 +739,7 @@ export function App() {
                       : null
               }
               onOpenAnalysis={openAnalysisPanel}
+              topographyStatus={topographyStatus}
             />
           ) : null}
         </Sheet>

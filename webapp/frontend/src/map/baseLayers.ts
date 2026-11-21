@@ -1,15 +1,17 @@
 import L from "leaflet";
+import type { TopographyId } from "./topography";
 
 export type BaseMapId = "photo" | "map" | "relief";
 
 export interface OverlayState {
   cadastre: boolean;
   soil: boolean;
+  topography: Partial<Record<TopographyId, boolean>>;
 }
 
 export const baseMapOptions: { value: BaseMapId; label: string }[] = [
-  { value: "photo", label: "Ortofotomapa" },
   { value: "map", label: "Mapa" },
+  { value: "photo", label: "Ortofotomapa" },
   { value: "relief", label: "Rzeźba terenu" },
 ];
 

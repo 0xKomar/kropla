@@ -103,7 +103,7 @@ for (const viewport of [
       await expect(
         legend.getByRole("heading", { name: "Działka 157/3" }),
       ).toBeVisible();
-      await layersCount(2);
+      await layersCount(4);
       await expect(
         legend.getByText("Miejsca na zbiornik", { exact: true }),
       ).toBeVisible();
@@ -127,7 +127,7 @@ for (const viewport of [
       await expect(
         legend.getByRole("button", { name: "Pokaż postęp analizy" }),
       ).toBeVisible();
-      await layersCount(2 + partial.partial_report.layers.length);
+      await layersCount(4 + partial.partial_report.layers.length);
       await legend
         .getByRole("button", { name: "Pokaż postęp analizy" })
         .click();
@@ -176,7 +176,7 @@ for (const viewport of [
         parcel.getByRole("heading", { name: "Działka 157/4" }),
       ).toBeVisible();
       await openLegend();
-      await layersCount(2);
+      await layersCount(4);
       await expect(
         legend.getByRole("switch", { name: /^Działki sąsiadów/ }),
       ).toHaveCount(0);
