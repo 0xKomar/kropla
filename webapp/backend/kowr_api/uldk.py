@@ -12,6 +12,8 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 
+from . import parcel_index
+
 ULDK_URL = "https://uldk.gugik.gov.pl/"
 RESULT = "teryt,voivodeship,county,commune,region,parcel,geom_wkt"
 TIMEOUT_S = 15.0
@@ -179,6 +181,9 @@ def centroid(polys: list[Polygon]) -> tuple[float, float]:
 
 
 def by_id(parcel_id: str) -> Parcel | None:
+    prepared = parcel_index.by_id(parcel_id)
+    if prepared is not None:
+        return prepared
     rows = _rows(
         _fetch({"request": "GetParcelById", "id": parcel_id, "result": RESULT, "srid": "4326"})
     )
@@ -186,6 +191,9 @@ def by_id(parcel_id: str) -> Parcel | None:
 
 
 def at_point(lon: float, lat: float) -> Parcel | None:
+    prepared = parcel_index.at_point(lon, lat)
+    if prepared is not None:
+        return prepared
     rows = _rows(
         _fetch(
             {
