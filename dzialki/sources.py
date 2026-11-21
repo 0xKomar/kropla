@@ -32,19 +32,23 @@ _host_locks: dict[str, threading.Lock] = {}
 _locks_guard = threading.Lock()
 
 
-def _throttle(host: str, min_interval: float) -> None:
+def _throttle(host: str, min_interval: float, deadline: float | None = None) -> None:
     """Keep min_interval between calls to one host (thread-safe: callers queue per host)."""
     with _locks_guard:
         lock = _host_locks.setdefault(host, threading.Lock())
     with lock:
-        wait = _last_call.get(host, 0) + min_interval - time.time()
-        if wait > 0:
+        now = time.monotonic()
+        wait = max(0.0, _last_call.get(host, 0) + min_interval - now)
+        if deadline is not None and now + wait >= deadline:
+            raise TimeoutError("Source request budget exhausted")
+        if wait:
             time.sleep(wait)
-        _last_call[host] = time.time()
+        _last_call[host] = time.monotonic()
 
 
 def cached_get(url: str, params: dict | None = None, *, binary=False,
-               min_interval=0.2, retries=6, timeout=60.0, backoff=15.0, validate=None) -> bytes | str:
+               min_interval=0.2, retries=6, timeout=60.0, backoff=15.0, validate=None,
+               deadline: float | None = None) -> bytes | str:
     """GET with a disk cache. ``validate(bytes) -> bool``: a cached or fresh answer that fails it
     is not trusted - refetched (a few quick retries) and never cached; the last answer is returned."""
     key = hashlib.sha1((url + json.dumps(params or {}, sort_keys=True)).encode()).hexdigest()
@@ -58,9 +62,16 @@ def cached_get(url: str, params: dict | None = None, *, binary=False,
     delay = backoff
     bad = None
     for attempt in range(retries):
-        _throttle(host, min_interval)
+        _throttle(host, min_interval, deadline)
+        request_timeout = timeout
+        if deadline is not None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("Source request budget exhausted")
+            connect, read = timeout if isinstance(timeout, tuple) else (timeout, timeout)
+            request_timeout = min(connect, remaining / 2), min(read, remaining / 2)
         try:
-            r = SESSION.get(url, params=params, timeout=timeout)
+            r = SESSION.get(url, params=params, timeout=request_timeout)
         except requests.RequestException:
             if attempt < retries - 1:
                 time.sleep(delay); delay *= 2
@@ -149,7 +160,7 @@ SOIL_WMS = ("https://mapy.geoportal.gov.pl/wss/service/pub/guest/"
             "MapaGlebowoRolnicza/MapServer/WMSServer")
 
 
-def soil_at(x: float, y: float) -> dict | None:
+def soil_at(x: float, y: float, *, retries: int = 6, timeout: float | tuple[float, float] = 60.0) -> dict | None:
     """Attributes of the 1:5000 soil-map contour at x,y (EPSG:2180).
 
     WMS 1.3.0 with EPSG:2180 uses northing-first axis order, hence y,x."""
@@ -158,7 +169,7 @@ def soil_at(x: float, y: float) -> dict | None:
               "LAYERS": "0", "QUERY_LAYERS": "0", "CRS": "EPSG:2180", "STYLES": "",
               "BBOX": f"{y-h},{x-h},{y+h},{x+h}", "WIDTH": 21, "HEIGHT": 21,
               "I": 10, "J": 10, "INFO_FORMAT": "text/xml"}
-    txt = cached_get(SOIL_WMS, params, min_interval=0.15)
+    txt = cached_get(SOIL_WMS, params, min_interval=0.15, retries=retries, timeout=timeout)
     import xml.etree.ElementTree as ET
     root = ET.fromstring(txt)
     for el in root.iter():
@@ -180,7 +191,7 @@ SG_DEPTHS = [("0-5cm", 50), ("5-15cm", 100), ("15-30cm", 150),
              ("30-60cm", 300), ("60-100cm", 400)]
 
 
-def soilgrids_awc(lon: float, lat: float, *, retries: int = 6, timeout: float = 60.0) -> dict | None:
+def soilgrids_awc(lon: float, lat: float, *, retries: int = 6, timeout: float | tuple[float, float] = 60.0) -> dict | None:
     """Plant-available water (mm) in 0-100 cm, from water content at
     field capacity (33 kPa) minus wilting point (1500 kPa), plus texture."""
     lon_r, lat_r = round(lon / 0.002) * 0.002, round(lat / 0.002) * 0.002  # ~250 m cell

@@ -15,7 +15,9 @@ Rain above field capacity drains. No irrigation, no capillary rise from groundwa
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import date
+from time import perf_counter
 
 import numpy as np
 import pandas as pd
@@ -163,21 +165,25 @@ def _complete_days(valid: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> 
     return bool(end >= start and len(window) == (end - start).days + 1 and window.all())
 
 
-def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n: int = 10) -> dict:
+def history(
+    lat: float, lon: float, crop: str, analysis: date, awc_mm: float | Callable[[], float], n: int = 10,
+) -> dict:
     c = CROPS[crop]
     years = season_years(crop, analysis, n)
+    started = perf_counter()
     w, used = imgw.weighted_daily(lat, lon, list(range(years[0] - 1, analysis.year + 1)), analysis)
+    imgw_daily_s = round(perf_counter() - started, 2)
     w = w.loc[:pd.Timestamp(analysis)].copy() if w is not None else None
     if w is None or w.empty:
         return {
-            "status": "unavailable", "reason": "no IMGW data", "crop": crop,
+            "status": "unavailable", "reason": "no IMGW data", "crop": crop, "imgw_daily_s": imgw_daily_s,
             "seasons": [], "omitted_season_years": years, "current": None,
         }
     alt = float(np.mean([u["altitude_m"] for u in used]))
     et0, measured = daily_et0(w, lat, alt)
     valid = np.isfinite(w.precip) & (w.precip >= 0) & np.isfinite(et0)
     kc = kc_daily(w.index, crop)
-    taw = awc_mm * min(c["zr"], 1.0)
+    taw = (awc_mm() if callable(awc_mm) else awc_mm) * min(c["zr"], 1.0)
     data_until = w.index.max().date()
 
     seasons, raw_rows, omitted_years = [], [], []
@@ -215,6 +221,7 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
     if not raw_rows:
         return {
             "status": "unavailable", "reason": "insufficient daily weather data", "crop": crop,
+            "imgw_daily_s": imgw_daily_s,
             "seasons": [], "omitted_season_years": omitted_years, "current": None,
             "stations": used, "data_until": str(data_until),
         }
@@ -269,7 +276,7 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
             "balance_30d_normal_mm": round(float(np.mean(clim)), 1) if clim else None,
             "data_lag_days": (pd.Timestamp(analysis) - a_ts).days,
         }
-    return {"status": "available", "crop": crop, "crop_label": c["label"],
+    return {"status": "available", "crop": crop, "crop_label": c["label"], "imgw_daily_s": imgw_daily_s,
             "season_stages": [f"{d:02d}-{m:02d}" for m, d in c["stages"]],
             "kc": list(c["kc"]), "root_depth_m": c["zr"], "p": c["p"],
             "taw_mm": round(taw, 0), "awc_mm": round(awc_mm, 0),

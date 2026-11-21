@@ -189,6 +189,10 @@ def _server_timing(raw: dict[str, object], elapsed_s: float) -> str:
                 ("terrain", "terrain"),
                 ("bdot", "bdot_prepare"),
                 ("water", "water_including_soil_wait"),
+                ("soil_map", "soil_map"),
+                ("soilgrids", "soilgrids"),
+                ("imgw_daily", "imgw_daily"),
+                ("imgw_hourly", "wind"),
                 ("neighbours", "neighbours"),
                 ("swi", "regional_swi"),
             )

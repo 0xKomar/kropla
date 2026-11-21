@@ -20,9 +20,12 @@ import math
 import os
 import sys
 import tempfile
+import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from contextlib import contextmanager
+from contextvars import ContextVar
+from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -115,9 +118,28 @@ def nearest(lat: float, lon: float, n: int = 3) -> list[tuple[int, float]]:
     return sorted(d, key=lambda t: t[1])[:n]
 
 
+
+_archive_deadline: ContextVar[float | None] = ContextVar("imgw_archive_deadline", default=None)
+
+
+@contextmanager
+def archive_budget(seconds: float):
+    token = _archive_deadline.set(time.monotonic() + seconds)
+    try:
+        yield
+    finally:
+        _archive_deadline.reset(token)
+
 def _get(url: str) -> bytes | None:
     """Cached download; None when the file does not exist (404) or the server fails."""
+    deadline = _archive_deadline.get()
     try:
+        if deadline is not None:
+            if time.monotonic() >= deadline:
+                return None
+            return sources.cached_get(
+                url, binary=True, retries=1, timeout=(2.0, 4.0), deadline=deadline,
+            )
         return sources.cached_get(url, binary=True, retries=2, timeout=30, backoff=2.0)
     except requests.HTTPError:
         return None
@@ -160,6 +182,20 @@ def station_archive_url(kind: str, code: int, year: int) -> str:
 def prepared_path(root: Path, kind: str, code: int, year: int) -> Path:
     return root / PREPARED_FORMAT / kind / str(year) / f"{code}.npz"
 
+
+
+def known_archive_absent(kind: str, code: int, year: int) -> bool:
+    """Only trust a recent official, closed-year catalog check."""
+    root = os.environ.get(PREPARED_ENV)
+    today = date.today()
+    if not root or year >= today.year:
+        return False
+    path = prepared_path(Path(root), kind, code, year).with_suffix(".absent")
+    try:
+        checked = date.fromisoformat(path.read_text(encoding="ascii").strip())
+    except (OSError, ValueError):
+        return False
+    return today - timedelta(days=30) <= checked <= today
 
 def write_prepared(path: Path, kind: str, frame: pd.DataFrame, *, checked_on: date | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -258,6 +294,8 @@ def station_daily(code: int, year: int, until: date) -> pd.DataFrame | None:
     all-station files of a year that is still being published)."""
     df = _prepared("daily", code, year)
     if df is None:
+        if known_archive_absent("daily", code, year):
+            return None
         df = _station_year(code, year)
     if df is None:
         parts = []
@@ -276,12 +314,21 @@ def station_daily(code: int, year: int, until: date) -> pd.DataFrame | None:
 
 def _station_blocks(candidates, need, years, read):
     """Read the closest stations first and try backups only when fewer have observations."""
+    deadline = _archive_deadline.get()
+
+    def run(job):
+        token = _archive_deadline.set(deadline)
+        try:
+            return read(*job)
+        finally:
+            _archive_deadline.reset(token)
+
     with ThreadPoolExecutor(max_workers=8) as executor:
         remaining = candidates
         while remaining and need > 0:
             primary, remaining = remaining[:need], remaining[need:]
             jobs = [(code, year) for code, _ in primary for year in years]
-            loaded = dict(zip(jobs, executor.map(lambda job: read(*job), jobs)))
+            loaded = dict(zip(jobs, executor.map(run, jobs)))
             for code, distance in primary:
                 frames = {year: loaded[(code, year)] for year in years
                           if loaded[(code, year)] is not None}
@@ -335,7 +382,7 @@ def wind_rose(lat: float, lon: float, years: list[int], months=range(4, 8), n: i
 
     def observed(code, year):
         frame = _prepared("hourly", code, year)
-        if frame is None:
+        if frame is None and not known_archive_absent("hourly", code, year):
             frame = _hourly_station_year(code, year)
         if frame is None:
             return None

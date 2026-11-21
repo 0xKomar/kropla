@@ -124,3 +124,45 @@ class TerrainProgressTests(TestCase):
         recovered = parcel_report.webmap._wgs(result["geom"])
         self.assertTrue(recovered.equals_exact(shape, 1e-10))
         self.assertGreater(result["geom"].area, 1000)
+
+
+def test_slow_soil_probe_preserves_valid_contours_and_does_not_retry(tmp_path, monkeypatch):
+    from collections import Counter
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+    from urllib.parse import parse_qs, urlsplit
+
+    from shapely.geometry import box
+
+    attempted = []
+
+    class SoilProvider(BaseHTTPRequestHandler):
+        def do_GET(self):
+            bbox = parse_qs(urlsplit(self.path).query)["BBOX"][0]
+            attempted.append(bbox)
+            if bbox == "40.0,40.0,60.0,60.0":
+                time.sleep(6)
+                return
+            body = b'<FeatureInfo><FIELDS KOMPLEKS="2" TYPPODTYP="A"/></FeatureInfo>'
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    monkeypatch.setattr(parcel_report.sources, "CACHE", tmp_path)
+    with ThreadingHTTPServer(("127.0.0.1", 0), SoilProvider) as server:
+        monkeypatch.setattr(parcel_report.sources, "SOIL_WMS", f"http://127.0.0.1:{server.server_port}/")
+        worker = Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        try:
+            started = time.monotonic()
+            soil = parcel_report.soil_info(box(0, 0, 100, 100), 20.0, 52.0)
+            assert time.monotonic() - started < 6.0
+        finally:
+            server.shutdown()
+            worker.join()
+    assert len(attempted) == 5
+    assert set(Counter(attempted).values()) == {1}
+    assert soil["hits"] == 4
+    assert soil["awc_source"] == "soil_map_complex"
+    assert soil["complex"] == "2"

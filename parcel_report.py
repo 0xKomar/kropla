@@ -89,12 +89,16 @@ def soil_info(geom, lon: float, lat: float) -> dict:
         p = Point(minx + fx * (maxx - minx), miny + fy * (maxy - miny))
         if geom.contains(p):
             pts.append(p)
+    def probe(point):
+        return _safe(sources.soil_at, point.x, point.y, retries=1, timeout=(2.0, 5.0))
+
     found = []
+    started = time.perf_counter()
     with ThreadPoolExecutor(max_workers=5) as ex:
-        for res in ex.map(lambda p: _safe(sources.soil_at, p.x, p.y), pts):
+        for res in ex.map(probe, pts):
             if res and res.get("kompleks"):
                 found.append(res)
-    out = {"probes": len(pts), "hits": len(found), "complex": None, "complex_name": None,
+    out = {"probes": len(pts), "hits": len(found), "soil_map_s": round(time.perf_counter() - started, 2), "complex": None, "complex_name": None,
            "soil_type": None, "parent_rock": None, "soilgrids": None}
     if found:
         k = Counter(s["kompleks"] for s in found).most_common(1)[0][0]
@@ -107,7 +111,7 @@ def soil_info(geom, lon: float, lat: float) -> dict:
         out["awc_mm"], out["awc_source"] = float(waterhistory.AWC_BY_COMPLEX[k]), "soil_map_complex"
     else:
         started = time.perf_counter()
-        sg = _safe(sources.soilgrids_awc, lon, lat, retries=1, timeout=8.0)
+        sg = _safe(sources.soilgrids_awc, lon, lat, retries=1, timeout=(2.0, 6.0))
         out["soilgrids"] = {
             key: round(value, 1) if isinstance(value, float) else value for key, value in sg.items()
         } if sg else None
@@ -391,16 +395,21 @@ def run(
         finally:
             job_timing[name] = round(time.perf_counter() - started, 2)
 
-    wind_years = imgw.recent_full_years(3, today=analysis)
-    f_wind = ex.submit(timed, "wind", imgw.wind_rose, lat, lon, wind_years)
+    def wind_job():
+        with imgw.archive_budget(14.0):
+            return imgw.wind_rose(lat, lon, imgw.recent_full_years(3, today=analysis))
+
+    f_wind = ex.submit(timed, "wind", wind_job)
     f_soil = ex.submit(timed, "soil", soil_info, geom, lon, lat)
     ex.submit(timed, "bdot_prepare", bdot.prepare, info["id"][:4])
 
     def water_job():
         t = time.perf_counter()
         try:
-            soil = f_soil.result() or {}
-            res = waterhistory.history(lat, lon, crop, analysis, soil["awc_mm"])
+            with imgw.archive_budget(14.0):
+                res = waterhistory.history(
+                    lat, lon, crop, analysis, lambda: f_soil.result()["awc_mm"],
+                )
         except Exception as e:
             log(traceback.format_exc())
             res = {
@@ -554,6 +563,9 @@ def run(
             layers["shelter"] = fc([(shelter_geom, {"reach_m": 15 * parcel_terrain.TREE_H})])
     timing.update(job_timing)
     timing["water_including_soil_wait"] = water["compute_s"]
+    timing["soil_map"] = soil.get("soil_map_s")
+    timing["soilgrids"] = soil.get("soilgrids_s")
+    timing["imgw_daily"] = water.get("imgw_daily_s")
     from dzialki import swi_region
 
     started = time.perf_counter()
