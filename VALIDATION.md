@@ -1,23 +1,24 @@
 # Validation against measured data (2026-11-21)
 
 ## 1. Regional GUS wheat yields vs weather indicators (2005–2025)
-`yield_links.py`. Each indicator is correlated with the GUS regional wheat yield after removing a quadratic trend. Weather comes from IMGW stations inside each region; the water-deficit model uses Penman-Monteith ET0.
+`yield_links.py`. Each indicator is correlated with the GUS regional wheat yield after removing a quadratic trend. Weather comes from IMGW stations inside each region; the deficit uses Penman-Monteith ET0 and a 0–200 cm root zone. Re-run after two fixes: BDL "not available" zeros are now dropped, and missing stations are now skipped.
 
-| Region | Water held 0–100 cm | r (water deficit) | Prediction gain from deficit (leave-one-year-out) |
-|---|---|---|---|
-| podlaskie | 106 mm | −0.68 | +36 % |
-| lubelskie (10 yrs) | 158 mm | −0.73 | +25 % |
-| lubuskie | 107 mm | −0.62 | +22 % |
-| wielkopolskie | 114 mm | −0.62 | +17 % |
-| kujawsko-pomorskie | 119 mm | −0.59 | +13 % |
-| dolnośląskie | 142 mm | −0.50 | +12 % |
-| świętokrzyskie | 138 mm | −0.23 | +0.5 % |
-| mazowiecki regionalny | 113 mm | +0.17 | −4 % |
+| Region | Water held 0–200 cm | Years | r (water deficit) | Prediction gain from deficit (leave-one-year-out) |
+|---|---|---|---|---|
+| podlaskie | 198 mm | 21 | −0.69 | +34 % |
+| wielkopolskie | 225 mm | 21 | −0.61 | +18 % |
+| kujawsko-pomorskie | 233 mm | 21 | −0.60 | +13 % |
+| lubuskie | 209 mm | 21 | −0.58 | +19 % |
+| dolnośląskie | 270 mm | 21 | −0.54 | +16 % |
+| lubelskie | 295 mm | 21 | −0.51 | +14 % |
+| świętokrzyskie | 259 mm | 21 | −0.24 | +1.5 % |
+| mazowiecki regionalny | 215 mm | **8** | −0.92 | (n too small) |
 
-**The seasonal water deficit explains part of the year-to-year yield variation in 6 of 8 regions.**
-- Hot days also correlate negatively with yield, but they largely duplicate the deficit.
-- Frost-kill and harvest-rain indicators are weak.
-- A model using all five indicators overfits: there are only about 21 years.
+**The seasonal water deficit explains part of the year-to-year yield variation in 6 of 7 regions with 21 years. It does not do so on deep loess (świętokrzyskie).**
+- Mazowiecki's earlier positive correlation was an artefact of 13 "not available" years that BDL reports as 0.
+- Hot days duplicate the deficit. Frost-kill and harvest-rain indicators are weak.
+- The model with all five indicators overfits.
+- `run.py` (Skalbmierz, 35 declared-wheat parcels, region stations, 2025 excluded): r = −0.19, skill −1.2 %, i.e. none.
 
 ## 2. COBORU variety trials vs SWAP + WOFOST (field level)
 `coboru_validate.py`, `coboru_calibrate.py`.
@@ -63,6 +64,22 @@ Likely causes, to test next:
 2. **No groundwater.** Several sites have a shallow water table, e.g. Żuławy (Dębina, Lisewo, Radostowo).
 3. **Weather is 20–60 km away.** Summer storms are local.
 4. **Trial yields depend mostly on things the model lacks:** disease, lodging, frost and management at the a2 input level. Water is rarely the main limit on good trial sites, which matches the weak deficit signal on deep loess in section 1.
+
+## 2b. Why the trial-level model fails: four tests (`four_tests.py`)
+263 common site-years; calibrated crop (rooting 200 cm, drought thresholds −1000/−2000 cm). Full write-up: `docs/problems_response.md`.
+
+| Variant | RMSE | Bias | r | r between sites | Water loss |
+|---|---|---|---|---|---|
+| SoilGrids soil, free drainage | 38.6 | −25.2 | 0.14 | 0.10 | 27 % |
+| Reported soil class, free drainage | 35.1 | −22.2 | 0.21 | 0.26 | 24 % |
+| SoilGrids soil, water table 1.5 m | **30.0** | **−10.6** | 0.14 | 0.01 | 13 % |
+
+- **Groundwater is the largest missing process:** a water table halves the bias and improves 30 of 47 sites.
+- **Soil class beats SoilGrids** at ranking sites.
+- **Distance to the weather station does not matter.**
+- **Disease and lodging scores are too sparse to decide.**
+- **Site effects dominate the measured yields:** 44 % of the variance, against 18 % for years.
+- **Next:** site-specific water-table depth and field-level soil.
 
 ## 3. Parcel-level greenness (NDVI)
 `ndvi_fields.py` is written but has not been run yet. It uses Sentinel-2 imagery from Microsoft Planetary Computer, about 0.5 MB/s from here; AWS us-west-2 runs at only about 50 kB/s.

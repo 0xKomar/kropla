@@ -192,7 +192,7 @@ requires-dist = [
     { name = "pandas" },
     { name = "pyproj" },
     { name = "pyshp" },
-    { name = "pyswap" },
+    { name = "pyswap", specifier = "==0.3.9" },
     { name = "rasterio" },
     { name = "requests" },
     { name = "rosetta-soil" },
