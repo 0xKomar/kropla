@@ -12,6 +12,7 @@ on:
       - "prepare_bdot_packs.py"
       - "prepare_bdot_country_packs.py"
       - "prepare_soilgrids.py"
+      - "prepare_swi_static.py"
       - "prepare_imgw.py"
       - "tests/**"
       - "pyproject.toml"
@@ -28,6 +29,7 @@ on:
       - "prepare_bdot_packs.py"
       - "prepare_bdot_country_packs.py"
       - "prepare_soilgrids.py"
+      - "prepare_swi_static.py"
       - "prepare_imgw.py"
       - "tests/**"
       - "pyproject.toml"
@@ -101,4 +103,4 @@ jobs:
         run: |
           uv sync --locked --group satellite --group national-prep
           uv run --locked --group satellite --group national-prep python -m pytest tests
-          uv run --locked --group satellite --group national-prep python -m compileall -q dzialki parcel_report.py parcel_terrain.py prepare_swi.py prepare_egib.py prepare_bdot.py prepare_bdot_packs.py prepare_bdot_country_packs.py prepare_imgw.py prepare_soilgrids.py
+          uv run --locked --group satellite --group national-prep python -m compileall -q dzialki parcel_report.py parcel_terrain.py prepare_swi.py prepare_egib.py prepare_bdot.py prepare_bdot_packs.py prepare_bdot_country_packs.py prepare_imgw.py prepare_soilgrids.py prepare_swi_static.py
