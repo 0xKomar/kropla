@@ -16,6 +16,7 @@ from typing import Any
 from kowr_api import parcel_index, uldk_transport
 from kowr_api.uldk_transport import UldkError as UldkError
 
+ULDK_URL = uldk_transport.URL
 RESULT = "teryt,voivodeship,county,commune,region,parcel,geom_wkt"
 TERYT_RE = re.compile(r"^\d{6}_\d\.\d{4}\.\S+$")
 _RING_RE = re.compile(r"\(([^()]+)\)")
