@@ -5,6 +5,10 @@
  "soil": "płi:0-250",
  "dry_year_deficit_mm": 104.5,
  "dry_year_deficit_m3": 1776,
+ "soil_words": "silt (loess)",
+ "main_cause": "crop",
+ "main_fixable_cause": "crop",
+ "gain_som_mm": 6.6,
  "dug_pond": {
   "site": "P1",
   "x": 598517.1,
