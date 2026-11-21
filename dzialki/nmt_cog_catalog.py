@@ -144,7 +144,7 @@ async def _load_manifests(origin: str, regions: dict):
     return responses
 
 
-def load_window(area, catalogue: Path | None, base_url: str):
+def load_window(area, catalogue: Path | None, base_url: str, *, edge_sources=None):
     origin = nmt_cog.validate_base(base_url)
     try:
         contents = (
@@ -173,11 +173,10 @@ def load_window(area, catalogue: Path | None, base_url: str):
         if footprint.intersection(window).area > 0:
             regions[name] = entry
             footprints.append(footprint)
-    if (
-        not regions
-        or len(regions) > MAX_REGIONS_PER_QUERY
-        or not union_all(footprints).covers(window)
-    ):
+    if not regions or len(regions) > MAX_REGIONS_PER_QUERY:
+        return None
+    crosses_boundary = not union_all(footprints).covers(window)
+    if crosses_boundary and edge_sources is None:
         return None
     try:
         manifests = asyncio.run(_load_manifests(origin, regions))
@@ -203,6 +202,21 @@ def load_window(area, catalogue: Path | None, base_url: str):
                 )
             selected.append(sheet)
         selected_by_region.append(sorted(selected, key=terrain._sheet_rank))
+    if crosses_boundary:
+        # A region certifies only its own extent. Beyond it, match each preferred WFS
+        # source for the whole window before serving pixels from the full-sheet COGs.
+        inputs = []
+        for primary in edge_sources():
+            item = sources.get(primary["url_do_pobrania"])
+            if item is None:
+                return None
+            sheet, url = item
+            metadata = ("godlo", "year", "uklad_xy", "uklad_h", "char_przestrz", "zrodlo_danych", "blad_sr_wys")
+            if (any(sheet.get(key) != primary.get(key) for key in metadata)
+                    or not shape(sheet["geometry"]).equals(shape(primary["geometry"]))):
+                return None
+            inputs.append(({k: v for k, v in sheet.items() if k != "archive_fallback"}, url))
+        return nmt_cog.assemble_window(area, inputs)
     ranked = sorted((sheet for sheet, _ in sources.values()), key=terrain._sheet_rank)
     best = {sheet["url_do_pobrania"] for sheet in ranked}
     orders = {

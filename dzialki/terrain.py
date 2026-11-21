@@ -8,6 +8,7 @@ Pipeline (numpy only, no GIS binaries):
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from functools import cache
 import hashlib
 import heapq
 import json
@@ -278,6 +279,10 @@ def load_dem(bounds, buffer=300.0):
     """DEM window with the archive grid and provenance, optionally served by a prepared region."""
     x0, y0, x1, y1 = bounds[0] - buffer, bounds[1] - buffer, bounds[2] + buffer, bounds[3] + buffer
     area = (x0, y0, x1, y1)
+    @cache
+    def indexed_sources():
+        return find_sheets(area)
+
     catalog_path = os.environ.get("KOWR_NMT_COG_CATALOG")
     manifest_path = os.environ.get("KOWR_NMT_COG_MANIFEST")
     cog_base = os.environ.get("KOWR_NMT_COG_BASE_URL")
@@ -288,7 +293,10 @@ def load_dem(bounds, buffer=300.0):
             if catalog_path or not manifest_path:
                 from . import nmt_cog_catalog
 
-                data = nmt_cog_catalog.load_window(area, Path(catalog_path) if catalog_path else None, cog_base)
+                data = nmt_cog_catalog.load_window(
+                    area, Path(catalog_path) if catalog_path else None, cog_base,
+                    edge_sources=indexed_sources if not os.environ.get("KOWR_NMT_REGION") else None,
+                )
             else:
                 data = nmt_cog.load_window(area, Path(manifest_path), cog_base)
             if data is not None:
@@ -306,7 +314,7 @@ def load_dem(bounds, buffer=300.0):
                     return data
         except (KeyError, TypeError, ValueError, OSError):
             pass
-    sheets = find_sheets(area)
+    sheets = indexed_sources()
     if not sheets:
         raise NmtCoverageUnavailable("No compatible PL-1992/EVRF2007 NMT archive covers the area")
     from .nmt_coverage import archive_window_impossible

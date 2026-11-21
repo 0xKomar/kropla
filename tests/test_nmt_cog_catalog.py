@@ -80,3 +80,27 @@ def test_centimetre_encoding_preserves_optional_nodata_and_rejects_extra_precisi
     np.testing.assert_array_equal(nmt_cog._decode_centimetres(packed, offset), original)
     off_grid = np.array([[1.234]], dtype=np.float32)
     assert nmt_cog._encode_centimetres(off_grid)[1] is None
+
+
+def test_at_region_edge_requires_all_preferred_sources_and_valid_pixels(tmp_path):
+    prepared = tmp_path / "source"
+    left, right = prepared_region(prepared)
+    manifest = prepared / "index.json"
+    # Both original full sheets are stored, with only the inner strip certified.
+    manifest.write_text(json.dumps({"version": 1, "bounds": [0, 0, 1230, 1000], "sheets": [left, right]}))
+    output = tmp_path / "edition"
+    nmt_cog.export_region(prepared, output / "inner")
+    catalog = nmt_cog_catalog.publish_catalog(output)
+    area = (1150, 400, 1300, 570)
+    expected = terrain._assemble_dem(area, [left, right], raw=prepared, local_only=True)
+    with range_server(output) as (origin, requests):
+        actual = nmt_cog_catalog.load_window(area, catalog, origin, edge_sources=lambda: [left, right])
+        assert actual[1:] == expected[1:]
+        np.testing.assert_array_equal(actual[0], expected[0])
+        for mismatch in ({"url_do_pobrania": "https://example.test/newer.asc"}, {"year": 2026}):
+            requests.clear()
+            assert nmt_cog_catalog.load_window(
+                area, catalog, origin, edge_sources=lambda: [left, right | mismatch]
+            ) is None
+            assert all(path.endswith(".json") for path, *_ in requests)
+        assert nmt_cog_catalog.load_window(area, catalog, origin, edge_sources=lambda: [left]) is None
