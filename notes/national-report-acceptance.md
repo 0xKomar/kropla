@@ -1,0 +1,29 @@
+# First-report acceptance on three frozen locations
+
+On 21 November 2026 we drew one point per independent window in western, central and eastern Poland with seed `202611212137`. The scenario was winter wheat on 18 July 2024. Each point and terrain mode received its own fresh process, client and application data directory. Selection went through the running Vite/API proxy. The clock started at selection and stopped when the final response arrived. Three-second polling followed HTTP 202.
+
+Shared inputs were IMGW partitions for all configured stations and a Copernicus SWI daily snapshot containing 755,044 cells in Poland’s bounding rectangle for 18 July 2024. EGiB, BDOT10k and NMT were fetched live. The official nationwide EGiB and all-nine-class BDOT10k downloads were still incomplete. The model used no prepared data specific to the selected parcels and no saved reports.
+
+## Native terrain, three complete results
+
+| Region and point (longitude, latitude) | Parcel | Lookup | Final native response | Native NMT |
+| --- | --- | ---: | ---: | --- |
+| West, 16.9353065, 51.9591594 | 301104_5.0001.363 | 0.480 s | 200 in 132.900 s | Four 1 m 2024 sheets |
+| Centre, 19.4416365, 51.7401343 | 106103_9.0001.100/20 | 0.912 s | 200 in 133.251 s | Two 1 m sheets, 2022 and 2025 |
+| East, 22.3183442, 50.9224127 | 060705_2.0016.941 | 0.981 s | 200 in 181.544 s | Four 1 m 2025 sheets |
+
+All three gave initial HTTP 202 at about 30.5–31.0 seconds with the selected boundary available. The final reports included all ten seasons 2015–2024, actual observed SWI for 18 July 2024, and wind based on IMGW stations. Native recommendations numbered 5, 5 and 4 respectively. The reports identify post-analysis terrain vintages. **No full native report arrived within 30 seconds.**
+
+## Explicit 5 m overview, first trial
+
+The same frozen points returned valid boundaries. No complete overview was delivered in this trial. East reached a WCS transfer timeout and returned HTTP 502 in 29.188 s. The WCS connection closed unexpectedly for west and centre, which returned HTTP 502 in 54.869 s and 75.620 s, with concurrent source tasks still in progress before the worker exited.
+
+Separate engineering comparisons with prepared regional inputs verified that a 5 m WCS grid may be used for an overview. They also found that only 2 of 9 modeled pond locations and 2 of 8 modeled weirs stayed within 10 m when switching from native to 5 m terrain, so overview omits those siting claims. It retains supported water assessment and general soil advice. These engineering runs used different locations from the frozen acceptance sample.
+
+## Preparation evidence
+
+- Three unrelated official EGiB source row groups contained 196,535 valid features. They each indexed in 1.00–1.06 s from local range extracts. From an isolated API with networking disabled, six point and ID checks returned HTTP 200 in 1.07–3.69 ms. Those are local lookup timings on source subsets. The whole observed official export had 38,909,091 rows and 4.59 GB.
+- Historic IMGW preparation produced 999 of 1,008 station/year partitions for the requested date span. The missing partitions were recorded in the manifest. Every frozen native report covered all ten years using the available station evidence.
+- National BDOT storage requires all nine class files to publish. The native cohort used the original county data. No class was supplied by a partial national index.
+
+See the [shared data setup](../docs/national-report-data.md) for the preparation commands and attribution.
