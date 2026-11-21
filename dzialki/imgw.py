@@ -128,8 +128,9 @@ def _parse_main(df: pd.DataFrame) -> pd.DataFrame:
     out = pd.DataFrame({"tmax": _num(df[5]), "tmin": _num(df[7]), "tmean": _num(df[9]),
                         "precip": _num(df[13]), "sun_h": _num(df[20])})
     # rain status "9" = no precipitation that day -> 0 mm; "8" = not measured -> missing
-    no_rain = (_num(df[14]) == 9).values
-    out.loc[out.precip.isna().values & no_rain, "precip"] = 0.0
+    rain_status = _num(df[14])
+    out["precip"] = out.precip.where((out.precip >= 0) & (rain_status != 8))
+    out.loc[(rain_status == 9) & out.precip.isna(), "precip"] = 0.0
     out.index = pd.to_datetime(dict(year=df[2], month=df[3], day=df[4]))
     return out
 
@@ -190,7 +191,8 @@ def station_daily(code: int, year: int, until: date) -> pd.DataFrame | None:
         df = pd.concat(parts) if parts else None
     if df is None or df.empty:
         return None
-    return df[~df.index.duplicated()].sort_index()
+    df = df.loc[df.index.date <= until]
+    return df[~df.index.duplicated()].sort_index() if not df.empty else None
 
 
 def weighted_daily(lat: float, lon: float, years: list[int], until: date, n: int = 3):
@@ -226,42 +228,47 @@ def weighted_daily(lat: float, lon: float, years: list[int], until: date, n: int
 
 
 def wind_rose(lat: float, lon: float, years: list[int], months=range(4, 8), n: int = 2):
-    """Hourly synop wind from the n nearest stations with data, growing season months.
-    Returns (rose DataFrame indexed by 16 sectors: freq, mean, power ∝ freq·u³; mean speed;
-    station names)."""
-    rows, names = [], []
+    """April–July (by default) measured wind, with contributing stations and years."""
+    rows, names, observed_years = [], [], set()
+    selected_months = list(months)
     for code, _ in nearest(lat, lon, n + 3):
         got = False
-        for y in years:
-            raw = _get(f"{HOURLY}{y}/{y}_{code}_s.zip")
+        for year in years:
+            raw = _get(f"{HOURLY}{year}/{year}_{code}_s.zip")
             if raw is None:
                 continue
             with zipfile.ZipFile(io.BytesIO(raw)) as z:
-                name = [x for x in z.namelist() if x.startswith("s_t_")]
-                if not name:
+                name = next((x for x in z.namelist() if x.startswith("s_t_")), None)
+                if name is None:
                     continue
-                df = pd.read_csv(z.open(name[0]), header=None, encoding="cp1250",
-                                 usecols=[3, 23, 25], low_memory=False)
+                df = pd.read_csv(
+                    z.open(name), header=None, encoding="cp1250",
+                    usecols=[3, 23, 25], low_memory=False,
+                )
             df.columns = ["month", "dir", "speed"]
-            rows.append(df)
-            got = True
+            df = df.apply(pd.to_numeric, errors="coerce")
+            df = df[
+                df.month.isin(selected_months)
+                & df.dir.gt(0) & df.dir.le(360)
+                & df.speed.gt(0) & df.speed.lt(float("inf"))
+            ]
+            if not df.empty:
+                rows.append(df)
+                observed_years.add(year)
+                got = True
         if got:
             names.append(STATIONS[code][0])
         if len(names) == n:
             break
     if not rows:
-        return None, None, []
+        return None, None, [], []
     w = pd.concat(rows)
-    for c in ("month", "dir", "speed"):
-        w[c] = pd.to_numeric(w[c], errors="coerce")
-    w = w[w.month.isin(list(months)) & w.speed.notna() & w.dir.notna() & (w.speed > 0)]
-    w = w[(w.dir > 0) & (w.dir <= 360)]
     sectors = ((w.dir % 360) / 22.5 + 0.5).astype(int) % 16
     rose = w.groupby(sectors).agg(freq=("speed", "size"), mean=("speed", "mean"))
     rose["freq"] /= rose.freq.sum()
     rose = rose.reindex(range(16), fill_value=0)
-    rose["power"] = rose.freq * rose["mean"] ** 3        # drying/erosive wind energy ∝ u³
-    return rose, float(w.speed.mean()), names
+    rose["power"] = rose.freq * rose["mean"] ** 3
+    return rose, float(w.speed.mean()), names, sorted(observed_years)
 
 
 def recent_full_years(k: int, today: date | None = None) -> list[int]:

@@ -20,10 +20,11 @@ import traceback
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
+from pathlib import Path
 
 import numpy as np
 from shapely import wkt
-from shapely.geometry import Point, mapping
+from shapely.geometry import LineString, Point, Polygon, mapping
 
 from dzialki import bdot, imgw, model, risk, sources, waterhistory, webmap
 
@@ -262,7 +263,7 @@ def sources_used(info, r, soil, water, bdot_version, today) -> list[dict]:
     if r.get("wind_stations"):
         out.append({"id": "imgw_hourly", "name": "IMGW-PIB, dane synoptyczne terminowe (wiatr)",
                     "provider": "IMGW-PIB", "url": imgw.HOURLY,
-                    "data_date": f"{r['wind_years'][0]}–{r['wind_years'][-1]}, IV–VII",
+                    "data_date": f"{', '.join(map(str, r['wind_years']))}, IV–VII",
                     "stations": r["wind_stations"], "used_for": "wind"})
     if soil.get("hits"):
         out.append({"id": "soil_map", "name": "Mapa glebowo-rolnicza 1:5000", "provider": "GUGiK / IUNG",
@@ -281,6 +282,7 @@ def main() -> int:
     ap.add_argument("--crop", default="winter_wheat", choices=sorted(waterhistory.CROPS))
     ap.add_argument("--radius", type=float, default=150.0)
     ap.add_argument("--buffer", type=float, default=300.0)
+    ap.add_argument("--progress-file", type=Path, help=argparse.SUPPRESS)
     a = ap.parse_args()
     try:
         analysis = date.fromisoformat(a.date)
@@ -289,7 +291,7 @@ def main() -> int:
         return 2
     out_stream = sys.stdout
     with contextlib.redirect_stdout(sys.stderr):       # libraries that print must not spoil stdout
-        code, result = run(a.parcel_id, analysis, a.crop, a.radius, a.buffer)
+        code, result = run(a.parcel_id, analysis, a.crop, a.radius, a.buffer, a.progress_file)
     out_stream.write(json.dumps(result, ensure_ascii=False, default=_json_default, separators=(",", ":")))
     out_stream.write("\n")
     return code
@@ -305,7 +307,10 @@ def _json_default(o):
     return str(o)
 
 
-def run(parcel_id: str, analysis: date, crop: str, radius: float, buffer: float) -> tuple[int, dict]:
+def run(
+    parcel_id: str, analysis: date, crop: str, radius: float, buffer: float,
+    progress_file: Path | None = None,
+) -> tuple[int, dict]:
     import parcel_terrain
 
     t0 = time.time()
@@ -321,19 +326,22 @@ def run(parcel_id: str, analysis: date, crop: str, radius: float, buffer: float)
     timing["uldk"] = round(time.time() - t0, 2)
 
     ex = ThreadPoolExecutor(max_workers=6)
-    wind_years = imgw.recent_full_years(3)
-    f_wind = ex.submit(lambda: _safe(imgw.wind_rose, lat, lon, wind_years) or (None, None, []))
-    f_soil = ex.submit(soil_info, geom, lon, lat)
+    wind_years = imgw.recent_full_years(3, today=analysis)
+    f_wind = ex.submit(lambda: _safe(imgw.wind_rose, lat, lon, wind_years) or (None, None, [], []))
+    f_soil = ex.submit(lambda: _safe(soil_info, geom, lon, lat) or {})
     ex.submit(_safe, bdot.powiat_zip, info["id"][:4])     # first use: download BDOT with the NMT
 
     def water_job():
         t = time.time()
-        soil = f_soil.result()
         try:
+            soil = f_soil.result()
             res = waterhistory.history(lat, lon, crop, analysis, soil["awc_mm"])
         except Exception as e:
             log(traceback.format_exc())
-            res = {"status": "unavailable", "reason": str(e), "crop": crop, "seasons": []}
+            res = {
+                "status": "unavailable", "reason": "weather analysis failed", "crop": crop,
+                "seasons": [], "omitted_season_years": waterhistory.season_years(crop, analysis),
+            }
         res["compute_s"] = round(time.time() - t, 1)
         return res
 
@@ -341,7 +349,7 @@ def run(parcel_id: str, analysis: date, crop: str, radius: float, buffer: float)
 
     t = time.time()
     try:
-        r = parcel_terrain.analyze(info["id"], radius, buffer, wind=f_wind.result)
+        r = parcel_terrain.analyze(info["id"], radius, buffer, wind=lambda: (None, None, [], []))
     except LookupError:
         ex.shutdown(wait=False, cancel_futures=True)
         return 3, {"error": "not_found", "parcel_id": parcel_id}
@@ -381,19 +389,11 @@ def run(parcel_id: str, analysis: date, crop: str, radius: float, buffer: float)
     timing["neighbours"] = round(time.time() - t, 2)
 
     t = time.time()
-    water = f_water.result()
-    soil = f_soil.result()
-    timing["wait_water_soil"] = round(time.time() - t, 2)
-    ex.shutdown(wait=False)
-
-    t = time.time()
     layers = build_layers(r, zones, neighbours, inflow)
     objects = bdot_objects(r, radius)
     versions = [f.get("version") for f in r["feats"] if f.get("version")]
     timing["layers"] = round(time.time() - t, 2)
 
-    rose = [{"from_deg": i * 22.5, "freq": round(float(row.freq), 4), "mean_speed_ms": round(float(row["mean"]), 2),
-             "power": round(float(row.power), 4)} for i, row in r["rose"].iterrows()]
     _safe(pond_relations, g, st["pond_candidates"])
     ponds = []
     for p in st["pond_candidates"]:
@@ -401,9 +401,7 @@ def run(parcel_id: str, analysis: date, crop: str, radius: float, buffer: float)
     weirs = [{**w, "lonlat": wgs_pt(w["x"], w["y"])} for w in st["weir_candidates"]]
     for p in inflow:
         p["lonlat"] = wgs_pt(p["x"], p["y"])
-    wb = list(r["windbreak"].coords)
     today = date.today()
-    timing["total"] = round(time.time() - t0, 2)
     result = {
         "version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -421,23 +419,61 @@ def run(parcel_id: str, analysis: date, crop: str, radius: float, buffer: float)
         "ponds": ponds, "weirs": weirs,
         "weir_height_m": parcel_terrain.WEIR_H,
         "excluded_share_of_search_zone": st["bdot10k"]["excluded_share_of_search_zone"],
-        "windbreak": {"line": [wgs_pt(*c) for c in wb], "length_m": round(r["windbreak"].length),
-                      "tree_height_m": parcel_terrain.TREE_H, "shelter_reach_m": 15 * parcel_terrain.TREE_H,
-                      "shelter_share_of_parcel_pct": round(100 * r["shelter"].intersection(r["geom"]).area
-                                                           / r["geom"].area, 1)},
-        "wind": {"prevailing_from_deg": r["prev_deg"], "mean_speed_ms": st["wind_growing_season"]["mean_speed_ms"],
-                 "stations": r["wind_stations"], "years": r["wind_years"], "months": [4, 5, 6, 7], "rose": rose},
+        "windbreak": None,
+        "wind": {},
         "risk": {k: {kk: vv for kk, vv in v.items() if kk != "geom"} if isinstance(v, dict) and "geom" in v else v
                  for k, v in zones.items()},
         "neighbours": [{"id": pid, "number": number_of(pid), "role": role, "geometry": wgs_geom(pg)}
                        for pid, (pg, role) in neighbours.items()],
         "bdot_objects": objects,
-        "soil": soil,
-        "water": water,
+        "soil": {},
+        "water": {"status": "unavailable", "reason": "processing", "seasons": []},
         "layers": layers,
-        "sources": sources_used(info, r, soil, water, max(versions) if versions else None, today),
+        "sources": sources_used(info, r, {}, {}, max(versions) if versions else None, today),
         "timing_s": {**timing, "terrain_detail": st["timing_s"]},
     }
+    if progress_file is not None:
+        temporary = progress_file.with_suffix(".tmp")
+        try:
+            temporary.write_text(
+                json.dumps(result, ensure_ascii=False, default=_json_default, allow_nan=False),
+                encoding="utf-8",
+            )
+            temporary.replace(progress_file)
+        except (OSError, ValueError) as exc:
+            log(f"partial terrain snapshot unavailable: {exc}")
+
+    t = time.time()
+    water, soil = f_water.result(), f_soil.result()
+    rose, mean_u, stations, observed_years = f_wind.result()
+    timing["wait_water_soil"] = round(time.time() - t, 2)
+    ex.shutdown(wait=False)
+    if rose is not None:
+        prev_deg = int(rose.power.idxmax()) * 22.5
+        wb, shelter, _, _ = parcel_terrain.windbreak(geom, prev_deg)
+        wb_geom, shelter_geom = LineString(wb), Polygon(shelter)
+        r.update(wind_stations=stations, wind_years=observed_years)
+        result["wind"] = {
+            "prevailing_from_deg": prev_deg, "mean_speed_ms": round(mean_u, 2),
+            "stations": stations, "years": observed_years, "months": [4, 5, 6, 7],
+            "rose": [{"from_deg": i * 22.5, "freq": round(float(row.freq), 4),
+                      "mean_speed_ms": round(float(row["mean"]), 2),
+                      "power": round(float(row.power), 4)} for i, row in rose.iterrows()],
+        }
+        result["windbreak"] = {
+            "line": [wgs_pt(*c) for c in wb_geom.coords], "length_m": round(wb_geom.length),
+            "tree_height_m": parcel_terrain.TREE_H, "shelter_reach_m": 15 * parcel_terrain.TREE_H,
+            "shelter_share_of_parcel_pct": round(100 * shelter_geom.intersection(geom).area / geom.area, 1),
+        }
+        layers["windbreak"] = fc([(wb_geom, {"tree_height_m": parcel_terrain.TREE_H})])
+        layers["shelter"] = fc([(shelter_geom, {"reach_m": 15 * parcel_terrain.TREE_H})])
+    timing["total"] = round(time.time() - t0, 2)
+    result.update(
+        generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        soil=soil, water=water,
+        sources=sources_used(info, r, soil, water, max(versions) if versions else None, today),
+        timing_s={**timing, "terrain_detail": st["timing_s"]},
+    )
     return 0, result
 
 

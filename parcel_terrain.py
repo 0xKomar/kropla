@@ -242,7 +242,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     Returns {"stats": JSON-ready numbers (what the CLI writes to <parcel>.json), and the
     working objects for maps / further analysis: geometries in EPSG:2180, the DEM grid,
     flow arrays, BDOT10k features, pond basins, wind rose}.
-    `wind`: optional callable returning (rose, mean_speed, station names), e.g. a download
+    `wind`: optional callable returning (rose, mean_speed, station names, observed years), e.g. a download
     already started in another thread; by default the two nearest IMGW stations are read."""
     t0 = time.time()
     rows = sources._uldk({"request": "GetParcelById", "id": parcel_id, "result": "geom_wkt", "srid": "2180"})
@@ -335,16 +335,12 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
             t["count"] += 1; t["nearest_m"] = round(min(t["nearest_m"], d), 1)
 
     if wind is not None:
-        rose, mean_u, wind_st = wind()
+        rose, mean_u, wind_st, wind_years = wind()
     else:
-        rose, mean_u, wind_st = imgw.wind_rose(lat, lon, imgw.recent_full_years(3))
-    wind_years = imgw.recent_full_years(3)
-    if rose is None:                                 # no hourly data: assume westerlies
-        rose = pd.DataFrame({"freq": np.full(16, 1 / 16), "mean": np.full(16, 3.0)})
-        rose.loc[12, "freq"] += 0.1
-        rose["power"] = rose.freq * rose["mean"] ** 3
-        mean_u, wind_st = 3.0, []
-    prev_deg = int(rose.power.idxmax()) * 22.5
+        rose, mean_u, wind_st, wind_years = imgw.wind_rose(lat, lon, imgw.recent_full_years(3))
+    if rose is None:
+        rose = pd.DataFrame(columns=["freq", "mean", "power"])
+    prev_deg = int(rose.power.idxmax()) * 22.5 if not rose.empty else None
     t3 = time.time()
 
     stats = {
@@ -361,9 +357,12 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
                     "excluded_share_of_search_zone": round(float((excl & zone).sum() / max(zone.sum(), 1)), 3)},
         "pond_candidates": ponds,
         "weir_candidates": weirs,
-        "wind_growing_season": {"prevailing_from_deg": prev_deg, "mean_speed_ms": round(mean_u, 2),
-                                "stations": f"{', '.join(wind_st) or 'brak danych'} "
-                                            f"{wind_years[0]}-{wind_years[-1] % 100:02d} Apr-Jul"},
+        "wind_growing_season": {
+            "prevailing_from_deg": prev_deg,
+            "mean_speed_ms": round(mean_u, 2) if mean_u is not None else None,
+            "stations": (f"{', '.join(wind_st)} {', '.join(map(str, wind_years))} Apr-Jul"
+                         if wind_st else "brak danych"),
+        },
         "timing_s": {"dem": round(t_dem - t0, 1), "data": round(t1 - t0, 1), "flow": round(t2 - t1, 1),
                      "rest": round(t3 - t2, 1)},
     }
@@ -378,14 +377,17 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
         lines.append((ls, k, amax))
     dep_poly = mask_to_poly((dep > 0.05) & keep, x0, ytop, cell)
     basin_polys = [(pid, mask_to_poly(m, x0, ytop, cell)) for pid, m in basins]
-    wb, shelter, _, _ = windbreak(geom, prev_deg)
+    wb_geom, shelter_geom = None, None
+    if prev_deg is not None:
+        wb, shelter, _, _ = windbreak(geom, prev_deg)
+        wb_geom, shelter_geom = LineString(wb), Polygon(shelter)
     return {"stats": stats, "geom": geom, "lonlat": (lon, lat), "dem_meta": meta,
             "grid": {"z": z, "x0": x0, "ytop": ytop, "cell": cell, "rec": rec, "area_m2": area_m2,
                      "dep": dep, "slope": slope, "slope_s": slope_s, "pmask": pmask, "keep": keep,
                      "wc": wc, "excl": excl},
             "feats": feats, "exclusion": excl_geom, "watercourses": wcs, "search": search, "view": view,
             "flow": lines, "depressions": dep_poly, "basins": basin_polys, "basin_masks": basins,
-            "neighbours": neighbours, "windbreak": LineString(wb), "shelter": Polygon(shelter),
+            "neighbours": neighbours, "windbreak": wb_geom, "shelter": shelter_geom,
             "rose": rose, "prev_deg": prev_deg, "wind_stations": wind_st, "wind_years": wind_years}
 
 
@@ -461,10 +463,12 @@ def figure(z, x0, ytop, cell, geom, area_m2, dep, ponds, weirs, feats, excl_geom
         axm.plot(w["x"], w["y"], marker="s", ms=9, color="#00BCD4", mec="k")
         axm.annotate(f"{w['id']} ~{w['storage_m3']} m³", (w["x"], w["y"]), xytext=(6, -12),
                      textcoords="offset points", fontsize=7, color="#004D60")
-    wb, shelter, u, c = windbreak(geom, prev_deg)
-    axm.plot(wb[:, 0], wb[:, 1], color="#2CA02C", lw=6, solid_capstyle="round", alpha=0.9)
-    axm.fill(shelter[:, 0], shelter[:, 1], color="#2CA02C", alpha=0.12)
-    axm.annotate("", xy=c + u * 40, xytext=c + u * 160, arrowprops=dict(arrowstyle="-|>", color="#1B5E20", lw=2.5))
+    if prev_deg is not None:
+        wb, shelter, u, c = windbreak(geom, prev_deg)
+        axm.plot(wb[:, 0], wb[:, 1], color="#2CA02C", lw=6, solid_capstyle="round", alpha=0.9)
+        axm.fill(shelter[:, 0], shelter[:, 1], color="#2CA02C", alpha=0.12)
+        axm.annotate("", xy=c + u * 40, xytext=c + u * 160,
+                     arrowprops=dict(arrowstyle="-|>", color="#1B5E20", lw=2.5))
     bx0, by0, bx1, by1 = geom.buffer(st["search_radius_m"] + 30).bounds
     axm.set_xlim(max(ext[0], bx0), min(ext[1], bx1)); axm.set_ylim(max(ext[2], by0), min(ext[3], by1))
     axm.set_xlabel("x EPSG:2180 [m]"); axm.set_ylabel("y [m]")
@@ -474,13 +478,18 @@ def figure(z, x0, ytop, cell, geom, area_m2, dep, ponds, weirs, feats, excl_geom
 
     axr = fig.add_axes([0.66, 0.50, 0.30, 0.36], projection="polar")
     axr.set_theta_zero_location("N"); axr.set_theta_direction(-1)
-    th16 = np.radians(np.arange(16) * 22.5)
-    axr.bar(th16, rose.freq * 100, width=np.radians(20), color="#4C78A8", alpha=0.85, label="frequency %")
-    axr.bar(th16, rose.power / rose.power.max() * rose.freq.max() * 100, width=np.radians(8),
-            color="#E45756", alpha=0.9, label="drying energy (∝u³)")
-    axr.set_title("Wind, Apr–Jul 2023-25 (IMGW hourly)", fontsize=10, pad=14)
-    axr.legend(loc="lower left", bbox_to_anchor=(-0.25, -0.18), fontsize=8, frameon=False)
-    axr.tick_params(labelsize=7)
+    if not rose.empty:
+        th16 = np.radians(np.arange(16) * 22.5)
+        axr.bar(th16, rose.freq * 100, width=np.radians(20), color="#4C78A8",
+                alpha=0.85, label="frequency %")
+        axr.bar(th16, rose.power / rose.power.max() * rose.freq.max() * 100, width=np.radians(8),
+                color="#E45756", alpha=0.9, label="drying energy (∝u³)")
+        axr.set_title(f"Wind · {st['wind_growing_season']['stations']}", fontsize=10, pad=14)
+        axr.legend(loc="lower left", bbox_to_anchor=(-0.25, -0.18), fontsize=8, frameon=False)
+        axr.tick_params(labelsize=7)
+    else:
+        axr.set_axis_off()
+        axr.set_title("Wind data unavailable")
 
     s = st
     d = s["closed_depressions_in_parcel"]

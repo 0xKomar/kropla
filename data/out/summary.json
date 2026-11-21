@@ -7,17 +7,44 @@
     "Kielce-Suków"
   ],
   "et0_method": "penman-monteith",
+  "root_zone_cm": 200,
   "measured_humidity_wind_days_pct": 100.0,
   "sample": {
     "points": 150,
     "parcels": 148,
-    "arable_parcels_modelled": 127,
+    "arable_parcels": 127,
+    "declared_winter_wheat_parcels_modelled": 35,
     "arable_share_of_area": 0.853
+  },
+  "declared_crop_area_shares_on_arable": {
+    "winter_wheat": 0.425,
+    "maize_grain": 0.197,
+    "vegetables": 0.14,
+    "winter_rapeseed": 0.077,
+    "potato": 0.067,
+    "spring_barley": 0.028,
+    "winter_triticale": 0.023,
+    "winter_barley": 0.009,
+    "spring_wheat": 0.008,
+    "temporary_grass": 0.005,
+    "grassland": 0.004,
+    "mixed_cereals": 0.004,
+    "rye": 0.004,
+    "fallow": 0.003,
+    "artificial": 0.003,
+    "sugar_beet": 0.001,
+    "woodland": 0.001
   },
   "season_weather_mm": {
     "rain": 253,
-    "et0": 450,
-    "etc_wheat": 420
+    "et0": 446,
+    "etc_wheat": 417
+  },
+  "soil_water_mm": {
+    "rosetta_200cm_mean": 271.2,
+    "rosetta_0_100_mean": 146.7,
+    "soilgrids_wv_0_100_mean": 169.6,
+    "r_rosetta_vs_wv_0_100": 0.36
   },
   "official": {
     "region_wheat_yield_dt_ha": 51.8,
@@ -32,27 +59,38 @@
       1791744.24
     ]
   },
-  "calibration_factor_dt_ha": 63.07,
-  "per_ha_area_weighted": {
-    "awc_mm": 173.16,
-    "etc_mm": 419.64,
-    "eta_mm": 360.97,
-    "deficit_mm": 58.67,
-    "yield_dt_ha": 51.8,
-    "revenue_zl_ha": 4294.74,
-    "water_productivity_kg_m3": 1.43
+  "index_scaling_factor_dt_ha": 55.36,
+  "share_of_index_variance_from_assumed_soil_factor": 0.996,
+  "per_ha_area_weighted_declared_wheat": {
+    "eta_mm": 405.57,
+    "etc_mm": 417.09,
+    "deficit_mm": 11.52,
+    "deficit_wv_mm": 0.82,
+    "wheat_index_dt_ha": 51.8,
+    "revenue_index_zl_ha": 4294.74
   },
-  "gmina_totals_if_all_arable_in_wheat": {
-    "arable_ha_estimate": 7325,
-    "crop_water_use_hm3": 26.44,
-    "unmet_water_demand_hm3": 4.3,
-    "production_t": 37945,
-    "revenue_mln_zl": 31.5
+  "gmina_declared_wheat_scenario": {
+    "note": "sample wheat share x arable area; index scaled to the regional GUS mean (not an estimate)",
+    "wheat_ha_estimate": 3113,
+    "crop_water_use_hm3": 12.63,
+    "unmet_water_demand_hm3": 0.36,
+    "unmet_water_demand_hm3_wv_soil": 0.03
   },
   "validation": {
-    "years": "2005-2025",
-    "awc_mm_used": 167,
-    "pearson_r_rel_et_vs_detrended_yield": -0.1,
-    "pearson_r_deficit_vs_detrended_yield": 0.09
-  }
+    "target": "GUS regional winter+spring wheat yield (dt/ha), quadratic trend removed",
+    "weather": "region stations ['Kielce-Suków', 'Sandomierz']",
+    "years": "2005-2024 (n=20, calibration year 2025 excluded)",
+    "awc_mm_used": 265,
+    "r_deficit_vs_detrended_yield": -0.19,
+    "loo_rmse_trend_only_dt_ha": 3.81,
+    "loo_rmse_trend_plus_deficit_dt_ha": 3.85,
+    "loo_skill_vs_trend_%": -1.2
+  },
+  "limitations": [
+    "wheat_index_dt_ha is an assumed soil-complex factor x FAO-33 water response, rescaled to the GUS regional mean yield; spatial variation is dominated by the assumed KOMPLEKS_FACTOR.",
+    "Single-layer bucket: no runoff, groundwater/capillary rise, drains or SOM dynamics; soil starts at field capacity on 1 March. Retention scenarios need SWAP (swap_parcel.py).",
+    "One weather series (IDW of 3 IMGW stations, ~50 km away) for the whole gmina.",
+    "Soil water is a pedotransfer estimate at 250 m (SoilGrids+Rosetta); the SoilGrids wv-based estimate differs (reported as awc_wv_0_100_mm).",
+    "Validation: see 'validation' block (regional GUS yields) and VALIDATION.md (COBORU trials: SWAP+WOFOST worse than a site-mean baseline)."
+  ]
 }

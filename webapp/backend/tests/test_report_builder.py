@@ -103,7 +103,23 @@ def test_unavailable_weather_keeps_report() -> None:
     assert report.water.seasons == []
     assert "Brak danych pogodowych" in report.water.summary
     assert report.findings
+    assert report.actions == []
+    assert report.water.assessment_unavailable_reason is not None
+    assert any(layer.id == "flow" for layer in report.layers)
     assert not any(r.kind == "drought" for r in report.risks)
+
+
+def test_incomplete_history_and_unmeasured_wind_do_not_generate_advice() -> None:
+    raw = raw_report()
+    raw["water"]["seasons"].pop(0)
+    raw["water"]["omitted_season_years"] = [2017]
+    raw["wind"]["stations"] = []
+    report = build_report(raw, 1.0)
+    assert report.water.omitted_season_years == [2017]
+    assert report.water.seasons and len(report.water.seasons) == 9
+    assert report.actions == []
+    assert all(risk.kind not in {"wind", "drought"} for risk in report.risks)
+    assert all(layer.id not in {"windbreak", "shelter"} for layer in report.layers)
 
 
 def test_polish_formatting() -> None:

@@ -1,6 +1,6 @@
 import createClient from "openapi-fetch";
 import type { paths } from "./schema";
-import type { Crop, CropCode, ParcelReport, ParcelSummary } from "./types";
+import type { Crop, CropCode, ParcelSummary, ReportResult } from "./types";
 
 export type ApiErrorKind =
   | "not_found"
@@ -22,7 +22,7 @@ export class ApiRequestError extends Error {
   readonly kind: ApiErrorKind;
 
   constructor(kind: ApiErrorKind, detail?: string) {
-    super(detail && kind !== "unavailable" ? detail : messages[kind]);
+    super(detail ?? messages[kind]);
     this.kind = kind;
     this.name = "ApiRequestError";
   }
@@ -44,7 +44,7 @@ export interface ApiService {
     signal?: AbortSignal,
   ): Promise<ParcelSummary>;
   searchParcel(query: string, signal?: AbortSignal): Promise<ParcelSummary>;
-  report(query: ReportQuery, signal?: AbortSignal): Promise<ParcelReport>;
+  report(query: ReportQuery, signal?: AbortSignal): Promise<ReportResult>;
 }
 
 function kindForStatus(status: number): ApiErrorKind {
@@ -72,13 +72,16 @@ async function unwrap<T>(
   let result: Awaited<typeof call>;
   try {
     result = await call;
-  } catch (cause) {
+  } catch {
     if (signal?.aborted) throw new ApiRequestError("aborted");
-    throw new ApiRequestError("network", String(cause));
+    throw new ApiRequestError("network");
   }
   const { data, error, response } = result;
   if (data !== undefined && response.ok) return data as T;
-  throw new ApiRequestError(kindForStatus(response.status), detailOf(error));
+  const detail = [404, 422, 503, 504].includes(response.status)
+    ? detailOf(error)
+    : undefined;
+  throw new ApiRequestError(kindForStatus(response.status), detail);
 }
 
 export function createApiService(
@@ -110,7 +113,7 @@ export function createApiService(
         signal,
       ),
     report: ({ parcelId, crop, date }, signal) =>
-      unwrap<ParcelReport>(
+      unwrap<ReportResult>(
         client.GET("/api/report", {
           params: {
             query: { parcel_id: parcelId, crop, ...(date ? { date } : {}) },

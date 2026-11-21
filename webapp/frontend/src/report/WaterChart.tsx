@@ -178,32 +178,34 @@ export function WaterChart({ seasons }: WaterChartProps) {
           </span>
         ) : null}
       </figcaption>
-      <table className="visually-hidden">
-        <caption>Woda w kolejnych sezonach</caption>
-        <thead>
-          <tr>
-            <th scope="col">Sezon</th>
-            <th scope="col">Ocena</th>
-            <th scope="col">Brak wody (mm)</th>
-            <th scope="col">Opady (mm)</th>
-            <th scope="col">Dni stresu</th>
-          </tr>
-        </thead>
-        <tbody>
-          {seasons.map((season) => (
-            <tr key={season.year}>
-              <th scope="row">
-                {season.year}
-                {season.partial ? " (w toku)" : ""}
-              </th>
-              <td>{ratingLabels[season.rating]}</td>
-              <td>{formatNumber(season.crop_deficit_mm)}</td>
-              <td>{formatNumber(season.rain_mm)}</td>
-              <td>{season.stress_days}</td>
+      <div className="visually-hidden">
+        <table>
+          <caption>Woda w kolejnych sezonach</caption>
+          <thead>
+            <tr>
+              <th scope="col">Sezon</th>
+              <th scope="col">Ocena</th>
+              <th scope="col">Brak wody (mm)</th>
+              <th scope="col">Opady (mm)</th>
+              <th scope="col">Dni stresu</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {seasons.map((season) => (
+              <tr key={season.year}>
+                <th scope="row">
+                  {season.year}
+                  {season.partial ? " (w toku)" : ""}
+                </th>
+                <td>{ratingLabels[season.rating]}</td>
+                <td>{formatNumber(season.crop_deficit_mm)}</td>
+                <td>{formatNumber(season.rain_mm)}</td>
+                <td>{season.stress_days}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   );
 }

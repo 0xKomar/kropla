@@ -1,0 +1,803 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{polish}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{newunicodechar}
+\newunicodechar{★}{\ensuremath{\star}}
+
+\definecolor{zielen}{HTML}{1B6B3A}
+\definecolor{jasny}{HTML}{EEF6F0}
+\definecolor{ostrz}{HTML}{8A5A00}
+\definecolor{ostrzbg}{HTML}{FFF6E0}
+
+\titleformat{\section}{\Large\bfseries\color{zielen}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{zielen}}{\thesubsection.}{0.5em}{}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newtcolorbox{wniosek}[1][]{colback=jasny,colframe=zielen,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,title={#1}}
+\newtcolorbox{uwaga}[1][]{colback=ostrzbg,colframe=ostrz,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries,title={#1}}
+
+\newcommand{\luka}[1]{\subsection*{\color{zielen}#1}}
+\newcommand{\pole}[1]{\textbf{#1}\quad}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small HackNation 2026 · zadanie KOWR}
+\fancyhead[R]{\small Research: luki w narzędziach dla rolników}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\color{zielen}\Huge\bfseries Gdzie rolnikowi brakuje narzędzia?\par}
+\vspace{0.6cm}
+{\Large Przegląd istniejących rozwiązań dla polskich rolników\\i luki do wykorzystania w zadaniu KOWR\par}
+\vspace{1.2cm}
+{\large „Zatrzymaj wodę, chroń plony” — HackNation 2026, Bydgoszcz\par}
+\vspace{2cm}
+\begin{minipage}{0.82\textwidth}
+\begin{wniosek}[W jednym akapicie]
+Polskie narzędzia „suszowe” są albo \textbf{zbyt grube} (gmina, siatka 5–25~km),
+albo \textbf{administracyjne} (szacowanie strat po fakcie, kontrola dopłat),
+albo \textbf{komercyjne i nastawione na nawożenie} dużych gospodarstw.
+Nikt nie odpowiada małemu rolnikowi (średnio 11,75~ha) na trzy proste pytania
+o jego \emph{konkretną działkę}: \textit{czy moja ziemia jest strukturalnie sucha?},
+\textit{gdzie dokładnie mogę zatrzymać wodę?} oraz
+\textit{czy i ile mogę legalnie podlać?}. To jest luka, w którą warto celować.
+\end{wniosek}
+\end{minipage}
+\vfill
+{\small Stan wiedzy na 21 listopada 2026 r. Źródła na końcu dokumentu.\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%=====================================================
+\section{Streszczenie dla zespołu}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \textbf{Zadanie jest węższe niż „narzędzie dla rolnika”.} KOWR chce aplikacji webowej,
+  która dla \emph{numeru działki ewidencyjnej} i \emph{daty analizy} (do 10 lat wstecz) liczy
+  ocenę sytuacji wodnej, a dopiero potem rekomendacje retencyjne, agrotechniczne i (opcjonalnie)
+  nawodnieniowe. Jury sprawdza wyniki na tych samych działkach z całej Polski i porównuje z danymi
+  referencyjnymi. Preferowany czas odpowiedzi to do 30~s.
+  \item \textbf{Państwowy ekosystem jest gęsty, ale nie schodzi do działki.} SMSR (IUNG) działa na
+  poziomie gmin i kategorii gleb, Agrometeo IMGW w siatce km, a aplikacja suszowa służy
+  do szacowania strat i ma złą opinię wśród rolników. KOWR razem z IUNG buduje
+  \textbf{S2MUR} (satelitarny monitoring upraw, termin końca 2026 r.), więc nasza praca
+  powinna \emph{uzupełniać} S2MUR, a nie go kopiować.
+  \item \textbf{Komercyjne aplikacje (SatAgro, OneSoil, xarvio) skupiają się na nawożeniu
+  i ochronie roślin}, a nie na wodzie. Doradztwo nawodnieniowe oparte jest głównie na
+  czujnikach (Aquastatus), czyli na sprzęcie, którego regulamin zadania nie pozwala wymagać.
+  \item \textbf{Najmocniejsze luki} (szczegóły w rozdziale~\ref{sec:luki}):
+  \begin{itemize}
+    \item \textbf{L3:} mapa „gdzie zatrzymać wodę” z NMT (spływ, zagłębienia, rowy);
+    \item \textbf{L4:} kalkulator nawadniania z limitem prawnym 5~m\textsuperscript{3}/dobę;
+    \item \textbf{L6:} ranking upraw według ryzyka niedoboru wody na tej działce;
+    \item \textbf{L9:} powiązanie rekomendacji z ekoschematami, czyli z pieniędzmi.
+  \end{itemize}
+  \item \textbf{Rekomendacja:} jeden pipeline obowiązkowy (ocena wody, 10 lat, raport z
+  niepewnością) plus 2–3 funkcje „wyróżniające” z listy powyżej. Szczegółowy plan znajduje się
+  w rozdziale~\ref{sec:koncepcja}.
+  \item \textbf{Aktualizacja po rozmowie z rolnikiem} (rozdział~\ref{sec:retencja}): środek ciężkości
+  przesuwamy \textbf{z nawadniania na retencję}. Narzędzie ma wskazywać lokalizację, pojemność i typ
+  zbiornika, czytać stare mapy (dawne stawy, torfowiska, starorzecza, dreny) i patrzeć
+  \textbf{poza granicę działki}: na zlewnię, sąsiadów i grunty Skarbu Państwa (KOWR, Lasy Państwowe,
+  Wody Polskie). Zweryfikowałem te pomysły. Nikt w Polsce nie oferuje tego rolnikowi jako
+  gotowego narzędzia, a dane do tego są w większości darmowe.
+\end{enumerate}
+
+%=====================================================
+\section{Co dokładnie chce KOWR (rzeczy, które łatwo przeoczyć)}
+
+\begin{longtable}{L{4.0cm}L{10.8cm}}
+\toprule
+\textbf{Wymóg} & \textbf{Konsekwencja dla nas} \\
+\midrule
+\endhead
+Wejście: numer działki ewidencyjnej lub punkt na mapie &
+Geometria z \textbf{ULDK GUGiK} (darmowe API, bez klucza). Trzeba obsłużyć pełny
+identyfikator TERYT działki oraz kliknięcie na mapie. \\
+Użytkownik wybiera uprawę &
+Interpretacja NDVI/NDMI \emph{musi} zależeć od uprawy (fenologia: rzepak, kukurydza i zboża ozime
+mają inne krzywe). Wymóg ten jest wprost zapisany w zadaniu. \\
+Dane z ostatnich 10 lat, liczone na żywo &
+Gotowe rekomendacje odczytane z bazy \textbf{nie spełniają wymagań}. Wolno cache’ować dane źródłowe,
+ale wynik musi liczyć aplikacja. Sentinel-2 L2A jest dostępny od ok. 2017 r., więc 10 lat wstecz
+od 2026 r. ledwo się mieści. Na początek okresu warto mieć fallback w postaci danych
+meteorologicznych lub Landsata. \\
+Data analizy może być historyczna &
+Nie wolno używać danych „z przyszłości” względem tej daty, bo jury to wychwyci.
+Wszystkie zapytania trzeba parametryzować datą odcięcia. \\
+Raport: stan, przyczyny, rekomendacje, źródła, daty, ograniczenia, niepewność &
+„Brak danych komunikowany wprost, bez pozornej precyzji”. Każda liczba w raporcie powinna mieć
+źródło i datę. Kryterium „wiarygodność” waży 25\%. \\
+Raport do PDF lub druku &
+Wystarczy widok \texttt{@media print} albo generowanie PDF po stronie serwera. \\
+5 kategorii danych: meteo, satelitarne, glebowe, hydrologiczne, przestrzenne &
+Wszystkie muszą być widoczne w raporcie. Jury będzie to sprawdzać jak listę kontrolną. \\
+$\leq$ 30~s na działkę &
+STAC zamiast pobierania całych scen, agregacja tylko po pikselach działki, równoległe zapytania,
+cache po stronie serwera. \\
+Brak płatnych licencji, instalacji, wiedzy GIS &
+Tylko przeglądarka, prosty język, mobile jako atut. \\
+Opis skalowania i kosztów &
+To sekcja w README, nie kod. Trzeba ją przygotować wcześniej, bo łatwo o niej zapomnieć. \\
+\bottomrule
+\end{longtable}
+
+\begin{wniosek}[Kryteria oceny, czyli na co jury patrzy]
+Wartość praktyczna 25\% · Dane i wiarygodność 25\% · Innowacyjność 20\% · Prostota 15\% ·
+Prototyp i jakość techniczna 15\%. \textbf{Połowa punktów} zależy od tego, czy rekomendacje są
+konkretne dla działki i rzetelnie uzasadnione danymi. Ładny interfejs bez solidnego
+modelu nie wygra.
+\end{wniosek}
+
+%=====================================================
+\section{Kim jest użytkownik: polski rolnik w liczbach}
+
+\begin{itemize}
+  \item \textbf{ok. 1,19 mln gospodarstw}, średnio \textbf{11,75~ha} gruntów rolnych (ARiMR 2025);
+  99,4\% to gospodarstwa indywidualne. Liczba gospodarstw spada o niespełna 20 tys. rocznie.
+  Największe gospodarstwa są w zachodniopomorskim, najmniejsze w małopolskim.
+  \item \textbf{Barierą są kompetencje, nie pieniądze.} Niski poziom kompetencji cyfrowych wskazuje
+  83\% ankietowanych (badanie PSZRiŻ, liczba z prasy, nie zweryfikowana w oryginale).
+  Pojęcie rolnictwa precyzyjnego zna \textbf{co trzeci} rolnik (PFPK 2025).
+  \item Rozdrobnienie sprawia, że inwestycja w czujniki i sprzęt precyzyjny rzadko się zwraca.
+  Narzędzie musi działać \textbf{bez sprzętu}, wyłącznie na danych publicznych.
+  \item Polska ma jeden z najsłabszych bilansów wodnych w Europie. Susza rolnicza jest
+  ogłaszana co roku na dużej części kraju, a w 2023 r. szkody powyżej 30\% stwierdzono
+  u ok.~140 tys. producentów (dane MRiRW).
+  \item \textbf{Prawo wodne ogranicza nawadnianie.} Pobór do średnio 5~m\textsuperscript{3}/dobę
+  w skali roku to zwykłe korzystanie z wód. Powyżej tej granicy nawadnianie wymaga
+  \textbf{pozwolenia wodnoprawnego} (Wody Polskie). Dla gospodarstwa oznacza to bardzo mało wody,
+  co jest kluczowym kontekstem dla rekomendacji nawodnieniowych.
+  \item Program „Moja Woda” (obecnie „Mikroretencja”, 2026 r.) obejmuje \textbf{tylko domy jednorodzinne}
+  i wyklucza działalność rolniczą. Rolnik ma więc mniej zachęt do małej retencji, niż się wydaje.
+\end{itemize}
+
+%=====================================================
+\section{Mapa istniejących narzędzi}
+
+\subsection{Narzędzia publiczne}
+
+\begin{longtable}{L{3.0cm}L{4.4cm}L{3.2cm}L{3.9cm}}
+\toprule
+\textbf{Narzędzie} & \textbf{Co robi} & \textbf{Skala / forma} & \textbf{Czego brakuje} \\
+\midrule
+\endhead
+\textbf{SMSR – System Monitoringu Suszy Rolniczej} (IUNG-PIB) &
+Klimatyczny bilans wodny (opad minus ewapotranspiracja potencjalna) w 6-dekadowych oknach, progi suszy
+według 4 kategorii gleb i gatunków upraw (Dz.U. 2019 poz. 739). &
+Gminy, mapy i tabele, ogłasza suszę \emph{prawnie}. &
+Brak oceny pojedynczej działki, brak satelitów, brak rekomendacji co robić.
+Mówi tylko, \emph{czy} susza wystąpiła. \\
+\textbf{Mapa podatności gleb na suszę} (IUNG) &
+Kategorie I–IV na bazie wody ogólnie dostępnej (WOD) z map glebowo-rolniczych. &
+Mapa statyczna. &
+To świetne \emph{wejście} dla nas, ale samo w sobie nie jest narzędziem decyzyjnym. \\
+\textbf{Aplikacja suszowa} (MRiRW) &
+Zgłaszanie i szacowanie strat suszowych (w 2026 r. od 2 lipca do 15 października). &
+Logowanie, profil zaufany, tylko dla osób z wnioskiem o dopłaty. &
+Działa \emph{po} szkodzie. Skargi do RPO dotyczą zawieszania się i „nieadekwatnego”
+szacowania. Rolnicy nie ufają liczbom z SMSR. \\
+\textbf{Agrometeo IMGW-PIB} &
+Wilgotność gleby (ASCAT), prognoza wilgotności na 7 dni (model AI, dwie warstwy), ET, LAI. &
+Siatka 5–25~km (wilgotność ok. 25~km). &
+Rozdzielczość nieużyteczna dla działki 2~ha. Brak przełożenia na decyzję. \\
+\textbf{stopsuszy\-.imgw.pl} (IMGW + Wody Polskie) &
+Platforma informacyjna o suszy hydrologicznej i meteorologicznej. &
+Regiony i zlewnie. &
+Skierowana do administracji i ogółu, nie do rolnika. \\
+\textbf{SARWET} (POLSA) &
+Wilgotność gleby z radaru (Sentinel-1), 100~m – 1~km. &
+Serwis prowadzony w latach 2021–2022. &
+Status obecnie niejasny. To dowód, że radarowa wilgotność gleby jest wykonalna. \\
+\textbf{S2MUR} (KOWR + IUNG) &
+Satelitarny monitoring upraw w całej Polsce (satelity, meteo, gleba, statystyka, in-situ),
+integracja z Portalem Rolnika ARiMR i SMSR. &
+W budowie, umowa do 31.10.2026 (KOWR podaje 31.12.2026). &
+\textbf{Kluczowe:} to „zaplecze” KOWR. Nasz prototyp powinien wyglądać jak
+\emph{warstwa doradcza dla rolnika} nad takim systemem. \\
+\textbf{Mobilna ARiMR} + monitoring obszarowy &
+Satelitarna kontrola deklaracji dopłat, zdjęcia geotagowane weryfikowane przez AI. &
+Aplikacja mobilna. &
+Narzędzie kontrolne, nie doradcze. Rolnicy znają jednak model „zrób zdjęcie pola”. \\
+\textbf{eDWIN} (WODR Poznań + IOR-PIB) &
+Darmowa platforma: integrowana ochrona roślin, sygnalizacja agrofagów, ostrzeżenia pogodowe,
+„Wirtualne gospodarstwo”. &
+Web i mobile, rejestracja pól. &
+Brak modułu wody i retencji. To wzór, że państwowe DSS dla rolnika może działać. \\
+\textbf{COBORU – Lista Odmian Zalecanych} (PDO) &
+Rekomendacje odmian z doświadczeń polowych. &
+\textbf{PDF per województwo}. &
+Brak narzędzia interaktywnego dobierającego uprawę lub odmianę do gleby i ryzyka suszy
+na konkretnej działce. \\
+\textbf{Geoportal / ULDK / NMT / BDOT10k} (GUGiK) &
+Działki, model terenu 1~m, cieki i rowy. &
+Usługi WMS/WCS/WFS. &
+Dane świetnej jakości, ale niedostępne dla rolnika bez GIS. \\
+\textbf{EDO} (Copernicus) &
+Europejskie wskaźniki suszy (CDI, SPI, anomalia fAPAR, wilgotność gleby). &
+ok. 1–5~km, WMS. &
+Dobre „tło”, za grube dla działki. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Narzędzia komercyjne i badawcze}
+
+\begin{longtable}{L{3.1cm}L{5.2cm}L{6.2cm}}
+\toprule
+\textbf{Narzędzie} & \textbf{Fokus} & \textbf{Dlaczego nie zamyka luki} \\
+\midrule
+\endhead
+\textbf{SatAgro} (PL) & Sentinel-2 i Planet: strefy plonowania, mapy zmiennego nawożenia;
+deklarowane oszczędności N 12–30\%. & Fokus na nawożeniu, subskrypcja. Woda i retencja
+nie są głównym produktem. \\
+\textbf{OneSoil} (CH) & Darmowe NDVI, strefy, mapy VRA eksportowane do maszyn. & Globalny,
+nie zna polskich danych glebowych ani prawa wodnego. Brak doradztwa wodnego. \\
+\textbf{xarvio FIELD MANAGER} (BASF)\textsuperscript{*} & Ochrona roślin, nawożenie, biomasa. &
+Nastawiony na środki ochrony roślin. Brak retencji. \\
+\textbf{Aquastatus} (PL) & DSS nawadniania na sieci czujników wilgotności i aplikacji Android. &
+Wymaga sprzętu, czego KOWR zabrania jako wymogu. Ograniczona skala. \\
+\textbf{GeoPulse / CNT UW} & Meteo plus Sentinel do optymalizacji nawadniania (spin-off). &
+Etap badawczy, status produktu niepotwierdzony. \\
+\textbf{IRRIGET / ClimField} (ESA) & Ewapotranspiracja i bilans wodny na podpolu z danych EO
+plus prognozy. & Projekt europejski, nie jest produktem dla polskiego rolnika. \\
+\textbf{IRRSAT} (Łukasiewicz) & Nawadnianie ziemniaków z Sentinel-1 i Sentinel-2. & Projekt
+badawczy na jedną uprawę. \\
+\bottomrule
+\end{longtable}
+{\footnotesize \textsuperscript{*} Na podstawie wiedzy ogólnej. Nie weryfikowałem tego w tym researchu.\par}
+
+\begin{wniosek}[Wzorzec, który widać w tabelach]
+Dane (NMT, gleby, Sentinel, meteo) i modele naukowe (bilans wodny, kategorie gleb) \textbf{już istnieją
+w Polsce i są darmowe}. Brakuje \textbf{warstwy tłumaczącej je na decyzję dla jednej działki},
+podanej językiem rolnika i z uzasadnieniem. Tę warstwę możemy zbudować w 24~h.
+\end{wniosek}
+
+%=====================================================
+\section{Luki do wykorzystania}\label{sec:luki}
+
+Każda luka ma ocenę: \textbf{Wartość} dla rolnika i jury, \textbf{Wykonalność} w czasie hackathonu
+oraz \textbf{Zgodność} z wymaganiami KOWR (★ = niska, ★★★ = wysoka).
+
+\luka{L1. Ocena wody dla \emph{konkretnej działki}, a nie gminy}
+\pole{Problem:} SMSR mówi „w gminie X jest susza dla kukurydzy na glebach kat. II”. Rolnik ma jednak
+działkę, która może mieć glebę kat. IV albo leżeć w obniżeniu.\\
+\pole{Co zrobić:} połączyć KBW z Open-Meteo lub IMGW, kategorię gleby i WOD z IUNG lub SoilGrids,
+indeksy NDMI i NDVI z Sentinel-2 przycięte do geometrii z ULDK oraz pozycję w terenie z NMT.\\
+\pole{Ocena:} Wartość ★★★ · Wykonalność ★★★ · Zgodność ★★★ (to rdzeń obowiązkowy).
+
+\luka{L2. „Czy moja ziemia jest \emph{strukturalnie} sucha?” (pamięć 10 lat)}
+\pole{Problem:} rolnik pamięta „suchy rok”, ale nie wie, czy jego pole \emph{systematycznie} cierpi
+bardziej niż sąsiednie.\\
+\pole{Co zrobić:} percentyl bieżącego NDMI lub NDVI względem 10 lat dla tej samej uprawy i fazy;
+liczba lat z deficytem w oknie V–VII; \textbf{mapa stref stale suchych w obrębie działki}
+(piksele, które co roku mają najniższe NDMI). Takie strefy kandydują do zmiany uprawy, nawadniania
+albo retencji.\\
+\pole{Ocena:} Wartość ★★★ · Wykonalność ★★ · Zgodność ★★★.
+
+\luka{L3. Gdzie \emph{fizycznie} zatrzymać wodę (największa luka, „wow” dla jury)}
+\pole{Problem:} rekomendacje typu „zwiększ retencję” są ogólnikami. Żadne istniejące narzędzie nie
+mówi: „w tym narożniku działki zbiera się woda, a ten rów odprowadza ją z 40~ha”.\\
+\pole{Co zrobić:} z NMT (GUGiK, 1~m) policzyć akumulację spływu, wskaźnik TWI, bezodpływowe
+zagłębienia i kierunki spływu. Z BDOT10k i MPHP pobrać rowy melioracyjne i cieki w promieniu
+np. 500~m. Wynik to mapa z pinezkami: „potencjalne oczko lub zbiornik”, „miejsce na zastawkę”,
+„pas zadrzewień lub miedza w poprzek spływu”, „nie orać wzdłuż spadku”. Dodatkowo szacunkowa objętość
+wody, którą można zatrzymać (pole zlewni razy opad razy współczynnik odpływu).\\
+\pole{Ocena:} Wartość ★★★ · Wykonalność ★★ · Zgodność ★★★ (wprost punkt 2 zadania: „możliwe miejsca
+i sposoby zatrzymywania wody”). \textbf{Rozwinięcie tej luki znajduje się w rozdziale~\ref{sec:retencja}.}
+
+\luka{L4. Nawadnianie z \emph{realnym} ograniczeniem: prawo i zasób}
+\pole{Problem:} porady nawodnieniowe ignorują to, że bez pozwolenia wodnoprawnego rolnik może pobrać
+średnio tylko ok.~5~m\textsuperscript{3}/dobę. Na 1~ha to ok.~0,5~mm/dobę, czyli kroplą w morzu.\\
+\pole{Co zrobić:} bilans wodny gleby FAO-56 (ET\textsubscript{0} razy K\textsubscript{c} uprawy,
+pojemność wodna gleby, opad) daje deficyt w mm i „dni do stresu” na podstawie prognozy.
+Wynik ma formę decyzji: „podlewaj / poczekaj / nie opłaca się”, oraz informacji, \emph{ile ha} da
+się sensownie obsłużyć w limicie 5~m\textsuperscript{3} i kiedy potrzebne jest pozwolenie.
+Priorytetem są strefy z L2.\\
+\pole{Ocena:} Wartość ★★★ · Wykonalność ★★★ · Zgodność ★★ (punkt opcjonalny, ale dobrze punktowany).
+
+\luka{L5. Raport, któremu można zaufać (przejrzystość i niepewność)}
+\pole{Problem:} aplikacja suszowa straciła zaufanie, bo liczby były nieprzejrzyste. Rolnik nie widział,
+skąd się wzięły.\\
+\pole{Co zrobić:} przy każdym wniosku podać źródło, datę i poziom pewności (np. „chmury: dostępne tylko
+3 sceny w czerwcu, pewność niska”). Raport ma też sekcję „czego NIE wiemy”. Dodatkowo eksport
+z wykresami historycznymi, który może być rolnikowi pomocny w rozmowie z doradcą ODR,
+ubezpieczycielem lub komisją. Trzeba zaznaczyć, że to nie jest dokument urzędowy.\\
+\pole{Ocena:} Wartość ★★ · Wykonalność ★★★ · Zgodność ★★★ (25\% punktów za wiarygodność).
+
+\luka{L6. Dobór uprawy pod wodę na tej działce}
+\pole{Problem:} COBORU daje PDF dla województwa. Nikt nie odpowiada: „przy Twojej glebie kat. I i
+historii suszy w czerwcu kukurydza traci średnio X, a żyto lub sorgo mniej”.\\
+\pole{Co zrobić:} wykorzystać progi KBW z rozporządzenia o SMSR, które istnieją \emph{per gatunek
+uprawy i kategoria gleby}. Dla każdej uprawy liczymy, w ilu z ostatnich 10 lat ta działka
+przekroczyła próg suszy. Wynik to ranking „najbezpieczniejsze uprawy na tej działce”, plus link do
+LZO dla województwa. Odpowiada to bezpośrednio na pytanie „jakie zboże zasadzić”.\\
+\pole{Ocena:} Wartość ★★★ · Wykonalność ★★★ (to tylko obliczenia na danych z L1) ·
+Zgodność ★★ (zadanie wspomina dobór upraw we wstępie).
+
+\luka{L7. Wczesne ostrzeganie: „za ile dni zacznie brakować wody”}
+\pole{Problem:} systemy pokazują stan „dziś” lub „po fakcie”.\\
+\pole{Co zrobić:} bilans z L4 z prognozą Open-Meteo (7–16 dni) i opcjonalnie prognozą wilgotności
+z Agrometeo IMGW. Komunikat w stylu: „przy obecnej prognozie zapas wody w strefie korzeniowej
+spadnie poniżej progu stresu za ok. 6 dni”.\\
+\pole{Ocena:} Wartość ★★★ · Wykonalność ★★ · Zgodność ★★.
+
+\luka{L8. Forma dopasowana do rolnika}
+\pole{Problem:} narzędzia publiczne to mapy i tabele dla ekspertów.\\
+\pole{Co zrobić:} „sygnalizator” (zielony, żółty, czerwony) plus 3 zdania prostym językiem i
+3 konkretne kroki. Widok mobilny i wydruk na jedną stronę A4. Opcjonalnie LLM tylko do
+\emph{redakcji} tekstu z policzonych liczb, nigdy do ich wymyślania (trzeba to zaznaczyć w README).\\
+\pole{Ocena:} Wartość ★★ · Wykonalność ★★★ · Zgodność ★★★ (15\% za prostotę).
+
+\luka{L9. Rekomendacja, która przynosi pieniądze (ekoschematy WPR)}
+\pole{Problem:} rolnik działa, gdy za działaniem idą dopłaty. Część zabiegów retencyjnych pokrywa się
+z praktykami premiowanymi w ekoschematach WPR 2023–2027 (np. międzyplony, uproszczone systemy uprawy,
+pozostawianie resztek, retencjonowanie wody na trwałych użytkach zielonych).\\
+\pole{Co zrobić:} przy każdej rekomendacji agrotechnicznej dodać plakietkę „może się kwalifikować do
+ekoschematu …” z odnośnikiem do ARiMR.\\
+\pole{Ocena:} Wartość ★★★ · Wykonalność ★★★ (statyczne mapowanie) · Zgodność ★★.\\
+\textit{Uwaga: listę ekoschematów i stawki na 2026 r. trzeba sprawdzić w ARiMR. Tu podaję je
+z wiedzy ogólnej.}
+
+\subsection*{Podsumowanie luk}
+\begin{center}
+\begin{tabular}{llccc}
+\toprule
+& \textbf{Luka} & \textbf{Wartość} & \textbf{Wykonalność} & \textbf{Zgodność} \\
+\midrule
+L1 & Ocena wody per działka & ★★★ & ★★★ & ★★★ \\
+L2 & Strukturalna suchość, 10 lat, strefy & ★★★ & ★★ & ★★★ \\
+\rowcolor{jasny} L3 & Gdzie zatrzymać wodę (NMT) & ★★★ & ★★ & ★★★ \\
+\rowcolor{jasny} L4 & Nawadnianie z limitem prawnym & ★★★ & ★★★ & ★★ \\
+L5 & Przejrzystość i niepewność & ★★ & ★★★ & ★★★ \\
+\rowcolor{jasny} L6 & Ranking upraw pod suszę & ★★★ & ★★★ & ★★ \\
+L7 & „Dni do stresu” & ★★★ & ★★ & ★★ \\
+L8 & Forma dla rolnika & ★★ & ★★★ & ★★★ \\
+\rowcolor{jasny} L9 & Powiązanie z ekoschematami & ★★★ & ★★★ & ★★ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Podświetlone wiersze to \textbf{wyróżniki}. L1, L2, L5 i L8 to fundament, którego jury i tak oczekuje.
+
+%=====================================================
+\section{Proponowana koncepcja produktu}\label{sec:koncepcja}
+
+\subsection{Przepływ użytkownika (3 ekrany)}
+\begin{enumerate}
+  \item \textbf{Wskaż działkę:} numer ewidencyjny lub kliknięcie na mapie, wybór uprawy i daty
+  (domyślnie dziś).
+  \item \textbf{Diagnoza:} sygnalizator, „Twoja działka na tle 10 lat”, przyczyny (gleba, opad,
+  położenie), strefy suche na mapie.
+  \item \textbf{Co zrobić:} karty działań w trzech grupach (retencja z mapą L3, agrotechnika z L9,
+  nawadnianie z L4), ranking upraw (L6), sekcja „ograniczenia i pewność”, przycisk PDF.
+\end{enumerate}
+
+\subsection{Pipeline danych}
+\begin{longtable}{L{2.4cm}L{5.0cm}L{7.1cm}}
+\toprule
+\textbf{Kategoria} & \textbf{Źródło (darmowe)} & \textbf{Do czego} \\
+\midrule
+\endhead
+Przestrzenne & ULDK GUGiK, NMT 1~m (WCS), BDOT10k, Corine/użytkowanie &
+Geometria działki, spadki, akumulacja spływu, TWI, zagłębienia (L3). \\
+Satelitarne & Sentinel-2 L2A z Earth Search STAC (bez konta) lub CDSE; opcjonalnie Sentinel-1 &
+NDVI, NDMI, maska chmur SCL, historia 10 lat, strefy (L1, L2). Sentinel-1 jako fallback przy chmurach. \\
+Meteorolo\-giczne & Open-Meteo Historical (ERA5) i Forecast; IMGW danepubliczne &
+Opad, ET\textsubscript{0}, KBW, SPI lub SPEI, prognoza do bilansu (L4, L7). \\
+Glebowe & Mapa kategorii gleb IUNG; ISRIC SoilGrids (tekstura, FC/PWP) &
+Kategoria podatności, pojemność wodna strefy korzeniowej (L1, L4, L6). \\
+Hydrologiczne & MPHP / Hydroportal ISOK, rowy z BDOT10k, PIG-PIB (wody podziemne) &
+Bliskość cieków i rowów, potencjał zastawek, źródło wody do nawadniania (L3, L4). \\
+Tło suszowe & EDO WMS, SMSR IUNG &
+Walidacja i kontekst („IUNG ogłasza suszę w Twojej gminie”). \\
+\bottomrule
+\end{longtable}
+
+\subsection{Modele (zgodne z literaturą, którą jury zna)}
+\begin{itemize}
+  \item \textbf{KBW} = opad $-$ ET\textsubscript{0} (Penman–Monteith, FAO-56), progi z rozporządzenia o SMSR.
+  \item \textbf{Bilans wodny gleby FAO-56} (single crop coefficient, K\textsubscript{c} według fazy uprawy):
+  TAW = (FC $-$ PWP) $\times$ głębokość korzeni, RAW = $p \times$ TAW.
+  \item \textbf{Anomalie} NDVI i NDMI jako z-score lub percentyl względem tej samej dekady roku w ostatnich 10 latach,
+  \emph{dla danej uprawy} (fenologia).
+  \item \textbf{Indeks podatności działki} = ważona kombinacja: kategoria gleby, częstość deficytu KBW w V–VII,
+  trwałość suchych stref, TWI. Wagi muszą być jawne w raporcie.
+  \item \textbf{Hydrologia terenu}: D8 flow accumulation, wypełnianie zagłębień (\texttt{pysheds} lub \texttt{richdem}),
+  TWI = $\ln(a/\tan\beta)$.
+\end{itemize}
+
+\begin{uwaga}[Pułapki techniczne]
+\begin{itemize}
+  \item \textbf{30~s:} NMT 1~m dla dużej działki z buforem to dużo pikseli. Warto resamplować do 5~m.
+  Sentinel-2 pobieramy przez COG-i z wycinaniem okna, a nie całe sceny.
+  \item \textbf{Chmury w Polsce:} w niektórych miesiącach są 0–2 czyste sceny. Trzeba to raportować
+  jako niską pewność i nie interpolować po cichu.
+  \item \textbf{Data historyczna:} wszystkie źródła muszą mieć filtr \texttt{datetime <= data\_analizy}.
+  \item \textbf{Użytek zielony vs grunt orny:} TUZ ma inne K\textsubscript{c} i inną interpretację NDVI.
+  \item \textbf{SoilGrids} ma rozdzielczość 250~m i bywa błędny w Polsce. Kategoria IUNG jest lepsza,
+  więc SoilGrids zostaje jako fallback.
+  \item \textbf{Licencje:} Copernicus i GUGiK to dane otwarte. Open-Meteo do użytku niekomercyjnego jest
+  darmowe (CC BY 4.0). Trzeba to opisać w README.
+\end{itemize}
+\end{uwaga}
+
+\subsection{Podział na „must have” i „wyróżniki”}
+\begin{tabular}{L{7.2cm}L{7.2cm}}
+\toprule
+\textbf{Must have (dzień 1)} & \textbf{Wyróżniki (dzień 2)} \\
+\midrule
+ULDK, geometria, mapa & Mapa „gdzie zatrzymać wodę” (L3) \\
+KBW i bilans gleby, 10 lat & Ranking upraw (L6) \\
+NDVI/NDMI z Sentinel-2 + percentyle & Kalkulator 5~m\textsuperscript{3} i „dni do stresu” (L4, L7) \\
+Raport + źródła + niepewność + PDF & Plakietki ekoschematów (L9) \\
+README: dane, licencje, skalowanie & Strefy suche w obrębie działki (L2) \\
+\bottomrule
+\end{tabular}
+
+%=====================================================
+\section{Retencja ponad nawadnianiem: insight od rolnika i jego walidacja}\label{sec:retencja}
+
+\begin{wniosek}[Teza rolnika w pięciu punktach]
+\begin{enumerate}[label=\textbf{T\arabic*.}]
+  \item Nawadnianie jest sztuczne i wymaga energii. Ważniejsza jest \textbf{retencja}.
+  \item Narzędzie powinno wskazać \textbf{najlepszą lokalizację, pojemność i konstrukcję zbiornika}
+  na działce.
+  \item Warto przeanalizować \textbf{stare mapy}: gdzie dawniej była woda (stawy, torfowiska,
+  starorzecza) i którędy ją wyprowadzono (rowy, dreny).
+  \item Na terenach poniemieckich najlepiej \textbf{odbudować to, co było}, bo tamte systemy
+  zaprojektowano dobrze.
+  \item System wodny \textbf{nie kończy się na granicy działki}. Trzeba szukać rozwiązań w promieniu:
+  u sąsiadów (często rodzina) i na gruntach Skarbu Państwa (KOWR, lasy, kolej).
+\end{enumerate}
+\end{wniosek}
+
+\subsection{Werdykt: co się potwierdza, a co wymaga korekty}
+
+\begin{longtable}{L{0.7cm}L{3.2cm}L{10.5cm}}
+\toprule
+& \textbf{Werdykt} & \textbf{Uzasadnienie} \\
+\midrule
+\endhead
+T1 & \textbf{Potwierdzone} &
+Bez pozwolenia wodnoprawnego rolnik pobiera średnio tylko do 5~m\textsuperscript{3}/dobę, czyli
+ok.~0,5~mm na hektar. Pompowanie kosztuje energię, a woda podziemna też jest zasobem wspólnym.
+Retencja glebowa i krajobrazowa działa bez energii i na większej powierzchni. Zadanie KOWR
+stawia nawadnianie jako \emph{opcjonalne}, a retencję jako obowiązkową, więc teza zgadza się z
+kryteriami jury. \textbf{Korekta:} zbiornik retencyjny może jednocześnie być źródłem wody do
+nawadniania (deszczówka zebrana zimą i wiosną). To nie jest „albo-albo”, tylko kolejność:
+najpierw zatrzymać wodę w glebie, potem w krajobrazie, a dopiero na końcu pompować. \\
+T2 & \textbf{Potwierdzone, luka rynkowa} &
+Metody wyznaczania lokalizacji małej retencji z NMT i GIS istnieją w literaturze (AGH, zlewnia Widawy,
+Oberski i Żarnowski), a Geoportal ma funkcję „Analizy NMT” liczącą objętość mas ziemnych.
+Województwo łódzkie udostępnia kalkulator przyrostu retencji. \textbf{Nie znalazłem jednak żadnego
+narzędzia, które robi to dla rolnika} na zadanej działce, automatycznie i z odpowiedzią „tu, tyle,
+w ten sposób”. \\
+T3 & \textbf{Potwierdzone, z zastrzeżeniami} &
+Stare mapy są dostępne: Messtischblätter 1:25\,000 (WMS cartomatic.pl, skany AMZP), skany
+archiwalnych map topograficznych i ortofotomap w Geoportalu („Dane archiwalne”), dla Galicji
+II zdjęcie wojskowe Habsburgów (Mapire/Arcanum, 1861–1864). Nauka stosuje je do analizy zmian jezior
+i użytkowania ziemi (np. Ławniczak i Kubiak 2023). \textbf{Zastrzeżenia:} mapy mają „niepełną
+kartometryczność”, więc błąd położenia może wynosić kilkadziesiąt metrów. Mapy z lat 1880–1940
+pokazują krajobraz \emph{już częściowo zmeliorowany} przez Prusaków. Stan sprzed melioracji
+widać dopiero na Urmesstischblätter (ok. 1820–1860). Wniosek z mapy trzeba potwierdzić drugim
+źródłem (NMT, gleba, satelita). \\
+T4 & \textbf{Częściowo, wymaga korekty} &
+Prawda, że systemy poniemieckie były dobrze zaprojektowane i udokumentowane. Wiele z nich ma jednak
+ponad 80 lat i jest zdekapitalizowanych (NIK o złym stanie melioracji szczegółowych). Kluczowa korekta:
+te systemy budowano głównie do \textbf{odwadniania}. Odbudowanie ich 1:1 przyspieszy odpływ i pogłębi suszę.
+Właściwy kierunek to \textbf{odbudowa z przebudową na odpływ regulowany}: zastawki na rowach i
+regulatory na wylotach drenów. Polskie badania pokazują, że wymiana stałych przelewów na regulowane
+zastawki podniosła pojemność użyteczną rowów z 23\% do 41\% (Bajkowski i in. 2024), a
+regulowany odpływ podniósł wiosną poziom wód gruntowych o ok. 30~cm (Kowalczyk i in. 2019).
+Takie podejście da się już nazwać „polotem”. \\
+T5 & \textbf{Mocno potwierdzone} &
+Hydrologicznie woda spływa ze zlewni, a nie z działki. Zastawka na rowie 300~m dalej może podnieść
+wodę gruntową na kilkunastu działkach. Do tego dochodzą dwa twarde argumenty:
+(1) według materiałów doradczych inwestycja ARiMR w małą retencję daje \textbf{do 65\% dofinansowania
+dla pojedynczego rolnika i do 80\% dla grupy co najmniej 3 rolników}, więc system wprost premiuje
+dogadanie się z sąsiadami (do weryfikacji w aktualnym naborze);
+(2) KOWR publikuje w Geoportalu usługę \textbf{„Działki w zasobie KOWR”}, a Lasy Państwowe udostępniają
+granice przez WMS, WFS i OGC API Features (Bank Danych o Lasach). Analiza gruntów Skarbu Państwa w sąsiedztwie
+jest więc wykonalna od ręki. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Czy takie narzędzia już istnieją?}
+\begin{longtable}{L{3.6cm}L{5.4cm}L{5.6cm}}
+\toprule
+\textbf{Co istnieje} & \textbf{Do czego służy} & \textbf{Czego brakuje dla rolnika} \\
+\midrule
+\endhead
+Prace naukowe o lokalizacji małej retencji (AGH, Widawa, Oberski i Żarnowski) &
+Metodyka GIS: spadki, akumulacja spływu, zagłębienia. & To publikacje, nie narzędzie. Wymagają
+ArcGIS lub QGIS i eksperta. \\
+Geoportal „Analizy NMT” & Objętość mas ziemnych względem płaszczyzny. & Trzeba wiedzieć, gdzie
+kopać. Brak oceny zasilania i sensu zbiornika. \\
+Kalkulator przyrostu retencji (woj. łódzkie) & Retencja korytowa i glebowo-gruntowa w programie
+komputerowym. & Instalacja, ręczne dane, brak mapy działki. \\
+WMS Messtischblatt (cartomatic), AMZP, Mapire, Geoportal archiwalny & Podgląd starych map. & Same
+obrazy: nikt nie interpretuje ich pod kątem wody dla konkretnej działki. \\
+Ewidencja urządzeń melioracji wodnych (Wody Polskie) & Rejestr rowów, drenów i gruntów zmeliorowanych,
+inwentaryzacja w 15 zarządach zlewni zakończona 12.12.2025 (KPO). & \textbf{Brak potwierdzonego publicznego
+dostępu} (system z kontrolą dostępu). To pytanie do mentorów. \\
+Mapa mokradeł do restytucji (Centrum Ochrony Mokradeł / WWF, 2022) & 1,7~mln ha mokradeł do
+odtworzenia. & Skala krajowa, publiczny WMS niepotwierdzony. \\
+„Działki w zasobie KOWR” (Geoportal), BDL Lasów Państwowych & Granice gruntów państwowych. &
+Nikt nie łączy ich z analizą zlewni i potencjałem wspólnej inwestycji wodnej. \\
+Modele wykrywania drenów (USGS U-Net, TU Berlin) & Wykrywanie drenów na zdjęciach lotniczych i satelitarnych. &
+Trenowane w USA i Niemczech, wymagają zdjęć poniżej 1~m. W Polsce nie znalazłem wdrożenia. \\
+\bottomrule
+\end{longtable}
+
+\begin{wniosek}[Werdykt rynkowy]
+Wszystkie klocki istnieją osobno: dane, metody i usługi. \textbf{Nikt ich nie złożył w jedną odpowiedź
+dla rolnika}: „na Twojej działce lub obok niej dawniej stała woda, wyprowadził ją ten rów,
+a zatrzymasz ją tutaj, w zbiorniku o tej pojemności, najlepiej razem z sąsiadem i nadleśnictwem”.
+To najmocniejszy wyróżnik, jaki znalazłem w całym researchu.
+\end{wniosek}
+
+\subsection{Moduł A: „Gdzie dawniej była woda i którędy ją wyprowadzono”}
+
+\paragraph{Zasada: nie ufamy jednemu źródłu.} Każde miejsce oznaczamy jako „dawna woda”, gdy
+zgadzają się co najmniej 2 z 4 niezależnych wskaźników:
+\begin{enumerate}
+  \item \textbf{Stara mapa:} symbol bagna, łąki podmokłej, stawu, torfianki lub starorzecza na
+  Messtischblatt, mapie WIG lub archiwalnej mapie topograficznej z Geoportalu. Na terenach
+  Galicji jest to II zdjęcie wojskowe.
+  \item \textbf{Gleba:} gleby organiczne (torfowe, murszowe, mułowo-torfowe) i mady z mapy
+  glebowo-rolniczej IUNG oraz klasy użytków z EGiB (np. łąki na glebach hydrogenicznych).
+  \item \textbf{Rzeźba:} bezodpływowe zagłębienia i wysoki wskaźnik TWI z NMT 1~m. Hillshade z
+  LiDAR-u często pokazuje też stare groble stawów i zasypane rowy.
+  \item \textbf{Satelita:} piksele, które w ostatnich 10 latach wiosną są systematycznie
+  najwilgotniejsze (NDMI z Sentinel-2, już liczony w pipeline’ie). Ten wskaźnik pokazuje, że woda
+  „chce” tam wrócić.
+\end{enumerate}
+
+\paragraph{„Którędy ją wyprowadzono”.} Rowy z BDOT10k i MPHP, które odbierają wodę z wykrytych
+dawnych mokradeł (przecięcie z siecią spływu z NMT), oznaczamy jako \textbf{kandydatów na zastawkę}.
+Dreny widać na wiosennych archiwalnych ortofotomapach jako regularne pasy przesychającej gleby.
+W prototypie lepiej je \emph{pokazać} (warstwa ortofoto z wybranego wiosennego roku) niż wykrywać
+automatycznie, bo Sentinel-2 ma piksel 10~m, a rozstaw drenów to zwykle 10–20~m.
+
+\paragraph{Interfejs:} suwak „dawniej / dziś” nad działką i opis: „Na mapie z ok.~1930 r. w
+północno-wschodniej części działki była łąka podmokła. Potwierdzają to gleba murszowa i wiosenna
+wilgotność z satelity. Woda odpływa rowem R-12 na wschód”.
+
+\subsection{Moduł B: lokalizacja, pojemność i konstrukcja zbiornika}
+
+\paragraph{Lokalizacja: ranking kandydatów.} Każdy kandydat dostaje punkty za:
+\begin{itemize}
+  \item naturalne zagłębienie lub przewężenie doliny (mniej ziemi do wykopania lub mniejsza grobla);
+  \item dużą powierzchnię zlewni dopływu (akumulacja spływu z NMT), czyli to, czy zbiornik w ogóle
+  się napełni;
+  \item zgodność z „dawną wodą” z Modułu A;
+  \item odpowiednią glebę: glina lub ił trzymają wodę, a piasek oznacza zbiornik chłonny lub
+  infiltracyjny zamiast stawu;
+  \item głębokość do wody gruntowej (Mapa hydrogeologiczna Polski PIG-PIB, pierwszy poziom wodonośny);
+  \item odległość od budynków, dróg i torów (BDOT10k) oraz położenie poza ciekiem naturalnym, bo
+  piętrzenie cieku wymaga pozwolenia wodnoprawnego.
+\end{itemize}
+
+\paragraph{Pojemność: dwa ograniczenia, bierzemy mniejsze.}
+\begin{itemize}
+  \item \textbf{Ile wody dopłynie:} $V_\text{dop} = A_\text{zlewni} \times P \times C$, gdzie $P$ to opad
+  sezonu zasilania (listopad–kwiecień, z 10 lat Open-Meteo), a $C$ to współczynnik odpływu zależny od
+  gleby i użytkowania (metoda SCS-CN).
+  \item \textbf{Ile się zmieści:} objętość wykopu lub nadpiętrzenia z NMT, przy dopuszczalnych
+  parametrach prawnych. Raport pokazuje też \textbf{straty} na parowanie (ET\textsubscript{0} z lustra
+  wody) i infiltrację, co daje realną pojemność użyteczną latem.
+  \item Dodatkowo raport podaje, ile mm nawodnienia interwencyjnego daje ta woda na wskazanej
+  powierzchni. To łączy retencję z L4.
+\end{itemize}
+
+\paragraph{Konstrukcja: drzewo decyzyjne.}
+\begin{center}
+\begin{tabular}{L{6.2cm}L{8.2cm}}
+\toprule
+\textbf{Warunki} & \textbf{Rekomendowana konstrukcja} \\
+\midrule
+Rów melioracyjny przecina działkę lub jej zlewnię & Zastawka lub przepust z piętrzeniem (retencja
+korytowa, najtańsza i najszybsza) \\
+Teren zdrenowany (stare mapy, ortofoto, gleba) & Regulator odpływu na wylocie drenów (drenowanie
+regulowane) \\
+Zagłębienie, gleba zwięzła, płytka woda gruntowa & Staw ziemny wykopowy lub oczko śródpolne \\
+Zagłębienie, gleba przepuszczalna & Niecka infiltracyjna, czyli zasilanie wód gruntowych zamiast stawu \\
+Dawne mokradło lub torf & Odtworzenie mokradła (zamknięcie rowu), często z dopłatą ekoschematu
+lub środowiskową \\
+Stok i spływ powierzchniowy & Pas zadrzewień, miedza lub uprawa w poprzek stoku, fascyny \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Ścieżka prawna (pokazywana automatycznie).}
+Według zebranych źródeł staw o powierzchni do 5000~m\textsuperscript{2} i głębokości do 3~m, zasilany wyłącznie
+wodami opadowymi, roztopowymi lub gruntowymi i służący retencji, wymaga \textbf{zgłoszenia wodnoprawnego}
+(art.~394 Prawa wodnego). Przy powierzchni ponad 1000~m\textsuperscript{2} na gruncie rolnym potrzebne jest też
+\textbf{zgłoszenie budowlane} (art.~29 Prawa budowlanego). Piętrzenie cieku lub większy obiekt wymaga
+pozwolenia wodnoprawnego. Narzędzie dobiera rozmiar tak, by \emph{domyślnie} mieścił się w
+prostszej ścieżce, i mówi wprost, kiedy z niej wychodzi. \textit{(To informacja, nie porada
+prawna. Przepisy trzeba sprawdzić w aktualnym tekście ustaw.)}
+
+\subsection{Moduł C: patrzymy poza działkę}
+
+\paragraph{Jaki promień?} Zamiast sztywnego promienia lepiej użyć \textbf{zlewni hydrologicznej}:
+obszaru, z którego woda spływa na działkę, plus odcinka rowu lub cieku poniżej działki do najbliższego
+miejsca, gdzie piętrzenie podniesie wodę na naszym polu. Promień 1–2~km służy tylko jako limit
+obliczeniowy (czas odpowiedzi do 30~s).
+
+\paragraph{Kogo pokazujemy w sąsiedztwie (bez danych osobowych).}
+\begin{longtable}{L{3.4cm}L{5.6cm}L{5.6cm}}
+\toprule
+\textbf{Podmiot} & \textbf{Źródło danych} & \textbf{Typowa szansa} \\
+\midrule
+\endhead
+KOWR (Zasób Własności Rolnej SP) & Geoportal, usługa „Działki w zasobie KOWR” & Zbiornik lub mokradło
+na gruncie państwowym. KOWR sam jest organizatorem zadania, więc to dobry argument w pitchu. \\
+Lasy Państwowe & Bank Danych o Lasach (WMS, WFS, OGC API Features) & Retencja na skraju lasu, wspólne
+zastawki. Nadleśnictwa prowadzą programy małej retencji\textsuperscript{*}. \\
+Wody Polskie & MPHP, BDOT10k (cieki i rowy), ewidencja melioracji & Zastawki na rowach,
+odtworzenie starorzeczy. \\
+Kolej, drogi (PKP PLK, GDDKiA) & BDOT10k (tory, drogi, rowy przydrożne i przytorowe), jako
+przybliżenie własności & Rowy odwadniające infrastrukturę często odprowadzają wodę z pól. Zbiornik
+lub rozlewisko przy nasypie. \\
+Sąsiedzi prywatni & ULDK lub EGiB: tylko \emph{numery działek}, bez nazwisk & „Wspólny staw z 2 sąsiadami
+daje 80\% zamiast 65\% dofinansowania”. Rolnik sam wie, kto jest kim. \\
+\bottomrule
+\end{longtable}
+{\footnotesize \textsuperscript{*} Z wiedzy ogólnej, nie weryfikowałem tego w tym researchu.
+Dane o właścicielach prywatnych w EGiB nie są publiczne. Narzędzie nie powinno ich pobierać,
+co jest zgodne z wymogiem KOWR, by unikać danych osobowych.\par}
+
+\paragraph{Wynik:} ranking interwencji \emph{poza} działką z oszacowaniem efektu dla działki
+użytkownika, np. „zastawka na rowie przy torach (300~m, grunt kolejowy) zatrzyma ok.~X~m\textsuperscript{3}
+i podniesie wodę gruntową na ok.~Y~ha pól powyżej, w tym na Twojej działce”.
+
+\subsection{Wykonalność na hackathonie i ryzyka}
+\begin{longtable}{L{4.0cm}L{2.0cm}L{8.6cm}}
+\toprule
+\textbf{Element} & \textbf{Ocena} & \textbf{Uwagi} \\
+\midrule
+\endhead
+NMT: zagłębienia, spływ, zlewnia & ★★★ & Pobranie z WCS w rozdzielczości 5~m dla okna 2×2~km to ok.~160 tys.
+komórek. \texttt{pysheds} lub \texttt{richdem} liczą to w sekundy. \\
+Pojemność i bilans zbiornika & ★★★ & Proste wzory na danych, które już mamy (opad, ET\textsubscript{0}, gleba). \\
+Grunty KOWR, Lasów Państwowych, BDOT10k & ★★★ & Gotowe usługi WMS, WFS i OGC. \\
+Nakładka starych map (suwak) & ★★★ & Tylko wyświetlanie WMS. Trzeba sprawdzić licencję cartomatic i
+AMZP (AMZP: użycie niekomercyjne z podaniem źródła). \\
+Automatyczne odczytywanie starych map & ★ & Nierealne dla całej Polski w 24~h. Wersja minimalna:
+wykrywanie koloru niebieskiego na edycjach kolorowych. Zbudowanie tego na serio to praca dla
+U-Netu i potencjał rozwoju (do slajdu „roadmap”). \\
+Wykrywanie drenów & ★ & Na hackathonie tylko pokazujemy archiwalne ortofoto. Model ML to roadmapa. \\
+Ewidencja melioracji Wód Polskich & ? & Zależy od dostępu. Bez niego opieramy się na BDOT10k i MPHP. \\
+\bottomrule
+\end{longtable}
+
+\begin{uwaga}[Na co uważać przy jury]
+\begin{itemize}
+  \item Jury testuje losowe działki w całej Polsce. Każdy moduł musi \textbf{łagodnie degradować się}:
+  „brak starej mapy dla tego obszaru” zamiast błędu.
+  \item Nie wolno udawać precyzji. Lokalizacja zbiornika to \emph{kandydat do sprawdzenia w terenie},
+  a nie projekt. Wynik podajemy z przedziałem (np. 800–1500~m\textsuperscript{3}).
+  \item Przekaz w pitchu: „pierwsze narzędzie, które pokazuje rolnikowi, gdzie dawniej była woda, gdzie ją
+  dziś zatrzymać i z kim się dogadać, w tym z KOWR”. To dobrze trafia w kryteria „innowacyjność”
+  (20\%) i „wartość praktyczna” (25\%).
+\end{itemize}
+\end{uwaga}
+
+%=====================================================
+\section{Pytania do mentorów}
+\begin{itemize}
+  \item \textbf{dr inż. Bolewski} (susza, bilans): czy jury oczekuje zgodności z metodyką SMSR (KBW i progi),
+  czy dopuszcza własny bilans FAO-56? Jakie dane referencyjne ma jury: SMSR, EDO, pomiary?
+  \item \textbf{dr hab. Gozdowski} (agrotechnika, satelity): które indeksy dla których upraw
+  (NDMI vs NDVI vs MSI)? Czy ranking upraw według progów KBW ma sens agronomiczny?
+  \item \textbf{T. Rychlicki} (GIS): czy NMT WCS GUGiK wytrzyma obciążenie testów jury?
+  Czy jest szybsze źródło rowów melioracyjnych niż BDOT10k?
+  \item \textbf{B. Czerniejewski} (potrzeby użytkownika): czy ekoschematy w raporcie to plus,
+  czy wykraczają poza zakres? Czy rolnik woli sygnalizator, czy liczby?
+  \item \textbf{KOWR}: jak nasz prototyp ma się do S2MUR? Czy integracja z Portalem Rolnika
+  to atut w kryterium „potencjał wdrożenia”?
+  \item \textbf{Retencja (KOWR, T. Rychlicki):} czy jest dostęp do ewidencji urządzeń melioracji wodnych
+  Wód Polskich (rowy, dreny)? Czy analiza działek KOWR w sąsiedztwie jest mile widziana?
+  Czy jury doceni moduł starych map, skoro nie da się go zautomatyzować dla całej Polski?
+  \item \textbf{dr inż. Bolewski:} czy SCS-CN i zlewnia z NMT wystarczą do szacowania pojemności zbiornika?
+  Czy rekomendować odpływ regulowany zamiast odbudowy drenażu?
+\end{itemize}
+
+%=====================================================
+\section{Źródła}
+\small
+\begin{itemize}[leftmargin=*]
+\item Treść zadania: \textit{KOWR – Pełna treść zadania konkursowego}, HackNation 2026 (plik lokalny).
+\item IUNG – podstawy SMSR, KBW, kategorie gleb: \url{https://core.ac.uk/works/138676757};
+  rozporządzenie Dz.U. 2019 poz. 739: \url{https://eli.gov.pl/api/acts/DU/2019/739/text.html}
+\item S2MUR (KOWR): \url{https://www.gov.pl/web/kowr/system-satelitarnego-monitorowania-upraw-rolnych};
+  opis projektu IUNG: \url{https://www.iung.pl/wp-content/uploads/2026/08/1.-Opis-zalozen-projektu-informatycznego-S2MUR.pdf};
+  \url{https://wiescirolnicze.pl/uprawy/satelita-uprawy-rolne-monitorowanie-kowr-michal-wisniewski-minister}
+\item Aplikacja suszowa – skargi RPO: \url{https://bip.brpo.gov.pl/pl/content/rpo-aplikacja-suszowa-rolnicy-skargi-mrirw};
+  \url{https://www.blog.ongeo.pl/rzadowa-aplikacja-suszowa-jest-nieskuteczna};
+  kampania 2026: \url{https://samorzad.gov.pl/web/gmina-szastarka/pomoc-suszowa-2026---aplikacja-juz-dziala-jakie-terminy-i-warunki}
+\item Agrometeo IMGW: \url{https://wiescirolnicze.pl/te-dwa-nowe-produkty-beda-pomagac-rolnikom};
+  oferta IMGW: \url{https://imgw.pl/download-attachment/1287}
+\item SARWET / POLSA: \url{https://polsa.gov.pl/wp-content/uploads/2022/05/Artykul_wilgotnosc_.pdf}
+\item Aquastatus i smart farming (IUNG): \url{https://www.iung.pl/sir/zeszyt71_9.pdf}
+\item eDWIN: \url{https://wiescirolnicze.pl/uprawy/wodr-w-poznaniu-edwin-agrofagi-aplikacja-ostrzezenia-pogoda-uprawa};
+  \url{https://www.gov.pl/web/popcwsparcie/internetowa-platforma-doradztwa-rolniczego-w-poznaniu}
+\item Mobilna ARiMR, monitoring: \url{https://www.gov.pl/web/arimr/komunikat-z-dn-25072025-r};
+  \url{https://www.gov.pl/web/arimr/aplikacji-mobilna-arimr}
+\item SatAgro: \url{https://www.planet.com/pulse/satagro-the-startup-thats-helping-to-drive-digital-agriculture-in-poland};
+  \url{https://polsa.gov.pl/en/baza-podmiotow/satagro-sp-z-o-o}
+\item Radar w rolnictwie precyzyjnym w PL: \url{https://www.euronews.com/2026/02/16/how-radar-data-drives-precision-farming-in-cloudy-poland}
+\item GeoPulse / UW: \url{https://polishscience.pl/en/?p=39754}; IRRIGET / ClimField: \url{https://business.esa.int/projects/climfield};
+  IRRSAT: \url{https://pit.lukasiewicz.gov.pl/?p=6844}
+\item COBORU LZO: \url{https://coboru.gov.pl/PlikiWynikow/48_2026_LZO_4_.pdf}
+\item Struktura gospodarstw: \url{https://www.gov.pl/web/arimr/srednia-powierzchnia-gruntow-rolnych-w-gospodarstwie-w-2025-roku};
+  \url{https://api.sejm.gov.pl/sejm/term10/interpellations/attachment/ATTDSHJM2/i15686-o1.pdf}
+\item Bariery cyfryzacji: \url{https://superbiz.se.pl/agro/sztuczna-inteligencja-w-rolnictwie-juz-sie-oplaca-najwieksza-bariera-wcale-nie-sa-pieniadze-aa-GCTH-AeaD-kiqA.html};
+  \url{https://agriculture.ec.europa.eu/media/news/new-study-highlights-state-play-digitalisation-eu-agriculture-2025-09-19_pl};
+  \url{https://pressto.amu.edu.pl/index.php/rrpr/article/download/55022/43875/137831}
+\item Prawo wodne, 5~m\textsuperscript{3}/dobę: \url{https://www.gov.pl/web/wody-polskie-warszawa/pobor-wod-w-ramach-zwyklego-korzystania-a-wymog-posiadania-pozwolenia-wodnoprawnego};
+  \url{https://www.gov.pl/wody-polskie/pozwolenie-wodnoprawne}
+\item Mikroretencja 2026 (wykluczenie rolników): \url{https://www.gov.pl/web/nfosigw/mikroretencja};
+  \url{https://forsal.pl/kraj/aktualnosci/artykuly/10650464,10-000-zl-za-zbieranie-deszczowki-rusza-nowy-nabor-wnioskow.html}
+\item Wody Polskie o retencji w rolnictwie: \url{https://www.gov.pl/web/wody-polskie/odwilz-a-susza--retencyjne-wyzwanie-dla-rolnictwa}
+\end{itemize}
+
+\noindent\textbf{Źródła do rozdziału~\ref{sec:retencja} (retencja, stare mapy, sąsiedztwo):}
+\begin{itemize}[leftmargin=*]
+\item Lokalizacja małej retencji w GIS: \url{https://repo.agh.edu.pl/items/92557a9d-3e1a-440e-920e-b3583bdc737c/full};
+  \url{https://agris.fao.org/search/en/records/647246f053aa8c896304937a};
+  \url{https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-5715dec5-ef07-4fe5-922a-7fb51a556693/c/RG_2013_z2_Oberski_Szczepaniak.pdf}
+\item Geoportal „Analizy NMT”: \url{https://www.geoportal.gov.pl/aktualnosci/nowa-funkcjonalnosc-analizy-nmt-w-module-geodezja-i-kartografia-oraz-planowanie-przestrzenne/};
+  kalkulator retencji (Łódzkie): \url{https://lodzkie.pl/files/174/Instrukcja.pdf}
+\item Messtischblatt i stare mapy: \url{https://wiki.genealogy.net/Messtischblatt};
+  georeferencja (Lorek): \url{https://repozytorium.amu.edu.pl/bitstream/10593/23650/1/04_Lorek.pdf};
+  WMS i GeoServer z mapami historycznymi (Kuna i in. 2024): \url{https://mdpi.com/2220-9964/13/7/249};
+  Geoportal – usługi i dane archiwalne: \url{https://www.geoportal.gov.pl/pl/usluga/uslugi-przegladania-wms-i-wmts/};
+  II zdjęcie wojskowe (Galicja): \url{https://maps.arcanum.com/en/browse/country/secondsurvey/}
+\item Analizy zmian wód na mapach archiwalnych: \url{https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-9fea9e2d-e8d8-4d3f-a23a-506109a286d4/c/10-lawniczak_kubiak_cartographic_1_2023_143-157.pdf};
+  \url{https://dspace.uni.lodz.pl/handle/11089/2907}
+\item Ewidencja melioracji (Wody Polskie): \url{https://www.gov.pl/web/wody-polskie/wody-polskie-zakonczyly-inwentaryzacje-urzadzen-melioracji-wodnych-oraz-gruntow-zmeliorowanych-na-terenie-15-zarzadow-zlewni};
+  rozporządzenie: \url{https://eli.gov.pl/api/acts/DU/2020/1165/text.html}
+\item Stan melioracji (NIK): \url{https://wartowiedziec.pl/serwis-glowny/aktualnosci/8288-nik-o-urzdzeniach-melioracji-wodnych}
+\item Odpływ regulowany i zastawki: Bajkowski i in. 2024: \url{https://czasopisma.pan.pl/Content/131551};
+  Kowalczyk i in. 2019 (Sylwan): \url{https://agro.icm.edu.pl/agro/element/bwmeta1.element.agro-65405f25-bb9a-41f2-8b62-dbe33a0d7b39/c/2019_02_111au.pdf}
+\item Mapa mokradeł do restytucji (CMok): \url{https://www.bagna.pl/images/sprfin/merytoryczne/Sprawozdanie_merytoryczne_2022.pdf}
+\item Działki w zasobie KOWR (Geoportal): \url{https://www.geoportal.gov.pl/aktualnosci/aktualizacja-danych-kowr-w-geoportalu/};
+  Bank Danych o Lasach – usługi OGC: \url{https://bdl.lasy.gov.pl/portal/uslugi-mapowe-ogc-en}
+\item Wykrywanie drenów ML: \url{https://pubs.usgs.gov/publication/70249210}; \url{https://arxiv.org/abs/2210.02071}
+\item Prawo – staw do 5000~m\textsuperscript{2}: \url{https://www.gazetaprawna.pl/biznes/nieruchomosci/artykuly/10946204,wykonanie-stawu-wymaga-zgloszenia.html};
+  \url{https://lexlege.pl/tt/art-394/}; \url{https://lexlege.pl/prawo-budowlane/art-29/}
+\item Dofinansowanie (ARiMR 65\%/80\% dla grup): \url{https://podr.pl/wp-content/uploads/2025/12/Ulotka_Dofinansowanie_na_poprawe_gospodarowania_woda.pdf};
+  \url{https://www.gov.pl/web/rolnictwo/zarzadzanie-zasobami-wodnymi2}
+\end{itemize}
+
+\vspace{0.5em}
+\noindent\textit{Ograniczenia researchu:} xarvio i lista ekoschematów pochodzą z wiedzy ogólnej i nie były
+weryfikowane. Status SARWET, GeoPulse i Aquastatus w 2026 r. jest niepotwierdzony. Liczba 83\% (bariera
+kompetencji) pochodzi z prasy, nie z oryginału badania. Nie znalazłem ankiety ODR o potrzebach rolników
+w zakresie narzędzi wodnych, więc warto o to zapytać mentorów.
+
+\end{document}

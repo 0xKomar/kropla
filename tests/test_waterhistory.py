@@ -1,0 +1,155 @@
+from datetime import date
+from unittest import TestCase
+from unittest.mock import patch
+
+import numpy as np
+import pandas as pd
+
+from dzialki import imgw, waterhistory
+
+
+class WeatherEvidenceTests(TestCase):
+    def test_imgw_distinguishes_explicit_no_rain_and_missing_measurement(self):
+        source = pd.DataFrame(np.nan, index=range(4), columns=range(21))
+        source[2], source[3], source[4] = [2024] * 4, [6] * 4, [1, 2, 3, 4]
+        source[13] = [np.nan, 0.0, 8.4, -999.0]
+        source[14] = [9, 8, 0, np.nan]
+
+        rain = imgw._parse_main(source).precip
+
+        self.assertEqual(rain.iloc[0], 0.0)
+        self.assertTrue(pd.isna(rain.iloc[1]))
+        self.assertEqual(rain.iloc[2], 8.4)
+        self.assertTrue(pd.isna(rain.iloc[3]))
+
+    def test_historical_weather_never_includes_after_requested_day(self):
+        idx = pd.to_datetime(["2024-06-15", "2024-06-16", "2024-06-17"])
+        frame = pd.DataFrame({"precip": [1.0, 2.0, 30.0]}, index=idx)
+        analysis = date(2024, 6, 16)
+        with patch("dzialki.imgw._station_year", return_value=frame):
+            data = imgw.station_daily(566, 2024, analysis)
+            missing = imgw.station_daily(566, 2024, date(2024, 6, 14))
+
+        self.assertIsNone(missing)
+        self.assertEqual(data.precip.to_list(), [1.0, 2.0])
+        self.assertEqual(imgw.recent_full_years(3, today=analysis), [2021, 2022, 2023])
+
+    @staticmethod
+    def frame():
+        idx = pd.date_range("2022-11-01", "2024-08-01")
+        return pd.DataFrame({"precip": 1.0}, index=idx)
+
+    @staticmethod
+    def mocked_history(frame, analysis, crop="winter_wheat"):
+        def daily_et0(weather, lat, altitude):
+            if weather.index[-1].date() > analysis:
+                raise AssertionError("future weather reached ET0")
+            return pd.Series(3.0, index=weather.index), pd.Series(True, index=weather.index)
+
+        with (
+            patch(
+                "dzialki.waterhistory.imgw.weighted_daily",
+                return_value=(frame, [{"altitude_m": 100}]),
+            ),
+            patch("dzialki.waterhistory.daily_et0", side_effect=daily_et0),
+        ):
+            return waterhistory.history(50.0, 20.0, crop, analysis, awc_mm=120.0, n=2)
+
+    def test_missing_rainfall_or_entire_day_omits_season_without_hiding_other_years(self):
+        for mode in ("missing value", "missing date"):
+            with self.subTest(mode=mode):
+                frame = self.frame()
+                if mode == "missing value":
+                    frame.loc["2024-05-08", "precip"] = np.nan
+                else:
+                    frame = frame.drop(pd.Timestamp("2024-05-08"))
+                report = self.mocked_history(frame, date(2024, 6, 20))
+                self.assertEqual(report["omitted_season_years"], [2024])
+                self.assertEqual([s["year"] for s in report["seasons"]], [2023])
+                self.assertIsNone(report["current"])
+
+    def test_real_zero_rain_is_accepted_and_date_and_crop_affect_results(self):
+        frame = self.frame()
+        frame.loc["2024-05-08", "precip"] = 0.0
+        early = self.mocked_history(frame, date(2024, 6, 15))
+        later = self.mocked_history(frame, date(2024, 6, 20))
+        maize = self.mocked_history(frame, date(2024, 6, 20), "maize")
+
+        self.assertEqual(early["omitted_season_years"], [])
+        self.assertTrue(early["seasons"][-1]["partial"])
+        self.assertEqual(early["seasons"][-1]["end"], "2024-06-15")
+        self.assertEqual(later["seasons"][-1]["end"], "2024-06-20")
+        self.assertEqual(later["seasons"][-1]["rain_mm"], early["seasons"][-1]["rain_mm"] + 5)
+        self.assertNotEqual(maize["seasons"][-1]["etc_mm"], later["seasons"][-1]["etc_mm"])
+
+    def test_report_requests_wind_for_years_before_the_historical_analysis(self):
+        from threading import Event
+
+        from shapely.geometry import box
+
+        import parcel_report
+
+        captured = []
+        started = Event()
+
+        def wind(lat, lon, years):
+            captured.extend(years)
+            started.set()
+            return None, None, [], []
+
+        info = {"id": "200702_2.0006.118", "geom": box(700800, 587200, 700900, 587300)}
+        with (
+            patch("parcel_report.parcel_info", return_value=info),
+            patch("parcel_report.soil_info", return_value={"awc_mm": 120.0}),
+            patch("parcel_report.bdot.powiat_zip"),
+            patch("parcel_report.waterhistory.history", return_value={}),
+            patch("parcel_report.imgw.wind_rose", side_effect=wind),
+            patch("parcel_terrain.analyze", side_effect=LookupError("terrain fixture only")),
+        ):
+            status, _ = parcel_report.run(info["id"], date(2022, 6, 15), "maize", 150, 300)
+            self.assertTrue(started.wait(1.0))
+
+        self.assertEqual(status, 3)
+        self.assertEqual(captured, [2019, 2020, 2021])
+
+    def test_wind_reports_only_years_with_valid_observations(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+
+        def archive(speed):
+            source = BytesIO()
+            fields = ["0"] * 26
+            fields[3], fields[23], fields[25] = "5", "270", str(speed)
+            with ZipFile(source, "w") as zipped:
+                zipped.writestr("s_t_fixture.csv", ",".join(fields))
+            return source.getvalue()
+
+        def cached(url):
+            return archive(3.0 if "/2020/" in url else 0.0)
+
+        with (
+            patch("dzialki.imgw.nearest", return_value=[(566, 10.0)]),
+            patch("dzialki.imgw._get", side_effect=cached),
+        ):
+            rose, speed, stations, years = imgw.wind_rose(50.0, 20.0, [2020, 2021])
+            unavailable = imgw.wind_rose(50.0, 20.0, [2021])
+
+        self.assertEqual((speed, stations, years), (3.0, ["Kraków-Balice"], [2020]))
+        self.assertEqual(rose.power.idxmax(), 12)
+        self.assertEqual(unavailable, (None, None, [], []))
+
+    def test_evapotranspiration_keeps_absent_weather_missing(self):
+        index = pd.date_range("2024-06-01", periods=10)
+        frame = pd.DataFrame(
+            {
+                "tmax": 22.0, "tmin": 11.0, "tmean": 16.0, "sun_h": 8.0,
+                "vp_kpa": np.nan, "wind10": np.nan,
+            },
+            index=index,
+        )
+        estimated, measured = waterhistory.daily_et0(frame, 50.0, 100.0)
+        absent, _ = waterhistory.daily_et0(frame * np.nan, 50.0, 100.0)
+
+        self.assertTrue(estimated.gt(0).all())
+        self.assertFalse(measured.any())
+        self.assertTrue(absent.isna().all())

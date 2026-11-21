@@ -1,18 +1,12 @@
 import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 import type { LayerGroup, MapLayer } from "../api/types";
-import {
-  type BaseMapId,
-  baseMapOptions,
-  CADASTRE_MIN_ZOOM,
-  type OverlayState,
-} from "../map/baseLayers";
+import { CADASTRE_MIN_ZOOM, type OverlayState } from "../map/baseLayers";
+import { layerColor } from "../map/layerColors";
 import { layerGroupLabels } from "../lib/format";
-import { Segmented, Switch } from "./controls";
+import { Switch } from "./controls";
 import { CloseIcon, LayersIcon } from "./icons";
 
 interface LayersPopoverProps {
-  baseMap: BaseMapId;
-  onBaseMapChange: (id: BaseMapId) => void;
   overlays: OverlayState;
   onOverlaysChange: (overlays: OverlayState) => void;
   layers: MapLayer[];
@@ -24,19 +18,17 @@ interface LayersPopoverProps {
 const groups: LayerGroup[] = ["water", "retention", "risk", "context"];
 
 function Swatch({ layer }: { layer: MapLayer }) {
-  const { kind, color, dash } = layer.style;
+  const { kind, dash } = layer.style;
   return (
     <span
       className={`swatch swatch-${kind}${dash ? " swatch-dashed" : ""}`}
-      style={{ "--swatch": color } as CSSProperties}
+      style={{ "--swatch": layerColor(layer) } as CSSProperties}
       aria-hidden="true"
     />
   );
 }
 
 export function LayersPopover({
-  baseMap,
-  onBaseMapChange,
   overlays,
   onOverlaysChange,
   layers,
@@ -70,6 +62,18 @@ export function LayersPopover({
 
   return (
     <div className="layers" ref={rootRef}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className="tool-button layers-button"
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        aria-label="Warstwy mapy"
+        title="Warstwy mapy"
+        onClick={() => setOpen(!open)}
+      >
+        <LayersIcon />
+      </button>
       {open ? (
         <div
           id={panelId}
@@ -78,22 +82,19 @@ export function LayersPopover({
           aria-label="Warstwy mapy"
         >
           <div className="card-topbar">
-            <h2 className="popover-title">Mapa</h2>
+            <h2 className="popover-title">Warstwy i legenda</h2>
             <button
               type="button"
               className="icon-button"
               aria-label="Zamknij"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false);
+                buttonRef.current?.focus();
+              }}
             >
               <CloseIcon size={16} />
             </button>
           </div>
-          <Segmented
-            label="Podkład mapy"
-            value={baseMap}
-            options={baseMapOptions}
-            onChange={onBaseMapChange}
-          />
           <div className="layer-group">
             <Switch
               label="Granice działek"
@@ -140,18 +141,6 @@ export function LayersPopover({
           ) : null}
         </div>
       ) : null}
-      <button
-        ref={buttonRef}
-        type="button"
-        className="glass-button layers-button"
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        aria-label="Warstwy mapy"
-        title="Warstwy mapy"
-        onClick={() => setOpen(!open)}
-      >
-        <LayersIcon />
-      </button>
     </div>
   );
 }

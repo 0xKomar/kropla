@@ -196,6 +196,8 @@ class WaterHistory(ApiModel):
     soil: SoilInfo | None
     stations: list[str]
     why: Explanation
+    omitted_season_years: list[int] = Field(default_factory=list)
+    assessment_unavailable_reason: str | None = None
 
 
 LayerGroup = Literal["water", "retention", "risk", "context"]
@@ -245,5 +247,24 @@ class ParcelReport(ApiModel):
     compute_seconds: float
 
 
+class ReportPending(ApiModel):
+    status: Literal["processing"]
+    message: str
+    retry_after_seconds: int = Field(gt=0)
+    partial_report: ParcelReport | None
+
+
 class ApiError(ApiModel):
     detail: str
+
+
+class ParameterError(ApiModel):
+    type: str
+    loc: list[str | int]
+    msg: str
+    input: Any = None
+    ctx: dict[str, Any] | None = None
+
+
+class ReportValidationError(ApiModel):
+    detail: str | list[ParameterError]

@@ -1,5 +1,6 @@
 import type { Geometry, ParcelReport } from "../api/types";
 import { anchorOf, extentOf, type LonLat } from "../map/geo";
+import { layerColor } from "../map/layerColors";
 
 interface PrintMapProps {
   report: ParcelReport;
@@ -91,7 +92,7 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
             <rect width={WIDTH} height={HEIGHT} />
           </clipPath>
         </defs>
-        <rect width={WIDTH} height={HEIGHT} fill="#f7f8f6" />
+        <rect width={WIDTH} height={HEIGHT} fill="var(--color-map-canvas)" />
         <g clipPath="url(#print-map-clip)">
           {layers.map((layer) => {
             const fill = layer.style.kind === "fill";
@@ -109,7 +110,7 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
                         cx={x}
                         cy={y}
                         r={4}
-                        fill={layer.style.color}
+                        fill={layerColor(layer)}
                       />
                     );
                   }
@@ -118,11 +119,11 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
                       // biome-ignore lint/suspicious/noArrayIndexKey: features have no stable id.
                       key={index}
                       d={geometryPath(feature.geometry, project)}
-                      fill={fill ? layer.style.color : "none"}
+                      fill={fill ? layerColor(layer) : "none"}
                       fillOpacity={
                         fill ? (layer.style.fill_opacity ?? 0.35) : 0
                       }
-                      stroke={layer.style.color}
+                      stroke={layerColor(layer)}
                       strokeWidth={
                         fill
                           ? Math.min(layer.style.weight ?? 1, 1.5)
@@ -140,9 +141,9 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
           })}
           <path
             d={geometryPath(report.parcel.geometry, project)}
-            fill="#0a84ff"
+            fill="var(--color-parcel-fill)"
             fillOpacity={0.08}
-            stroke="#0a63c9"
+            stroke="var(--color-parcel-stroke)"
             strokeWidth={2.5}
           />
           {report.actions.map((action) => {
@@ -151,7 +152,13 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
             const [x, y] = project(anchor);
             return (
               <g key={action.id} className={`print-pin pin-${action.kind}`}>
-                <circle cx={x} cy={y} r={11} stroke="#fff" strokeWidth={2} />
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={11}
+                  stroke="var(--color-surface)"
+                  strokeWidth={2}
+                />
                 <text x={x} y={y + 3.5} textAnchor="middle">
                   {action.id}
                 </text>
@@ -165,7 +172,7 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
             y={-16}
             width={scalePx + 12}
             height={26}
-            fill="#fff"
+            fill="var(--color-surface)"
             opacity={0.85}
             rx={4}
           />
@@ -174,7 +181,7 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
             x2={scalePx}
             y1={0}
             y2={0}
-            stroke="#222"
+            stroke="var(--color-text)"
             strokeWidth={2}
           />
           <text x={scalePx / 2} y={-5} textAnchor="middle">
@@ -182,7 +189,7 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
           </text>
         </g>
         <g className="print-north" transform={`translate(${WIDTH - 24} 26)`}>
-          <path d="M0,-12 L6,6 L0,2 L-6,6 Z" fill="#222" />
+          <path d="M0,-12 L6,6 L0,2 L-6,6 Z" fill="var(--color-text)" />
           <text y={18} textAnchor="middle">
             N
           </text>

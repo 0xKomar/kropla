@@ -101,23 +101,81 @@ class DemoReport(DemoModel):
     limitations: Annotated[tuple[str, ...], Field(min_length=1)]
 
 
+class DemoTerrainEvidence(DemoModel):
+    status: Literal["available"]
+    evidence_type: Literal["modeled"]
+
+
+class DemoWaterDeficitEvidence(DemoModel):
+    status: Literal["unavailable"]
+    reason: Annotated[str, Field(min_length=1)]
+
+
+class DemoRecommendationsEvidence(DemoModel):
+    status: Literal["not_generated"]
+    reason: Annotated[str, Field(min_length=1)]
+
+
+class DemoReportEvidence(DemoModel):
+    terrain: DemoTerrainEvidence
+    water_deficit: DemoWaterDeficitEvidence
+    recommendations: DemoRecommendationsEvidence
+
+
+class DemoPartialReport(DemoReport):
+    evidence: DemoReportEvidence
+
+
 class DemoReportNotFound(DemoModel):
     detail: str
+
+
+DEMO_NOT_FOUND_RESPONSE: dict[int | str, dict[str, object]] = {
+    404: {
+        "description": "Działka nie jest dostępna w demonstracji.",
+        "model": DemoReportNotFound,
+    }
+}
+
+
+def _load_demo_report(parcel_id: str) -> DemoReport:
+    if parcel_id != DEMO_PARCEL_ID:
+        raise HTTPException(status_code=404, detail="Ta działka nie jest dostępna w demonstracji.")
+    fixture = Path(__file__).with_name("demo_data") / "zakrzow.json"
+    return DemoReport.model_validate_json(fixture.read_bytes())
 
 
 @router.get(
     "/demo/report",
     operation_id="getDemoReport",
-    responses={
-        404: {
-            "description": "Działka nie jest dostępna w demonstracji.",
-            "model": DemoReportNotFound,
-        }
-    },
+    responses=DEMO_NOT_FOUND_RESPONSE,
 )
 def get_demo_report(parcel_id: str = DEMO_PARCEL_ID) -> DemoReport:
     """Return the archived terrain example for the single supported demonstration parcel."""
-    if parcel_id != DEMO_PARCEL_ID:
-        raise HTTPException(status_code=404, detail="Ta działka nie jest dostępna w demonstracji.")
-    fixture = Path(__file__).with_name("demo_data") / "zakrzow.json"
-    return DemoReport.model_validate_json(fixture.read_bytes())
+    return _load_demo_report(parcel_id)
+
+
+@router.get(
+    "/demo/partial-report",
+    operation_id="getDemoPartialReport",
+    responses=DEMO_NOT_FOUND_RESPONSE,
+)
+def get_demo_partial_report(parcel_id: str = DEMO_PARCEL_ID) -> DemoPartialReport:
+    """Return the archived example with the evidence available for each report section."""
+    report = _load_demo_report(parcel_id)
+    evidence = DemoReportEvidence(
+        terrain=DemoTerrainEvidence(status="available", evidence_type=report.terrain.evidence_type),
+        water_deficit=DemoWaterDeficitEvidence(
+            status=report.water_deficit_status,
+            reason=(
+                "Ten przykład zawiera archiwalny model terenu. "
+                "Brakuje danych o uprawie oraz danych do oceny bieżącego "
+                "i wieloletniego niedoboru wody."
+            ),
+        ),
+        recommendations=DemoRecommendationsEvidence(
+            status="not_generated",
+            reason="Zalecenia wymagają oceny niedoboru wody, której brakuje w tym przykładzie.",
+        ),
+    )
+    return DemoPartialReport(**report.model_dump(), evidence=evidence)

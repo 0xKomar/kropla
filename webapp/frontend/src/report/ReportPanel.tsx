@@ -52,6 +52,7 @@ export interface ReportPanelProps {
   /** Changes when a map pin asks the panel to scroll to its action. */
   scrollRequest: number;
   isDemo: boolean;
+  isPartial?: boolean;
   onExpandAction: (id: string | null) => void;
   onShowAction: (action: Action) => void;
   onShowFinding: (finding: Finding) => void;
@@ -67,6 +68,7 @@ export function ReportPanel({
   expandedActionId,
   scrollRequest,
   isDemo,
+  isPartial = false,
   onExpandAction,
   onShowAction,
   onShowFinding,
@@ -101,6 +103,11 @@ export function ReportPanel({
   }, [scrollRequest, expandedActionId]);
 
   const { parcel } = report;
+  const assessmentReason =
+    report.water.assessment_unavailable_reason ??
+    (report.water.status === "unavailable"
+      ? "Brakuje danych do oceny wody na tej działce."
+      : null);
   const cropLabel =
     crops.find((crop) => crop.code === report.crop)?.label ??
     cropFallbackLabels[report.crop];
@@ -109,11 +116,12 @@ export function ReportPanel({
     <article className="report" ref={rootRef} aria-labelledby="report-title">
       <header className="report-header">
         <p className="eyebrow">
-          Raport wodny{isDemo ? " · dane przykładowe" : ""}
+          {isPartial ? "Raport częściowy" : "Raport wodny"}
+          {isDemo ? " · dane przykładowe" : ""}
         </p>
-        <h1 id="report-title" className="report-title">
+        <h2 id="report-title" className="report-title">
           Działka {parcel.number} · {parcel.precinct}
-        </h1>
+        </h2>
         <p className="report-meta">
           gm. {parcel.commune}, pow. {parcel.county} ·{" "}
           {formatHectares(parcel.area_ha)}
@@ -145,12 +153,19 @@ export function ReportPanel({
       </header>
 
       <p className="headline">{report.headline}</p>
+      {assessmentReason ? (
+        <p className="assessment-notice">{assessmentReason}</p>
+      ) : null}
 
       <PrintMap report={report} visibleLayers={visibleLayers} />
 
       <Section
         id="findings"
-        title="Najważniejsze"
+        title={
+          assessmentReason
+            ? "Obserwacje do sprawdzenia w terenie"
+            : "Najważniejsze"
+        }
         icon={<InfoIcon size={16} />}
         open={open.findings}
         onToggle={toggle("findings")}
@@ -162,7 +177,7 @@ export function ReportPanel({
         />
       </Section>
 
-      {report.actions.length > 0 ? (
+      {!isPartial && !assessmentReason && report.actions.length > 0 ? (
         <Section
           id="actions"
           title="Co warto zrobić"
@@ -182,7 +197,7 @@ export function ReportPanel({
         </Section>
       ) : null}
 
-      {report.partners.length > 0 ? (
+      {!isPartial && !assessmentReason && report.partners.length > 0 ? (
         <Section
           id="partners"
           title="Z kim się dogadać"
@@ -202,7 +217,11 @@ export function ReportPanel({
       {report.risks.length > 0 ? (
         <Section
           id="risks"
-          title="Miejsca narażone"
+          title={
+            assessmentReason
+              ? "Warstwy i obserwacje terenu"
+              : "Miejsca narażone"
+          }
           icon={<ExclamationIcon size={16} />}
           count={report.risks.length}
           open={open.risks}
@@ -219,7 +238,7 @@ export function ReportPanel({
 
       <Section
         id="water"
-        title="Woda w ostatnich 10 latach"
+        title="Historia wody na działce"
         icon={<DropIcon size={16} />}
         open={open.water}
         onToggle={toggle("water")}

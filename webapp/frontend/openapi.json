@@ -199,6 +199,69 @@
         "title": "DemoParcel",
         "type": "object"
       },
+      "DemoPartialReport": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/DemoReportEvidence"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Limitations",
+            "type": "array"
+          },
+          "mode": {
+            "const": "demo",
+            "title": "Mode",
+            "type": "string"
+          },
+          "parcel": {
+            "$ref": "#/components/schemas/DemoParcel"
+          },
+          "terrain": {
+            "$ref": "#/components/schemas/DemoTerrain"
+          },
+          "water_deficit_status": {
+            "const": "unavailable",
+            "title": "Water Deficit Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "water_deficit_status",
+          "parcel",
+          "terrain",
+          "limitations",
+          "evidence"
+        ],
+        "title": "DemoPartialReport",
+        "type": "object"
+      },
+      "DemoRecommendationsEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "const": "not_generated",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason"
+        ],
+        "title": "DemoRecommendationsEvidence",
+        "type": "object"
+      },
       "DemoReport": {
         "additionalProperties": false,
         "properties": {
@@ -235,6 +298,27 @@
           "limitations"
         ],
         "title": "DemoReport",
+        "type": "object"
+      },
+      "DemoReportEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "recommendations": {
+            "$ref": "#/components/schemas/DemoRecommendationsEvidence"
+          },
+          "terrain": {
+            "$ref": "#/components/schemas/DemoTerrainEvidence"
+          },
+          "water_deficit": {
+            "$ref": "#/components/schemas/DemoWaterDeficitEvidence"
+          }
+        },
+        "required": [
+          "terrain",
+          "water_deficit",
+          "recommendations"
+        ],
+        "title": "DemoReportEvidence",
         "type": "object"
       },
       "DemoReportNotFound": {
@@ -319,6 +403,48 @@
           "candidates"
         ],
         "title": "DemoTerrain",
+        "type": "object"
+      },
+      "DemoTerrainEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_type": {
+            "const": "modeled",
+            "title": "Evidence Type",
+            "type": "string"
+          },
+          "status": {
+            "const": "available",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "evidence_type"
+        ],
+        "title": "DemoTerrainEvidence",
+        "type": "object"
+      },
+      "DemoWaterDeficitEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "const": "unavailable",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason"
+        ],
+        "title": "DemoWaterDeficitEvidence",
         "type": "object"
       },
       "Explanation": {
@@ -770,6 +896,55 @@
         "minimum": 0.0,
         "type": "number"
       },
+      "ParameterError": {
+        "additionalProperties": false,
+        "properties": {
+          "ctx": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ctx"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Loc",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Msg",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "loc",
+          "msg"
+        ],
+        "title": "ParameterError",
+        "type": "object"
+      },
       "ParcelReport": {
         "additionalProperties": false,
         "properties": {
@@ -1030,6 +1205,67 @@
           }
         ],
         "type": "array"
+      },
+      "ReportPending": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "partial_report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParcelReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retry_after_seconds": {
+            "exclusiveMinimum": 0.0,
+            "title": "Retry After Seconds",
+            "type": "integer"
+          },
+          "status": {
+            "const": "processing",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "message",
+          "retry_after_seconds",
+          "partial_report"
+        ],
+        "title": "ReportPending",
+        "type": "object"
+      },
+      "ReportValidationError": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ParameterError"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ReportValidationError",
+        "type": "object"
       },
       "Risk": {
         "additionalProperties": false,
@@ -1422,6 +1658,17 @@
         "additionalProperties": false,
         "description": "Last 10 growing seasons for the chosen crop (meteo + soil).",
         "properties": {
+          "assessment_unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Unavailable Reason"
+          },
           "crop": {
             "enum": [
               "winter_wheat",
@@ -1438,6 +1685,13 @@
           "dry_seasons": {
             "title": "Dry Seasons",
             "type": "integer"
+          },
+          "omitted_season_years": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Omitted Season Years",
+            "type": "array"
           },
           "seasons": {
             "items": {
@@ -1522,6 +1776,60 @@
         "summary": "List Crops",
         "tags": [
           "parcels"
+        ]
+      }
+    },
+    "/api/demo/partial-report": {
+      "get": {
+        "description": "Return the archived example with the evidence available for each report section.",
+        "operationId": "getDemoPartialReport",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "parcel_id",
+            "required": false,
+            "schema": {
+              "default": "260305_5.0022.271/2",
+              "title": "Parcel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoPartialReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoReportNotFound"
+                }
+              }
+            },
+            "description": "Działka nie jest dostępna w demonstracji."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Demo Partial Report",
+        "tags": [
+          "demo"
         ]
       }
     },
@@ -1786,6 +2094,16 @@
             },
             "description": "Successful Response"
           },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportPending"
+                }
+              }
+            },
+            "description": "Analiza jest w toku."
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1797,7 +2115,24 @@
             "description": "Nie znaleziono działki."
           },
           "422": {
-            "description": "Błędne parametry."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportValidationError"
+                }
+              }
+            },
+            "description": "Błędne parametry analizy."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Błąd uruchomienia analizy."
           },
           "502": {
             "content": {
@@ -1808,6 +2143,26 @@
               }
             },
             "description": "Źródło danych nie odpowiada."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Limit równoległych analiz."
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Przekroczono limit czasu analizy."
           }
         },
         "summary": "Get Report",

@@ -690,7 +690,7 @@ def windbreak_action(ctx: Ctx) -> ActionDraft | None:
     wb = ctx.raw.get("windbreak") or {}
     wind = ctx.raw.get("wind") or {}
     line = wb.get("line")
-    if not line:
+    if not line or not wind.get("stations"):
         return None
     deg = f(wind, "prevailing_from_deg")
     share = f(wb, "shelter_share_of_parcel_pct")
@@ -907,7 +907,26 @@ def drainage_action(ctx: Ctx, have_weir: bool) -> ActionDraft | None:
     )
 
 
+def assessment_unavailable_reason(ctx: Ctx) -> str | None:
+    water = ctx.water
+    current = water.get("current") or {}
+    if water.get("reason") == "processing":
+        return "Bilans wody jeszcze się liczy. Pokazujemy dostępne dane o terenie."
+    if water.get("status") != "available" or not ctx.seasons:
+        return "Brakuje danych pogodowych potrzebnych do oceny niedoboru wody."
+    if water.get("omitted_season_years"):
+        return "Brakuje danych pogodowych do obliczenia części sezonów."
+    if (
+        current.get("date") != ctx.analysis_date.isoformat()
+        or current.get("soil_water_pct") is None
+    ):
+        return "Brakuje pełnych danych do oceny niedoboru wody dla wybranej daty."
+    return None
+
+
 def build_actions(ctx: Ctx) -> list[Action]:
+    if assessment_unavailable_reason(ctx) is not None:
+        return []
     drafts: list[ActionDraft] = []
     drafts += pond_actions(ctx)
     weirs = weir_actions(ctx)
@@ -1048,7 +1067,7 @@ def build_risks(ctx: Ctx) -> list[Risk]:
             layer_ids=["risk_drying"],
         )
     )
-    if ctx.seasons:
+    if ctx.seasons and not ctx.water.get("omitted_season_years"):
         n_dry = len(ctx.dry)
         very = sum(1 for x in ctx.seasons if x.get("rating") == "very_dry")
         level = "high" if n_dry >= 5 or very >= 3 else "medium" if n_dry >= 2 else "low"
@@ -1076,7 +1095,7 @@ def build_risks(ctx: Ctx) -> list[Risk]:
             )
         )
     wind = ctx.raw.get("wind") or {}
-    if wind:
+    if wind.get("stations"):
         u = f(wind, "mean_speed_ms")
         level = lvl(u, 2.5, 4.0)
         deg = f(wind, "prevailing_from_deg")
@@ -1088,7 +1107,7 @@ def build_risks(ctx: Ctx) -> list[Risk]:
                 title=f"Wysuszający wiatr wieje najczęściej {wind_words(deg)}",
                 text=(
                     f"Od kwietnia do lipca najwięcej wody wywiewa wiatr {wind_words(deg)} "
-                    f"(średnio {num(u, 1)} m/s). Pas drzew po tej stronie działki osłabi go."
+                    f"(średnio {num(u, 1)} m/s)."
                 ),
                 why=explain(
                     "Wiatr z pomiarów godzinowych IMGW.",
@@ -1153,7 +1172,11 @@ def build_risks(ctx: Ctx) -> list[Risk]:
 def water_summary(ctx: Ctx) -> str:
     n = len(ctx.seasons)
     if not n:
+        if ctx.water.get("reason") == "processing":
+            return "Obliczamy historię wody."
         return "Brak danych pogodowych – historii wody nie policzono."
+    if ctx.water.get("omitted_season_years"):
+        return f"Wynik obejmuje {n} z {n + len(ctx.water['omitted_season_years'])} sezonów."
     worst = sorted(ctx.dry, key=lambda s: -f(s, "crop_deficit_mm"))[:2]
     if not ctx.dry:
         return f"W żadnym z ostatnich {n} sezonów {ctx.crop_gen} nie brakowało wyraźnie wody."
@@ -1227,24 +1250,26 @@ def build_water(ctx: Ctx) -> WaterHistory:
         )
     stages = w.get("season_stages") or []
     kc = w.get("kc") or []
-    facts = [
-        fact("Uprawa", CROPS[ctx.crop][0]),
-        fact(
-            "Sezon (początek – zbiór)",
-            f"{day_month(stages[0])} – {day_month(stages[-1])}" if stages else "–",
-        ),
-        fact(
-            "Współczynniki Kc (początek / pełnia / koniec)",
-            " / ".join(num(float(k), 2) for k in kc),
-        ),
-        fact("Głębokość korzeni (przyjęta)", f"{num(f(w, 'root_depth_m'), 1)} m"),
-        fact("Woda dostępna w strefie korzeni", mm(f(w, "taw_mm"))),
-        fact("Stacje IMGW", ", ".join(stations) or "–"),
-        fact(
-            "Dane pogodowe do",
-            date_pl(date.fromisoformat(str(w["data_until"]))) if w.get("data_until") else "–",
-        ),
-    ]
+    facts = [fact("Uprawa", CROPS[ctx.crop][0])]
+    if stages:
+        facts.append(
+            fact("Sezon (początek – zbiór)", f"{day_month(stages[0])} – {day_month(stages[-1])}")
+        )
+    if kc:
+        facts.append(
+            fact(
+                "Współczynniki Kc (początek / pełnia / koniec)",
+                " / ".join(num(float(k), 2) for k in kc),
+            )
+        )
+    if w.get("root_depth_m") is not None:
+        facts.append(fact("Głębokość korzeni (przyjęta)", f"{num(f(w, 'root_depth_m'), 1)} m"))
+    if w.get("taw_mm") is not None:
+        facts.append(fact("Woda dostępna w strefie korzeni", mm(f(w, "taw_mm"))))
+    if stations:
+        facts.append(fact("Stacje IMGW", ", ".join(stations)))
+    if w.get("data_until"):
+        facts.append(fact("Dane pogodowe do", date_pl(date.fromisoformat(str(w["data_until"])))))
     if seasons:
         full = [s for s in seasons if not s.partial] or seasons
         facts.append(fact("Średni opad sezonu", mm(sum(s.rain_mm for s in full) / len(full))))
@@ -1259,6 +1284,8 @@ def build_water(ctx: Ctx) -> WaterHistory:
         dry_seasons=len(ctx.dry),
         soil=soil_info(ctx),
         stations=stations,
+        omitted_season_years=ctx.water.get("omitted_season_years", []),
+        assessment_unavailable_reason=assessment_unavailable_reason(ctx),
         why=explain(
             "Dzień po dniu liczymy, ile wody spadło, ile potrzebowała uprawa i ile mogła wziąć z "
             "gleby.",
@@ -1288,7 +1315,7 @@ def build_findings(ctx: Ctx, actions: list[Action], risks: list[Risk]) -> list[F
     risk_by = {r.kind: r for r in risks}
 
     # 1. water history
-    if ctx.seasons:
+    if ctx.seasons and not ctx.water.get("omitted_season_years"):
         n_dry = len(ctx.dry)
         tone: Tone = (
             "alert" if n_dry >= 5 else "warning" if n_dry >= 3 else "info" if n_dry else "good"
@@ -1301,10 +1328,9 @@ def build_findings(ctx: Ctx, actions: list[Action], risks: list[Risk]) -> list[F
                     tone=tone,
                     title=water_summary(ctx).rstrip("."),
                     text=(
-                        "Brak wody to największe zagrożenie plonu – warto zatrzymać wodę z ulew "
-                        "na działce i w okolicy."
+                        "Model wskazuje niedobory wody w co najmniej trzech sezonach."
                         if n_dry >= 3
-                        else "Wody zwykle wystarcza, ale ulewy warto zatrzymać na suche tygodnie."
+                        else "Model wskazuje niedobory wody w mniej niż trzech sezonach."
                     ),
                     why=risk_by["drought"].why if "drought" in risk_by else build_water(ctx).why,
                     layer_ids=[],
@@ -1373,7 +1399,7 @@ def build_findings(ctx: Ctx, actions: list[Action], risks: list[Risk]) -> list[F
                     id="inflow",
                     tone=tone,
                     title=inflow.title,
-                    text=inflow.text + " Tę wodę można zatrzymać, zanim zmyje glebę.",
+                    text=inflow.text,
                     why=inflow.why,
                     layer_ids=inflow.layer_ids,
                 ),
@@ -1419,9 +1445,9 @@ def build_findings(ctx: Ctx, actions: list[Action], risks: list[Risk]) -> list[F
         findings.append(
             Finding(
                 id="ok",
-                tone="good",
-                title="Nie widać wyraźnych problemów z wodą na tej działce",
-                text="Model nie wskazał miejsc narażonych na erozję, zalewanie ani przesychanie.",
+                tone="info",
+                title="Obserwacje ukształtowania terenu",
+                text="Model nie wskazał wyraźnych miejsc narażonych na erozję i zastoiska wody.",
                 why=explain("Brak wyraźnych sygnałów w danych.", [], "–", ctx.src("nmt")),
             )
         )
@@ -1446,7 +1472,7 @@ def build_headline(ctx: Ctx, findings: list[Finding], actions: list[Action]) -> 
         what = f"{noun} {short_where(best)}, {verb} {m3(ctx.kept.get(best.id, 0))} wody po ulewie"
     elif actions:
         what = actions[0].title[0].lower() + actions[0].title[1:]
-    if ctx.seasons and len(ctx.dry) >= 3:
+    if ctx.seasons and not ctx.water.get("omitted_season_years") and len(ctx.dry) >= 3:
         lead = (
             f"W {len(ctx.dry)} z {len(ctx.seasons)} ostatnich sezonów {ctx.crop_gen} brakowało wody"
         )
@@ -1612,7 +1638,11 @@ LAYERS: dict[str, LayerDef] = {
 def build_layers(ctx: Ctx) -> list[MapLayer]:
     raw_layers = ctx.raw.get("layers", {})
     out: list[MapLayer] = []
+    can_recommend = assessment_unavailable_reason(ctx) is None
+    measured_wind = bool(g(ctx.raw, "wind", "stations"))
     for lid, (title, desc, group, visible, style) in LAYERS.items():
+        if lid in ("windbreak", "shelter") and (not measured_wind or not can_recommend):
+            continue
         data = collection(raw_layers.get(lid))
         if lid in ("ponds", "weirs"):  # show only the sites the report recommends
             data = FeatureCollection(
@@ -1680,8 +1710,11 @@ def build_limitations(ctx: Ctx) -> list[str]:
             f"Pogoda pochodzi ze stacji IMGW oddalonych o {num(min(d))}–{num(max(d))} km; lokalne "
             "opady, zwłaszcza burzowe, mogą być inne."
         )
-    elif ctx.water.get("status") != "available":
-        out.append("Nie udało się pobrać danych pogodowych IMGW – historii wody nie policzono.")
+    if ctx.water.get("reason") != "processing":
+        if ctx.water.get("omitted_season_years"):
+            out.append("Nie policzono sezonów z brakującymi danymi opadu lub parowania wzorcowego.")
+        if not g(ctx.raw, "wind", "stations"):
+            out.append("Brakuje danych wiatrowych IMGW dla miejsca i okresu analizy.")
     out.append(
         "Bilans wody liczymy dla typowych terminów siewu i zbioru, bez nawadniania i bez "
         "podsiąku wód gruntowych; korzenie sięgają w modelu najwyżej 1 m."
@@ -1712,6 +1745,11 @@ def build_limitations(ctx: Ctx) -> list[str]:
         if str(s.get("id")).startswith("nmt")
     ]
     if years:
+        if any(year.isdigit() and int(year) > ctx.analysis_date.year for year in years):
+            out.append(
+                "Część modelu terenu pochodzi z okresu po dacie analizy. "
+                "Warstwy terenu nie odtwarzają jego stanu w wybranym dniu."
+            )
         out.append(
             f"Model terenu pochodzi z {', '.join(sorted(set(years)))} r.; późniejsze zmiany "
             "(nowe rowy, drogi, nasypy) nie są w nim widoczne."

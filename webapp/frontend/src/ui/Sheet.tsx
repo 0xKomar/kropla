@@ -1,11 +1,11 @@
-import { type ReactNode, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 
 export type SheetSnap = "peek" | "half" | "full";
 
 const SNAP_FRACTION: Record<SheetSnap, number> = {
-  peek: 0.3,
-  half: 0.58,
-  full: 0.92,
+  peek: 0.24,
+  half: 0.44,
+  full: 0.78,
 };
 
 interface SheetProps {
@@ -44,7 +44,14 @@ export function Sheet({ snap, onSnapChange, label, children }: SheetProps) {
       aria-label={label}
       data-snap={snap}
       data-dragging={dragHeight !== null}
-      style={dragHeight !== null ? { height: `${dragHeight}px` } : undefined}
+      style={
+        {
+          "--sheet-height":
+            dragHeight === null
+              ? `${SNAP_FRACTION[snap] * 100}dvh`
+              : `${dragHeight}px`,
+        } as CSSProperties
+      }
     >
       <button
         type="button"
@@ -71,7 +78,7 @@ export function Sheet({ snap, onSnapChange, label, children }: SheetProps) {
           if (Math.abs(dy) > 4) state.moved = true;
           if (!state.moved) return;
           const min = window.innerHeight * 0.18;
-          const max = window.innerHeight * 0.95;
+          const max = heightFor("full");
           setDragHeight(Math.min(max, Math.max(min, state.startHeight - dy)));
         }}
         onPointerUp={() => {

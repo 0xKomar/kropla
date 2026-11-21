@@ -4,11 +4,21 @@ import logging
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi.responses import JSONResponse
 
 from kowr_api import analysis_runner, uldk
 from kowr_api.report_builder import build_report, crop_list
-from kowr_api.report_models import ApiError, Crop, CropCode, Geometry, ParcelReport, ParcelSummary
+from kowr_api.report_models import (
+    ApiError,
+    Crop,
+    CropCode,
+    Geometry,
+    ParcelReport,
+    ParcelSummary,
+    ReportPending,
+    ReportValidationError,
+)
 
 router = APIRouter(tags=["parcels"])
 log = logging.getLogger(__name__)
@@ -20,6 +30,7 @@ ERRORS: dict[int | str, dict[str, object]] = {
 }
 ULDK_DOWN = "Usługa ULDK (GUGiK) nie odpowiada. Spróbuj ponownie za chwilę."
 HISTORY_YEARS = 10
+POLL_INTERVAL_S = 3
 
 
 def _summary(p: uldk.Parcel) -> ParcelSummary:
@@ -91,12 +102,27 @@ def earliest_date(today: date) -> date:
         return today.replace(year=today.year - HISTORY_YEARS, day=28)
 
 
-@router.get("/report", operation_id="getParcelReport", responses=ERRORS)
+@router.get(
+    "/report",
+    operation_id="getParcelReport",
+    response_model=ParcelReport,
+    responses={
+        **ERRORS,
+        202: {"model": ReportPending, "description": "Analiza jest w toku."},
+        422: {"model": ReportValidationError, "description": "Błędne parametry analizy."},
+        500: {"model": ApiError, "description": "Błąd uruchomienia analizy."},
+        503: {"model": ApiError, "description": "Limit równoległych analiz."},
+        504: {"model": ApiError, "description": "Przekroczono limit czasu analizy."},
+    },
+)
 def get_report(
     parcel_id: Annotated[str, Query(min_length=3, max_length=80)],
     crop: CropCode = "winter_wheat",
     analysis_date: Annotated[date | None, Query(alias="date")] = None,
-) -> ParcelReport:
+) -> ParcelReport | Response:
+    parcel_id = parcel_id.strip()
+    if not uldk.TERYT_RE.fullmatch(parcel_id):
+        raise HTTPException(status_code=422, detail="Podaj pełny identyfikator działki.")
     today = date.today()
     day = analysis_date or today
     if day > today:
@@ -108,9 +134,28 @@ def get_report(
             f"(od {earliest_date(today).isoformat()}).",
         )
     try:
-        raw, seconds = analysis_runner.run_report(parcel_id.strip(), day, crop)
+        result = analysis_runner.run_report(parcel_id, day, crop)
     except analysis_runner.AnalysisError as e:
         raise HTTPException(status_code=e.status, detail=e.detail) from e
+    if isinstance(result, analysis_runner.PendingAnalysis):
+        partial = None
+        if result.partial is not None:
+            try:
+                partial = build_report(result.partial, result.elapsed_s)
+            except (TypeError, ValueError, KeyError):
+                log.exception("Partial terrain snapshot could not be read for %s", parcel_id)
+        pending = ReportPending(
+            status="processing",
+            message="Analiza trwa. Możesz obejrzeć dostępne dane albo poczekać na pełny raport.",
+            retry_after_seconds=POLL_INTERVAL_S,
+            partial_report=partial,
+        )
+        return JSONResponse(
+            pending.model_dump(mode="json"),
+            status_code=202,
+            headers={"Retry-After": str(POLL_INTERVAL_S)},
+        )
+    raw, seconds = result
     try:
         return build_report(raw, seconds)
     except Exception as e:

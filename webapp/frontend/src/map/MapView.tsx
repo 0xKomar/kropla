@@ -1,6 +1,12 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
+import {
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import type {
   Action,
   Feature,
@@ -15,8 +21,11 @@ import {
   createCadastreLayer,
   createSoilLayer,
   type OverlayState,
+  PHOTO_MIN_ZOOM,
 } from "./baseLayers";
 import { anchorOf, extentOf } from "./geo";
+import { layerColor } from "./layerColors";
+import { MapOverview } from "./MapOverview";
 
 type GeoJsonInput = Parameters<typeof L.geoJSON>[0];
 
@@ -31,6 +40,8 @@ export interface MapHandle {
   zoomIn(): void;
   zoomOut(): void;
   locate(): Promise<void>;
+  resetView(): void;
+  focusMap(): void;
 }
 
 interface MapViewProps {
@@ -45,6 +56,8 @@ interface MapViewProps {
   selectedActionId: string | null;
   panelOpen: boolean;
   interactive: boolean;
+  overviewOpen: boolean;
+  onCloseOverview: () => void;
   onMapClick: (lon: number, lat: number) => void;
   onActionClick: (actionId: string) => void;
   onZoomChange: (zoom: number) => void;
@@ -80,14 +93,15 @@ function boundsOf(geometries: Geometry[]): L.LatLngBounds | null {
 /** Keeps fitted content clear of the floating panel (left sidebar or bottom sheet). */
 function fitPadding(panelOpen: boolean): L.FitBoundsOptions {
   const mobile = window.matchMedia(MOBILE_QUERY).matches;
-  if (!panelOpen) return { padding: [64, 64] };
+  if (!panelOpen)
+    return { paddingTopLeft: [56, 65], paddingBottomRight: [56, 60] };
   if (mobile) {
     return {
       paddingTopLeft: [24, 88],
-      paddingBottomRight: [24, Math.round(window.innerHeight * 0.6)],
+      paddingBottomRight: [56, Math.round(window.innerHeight * 0.62)],
     };
   }
-  return { paddingTopLeft: [452, 96], paddingBottomRight: [80, 48] };
+  return { paddingTopLeft: [480, 74], paddingBottomRight: [80, 60] };
 }
 
 function prefersReducedMotion(): boolean {
@@ -137,17 +151,18 @@ export function lineSizeFor(
 
 function createReportLayer(layer: MapLayer): L.GeoJSON {
   const { style } = layer;
+  const color = layerColor(layer);
   const pane =
     style.kind === "fill" ? paneForGroup[layer.group] : "report-line";
   return L.geoJSON(layer.data as unknown as GeoJsonInput, {
     pane,
     style: (feature) => ({
       pane,
-      color: style.color,
+      color,
       opacity: style.kind === "fill" && style.weight === 0 ? 0 : 0.95,
       ...lineSizeFor(feature?.properties, style),
       fill: style.kind === "fill",
-      fillColor: style.color,
+      fillColor: color,
       fillOpacity: style.fill_opacity ?? 0.35,
       dashArray: style.dash ?? undefined,
       lineCap: "round",
@@ -157,9 +172,9 @@ function createReportLayer(layer: MapLayer): L.GeoJSON {
       L.circleMarker(latlng, {
         pane: "report-line",
         radius: 6,
-        color: "#fff",
+        color: "var(--color-surface)",
         weight: 2,
-        fillColor: style.color,
+        fillColor: color,
         fillOpacity: 1,
       }),
     onEachFeature: (feature, leafletLayer) => {
@@ -174,8 +189,8 @@ function createReportLayer(layer: MapLayer): L.GeoJSON {
 function pinIcon(action: Action, selected: boolean): L.DivIcon {
   return L.divIcon({
     className: "pin-wrap",
-    iconSize: [36, 36],
-    iconAnchor: [18, 18],
+    iconSize: [44, 44],
+    iconAnchor: [22, 35],
     html: `<span class="pin pin-${action.kind}${selected ? " is-selected" : ""}">${escapeHtml(action.id)}</span>`,
   });
 }
@@ -192,6 +207,8 @@ export function MapView({
   selectedActionId,
   panelOpen,
   interactive,
+  overviewOpen,
+  onCloseOverview,
   onMapClick,
   onActionClick,
   onZoomChange,
@@ -205,10 +222,45 @@ export function MapView({
   interactiveRef.current = interactive;
   const panelOpenRef = useRef(panelOpen);
   panelOpenRef.current = panelOpen;
+  const parcelRef = useRef(parcel);
+  parcelRef.current = parcel;
+  const [readyMap, setReadyMap] = useState<L.Map | null>(null);
+  const [desktop, setDesktop] = useState(
+    () => window.matchMedia("(min-width: 900px)").matches,
+  );
+  const [zoom, setZoom] = useState(6);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 900px)");
+    const updateDesktop = () => setDesktop(media.matches);
+    media.addEventListener("change", updateDesktop);
+    return () => media.removeEventListener("change", updateDesktop);
+  }, []);
+  const [scale, setScale] = useState<number | null>(null);
+  const [position, setPosition] = useState<L.LatLng | null>(null);
+
+  function resetView() {
+    const map = mapRef.current;
+    if (!map) return;
+    const selected = parcelRef.current;
+    if (!selected) {
+      map.fitBounds(POLAND, { animate: !prefersReducedMotion() });
+      return;
+    }
+    const bounds = boundsOf([selected.geometry]);
+    if (!bounds) return;
+    map.flyToBounds(bounds, {
+      ...fitPadding(panelOpenRef.current),
+      maxZoom: 18,
+      animate: !prefersReducedMotion(),
+    });
+  }
 
   useImperativeHandle(ref, () => ({
     zoomIn: () => mapRef.current?.zoomIn(),
     zoomOut: () => mapRef.current?.zoomOut(),
+    resetView,
+    focusMap: () => containerRef.current?.focus({ preventScroll: true }),
     locate: () =>
       new Promise<void>((resolve, reject) => {
         const map = mapRef.current;
@@ -222,9 +274,9 @@ export function MapView({
             map.flyTo(here, 16, { animate: !prefersReducedMotion() });
             L.circleMarker(here, {
               radius: 7,
-              color: "#fff",
+              color: "var(--color-surface)",
               weight: 3,
-              fillColor: "#0a84ff",
+              fillColor: "var(--color-location)",
               fillOpacity: 1,
             }).addTo(map);
             resolve();
@@ -263,9 +315,25 @@ export function MapView({
       if (!interactiveRef.current) return;
       callbacks.current.onMapClick(event.latlng.lng, event.latlng.lat);
     });
+    function updateScale() {
+      const middle = map.getSize().divideBy(2);
+      const distance = map.distance(
+        map.containerPointToLatLng(middle),
+        map.containerPointToLatLng(middle.add([96, 0])),
+      );
+      setScale(Math.round(distance / 0.0254));
+      setZoom(map.getZoom());
+    }
+    map.on("moveend resize", updateScale);
     map.on("zoomend", () => callbacks.current.onZoomChange(map.getZoom()));
+    map.on("mousemove", (event: L.LeafletMouseEvent) =>
+      setPosition(event.latlng),
+    );
+    map.on("mouseout", () => setPosition(null));
+    updateScale();
     callbacks.current.onZoomChange(map.getZoom());
     mapRef.current = map;
+    setReadyMap(map);
     return () => {
       map.remove();
       mapRef.current = null;
@@ -336,23 +404,28 @@ export function MapView({
     const halo = L.geoJSON(parcel.geometry as unknown as GeoJsonInput, {
       pane: "parcel",
       interactive: false,
-      style: { color: "#ffffff", weight: 7, opacity: 0.85, fill: false },
+      style: { color: "var(--color-parcel-casing)", weight: 6, fill: false },
     }).addTo(map);
     const outline = L.geoJSON(parcel.geometry as unknown as GeoJsonInput, {
       pane: "parcel",
       interactive: false,
       style: {
-        color: "#0a84ff",
-        weight: 3,
-        fillColor: "#0a84ff",
-        fillOpacity: report ? 0.04 : 0.14,
+        color: "var(--color-parcel-stroke)",
+        weight: 2.5,
+        fillColor: "var(--color-parcel-fill)",
+        fillOpacity: 1,
       },
     }).addTo(map);
+    outline.bindTooltip(escapeHtml(parcel.number), {
+      permanent: true,
+      direction: "center",
+      className: "parcel-label",
+    });
     return () => {
       halo.remove();
       outline.remove();
     };
-  }, [parcel, report]);
+  }, [parcel]);
 
   // Fly to a newly selected parcel (before the report exists).
   useEffect(() => {
@@ -423,13 +496,17 @@ export function MapView({
       pane: "parcel",
       interactive: false,
       style: {
-        color: "#ff9f0a",
+        color: "var(--color-map-highlight)",
         weight: 4,
-        fillColor: "#ff9f0a",
+        fillColor: "var(--color-map-highlight)",
         fillOpacity: 0.18,
       },
       pointToLayer: (_feature, latlng) =>
-        L.circleMarker(latlng, { radius: 14, color: "#ff9f0a", weight: 4 }),
+        L.circleMarker(latlng, {
+          radius: 14,
+          color: "var(--color-map-highlight)",
+          weight: 4,
+        }),
     }).addTo(map);
     return () => {
       layer.remove();
@@ -449,12 +526,57 @@ export function MapView({
     });
   }, [focus]);
 
+  const baseSource =
+    baseMap === "relief"
+      ? "Rzeźba terenu GUGiK / OpenTopoMap"
+      : baseMap === "photo" && zoom >= PHOTO_MIN_ZOOM
+        ? "Ortofotomapa GUGiK"
+        : "OpenStreetMap";
+
   return (
-    <div
-      ref={containerRef}
-      className="map"
-      role="application"
-      aria-label="Mapa. Kliknij działkę, aby ją wybrać."
-    />
+    <>
+      <div
+        ref={containerRef}
+        className="map"
+        data-selection={interactive}
+        role="application"
+        aria-label="Mapa. Strzałki przesuwają widok, plus i minus zmieniają skalę, Enter wybiera działkę w środku, zero przywraca widok."
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const map = mapRef.current;
+          if (event.key === "Enter" && map && interactive) {
+            const center = map.getCenter();
+            onMapClick(center.lng, center.lat);
+          } else if (event.key === "0") {
+            resetView();
+          }
+        }}
+      />
+      {desktop && overviewOpen && readyMap ? (
+        <MapOverview
+          mainMap={readyMap}
+          parcel={parcel}
+          onClose={onCloseOverview}
+        />
+      ) : null}
+      <footer className="map-status no-print">
+        <span>
+          Skala{" "}
+          <b>{scale === null ? "–" : `1:${scale.toLocaleString("pl-PL")}`}</b>
+        </span>
+        {position ? (
+          <span className="status-coordinates">
+            WGS84{" "}
+            <b>
+              {position.lat.toFixed(5)}°, {position.lng.toFixed(5)}°
+            </b>
+          </span>
+        ) : null}
+        <span className="status-credit">
+          <b>Prototyp konkursowy · HackNation 2026</b>
+          <span> · {baseSource}</span>
+        </span>
+      </footer>
+    </>
   );
 }

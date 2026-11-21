@@ -93,7 +93,7 @@ def daily_et0(w: pd.DataFrame, lat: float, alt: float) -> tuple[pd.Series, pd.Se
     pm = pm_meas.where(both, pm_fb * ratio.reindex(month).values)
     hg = et0_hargreaves(df, lat)
     et0 = pm.where(w.sun_h.notna() & pm.notna(), hg)
-    return et0.fillna(et0.rolling(7, min_periods=1, center=True).mean()).fillna(0.0), measured
+    return et0.fillna(et0.rolling(7, min_periods=1, center=True).mean()), measured
 
 
 def kc_daily(index: pd.DatetimeIndex, crop: str) -> pd.Series:
@@ -157,32 +157,41 @@ def rate(d: float, balance: float, deficits: list[float], balances: list[float],
     return "normal"
 
 
+def _complete_days(valid: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> bool:
+    """A continuous daily bucket needs usable inputs on every calendar day."""
+    window = valid.loc[start:end]
+    return bool(end >= start and len(window) == (end - start).days + 1 and window.all())
+
+
 def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n: int = 10) -> dict:
     c = CROPS[crop]
     years = season_years(crop, analysis, n)
-    w, used = imgw.weighted_daily(lat, lon, list(range(years[0] - 1, years[-1] + 1)), analysis)
+    w, used = imgw.weighted_daily(lat, lon, list(range(years[0] - 1, analysis.year + 1)), analysis)
+    w = w.loc[:pd.Timestamp(analysis)].copy() if w is not None else None
     if w is None or w.empty:
-        return {"status": "unavailable", "reason": "no IMGW data", "crop": crop, "seasons": []}
+        return {
+            "status": "unavailable", "reason": "no IMGW data", "crop": crop,
+            "seasons": [], "omitted_season_years": years, "current": None,
+        }
     alt = float(np.mean([u["altitude_m"] for u in used]))
-    w["precip"] = w.precip.fillna(0.0)
     et0, measured = daily_et0(w, lat, alt)
+    valid = np.isfinite(w.precip) & (w.precip >= 0) & np.isfinite(et0)
     kc = kc_daily(w.index, crop)
     taw = awc_mm * min(c["zr"], 1.0)
     data_until = w.index.max().date()
 
-    seasons, raw_rows = [], []
+    seasons, raw_rows, omitted_years = [], [], []
     for y in years:
         start = pd.Timestamp(y, *c["stages"][0])
         end = pd.Timestamp(y, *c["stages"][-1])
         spin = pd.Timestamp(y - 1, 11, 1)
         cut = min(end, pd.Timestamp(analysis), pd.Timestamp(data_until))
-        if cut < start:
+        if cut < start or not _complete_days(valid, spin, cut):
+            omitted_years.append(y)
             continue
         sel = (w.index >= spin) & (w.index <= cut)
-        if sel.sum() < 30:
-            continue
         idx = w.index[sel]
-        d0 = D0_SHARE * taw if idx[0] <= spin + pd.Timedelta(days=5) else 0.0
+        d0 = D0_SHARE * taw
         etc = (kc[sel] * et0[sel]).values
         dr, ks, eta = bucket(w.precip[sel].values, etc, taw, c["p"], d0)
         ins = idx >= start
@@ -204,7 +213,11 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
             "_doy_cut": (cut - start).days,
         })
     if not raw_rows:
-        return {"status": "unavailable", "reason": "no season data", "crop": crop, "seasons": []}
+        return {
+            "status": "unavailable", "reason": "insufficient daily weather data", "crop": crop,
+            "seasons": [], "omitted_season_years": omitted_years, "current": None,
+            "stations": used, "data_until": str(data_until),
+        }
 
     # ratings against the ten-season distribution; a partial season is compared with the
     # other years cut at the same day of the season
@@ -216,9 +229,9 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
             comp = []
             for y in years:
                 s0 = pd.Timestamp(y, *c["stages"][0])
-                m = (w.index >= s0) & (w.index <= s0 + pd.Timedelta(days=r["_doy_cut"]))
-                if m.sum() > 0.8 * (r["_doy_cut"] + 1):
-                    comp.append(float(w.precip[m].sum() - et0[m].sum()))
+                s1 = s0 + pd.Timedelta(days=r["_doy_cut"])
+                if _complete_days(valid, s0, s1):
+                    comp.append(float(w.precip.loc[s0:s1].sum() - et0.loc[s0:s1].sum()))
             balances = comp or [r["balance_mm"]]
         r["rating"] = rate(r["deficit_share"], r["balance_mm"], deficits, balances, r["partial"])
         r.pop("_doy_cut")
@@ -229,15 +242,20 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
     a_ts = min(pd.Timestamp(analysis), pd.Timestamp(data_until))
     sel = (w.index >= spin) & (w.index <= a_ts)
     current = None
-    if sel.sum() > 10:
+    last30_start = a_ts - pd.Timedelta(days=29)
+    if (
+        _complete_days(valid, spin, a_ts)
+        and _complete_days(valid, last30_start, a_ts)
+        and sel.sum() > 10
+    ):
         dr, ks, _ = bucket(w.precip[sel].values, (kc[sel] * et0[sel]).values, taw, c["p"], D0_SHARE * taw)
         last30 = (w.index > a_ts - pd.Timedelta(days=30)) & (w.index <= a_ts)
         clim = []
         for k in range(1, n + 1):
             e_k = a_ts - pd.DateOffset(years=k)
-            m = (w.index > e_k - pd.Timedelta(days=30)) & (w.index <= e_k)
-            if m.sum() >= 25:
-                clim.append(float(w.precip[m].sum() - et0[m].sum()))
+            s_k = e_k - pd.Timedelta(days=29)
+            if _complete_days(valid, s_k, e_k):
+                clim.append(float(w.precip.loc[s_k:e_k].sum() - et0.loc[s_k:e_k].sum()))
         s0 = pd.Timestamp(analysis.year, *c["stages"][0])
         e0_ = pd.Timestamp(analysis.year, *c["stages"][-1])
         current = {
@@ -256,4 +274,4 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
             "kc": list(c["kc"]), "root_depth_m": c["zr"], "p": c["p"],
             "taw_mm": round(taw, 0), "awc_mm": round(awc_mm, 0),
             "stations": used, "data_until": str(data_until), "et0_method": "FAO-56 Penman-Monteith",
-            "seasons": seasons, "current": current}
+            "seasons": seasons, "omitted_season_years": omitted_years, "current": current}

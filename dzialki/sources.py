@@ -178,11 +178,19 @@ def imgw_daily(station: int, year: int):
 BDL = "https://bdl.stat.gov.pl/api/v1/"
 
 
-def bdl_values(unit_id: str, var_id: int) -> dict[int, float]:
+# BDL attrId codes meaning "no value" (not available / confidential / not yet / changed units);
+# BDL still reports val=0 for them, which must not be read as a real zero.
+BDL_UNAVAILABLE = {4, 14, 15, 50, 91}
+
+
+def bdl_values(unit_id: str, var_id: int, keep_unavailable: bool = False) -> dict[int, float]:
+    """Yearly values of a BDL variable for a unit. Values flagged as unavailable
+    (attrId 4/14/15/50/91, reported as 0) are dropped unless keep_unavailable."""
     txt = cached_get(f"{BDL}data/by-unit/{unit_id}",
                      {"var-id": var_id, "format": "json"}, min_interval=1.0)
     res = json.loads(txt).get("results", [])
-    return {int(v["year"]): v["val"] for r in res for v in r["values"]} if res else {}
+    return {int(v["year"]): v["val"] for r in res for v in r["values"]
+            if keep_unavailable or v.get("attrId") not in BDL_UNAVAILABLE} if res else {}
 
 
 def bdl_unit(unit_id: str) -> dict:

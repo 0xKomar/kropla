@@ -15,6 +15,7 @@ import type {
   ParcelReport,
   ParcelSummary,
   Partner,
+  ReportPending,
   Risk,
 } from "./api/types";
 import { cropFallbackLabels, isoDay } from "./lib/format";
@@ -25,12 +26,14 @@ import {
   MapView,
   mapLayersOf,
 } from "./map/MapView";
-import { ErrorNotice, HintCard } from "./panel/Notices";
+import { ErrorNotice, WaitingNotice } from "./panel/Notices";
 import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
 import { ReportPanel } from "./report/ReportPanel";
+import { BaseMapPicker } from "./ui/BaseMapPicker";
 import { LayersPopover } from "./ui/LayersPopover";
 import { MapControls } from "./ui/MapControls";
+import { InfoIcon, LayersIcon, MapPinIcon } from "./ui/icons";
 import { SearchBar } from "./ui/SearchBar";
 import { Sheet, type SheetSnap } from "./ui/Sheet";
 
@@ -39,28 +42,23 @@ type View =
   | { name: "parcel" }
   | { name: "loading"; startedAt: number }
   | { name: "report" }
+  | {
+      name: "waiting";
+      pending: ReportPending;
+      polling: boolean;
+      request: ReportRequest;
+    }
   | { name: "error"; message: string; retry?: () => void };
 
-const HINT_KEY = "woda-na-dzialce:hint-dismissed";
+interface ReportRequest {
+  parcel: ParcelSummary;
+  crop: CropCode;
+  day: string;
+}
+
 const DEFAULT_CROP: CropCode = "winter_wheat";
 /** Give up on a report after this long and offer a retry. */
-const REPORT_TIMEOUT_MS = 150_000;
-
-function readHintDismissed(): boolean {
-  try {
-    return window.localStorage.getItem(HINT_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function storeHintDismissed() {
-  try {
-    window.localStorage.setItem(HINT_KEY, "1");
-  } catch {
-    // Storage may be blocked; the hint simply shows again next time.
-  }
-}
+const REPORT_TIMEOUT_MS = 45_000;
 
 function errorMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiRequestError) return error.message;
@@ -99,7 +97,12 @@ export function App() {
   const requestRef = useRef<AbortController | null>(null);
 
   const [view, setView] = useState<View>({ name: "intro" });
-  const [hintVisible, setHintVisible] = useState(() => !readHintDismissed());
+  const [selectOnMap, setSelectOnMap] = useState(true);
+  const [overviewOpen, setOverviewOpen] = useState(true);
+  const [panelCollapsed, setPanelCollapsed] = useState(false);
+  const panelButton = useRef<HTMLButtonElement>(null);
+  const overviewButton = useRef<HTMLButtonElement>(null);
+  const panelView = useRef<HTMLDivElement>(null);
   const [crops, setCrops] = useState<Crop[]>(fallbackCrops);
   const [crop, setCrop] = useState<CropCode>(DEFAULT_CROP);
   const [date, setDate] = useState(() => isoDay(new Date()));
@@ -111,7 +114,7 @@ export function App() {
 
   const [baseMap, setBaseMap] = useState<BaseMapId>("photo");
   const [overlays, setOverlays] = useState<OverlayState>({
-    cadastre: true,
+    cadastre: false,
     soil: false,
   });
   const [zoom, setZoom] = useState(6);
@@ -123,6 +126,14 @@ export function App() {
   const [expandedActionId, setExpandedActionId] = useState<string | null>(null);
   const [scrollRequest, setScrollRequest] = useState(0);
   const [snap, setSnap] = useState<SheetSnap>("half");
+
+  useEffect(() => {
+    if (view.name !== "intro" && !panelCollapsed) {
+      panelView.current?.focus({ preventScroll: true });
+    }
+  }, [panelCollapsed, view.name]);
+
+  useEffect(() => () => requestRef.current?.abort(), []);
 
   // Crops and a quiet health check.
   useEffect(() => {
@@ -157,6 +168,7 @@ export function App() {
     setHighlight(null);
     setSearchError(null);
     setView({ name: "parcel" });
+    setPanelCollapsed(false);
     setSnap("half");
   }, []);
 
@@ -170,11 +182,7 @@ export function App() {
       })
       .catch((error: unknown) => {
         if (isAbort(error, controller.signal)) return;
-        setSearchError(
-          error instanceof ApiRequestError && error.kind === "not_found"
-            ? "Nie znaleźliśmy takiej działki. Spróbuj np. „Zakrzów 271/2” albo kliknij ją na mapie."
-            : errorMessage(error, "Nie udało się wyszukać działki."),
-        );
+        setSearchError(errorMessage(error, "Nie udało się wyszukać działki."));
       })
       .finally(() => {
         if (requestRef.current === controller) setLookupPending(false);
@@ -182,82 +190,135 @@ export function App() {
   };
 
   const handleMapClick = (lon: number, lat: number) => {
-    if (view.name === "loading") return;
+    if (!selectOnMap || view.name === "loading") return;
     lookUp((signal) => api.parcelAt(lon, lat, signal));
   };
 
   const handleSearch = (query: string) =>
     lookUp((signal) => api.searchParcel(query, signal));
 
-  const runReport = (
-    target: ParcelSummary,
-    cropCode: CropCode,
-    day: string,
-  ) => {
+  function applyReport(result: ParcelReport) {
+    setReport(result);
+    setParcel(result.parcel);
+    setVisibleLayers((current) =>
+      Object.fromEntries(
+        result.layers.map((layer) => [
+          layer.id,
+          current[layer.id] ?? layer.visible,
+        ]),
+      ),
+    );
+    const first = [...result.actions].sort(
+      (a, b) => a.priority - b.priority,
+    )[0];
+    setExpandedActionId(first?.id ?? null);
+    setHighlight(null);
+  }
+
+  function runReport(request: ReportRequest, keepWaiting = false) {
     const controller = startRequest();
-    setLookupPending(false);
-    setView({ name: "loading", startedAt: Date.now() });
-    setSnap("half");
-    const today = isoDay(new Date());
-    let timedOut = false;
-    const timer = setTimeout(() => {
-      timedOut = true;
-      controller.abort();
-    }, REPORT_TIMEOUT_MS);
-    api
-      .report(
-        {
-          parcelId: target.id,
-          crop: cropCode,
-          ...(day && day !== today ? { date: day } : {}),
-        },
-        controller.signal,
-      )
-      .then((result) => {
-        if (controller.signal.aborted) return;
-        setReport(result);
-        setParcel(result.parcel);
-        setVisibleLayers(
-          Object.fromEntries(
-            result.layers.map((layer) => [layer.id, layer.visible]),
-          ),
+    const { parcel: target, crop: cropCode, day } = request;
+    let shownPartial = keepWaiting && report !== null;
+    let pollTimer: number | undefined;
+
+    if (!keepWaiting) {
+      setReport(null);
+      setVisibleLayers({});
+      setExpandedActionId(null);
+      setLookupPending(false);
+      setView({ name: "loading", startedAt: Date.now() });
+      setSnap("half");
+    } else {
+      setView((current) =>
+        current.name === "waiting" ? { ...current, polling: true } : current,
+      );
+    }
+
+    controller.signal.addEventListener(
+      "abort",
+      () => window.clearTimeout(pollTimer),
+      { once: true },
+    );
+
+    async function receive() {
+      let timedOut = false;
+      const deadline = window.setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, REPORT_TIMEOUT_MS);
+      try {
+        const result = await api.report(
+          {
+            parcelId: target.id,
+            crop: cropCode,
+            date: day,
+          },
+          controller.signal,
         );
-        const first = [...result.actions].sort(
-          (a, b) => a.priority - b.priority,
-        )[0];
-        setExpandedActionId(first?.id ?? null);
-        setHighlight(null);
-        setView({ name: "report" });
-      })
-      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+
+        if ("status" in result) {
+          if (result.partial_report && !shownPartial) {
+            applyReport(result.partial_report);
+            shownPartial = true;
+          }
+          setView({
+            name: "waiting",
+            pending: result,
+            polling: keepWaiting,
+            request,
+          });
+          if (keepWaiting) {
+            const delay = Math.max(1, result.retry_after_seconds) * 1000;
+            pollTimer = window.setTimeout(receive, delay);
+          }
+        } else {
+          applyReport(result);
+          setView({ name: "report" });
+        }
+      } catch (error) {
         if (isAbort(error, controller.signal) && !timedOut) return;
         setView({
           name: "error",
           message: timedOut
-            ? "Analiza trwa dłużej niż zwykle – źródła danych odpowiadają wolno. Spróbuj ponownie za chwilę."
-            : errorMessage(
-                error,
-                "Nie udało się przygotować raportu. Spróbuj ponownie.",
-              ),
-          retry: () => runReport(target, cropCode, day),
+            ? "Serwer długo nie odpowiada. Możesz spróbować ponownie."
+            : errorMessage(error, "Nie udało się przygotować raportu."),
+          retry: () => runReport(request),
         });
-      })
-      .finally(() => clearTimeout(timer));
-  };
+      } finally {
+        window.clearTimeout(deadline);
+      }
+    }
+    void receive();
+  }
 
   const cancel = () => {
     requestRef.current?.abort();
     setView(parcel ? { name: "parcel" } : { name: "intro" });
   };
 
-  const closePanel = () => {
+  const closePanel = useCallback(() => {
     requestRef.current?.abort();
     setParcel(null);
     setReport(null);
     setHighlight(null);
     setVisibleLayers({});
     setView({ name: "intro" });
-  };
+    mapHandle.current?.focusMap();
+  }, []);
+
+  useEffect(() => {
+    if (panelCollapsed || view.name === "intro") return;
+    const panel = panelView.current;
+    if (!panel) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setPanelCollapsed(true);
+      panelButton.current?.focus();
+    };
+    panel.addEventListener("keydown", closeOnEscape);
+    return () => panel.removeEventListener("keydown", closeOnEscape);
+  }, [panelCollapsed, view.name]);
 
   const showLayers = (ids: string[], show: boolean) =>
     setVisibleLayers((current) => ({
@@ -309,21 +370,36 @@ export function App() {
     setExpandedActionId(actionId);
     setScrollRequest((n) => n + 1);
     setView({ name: "report" });
+    setPanelCollapsed(false);
     setSnap((current) => (current === "peek" ? "half" : current));
   };
 
-  const dismissHint = () => {
-    storeHintDismissed();
-    setHintVisible(false);
-  };
+  const showReport =
+    (view.name === "report" || view.name === "waiting") && report !== null;
+  const panelOpen = view.name !== "intro" && !panelCollapsed;
 
-  const showReport = view.name === "report" && report !== null;
-  const panelOpen = view.name !== "intro" || hintVisible;
+  const reportPanel = report ? (
+    <ReportPanel
+      report={report}
+      crops={crops}
+      visibleLayers={visibleLayers}
+      expandedActionId={expandedActionId}
+      scrollRequest={scrollRequest}
+      isDemo={isDemo}
+      isPartial={view.name === "waiting"}
+      onExpandAction={setExpandedActionId}
+      onShowAction={showAction}
+      onShowFinding={showFinding}
+      onShowPartner={showPartner}
+      onToggleRisk={toggleRisk}
+      onNewParcel={closePanel}
+    />
+  ) : null;
 
   const panel = (() => {
     switch (view.name) {
       case "intro":
-        return hintVisible ? <HintCard onDismiss={dismissHint} /> : null;
+        return null;
       case "parcel":
         return parcel ? (
           <ParcelCard
@@ -333,7 +409,7 @@ export function App() {
             date={date}
             onCropChange={setCrop}
             onDateChange={setDate}
-            onSubmit={() => runReport(parcel, crop, date)}
+            onSubmit={() => runReport({ parcel, crop, day: date })}
             onClose={closePanel}
             onBackToReport={
               report
@@ -365,23 +441,22 @@ export function App() {
             onClose={closePanel}
           />
         );
+      case "waiting":
+        return (
+          <>
+            <WaitingNotice
+              parcelLabel={`Działka ${view.request.parcel.number} · ${view.request.parcel.precinct}`}
+              message={view.pending.message}
+              hasPartial={report !== null}
+              polling={view.polling}
+              onWait={() => runReport(view.request, true)}
+              onCancel={cancel}
+            />
+            {reportPanel}
+          </>
+        );
       case "report":
-        return report ? (
-          <ReportPanel
-            report={report}
-            crops={crops}
-            visibleLayers={visibleLayers}
-            expandedActionId={expandedActionId}
-            scrollRequest={scrollRequest}
-            isDemo={isDemo}
-            onExpandAction={setExpandedActionId}
-            onShowAction={showAction}
-            onShowFinding={showFinding}
-            onShowPartner={showPartner}
-            onToggleRisk={toggleRisk}
-            onNewParcel={closePanel}
-          />
-        ) : null;
+        return reportPanel;
     }
   })();
 
@@ -389,8 +464,9 @@ export function App() {
     <div
       className="app"
       data-view={view.name}
-      data-panel={panel ? "open" : "closed"}
+      data-panel={panel && panelOpen ? "open" : "closed"}
     >
+      <h1 className="visually-hidden">Woda na polu</h1>
       <MapView
         ref={mapHandle}
         baseMap={baseMap}
@@ -402,7 +478,12 @@ export function App() {
         focus={focus}
         selectedActionId={showReport ? expandedActionId : null}
         panelOpen={panelOpen}
-        interactive={view.name !== "loading"}
+        interactive={selectOnMap && view.name !== "loading"}
+        overviewOpen={overviewOpen}
+        onCloseOverview={() => {
+          setOverviewOpen(false);
+          overviewButton.current?.focus();
+        }}
         onMapClick={handleMapClick}
         onActionClick={handlePinClick}
         onZoomChange={setZoom}
@@ -425,14 +506,63 @@ export function App() {
         ) : null}
       </header>
 
-      {panel ? (
+      <BaseMapPicker value={baseMap} onChange={setBaseMap} />
+
+      <nav className="tool-rail no-print" aria-label="Narzędzia mapy">
+        <LayersPopover
+          overlays={overlays}
+          onOverlaysChange={setOverlays}
+          layers={showReport ? mapLayersOf(report) : []}
+          visibleLayers={visibleLayers}
+          onLayerToggle={(id, visible) => showLayers([id], visible)}
+          zoom={zoom}
+        />
+        <button
+          type="button"
+          className="tool-button"
+          aria-label="Wybieraj działkę z mapy"
+          aria-pressed={selectOnMap}
+          title="Wybieraj działkę z mapy"
+          onClick={() => setSelectOnMap((active) => !active)}
+        >
+          <InfoIcon />
+        </button>
+        <button
+          type="button"
+          ref={overviewButton}
+          className="tool-button desktop-tool"
+          aria-label="Mapa przeglądowa"
+          aria-pressed={overviewOpen}
+          title="Mapa przeglądowa"
+          onClick={() => setOverviewOpen((open) => !open)}
+        >
+          <LayersIcon />
+        </button>
+        {view.name !== "intro" ? (
+          <button
+            type="button"
+            ref={panelButton}
+            className="tool-button"
+            aria-label={showReport ? "Panel raportu" : "Panel działki"}
+            aria-expanded={panelOpen}
+            title={showReport ? "Panel raportu" : "Panel działki"}
+            onClick={() => setPanelCollapsed((collapsed) => !collapsed)}
+          >
+            <MapPinIcon />
+          </button>
+        ) : null}
+      </nav>
+
+      {panel && panelOpen ? (
         <Sheet
           snap={snap}
           onSnapChange={setSnap}
           label={showReport ? "Raport" : "Panel działki"}
         >
           <div
+            ref={panelView}
             className="panel-view"
+            tabIndex={-1}
             key={view.name}
             aria-live={view.name === "loading" ? "polite" : undefined}
           >
@@ -446,16 +576,8 @@ export function App() {
           onZoomIn={() => mapHandle.current?.zoomIn()}
           onZoomOut={() => mapHandle.current?.zoomOut()}
           onLocate={() => mapHandle.current?.locate() ?? Promise.resolve()}
-        />
-        <LayersPopover
-          baseMap={baseMap}
-          onBaseMapChange={setBaseMap}
-          overlays={overlays}
-          onOverlaysChange={setOverlays}
-          layers={showReport ? mapLayersOf(report) : []}
-          visibleLayers={visibleLayers}
-          onLayerToggle={(id, visible) => showLayers([id], visible)}
-          zoom={zoom}
+          onReset={() => mapHandle.current?.resetView()}
+          parcelSelected={parcel !== null}
         />
       </div>
     </div>

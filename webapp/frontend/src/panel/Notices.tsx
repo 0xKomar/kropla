@@ -1,4 +1,4 @@
-import { CloseIcon, ExclamationIcon, RetryIcon } from "../ui/icons";
+import { ExclamationIcon, RetryIcon } from "../ui/icons";
 
 interface ErrorNoticeProps {
   message: string;
@@ -12,7 +12,7 @@ export function ErrorNotice({ message, onRetry, onClose }: ErrorNoticeProps) {
       <span className="tone-badge tone-alert-badge" aria-hidden="true">
         <ExclamationIcon size={16} strokeWidth={2.4} />
       </span>
-      <h1 className="progress-title">Nie udało się</h1>
+      <h2 className="progress-title">Nie udało się</h2>
       <p>{message}</p>
       <div className="notice-actions">
         {onRetry ? (
@@ -37,34 +37,49 @@ export function ErrorNotice({ message, onRetry, onClose }: ErrorNoticeProps) {
   );
 }
 
-interface HintCardProps {
-  onDismiss: () => void;
+interface WaitingNoticeProps {
+  parcelLabel: string;
+  message: string;
+  hasPartial: boolean;
+  polling: boolean;
+  onWait: () => void;
+  onCancel: () => void;
 }
 
-export function HintCard({ onDismiss }: HintCardProps) {
+export function WaitingNotice({
+  parcelLabel,
+  message,
+  hasPartial,
+  polling,
+  onWait,
+  onCancel,
+}: WaitingNoticeProps) {
   return (
-    <section className="hint" aria-labelledby="hint-title">
-      <div className="card-topbar">
-        <h1 id="hint-title" className="hint-title">
-          Woda na działce
-        </h1>
+    <section className="waiting-notice no-print" aria-labelledby="wait-title">
+      <h2 id="wait-title" className="progress-title">
+        {hasPartial ? "Dostępne dane" : parcelLabel}
+      </h2>
+      <p role="status">{message}</p>
+      <div className="notice-actions">
+        {polling ? (
+          <p className="waiting-state">Czekam na pełny raport…</p>
+        ) : (
+          <button
+            className="button button-primary"
+            type="button"
+            onClick={onWait}
+          >
+            Czekaj na pełny raport
+          </button>
+        )}
         <button
+          className="button button-secondary"
           type="button"
-          className="icon-button"
-          aria-label="Zamknij podpowiedź"
-          onClick={onDismiss}
+          onClick={onCancel}
         >
-          <CloseIcon size={16} />
+          Wróć do działki
         </button>
       </div>
-      <p className="muted">
-        Sprawdź, gdzie zatrzymać wodę na polu i jak susza dotykała Twoją uprawę.
-      </p>
-      <ol className="hint-steps">
-        <li>Przybliż mapę do swojego pola</li>
-        <li>Kliknij działkę</li>
-        <li>Wybierz uprawę i zobacz raport</li>
-      </ol>
     </section>
   );
 }

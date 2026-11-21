@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/demo/partial-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Demo Partial Report
+         * @description Return the archived example with the evidence available for each report section.
+         */
+        get: operations["getDemoPartialReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/demo/report": {
         parameters: {
             query?: never;
@@ -200,6 +220,34 @@ export interface components {
              */
             source_url: string;
         };
+        /** DemoPartialReport */
+        DemoPartialReport: {
+            evidence: components["schemas"]["DemoReportEvidence"];
+            /** Limitations */
+            limitations: string[];
+            /**
+             * Mode
+             * @constant
+             */
+            mode: "demo";
+            parcel: components["schemas"]["DemoParcel"];
+            terrain: components["schemas"]["DemoTerrain"];
+            /**
+             * Water Deficit Status
+             * @constant
+             */
+            water_deficit_status: "unavailable";
+        };
+        /** DemoRecommendationsEvidence */
+        DemoRecommendationsEvidence: {
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "not_generated";
+        };
         /** DemoReport */
         DemoReport: {
             /** Limitations */
@@ -216,6 +264,12 @@ export interface components {
              * @constant
              */
             water_deficit_status: "unavailable";
+        };
+        /** DemoReportEvidence */
+        DemoReportEvidence: {
+            recommendations: components["schemas"]["DemoRecommendationsEvidence"];
+            terrain: components["schemas"]["DemoTerrainEvidence"];
+            water_deficit: components["schemas"]["DemoWaterDeficitEvidence"];
         };
         /** DemoReportNotFound */
         DemoReportNotFound: {
@@ -248,6 +302,29 @@ export interface components {
              */
             storm_runoff_method: "SCS-CN";
             upslope_contributing_area_ha: components["schemas"]["NonNegative"];
+        };
+        /** DemoTerrainEvidence */
+        DemoTerrainEvidence: {
+            /**
+             * Evidence Type
+             * @constant
+             */
+            evidence_type: "modeled";
+            /**
+             * Status
+             * @constant
+             */
+            status: "available";
+        };
+        /** DemoWaterDeficitEvidence */
+        DemoWaterDeficitEvidence: {
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "unavailable";
         };
         /**
          * Explanation
@@ -420,6 +497,21 @@ export interface components {
             runoff_m3: components["schemas"]["NonNegative"];
         };
         NonNegative: number;
+        /** ParameterError */
+        ParameterError: {
+            /** Ctx */
+            ctx?: {
+                [key: string]: unknown;
+            } | null;
+            /** Input */
+            input?: unknown;
+            /** Loc */
+            loc: (string | number)[];
+            /** Msg */
+            msg: string;
+            /** Type */
+            type: string;
+        };
         /** ParcelReport */
         ParcelReport: {
             /** Actions */
@@ -534,6 +626,24 @@ export interface components {
             components["schemas"]["Longitude"],
             components["schemas"]["Latitude"]
         ];
+        /** ReportPending */
+        ReportPending: {
+            /** Message */
+            message: string;
+            partial_report: components["schemas"]["ParcelReport"] | null;
+            /** Retry After Seconds */
+            retry_after_seconds: number;
+            /**
+             * Status
+             * @constant
+             */
+            status: "processing";
+        };
+        /** ReportValidationError */
+        ReportValidationError: {
+            /** Detail */
+            detail: string | components["schemas"]["ParameterError"][];
+        };
         /**
          * Risk
          * @description A place or condition on the parcel that is exposed ('Miejsca narażone').
@@ -686,6 +796,8 @@ export interface components {
          * @description Last 10 growing seasons for the chosen crop (meteo + soil).
          */
         WaterHistory: {
+            /** Assessment Unavailable Reason */
+            assessment_unavailable_reason?: string | null;
             /**
              * Crop
              * @enum {string}
@@ -693,6 +805,8 @@ export interface components {
             crop: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
             /** Dry Seasons */
             dry_seasons: number;
+            /** Omitted Season Years */
+            omitted_season_years?: number[];
             /** Seasons */
             seasons: components["schemas"]["SeasonWater"][];
             soil: components["schemas"]["SoilInfo"] | null;
@@ -732,6 +846,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Crop"][];
+                };
+            };
+        };
+    };
+    getDemoPartialReport: {
+        parameters: {
+            query?: {
+                parcel_id?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoPartialReport"];
+                };
+            };
+            /** @description Działka nie jest dostępna w demonstracji. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DemoReportNotFound"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -913,6 +1067,15 @@ export interface operations {
                     "application/json": components["schemas"]["ParcelReport"];
                 };
             };
+            /** @description Analiza jest w toku. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportPending"];
+                };
+            };
             /** @description Nie znaleziono działki. */
             404: {
                 headers: {
@@ -922,15 +1085,44 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Błędne parametry. */
+            /** @description Błędne parametry analizy. */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ReportValidationError"];
+                };
+            };
+            /** @description Błąd uruchomienia analizy. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
             };
             /** @description Źródło danych nie odpowiada. */
             502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Limit równoległych analiz. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Przekroczono limit czasu analizy. */
+            504: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { CloseIcon, SearchIcon } from "./icons";
+import { CloseIcon, DropIcon, SearchIcon, WaveIcon } from "./icons";
 
 interface SearchBarProps {
   pending: boolean;
@@ -8,7 +8,6 @@ interface SearchBarProps {
   onClearError: () => void;
 }
 
-/** Spotlight-like search field floating at the top of the map. */
 export function SearchBar({
   pending,
   error,
@@ -32,11 +31,10 @@ export function SearchBar({
         <label htmlFor={inputId} className="visually-hidden">
           Numer działki
         </label>
-        {pending ? (
-          <span className="spinner" role="status" aria-label="Szukam działki" />
-        ) : (
-          <SearchIcon className="search-icon" />
-        )}
+        <span className="search-brand" aria-hidden="true">
+          <DropIcon size={21} />
+          <WaveIcon size={20} />
+        </span>
         <input
           id={inputId}
           className="search-input"
@@ -53,7 +51,7 @@ export function SearchBar({
             if (error) onClearError();
           }}
         />
-        {query ? (
+        {query && !pending ? (
           <button
             type="button"
             className="icon-button search-clear"
@@ -65,6 +63,23 @@ export function SearchBar({
           >
             <CloseIcon size={14} />
           </button>
+        ) : null}
+        <button
+          type="submit"
+          className="search-submit"
+          aria-label="Szukaj działki"
+          disabled={trimmed.length < 3 || pending}
+        >
+          {pending ? (
+            <span className="spinner" aria-hidden="true" />
+          ) : (
+            <SearchIcon />
+          )}
+        </button>
+        {pending ? (
+          <span className="visually-hidden" role="status">
+            Szukam działki
+          </span>
         ) : null}
       </form>
       {error ? (

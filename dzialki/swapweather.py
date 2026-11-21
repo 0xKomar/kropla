@@ -24,11 +24,14 @@ def imgw_daily_full(station: int, year: int) -> pd.DataFrame:
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         name = [n for n in z.namelist() if n.startswith("s_d_") and "_t_" not in n][0]
         df = pd.read_csv(z.open(name), header=None, encoding="cp1250")
-    df = df.iloc[:, [2, 3, 4, 5, 7, 13, 20]]
-    df.columns = ["y", "m", "d", "tmax", "tmin", "precip", "sun_h"]
+    df = df.iloc[:, [2, 3, 4, 5, 7, 13, 16, 20, 21]]
+    df.columns = ["y", "m", "d", "tmax", "tmin", "precip", "snow_cm", "sun_h", "w_sun"]
+    # IMGW status '9' = phenomenon did not occur -> 0 h of sunshine (not missing!)
+    df.loc[df.sun_h.isna() & (pd.to_numeric(df.w_sun, errors="coerce") == 9), "sun_h"] = 0.0
     df.index = pd.to_datetime(dict(year=df.y, month=df.m, day=df.d))
     df["precip"] = df.precip.fillna(0.0)
-    return df[["tmax", "tmin", "precip", "sun_h"]]
+    df["snow_cm"] = pd.to_numeric(df.snow_cm, errors="coerce").fillna(0.0)
+    return df[["tmax", "tmin", "precip", "snow_cm", "sun_h"]]
 
 
 HOURLY = ("https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/"
@@ -79,7 +82,14 @@ def weather_for_swap(stations_w: list[tuple[int, float]], years: list[int], lat:
     measured=True uses IMGW hourly vapour pressure and wind; gaps fall back to FAO-56."""
     frames, hourly = [], []
     for yr in years:
-        parts = [(imgw_daily_full(s, yr), w) for s, w in stations_w]
+        parts = []
+        for s, w in stations_w:                 # skip stations without a file for this year
+            try:
+                parts.append((imgw_daily_full(s, yr), w))
+            except Exception as e:
+                print(f"  ! daily IMGW {s} {yr}: {str(e)[:80]}")
+        if not parts:
+            raise RuntimeError(f"no IMGW daily data for {yr} at stations {[s for s, _ in stations_w]}")
         frames.append(_weighted(parts, ["tmax", "tmin", "precip", "sun_h"])
                       .interpolate(limit_direction="both"))
         if measured:
@@ -92,6 +102,8 @@ def weather_for_swap(stations_w: list[tuple[int, float]], years: list[int], lat:
             if hp:
                 hourly.append(_weighted(hp, ["wind10", "vp_kpa"]))
     df = pd.concat(frames)
+    # SWAP needs every calendar day: fill rows missing from the station files
+    df = df.reindex(pd.date_range(df.index.min(), df.index.max(), freq="D")).interpolate(limit_direction="both")
     hr = pd.concat(hourly).reindex(df.index) if hourly else pd.DataFrame(index=df.index,
                                                                           columns=["wind10", "vp_kpa"])
     doy = df.index.dayofyear.values

@@ -8,7 +8,7 @@ export interface OverlayState {
 }
 
 export const baseMapOptions: { value: BaseMapId; label: string }[] = [
-  { value: "photo", label: "Zdjęcie" },
+  { value: "photo", label: "Ortofotomapa" },
   { value: "map", label: "Mapa" },
   { value: "relief", label: "Rzeźba terenu" },
 ];
@@ -19,7 +19,7 @@ export const CADASTRE_MIN_ZOOM = 15;
 const GEOPORTAL = "https://mapy.geoportal.gov.pl/wss/service";
 
 /** Below this zoom the "Zdjęcie" base map falls back to OSM. */
-const PHOTO_MIN_ZOOM = 12;
+export const PHOTO_MIN_ZOOM = 12;
 
 const osm = ({ maxZoom = 20 }: { maxZoom?: number } = {}) =>
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {

@@ -40,7 +40,7 @@ describe("ReportPanel", () => {
 
     expect(
       screen.getByRole("heading", {
-        level: 1,
+        level: 2,
         name: "Działka 271/2 · Zakrzów",
       }),
     ).toBeTruthy();
@@ -59,7 +59,7 @@ describe("ReportPanel", () => {
         .getAttribute("aria-expanded");
     expect(expanded("Najważniejsze")).toBe("true");
     expect(expanded("Co warto zrobić")).toBe("true");
-    expect(expanded("Woda w ostatnich 10 latach")).toBe("true");
+    expect(expanded("Historia wody na działce")).toBe("true");
     expect(expanded("Z kim się dogadać")).toBe("false");
     expect(expanded("Skąd są dane")).toBe("false");
   });

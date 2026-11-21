@@ -64,9 +64,9 @@ export function ParcelCard({
           <CloseIcon size={16} />
         </button>
       </div>
-      <h1 id="parcel-title" className="parcel-title">
+      <h2 id="parcel-title" className="parcel-title">
         Działka {parcel.number}
-      </h1>
+      </h2>
       <p className="parcel-place">
         {parcel.precinct} · gm. {parcel.commune}
       </p>

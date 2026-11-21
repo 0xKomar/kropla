@@ -24,7 +24,7 @@ export function Section({
   const bodyId = useId();
   return (
     <section className="section" id={id} aria-labelledby={`${id}-title`}>
-      <h2 className="section-heading" id={`${id}-title`}>
+      <h3 className="section-heading" id={`${id}-title`}>
         <button
           type="button"
           className="section-button"
@@ -39,7 +39,7 @@ export function Section({
           ) : null}
           <ChevronIcon className="chevron" size={16} />
         </button>
-      </h2>
+      </h3>
       <div id={bodyId} className="section-body" hidden={!open}>
         {children}
       </div>

@@ -15,17 +15,19 @@ interface WaterSectionProps {
 }
 
 export function WaterSection({ water, sources }: WaterSectionProps) {
+  const omitted = water.omitted_season_years ?? [];
   const seasons = [...water.seasons].sort((a, b) => a.year - b.year);
   return (
     <div className="water">
       <p className="lead">{water.summary}</p>
       {water.status === "available" && seasons.length > 0 ? (
         <WaterChart seasons={seasons} />
-      ) : (
+      ) : null}
+      {omitted.length > 0 ? (
         <p className="muted">
-          Dla tej działki nie udało się policzyć historii wody.
+          Niepełne dane dla sezonów: {omitted.join(", ")}.
         </p>
-      )}
+      ) : null}
       {water.soil ? (
         <div className="soil">
           <span className="kind-icon" aria-hidden="true">

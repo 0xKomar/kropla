@@ -1,14 +1,20 @@
 import { expect, test } from "@playwright/test";
 
 test("strona startowa pokazuje mapę i pole wyszukiwania", async ({ page }) => {
+  const statusPromise = page.waitForResponse((response) =>
+    response.url().endsWith("/api/health"),
+  );
   await page.goto("/");
 
-  await expect(page).toHaveTitle("Woda na działce");
+  const health = await statusPromise;
+  expect(health.ok()).toBe(true);
+  expect(await health.json()).toEqual({ status: "ok" });
+  await expect(page).toHaveTitle("Woda na polu");
   await expect(
     page.getByPlaceholder("Wpisz numer działki lub kliknij ją na mapie"),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Woda na działce" }),
+    page.getByRole("application", { name: /^Mapa\./ }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Warstwy mapy" }),
@@ -48,4 +54,23 @@ test("raport demonstracyjny jest dostępny przez serwer frontendu", async ({
 
   expect(response.ok()).toBe(true);
   expect(await response.json()).toMatchObject({ mode: "demo" });
+});
+
+test("raport częściowy udostępnia stany danych przez serwer frontendu", async ({
+  request,
+}) => {
+  const response = await request.get("/api/demo/partial-report");
+
+  expect(response.ok()).toBe(true);
+  expect(await response.json()).toMatchObject({
+    mode: "demo",
+    evidence: {
+      terrain: { status: "available", evidence_type: "modeled" },
+      water_deficit: {
+        status: "unavailable",
+        reason: expect.stringContaining("Brakuje danych o uprawie"),
+      },
+      recommendations: { status: "not_generated" },
+    },
+  });
 });

@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -137,16 +138,97 @@ def test_earliest_date_handles_leap_day() -> None:
 
 def test_runner_cache(monkeypatch: pytest.MonkeyPatch) -> None:
     analysis_runner.clear_cache()
-    runs: list[str] = []
+    runs: list[tuple[str, date, str]] = []
 
-    def fake_run(parcel_id: str, day: date, crop: str) -> tuple[dict[str, Any], float]:
-        runs.append(parcel_id)
+    def fake_run(
+        parcel_id: str, day: date, crop: str, progress: Path
+    ) -> tuple[dict[str, Any], float]:
+        runs.append((parcel_id, day, crop))
         return {"ok": True}, 1.0
 
     monkeypatch.setattr(analysis_runner, "_run", fake_run)
     day = date(2026, 6, 1)
-    assert analysis_runner.run_report("a", day, "maize")[0] == {"ok": True}
+    assert analysis_runner.run_report("a", day, "maize") == ({"ok": True}, 1.0)
     analysis_runner.run_report("a", day, "maize")
     analysis_runner.run_report("a", day, "potato")
-    assert runs == ["a", "a"]
+    analysis_runner.run_report("a", day + timedelta(days=1), "maize")
+    assert runs == [
+        ("a", day, "maize"),
+        ("a", day, "potato"),
+        ("a", day + timedelta(days=1), "maize"),
+    ]
     analysis_runner.clear_cache()
+
+
+def test_pending_report_returns_terrain_with_no_recommendations(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw = raw_report(water={"status": "unavailable", "reason": "processing", "seasons": []})
+    monkeypatch.setattr(
+        analysis_runner,
+        "run_report",
+        lambda *_: analysis_runner.PendingAnalysis(raw, 30.0),
+    )
+
+    response = client.get("/api/report", params={"parcel_id": "260305_5.0022.271/2"})
+
+    assert response.status_code == 202
+    assert response.headers["Retry-After"] == "3"
+    pending = response.json()
+    assert pending["status"] == "processing"
+    assert pending["retry_after_seconds"] == 3
+    report = pending["partial_report"]
+    assert report["water"]["assessment_unavailable_reason"] == (
+        "Bilans wody jeszcze się liczy. Pokazujemy dostępne dane o terenie."
+    )
+    assert report["actions"] == []
+    assert any(layer["id"] == "parcel" for layer in report["layers"])
+    assert any(layer["id"] == "flow" for layer in report["layers"])
+    assert report["findings"]
+
+
+def test_pending_without_a_completed_stage_and_timeout_are_typed(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        analysis_runner, "run_report", lambda *_: analysis_runner.PendingAnalysis(None, 30.0)
+    )
+    pending = client.get("/api/report", params={"parcel_id": "260305_5.0022.271/2"})
+    assert pending.status_code == 202
+    assert pending.json()["partial_report"] is None
+
+    def timeout(*_: object) -> None:
+        raise analysis_runner.AnalysisError(504, "Przekroczono limit czasu.")
+
+    monkeypatch.setattr(analysis_runner, "run_report", timeout)
+    failed = client.get("/api/report", params={"parcel_id": "260305_5.0022.271/2"})
+    assert failed.status_code == 504
+    assert failed.json() == {"detail": "Przekroczono limit czasu."}
+
+    responses = app.openapi()["paths"]["/api/report"]["get"]["responses"]
+    for code, model in (("202", "ReportPending"), ("504", "ApiError")):
+        schema = responses[code]["content"]["application/json"]["schema"]
+        assert schema == {"$ref": f"#/components/schemas/{model}"}
+
+
+def test_report_documents_both_validation_responses_without_starting_model(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def unexpected(*_: object) -> None:
+        raise AssertionError("invalid requests must not launch the model")
+
+    monkeypatch.setattr(analysis_runner, "run_report", unexpected)
+    bad_id = client.get("/api/report", params={"parcel_id": "Zakrzów 271/2"})
+    assert bad_id.status_code == 422
+    assert bad_id.json() == {"detail": "Podaj pełny identyfikator działki."}
+
+    bad_crop = client.get(
+        "/api/report", params={"parcel_id": "260305_5.0022.271/2", "crop": "unknown-crop"}
+    )
+    assert bad_crop.status_code == 422
+    assert bad_crop.json()["detail"][0]["loc"] == ["query", "crop"]
+
+    response = app.openapi()["paths"]["/api/report"]["get"]["responses"]["422"]
+    assert response["content"]["application/json"]["schema"] == {
+        "$ref": "#/components/schemas/ReportValidationError"
+    }
