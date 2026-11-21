@@ -27,3 +27,9 @@ Separate engineering comparisons with prepared regional inputs verified that a 5
 - National BDOT storage requires all nine class files to publish. The native cohort used the original county data. No class was supplied by a partial national index.
 
 See the [shared data setup](../docs/national-report-data.md) for the preparation commands and attribution.
+
+## Follow-up on native archive latency
+
+A fresh Vite and API session with an empty application cache searched for a separate Zakrzów parcel, `260305_5.0022.229/6`. The shared input volume held an independently prepared regional 1 m native NMT grid (2023) and the official archive for powiat 2603. IMGW and SWI used the same nationwide prepared inputs. The public catalog, parcel lookup, soil and neighbouring attribution remained live. The first HTTP 200 arrived 8.291 s from selection, including 1.309 s for lookup and 6.982 s for the report request. The report included all ten seasons, SWI for 18 July 2024, and six supported recommendations. It disclosed that some neighbour IDs were unavailable. Server-Timing measured 3.5 s for NMT including the live catalog, 0.8 s for flow, and less than 0.005 s for archive preparation on the shared volume.
+
+This regional measurement leaves the frozen cold cohort unchanged. A bounded probe divided one official 31.56 MB native archive into six concurrent ranges. At the 32.30 s stop, the transfer had yet to complete. The first reported incomplete range had delivered 1.25 MB, so this probe offered no basis for a native first-report guarantee using live downloads. See [how to enable the shared archive cache](../docs/national-report-data.md#współdzielony-magazyn-pobieranych-danych).

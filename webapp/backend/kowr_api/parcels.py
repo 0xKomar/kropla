@@ -1,6 +1,7 @@
 """Live parcel lookup (ULDK) and the parcel water report."""
 
 import logging
+import math
 from datetime import date
 from typing import Annotated
 
@@ -125,6 +126,7 @@ def earliest_date(today: date) -> date:
     },
 )
 def get_report(
+    response: Response,
     parcel_id: Annotated[str, Query(min_length=3, max_length=80)],
     crop: CropCode = "winter_wheat",
     analysis_date: Annotated[date | None, Query(alias="date")] = None,
@@ -167,9 +169,39 @@ def get_report(
         )
     raw, seconds = result
     try:
-        return build_report(raw, seconds)
+        report = build_report(raw, seconds)
+        response.headers["Server-Timing"] = _server_timing(raw, seconds)
+        return report
     except Exception as e:
         log.exception("report builder failed for %s", parcel_id)
         raise HTTPException(
             status_code=502, detail="Nie udało się złożyć raportu z pobranych danych."
         ) from e
+
+
+def _server_timing(raw: dict[str, object], elapsed_s: float) -> str:
+    timing = raw.get("timing_s")
+    durations: dict[str, object] = {"report": elapsed_s}
+    if isinstance(timing, dict):
+        durations.update(
+            (name, timing.get(key))
+            for name, key in (
+                ("terrain", "terrain"),
+                ("bdot", "bdot_prepare"),
+                ("water", "water_including_soil_wait"),
+                ("neighbours", "neighbours"),
+                ("swi", "regional_swi"),
+            )
+        )
+        terrain = timing.get("terrain_detail")
+        if isinstance(terrain, dict):
+            durations["nmt"] = terrain.get("dem")
+            durations["flow"] = terrain.get("flow")
+    return ", ".join(
+        f"{name};dur={value * 1000:.1f}"
+        for name, value in durations.items()
+        if isinstance(value, (float, int))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+        and value >= 0
+    )

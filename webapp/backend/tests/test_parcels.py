@@ -37,7 +37,14 @@ def test_report_uses_runner_and_builds(client: TestClient, monkeypatch: pytest.M
         parcel_id: str, day: date, crop: str, terrain_mode: str
     ) -> tuple[dict[str, Any], float]:
         calls.append((parcel_id, day, crop, terrain_mode))
-        return raw_report(), 6.3
+        raw = raw_report()
+        raw["timing_s"] = {
+            "terrain": 4.5,
+            "bdot_prepare": 0.12,
+            "regional_swi": -1,
+            "terrain_detail": {"dem": 3.4, "flow": 0.8},
+        }
+        return raw, 6.3
 
     monkeypatch.setattr(analysis_runner, "run_report", fake)
     response = client.get(
@@ -47,6 +54,9 @@ def test_report_uses_runner_and_builds(client: TestClient, monkeypatch: pytest.M
     body = response.json()
     assert body["parcel"]["id"] == "260305_5.0022.271/2"
     assert body["compute_seconds"] == 6.3
+    assert response.headers["Server-Timing"] == (
+        "report;dur=6300.0, terrain;dur=4500.0, bdot;dur=120.0, nmt;dur=3400.0, flow;dur=800.0"
+    )
     assert calls == [("260305_5.0022.271/2", date.today(), "winter_wheat", "native")]
 
 

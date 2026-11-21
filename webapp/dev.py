@@ -19,6 +19,7 @@ PREPARED_DATA = {
     "PARCELS_IMGW_PREPARED": "imgw",
     "KOWR_SWI_CACHE": "swi.sqlite3",
     "KOWR_NMT_REGION": "nmt",
+    "PARCELS_ARCHIVE_CACHE": "live-archives",
 }
 
 

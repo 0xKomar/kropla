@@ -20,11 +20,11 @@ from xml.etree import ElementTree as ET
 import numpy as np
 from shapely.geometry import MultiPolygon, Polygon, box, shape
 
-from . import sources
+from . import archive_cache, sources
 
 NMT_INDEX = ("https://mapy.geoportal.gov.pl/wss/service/PZGIK/NumerycznyModelTerenuEVRF2007/"
              "WFS/Skorowidze")
-RAW = sources.ROOT / "data" / "raw" / "nmt"
+RAW = archive_cache.directory("nmt", sources.ROOT / "data" / "raw" / "nmt")
 RAW.mkdir(parents=True, exist_ok=True)
 
 # D8 neighbour offsets (row, col) and distances
@@ -293,27 +293,46 @@ def _paste_sheet(window, hdr, grid, x0, north, cell):
     return bool(filled.any())
 
 
-def _read_sheet(s: dict, *, raw=None, local_only=False):
-    """Use a memory-mapped native raster, deriving it from its archive ASCII grid on a cold read."""
-    stem = f"{s['godlo']}_{s['year']}"
-    if raw is None:
-        raw = RAW
-    else:
-        identity = hashlib.sha256(s["url_do_pobrania"].encode()).hexdigest()[:16]
-        stem = f"{stem}_{identity}"
-    path = raw / f"{stem}.asc"
-    npy, hdr_path = path.with_suffix(".npy"), path.with_suffix(".hdr.json")
+def _read_prepared_grid(path, expected_url):
     try:
-        hdr = json.loads(hdr_path.read_text())
-        arr = np.load(npy, mmap_mode="r", allow_pickle=False)
-        if (arr.shape == (int(hdr["nrows"]), int(hdr["ncols"])) and arr.dtype == np.dtype("float32")
-                and (not local_only or hdr.get("source_url") == s["url_do_pobrania"])):
+        hdr = json.loads(path.with_suffix(".hdr.json").read_text())
+        arr = np.load(path.with_suffix(".npy"), mmap_mode="r", allow_pickle=False)
+        if (
+            arr.shape == (int(hdr["nrows"]), int(hdr["ncols"]))
+            and arr.dtype == np.dtype("float32")
+            and (expected_url is None or hdr.get("source_url") == expected_url)
+        ):
             return hdr, arr
     except (OSError, ValueError, KeyError, TypeError, EOFError):
         pass
+    return None
+
+
+def _read_sheet(s: dict, *, raw=None, local_only=False):
+    """Use a memory-mapped raster, deriving it from the original archive if necessary."""
+    stem = f"{s['godlo']}_{s['year']}"
+    shared = bool(os.environ.get(archive_cache.ENV))
+    if raw is not None or shared:
+        identity = hashlib.sha256(s["url_do_pobrania"].encode()).hexdigest()[:16]
+        stem = f"{stem}_{identity}"
+    raw = RAW if raw is None else raw
+    path = raw / f"{stem}.asc"
+    expected_url = s["url_do_pobrania"] if local_only or shared else None
+    prepared = _read_prepared_grid(path, expected_url)
+    if prepared is not None:
+        return prepared
     if local_only:
         raise ValueError(f"Missing or invalid prepared NMT sheet {path.name}")
     raw.mkdir(parents=True, exist_ok=True)
+    with archive_cache.writer_lock(path):
+        prepared = _read_prepared_grid(path, expected_url)
+        if prepared is not None:
+            return prepared
+        return _prepare_sheet(s, path)
+
+
+def _prepare_sheet(s, path):
+    npy, hdr_path = path.with_suffix(".npy"), path.with_suffix(".hdr.json")
     if not path.exists():
         content = sources.cached_get(s["url_do_pobrania"], binary=True, timeout=300)
         _replace_file(path, lambda fh: fh.write(content))

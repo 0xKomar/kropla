@@ -27,10 +27,10 @@ import shapefile
 from shapely.geometry import box, shape
 from shapely.ops import unary_union
 
-from . import bdot_index, bdot_ranges, sources
+from . import archive_cache, bdot_index, bdot_ranges, sources
 
 PREPARED_ENV = "PARCELS_BDOT_INDEX"
-RAW = sources.ROOT / "data" / "raw" / "bdot"
+RAW = archive_cache.directory("bdot", sources.ROOT / "data" / "raw" / "bdot")
 RAW.mkdir(parents=True, exist_ok=True)
 URL = "https://opendata.geoportal.gov.pl/bdot10k/schemat2021/SHP/{woj}/{pow}_SHP.zip"
 
@@ -73,8 +73,9 @@ def _full_zip_locked(teryt_powiat: str, path: Path) -> Path:
 
 def powiat_zip(teryt_powiat: str) -> Path:
     """Local copy of the complete powiat ZIP."""
-    with _powiat_lock(teryt_powiat):
-        return _full_zip_locked(teryt_powiat, RAW / f"{teryt_powiat}_SHP.zip")
+    path = RAW / f"{teryt_powiat}_SHP.zip"
+    with _powiat_lock(teryt_powiat), archive_cache.writer_lock(path):
+        return _full_zip_locked(teryt_powiat, path)
 
 
 def prepare(teryt_powiat: str) -> Path:
@@ -86,7 +87,11 @@ def prepare(teryt_powiat: str) -> Path:
             return path
     full = RAW / f"{teryt_powiat}_SHP.zip"
     selected = RAW / f"{teryt_powiat}_SHP_selected_v1.zip"
-    with _powiat_lock(teryt_powiat):
+    if full.exists():
+        return full
+    if selected.exists():
+        return selected
+    with _powiat_lock(teryt_powiat), archive_cache.writer_lock(full):
         if full.exists():
             return full
         if not selected.exists():
