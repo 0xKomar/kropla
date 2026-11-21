@@ -89,3 +89,12 @@ pnpm --dir webapp/frontend api:generate
 Zapisz razem zmiany w modelach i trasach oraz wygenerowane `webapp/frontend/openapi.json` i `webapp/frontend/src/api/schema.d.ts`. CI sprawdza zgodność obu plików ze źródłem.
 
 Układ katalogów i połączenie serwisów opisuje [architektura](docs/architecture.md). Punktem odniesienia dla interfejsu jest [wstępnie wybrany kierunek Atlas](docs/atlas-design.md).
+
+The optional `PARCELS_SOILGRIDS_RETENTION` path points to a local ISRIC SoilGrids
+2.0 GeoTIFF. Run `python prepare_soilgrids.py /path/to/soilgrids-retention.tif`
+with the model interpreter to create a Polish subset from the public 250 m mean
+retention maps. Preparation uses only the needed windows and preserves the native
+grid and original Int16 values. The report uses this regional estimate when the
+agricultural soil map yields no modeled complex. Cells without retention values
+fall back to the configured live sources. SoilGrids is licensed CC BY 4.0.
+The provenance JSON includes source URLs and checksums for all ten input windows.

@@ -28,7 +28,7 @@ from pyproj.enums import TransformDirection
 from shapely import transform, wkt
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, mapping
 
-from dzialki import bdot, imgw, model, nmt_overview, nmt_tiles, risk, sources, terrain, waterhistory, webmap
+from dzialki import bdot, imgw, model, nmt_overview, nmt_tiles, risk, soilgrids, sources, terrain, waterhistory, webmap
 
 ULDK_INFO = "teryt,voivodeship,county,commune,region,parcel,geom_wkt"
 
@@ -111,7 +111,9 @@ def soil_info(geom, lon: float, lat: float) -> dict:
         out["awc_mm"], out["awc_source"] = float(waterhistory.AWC_BY_COMPLEX[k]), "soil_map_complex"
     else:
         started = time.perf_counter()
-        sg = _safe(sources.soilgrids_awc, lon, lat, retries=1, timeout=(2.0, 6.0))
+        sg = _safe(soilgrids.prepared_awc, lon, lat)
+        if sg is None:
+            sg = _safe(sources.soilgrids_awc, lon, lat, retries=1, timeout=(2.0, 6.0))
         out["soilgrids"] = {
             key: round(value, 1) if isinstance(value, float) else value for key, value in sg.items()
         } if sg else None
@@ -323,9 +325,12 @@ def sources_used(info, r, soil, water, bdot_version, today, *, overview=False) -
         out.append({"id": "soil_map", "name": "Mapa glebowo-rolnicza 1:5000", "provider": "GUGiK / IUNG",
                     "url": sources.SOIL_WMS, "data_date": "archiwalna (bez daty w usłudze)",
                     "used_for": "soil complex"})
-    if soil.get("soilgrids"):
+    if grid := soil.get("soilgrids"):
+        prepared = grid.get("prepared", False)
         out.append({"id": "soilgrids", "name": "SoilGrids 2.0", "provider": "ISRIC",
-                    "url": "https://soilgrids.org/", "data_date": "2020", "used_for": "soil water capacity"})
+                    "url": soilgrids.SOURCE_RECORDS[0] if prepared else "https://soilgrids.org/",
+                    "data_date": "2021-11-05" if prepared else "2020", "used_for": "soil water capacity",
+                    **({"resolution": "250 m", "source": "ISRIC SoilGrids CC BY 4.0"} if prepared else {})})
     return out
 
 
