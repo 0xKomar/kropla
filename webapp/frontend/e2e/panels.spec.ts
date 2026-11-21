@@ -107,9 +107,20 @@ for (const viewport of [
     const legend = page.getByRole("dialog", { name: "Warstwy i legenda" });
     const heading = legend.getByRole("heading", { name: "Warstwy i legenda" });
     const close = legend.getByRole("button", { name: "Zamknij warstwy" });
+    const cadastre = legend.getByRole("switch", { name: "Granice działek" });
     const label = legend.getByText("Działki sąsiadów", { exact: true });
     const toggle = legend.getByRole("switch", { name: /^Działki sąsiadów/ });
 
+    // The cadastral provider's changing status text can reflow the scrollable
+    // legend independently of clicking a local vector layer.
+    await legend.getByText("Granice działek", { exact: true }).click();
+    await expect(cadastre).not.toBeChecked();
+    await expect(
+      legend.getByText(/^(Działki z ewidencji gruntów|Przybliż mapę)/),
+    ).toBeVisible();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
     await label.evaluate((element) => {
       const pane = element.closest(".layers-panel");
       if (!pane) throw new Error("Expected switch in the layer legend");
