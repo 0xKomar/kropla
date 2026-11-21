@@ -80,9 +80,236 @@
   ]
  },
  "windbreak": {
-  "from_deg": 247.5,
-  "length_m": 299,
-  "sheltered_share_of_parcel_%": 100,
-  "field_wide_gain_mm_hypothesis": 16.9
- }
+  "drying_wind_sheltered_now_%": 9,
+  "drying_wind_sheltered_with_rows_%": 32,
+  "new_rows_m": 170,
+  "row_height_m": 10.0,
+  "edges": {
+   "already sheltered": 2,
+   "existing obstacle on this edge": 3,
+   "optional (small extra benefit)": 13,
+   "proposed": 7
+  },
+  "water": {
+   "dry_year_deficit_mm": {
+    "open_field": 104.5,
+    "today": 98.4,
+    "with_rows": 83.2
+   },
+   "saved_by_rows_mm": 15.2,
+   "et0_Apr_Sep_change_with_rows_%": -4.6,
+   "note": "only the wind term of evaporation changes; warmer, more humid air in the lee and competition of tree roots for water at the field edge are not modelled"
+  },
+  "basis": "wind reduction curves after Brandle et al. 2004 (porous rows ~50 % at 1-6 H, 0 at 15 H; solid/dense ~60 % to 4 H, 0 at 10 H), weighted by Apr-Jul wind power; Penman-Monteith ET0 with the sheltered wind; obstacle heights estimated from BDOT10k attributes"
+ },
+ "buildings_nearby": [
+  {
+   "what": "las",
+   "layer": "PTLZ_A",
+   "height_m": 20.0,
+   "distance_m": 0,
+   "direction_from_field_deg": 184,
+   "shelters_up_to_m": 200
+  },
+  {
+   "what": "drzewo lub grupa drzew",
+   "layer": "OIPR_P",
+   "height_m": 12.0,
+   "distance_m": 26,
+   "direction_from_field_deg": 162,
+   "shelters_up_to_m": 180
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 32,
+   "direction_from_field_deg": 176,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 40,
+   "direction_from_field_deg": 163,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 47,
+   "direction_from_field_deg": 173,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "budynek jednorodzinny (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 61,
+   "direction_from_field_deg": 167,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 86,
+   "direction_from_field_deg": 202,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 88,
+   "direction_from_field_deg": 197,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "drzewo lub grupa drzew",
+   "layer": "OIPR_P",
+   "height_m": 12.0,
+   "distance_m": 103,
+   "direction_from_field_deg": 205,
+   "shelters_up_to_m": 180
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 113,
+   "direction_from_field_deg": 201,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "drzewo lub grupa drzew",
+   "layer": "OIPR_P",
+   "height_m": 12.0,
+   "distance_m": 115,
+   "direction_from_field_deg": 191,
+   "shelters_up_to_m": 180
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 122,
+   "direction_from_field_deg": 199,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "drzewo lub grupa drzew",
+   "layer": "OIPR_P",
+   "height_m": 12.0,
+   "distance_m": 122,
+   "direction_from_field_deg": 178,
+   "shelters_up_to_m": 180
+  },
+  {
+   "what": "budynek jednorodzinny (2 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 8.0,
+   "distance_m": 125,
+   "direction_from_field_deg": 11,
+   "shelters_up_to_m": 80
+  },
+  {
+   "what": "budynek jednorodzinny (3 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 11.0,
+   "distance_m": 126,
+   "direction_from_field_deg": 195,
+   "shelters_up_to_m": 110
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 130,
+   "direction_from_field_deg": 7,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "drzewo lub grupa drzew",
+   "layer": "OIPR_P",
+   "height_m": 12.0,
+   "distance_m": 140,
+   "direction_from_field_deg": 25,
+   "shelters_up_to_m": 180
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 141,
+   "direction_from_field_deg": 13,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 156,
+   "direction_from_field_deg": 9,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 171,
+   "direction_from_field_deg": 118,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "drzewo lub grupa drzew",
+   "layer": "OIPR_P",
+   "height_m": 12.0,
+   "distance_m": 174,
+   "direction_from_field_deg": 101,
+   "shelters_up_to_m": 180
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 185,
+   "direction_from_field_deg": 208,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "drzewo lub grupa drzew",
+   "layer": "OIPR_P",
+   "height_m": 12.0,
+   "distance_m": 185,
+   "direction_from_field_deg": 110,
+   "shelters_up_to_m": 180
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 187,
+   "direction_from_field_deg": 113,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 191,
+   "direction_from_field_deg": 92,
+   "shelters_up_to_m": 50
+  },
+  {
+   "what": "budynek gospodarczy (1 kond.)",
+   "layer": "BUBD_A",
+   "height_m": 5.0,
+   "distance_m": 192,
+   "direction_from_field_deg": 203,
+   "shelters_up_to_m": 50
+  }
+ ]
 }

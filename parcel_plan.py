@@ -6,7 +6,9 @@ with how much each would help in a dry year (from the drought and pond models).
 Layers: LiDAR hillshade and flow lines, BDOT10k roads/buildings/forest/water, LiDAR pond basins
 (1.5 m dam) and the recommended DUG pond sized by pond_supply.py, a well site at the smallest modelled
 depth to groundwater inside the parcel (head model on the LiDAR grid; nearby PIG-PIB monitoring wells
-listed), and a windbreak on the edge facing the strongest growing-season wind with its sheltered strip.
+listed), and windbreaks: existing shelter from buildings / forest / trees (dzialki/shelter.py), new tree rows
+only on edges where they add shelter against the growing-season drying wind, and their effect on the dry-year
+shortfall through Penman-Monteith evaporation with the sheltered wind.
 Every number on the map says how much it can be trusted.
 """
 from __future__ import annotations
@@ -23,6 +25,7 @@ from shapely.geometry import Point, box
 from dzialki import groundwater as gw, terrain
 import parcel_terrain as pt
 import pond_supply as ps
+from dzialki import shelter
 
 OUT = Path("data/plan"); OUT.mkdir(parents=True, exist_ok=True)
 DEFAULT = "260305_5.0010.417/2"
@@ -96,6 +99,47 @@ def monitoring_wells(geom, n=3, max_km=25):
             for r in u.itertuples()]
 
 
+def obstacle_list(obs, geom, max_m=200.0):
+    """Buildings, forests and tree rows near the field: what they are, height, distance, direction."""
+    c = geom.centroid
+    rows = []
+    for o in obs:
+        d = o["geom"].distance(geom)
+        if d > max_m:
+            continue
+        oc = o["geom"].centroid
+        bearing = (np.degrees(np.arctan2(oc.x - c.x, oc.y - c.y)) + 360) % 360
+        rows.append({"what": o["label"], "layer": o["layer"], "height_m": o["height_m"], "distance_m": round(d),
+                     "direction_from_field_deg": round(bearing),
+                     "shelters_up_to_m": round((10 if o["kind"] == 1 else 15) * o["height_m"])})
+    return sorted(rows, key=lambda r: r["distance_m"])
+
+
+def windbreak_water(pid, terr, SP, pr):
+    """Dry-year deficit with open-field wind, today's shelter and the proposed rows (Penman-Monteith)."""
+    from dzialki import drought as dr, model
+    from drought_causes import weather_series
+    par = ps.parcel_inputs(pid, terr)
+    w, _ = weather_series(par["lat"], par["lon"], [2004] + ps.YEARS, par["alt"])
+    P = pd.DataFrame([{k: par[k] for k in ("layers", "crop_group", "slope", "wtd_m")}])
+    out = {}
+    for name, W in (("open_field", 0.0), ("today", SP["W_existing"]), ("with_rows", SP["W_with_rows"])):
+        w2 = w.copy()
+        w2["wind"] = w["wind"] * shelter.wind_factor(W)
+        w2["et0"] = model.et0_penman_monteith(w2, par["lat"], alt=par["alt"])
+        out[name] = (dr.run_decomposition(P, w2, ps.YEARS)["deficit"][0],
+                     float(w2.et0[(w2.index.month >= 4) & (w2.index.month <= 9)].sum() / len(ps.YEARS) / 1))
+    d_open = out["open_field"][0]
+    dry = np.argsort(-d_open)[:7]
+    res = {k: round(float(v[0][dry].mean()), 1) for k, v in out.items()}
+    et = {k: v[1] for k, v in out.items()}
+    return {"dry_year_deficit_mm": res,
+            "saved_by_rows_mm": round(res["today"] - res["with_rows"], 1),
+            "et0_Apr_Sep_change_with_rows_%": round(100 * (et["with_rows"] / et["today"] - 1), 1),
+            "note": "only the wind term of evaporation changes; warmer, more humid air in the lee and "
+                    "competition of tree roots for water at the field edge are not modelled"}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("parcel", nargs="?", default=DEFAULT)
@@ -141,18 +185,33 @@ def main():
                         "depth_range_in_parcel_m": [round(float(min(inner)), 1), round(float(max(inner)), 1)],
                         "uncertainty_m": 2.1, "dry_year_need_m3": deficit_m3, "rate_m3_per_day": round(need_m3_d, 1),
                         "permit_needed": need_m3_d > ORDINARY_USE_M3_D, "monitoring_wells": mon}
-    wb, shelter = terr["windbreak"], terr["shelter"]
-    if wb is not None:
-        sh_share = geom.intersection(shelter).area / geom.area
-        plan["windbreak"] = {"from_deg": terr["prev_deg"], "length_m": round(wb.length),
-                             "sheltered_share_of_parcel_%": round(100 * sh_share),
-                             "field_wide_gain_mm_hypothesis": None if dro is None else round(float(dro.gain_shelterbelt_mm), 1)}
+    # windbreaks: existing shelter from buildings / forest / trees, rows only where they pay off
+    obs = shelter.load_obstacles(pid[:4], geom.buffer(500))
+    SP = shelter.plan_rows(geom, obs, terr["rose"])
+    water = windbreak_water(pid, terr, SP, pr)
+    if water["saved_by_rows_mm"] < 3:            # no water benefit -> do not propose rows for drought
+        for s in SP["segments"]:
+            if s["status"] == "proposed":
+                s["status"] = "optional (small extra benefit)"
+        SP["new_length_m"], SP["W_with_rows"] = 0.0, SP["W_existing"]
+    plan["windbreak"] = {
+        "drying_wind_sheltered_now_%": round(100 * SP["W_existing"]),
+        "drying_wind_sheltered_with_rows_%": round(100 * SP["W_with_rows"]),
+        "new_rows_m": round(SP["new_length_m"]), "row_height_m": shelter.NEW_ROW_H,
+        "edges": {s: sum(1 for x in SP["segments"] if x["status"] == s)
+                  for s in sorted({x["status"] for x in SP["segments"]})},
+        "water": water,
+        "basis": "wind reduction curves after Brandle et al. 2004 (porous rows ~50 % at 1-6 H, 0 at 15 H; "
+                 "solid/dense ~60 % to 4 H, 0 at 10 H), weighted by Apr-Jul wind power; Penman-Monteith ET0 "
+                 "with the sheltered wind; obstacle heights estimated from BDOT10k attributes"}
+    plan["buildings_nearby"] = obstacle_list(obs, geom)
+    pd.DataFrame(plan["buildings_nearby"]).to_csv(OUT / f"{pid.replace('/', '_')}_obstacles.csv", index=False)
     (OUT / f"{pid.replace('/', '_')}.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False, default=float))
     print(json.dumps(plan, indent=1, ensure_ascii=False, default=float))
-    figure(terr, plan, X, Y, D, OUT / f"{pid.replace('/', '_')}.png")
+    figure(terr, plan, X, Y, D, OUT / f"{pid.replace('/', '_')}.png", SP, obs)
 
 
-def figure(terr, plan, X, Y, D, png):
+def figure(terr, plan, X, Y, D, png, SP=None, obs=()):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -183,20 +242,36 @@ def figure(terr, plan, X, Y, D, png):
     flow = np.ma.masked_less(maximum_filter(area, size=3), 2000)
     ax.imshow(flow, cmap=LinearSegmentedColormap.from_list("f", ["#9ECAE1", "#08306B"]),
               norm=LogNorm(2000, max(area.max(), 1e4)), extent=ext, alpha=0.85)
-    # windbreak + shelter
-    if terr["windbreak"] is not None:
-        sh = terr["shelter"]
-        ax.fill(*sh.exterior.xy, color="#2CA02C", alpha=0.13, lw=0)
-        ax.plot(*terr["windbreak"].xy, color="#1B7F1B", lw=7, solid_capstyle="round")
-        wbp = plan["windbreak"]
-        mx, my = terr["windbreak"].interpolate(0.5, normalized=True).coords[0]
-        eff = ("" if wbp["field_wide_gain_mm_hypothesis"] is None
-               else f"\neffect: hypothesis (~{wbp['field_wide_gain_mm_hypothesis']} mm field-wide)")
-        ax.annotate(f"WINDBREAK {wbp['length_m']} m (10 m trees)\nwind from {wbp['from_deg']:.0f}°, shelters "
-                    f"{wbp['sheltered_share_of_parcel_%']} % of the field" + eff,
-                    (mx, my), xytext=(-235, -10), textcoords="offset points", fontsize=8, color="#145214",
-                    arrowprops=dict(arrowstyle="-", color="#1B7F1B", lw=0.8),
-                    bbox=dict(boxstyle="round", fc="white", alpha=0.85))
+    # existing obstacles, today's shelter, edge statuses
+    if SP is not None:
+        Wg = np.ma.masked_less(SP["Wgrid_existing"], 0.03)
+        ax.contourf(SP["X"], SP["Y"], Wg, levels=[0.03, 0.1, 0.2, 0.3, 0.6], colors=["#E5F5E0", "#A1D99B", "#41AB5D", "#006D2C"],
+                    alpha=0.35)
+        for o in obs:
+            gg = o["geom"]
+            col = {"BUBD_A": "#8B0000", "PTLZ_A": "#1B5E20", "PTUT_A": "#689F38"}.get(o["layer"], "#2E7D32")
+            for q in getattr(gg, "geoms", [gg]):
+                if q.geom_type == "Polygon":
+                    ax.fill(*q.exterior.xy, color=col, alpha=0.75 if o["layer"] == "BUBD_A" else 0.5, lw=0)
+        style = {"proposed": ("#1B7F1B", 7, "-"), "already sheltered": ("#00897B", 2.5, "--"),
+                 "existing obstacle on this edge": ("#555555", 2.5, ":"),
+                 "little drying wind from this side": ("#BDBDBD", 2, ":"),
+                 "optional (small extra benefit)": ("#9CCC65", 2, "--")}
+        for s in SP["segments"]:
+            c, lw, ls = style[s["status"]]
+            (ax_, ay_), (bx_, by_) = s["seg"]
+            ax.plot([ax_, bx_], [ay_, by_], color=c, lw=lw, ls=ls, solid_capstyle="round", zorder=5)
+        prop = [s for s in SP["segments"] if s["status"] == "proposed"]
+        if prop:
+            mid = np.mean([np.mean(s["seg"], 0) for s in prop], 0)
+            wbp = plan["windbreak"]; wt = wbp["water"]
+            ax.annotate(f"NEW TREE ROWS {wbp['new_rows_m']} m ({shelter.NEW_ROW_H:.0f} m trees)\n"
+                        f"drying wind sheltered: {wbp['drying_wind_sheltered_now_%']} % today → "
+                        f"{wbp['drying_wind_sheltered_with_rows_%']} %\n"
+                        f"saves ~{wt['saved_by_rows_mm']} mm in a dry year (model, not measured)",
+                        tuple(mid), xytext=(-260, -10), textcoords="offset points", fontsize=8, color="#145214",
+                        arrowprops=dict(arrowstyle="-", color="#1B7F1B", lw=0.8), zorder=7,
+                        bbox=dict(boxstyle="round", fc="white", alpha=0.9))
     # LiDAR pond basins
     sites = {p["id"]: p for p in plan["lidar_pond_sites"]}
     for pid_, poly in terr["basins"]:
@@ -247,8 +322,13 @@ def figure(terr, plan, X, Y, D, png):
                        Patch(color="#08306B", alpha=0.8, label="water flow paths (LiDAR)"),
                        Patch(color="#1E88E5", alpha=0.6, label="natural hollow behind a 1.5 m dam"),
                        Patch(color="#0D47A1", label="recommended dug pond"),
-                       Line2D([], [], color="#1B7F1B", lw=6, label="windbreak"),
-                       Patch(color="#2CA02C", alpha=0.2, label="sheltered strip (15× tree height)"),
+                       Line2D([], [], color="#1B7F1B", lw=6, label="edge: new tree row proposed"),
+                       Line2D([], [], color="#00897B", lw=2.5, ls="--", label="edge: already sheltered"),
+                       Line2D([], [], color="#555555", lw=2.5, ls=":", label="edge: building / forest on it"),
+                       Line2D([], [], color="#9CCC65", lw=2, ls="--", label="edge: optional (small gain)"),
+                       Line2D([], [], color="#BDBDBD", lw=2, ls=":", label="edge: little drying wind"),
+                       Patch(color="#41AB5D", alpha=0.35, label="shelter today (drying-wind reduction)"),
+                       Patch(color="#8B0000", alpha=0.75, label="building"), Patch(color="#1B5E20", alpha=0.5, label="forest / trees"),
                        Line2D([], [], marker="v", color="#FF8F00", ls="", ms=10, mec="k", label="well site")],
               loc="upper left", fontsize=8, framealpha=0.9)
     ax.set_title(f"Parcel {plan['parcel_id']} — {plan['crop'].replace('_', ' ')} on {plan['soil_words']}, {plan['area_ha']} ha: "
@@ -291,12 +371,25 @@ def figure(terr, plan, X, Y, D, png):
                   "   (those wells lie lower, in valleys, where groundwater is shallow)",
                   "   trust: depth = main aquifer; how much water it yields is unknown", ""]
     if "windbreak" in plan:
-        wbp = plan["windbreak"]
-        lines += [f"Windbreak: {wbp['length_m']} m on the edge facing {wbp['from_deg']:.0f}° winds",
-                  f"   shelters ~{wbp['sheltered_share_of_parcel_%']} % of the field (up to 150 m behind)",
-                  (f"   water effect ~{wbp['field_wide_gain_mm_hypothesis']} mm: HYPOTHESIS (−5 % evaporation assumed)"
-                   if wbp["field_wide_gain_mm_hypothesis"] is not None else "   water effect: not modelled for this parcel"),
-                  "   also: less erosion and snow drift", ""]
+        wbp = plan["windbreak"]; wt = wbp["water"]; e = wbp["edges"]
+        near = [b for b in plan["buildings_nearby"] if b["layer"] == "BUBD_A"][:4]
+        trees = [b for b in plan["buildings_nearby"] if b["layer"] != "BUBD_A"][:2]
+        if wbp["new_rows_m"] == 0:
+            lines += [f"Windbreaks: field sheltered from {wbp['drying_wind_sheltered_now_%']} % of drying wind today;",
+                      "   new rows would not save water here (no dry-year shortfall) - only for erosion / snow", ""]
+        else:
+            lines += [f"Windbreaks: field sheltered from {wbp['drying_wind_sheltered_now_%']} % of drying wind today "
+                      f"(buildings, trees, forest)",
+                      f"   new rows {wbp['new_rows_m']} m → {wbp['drying_wind_sheltered_with_rows_%']} %; evaporation "
+                      f"{wt['et0_Apr_Sep_change_with_rows_%']} %, dry-year shortfall {wt['dry_year_deficit_mm']['today']:.0f} → "
+                      f"{wt['dry_year_deficit_mm']['with_rows']:.0f} mm",
+                      f"   not needed on {e.get('already sheltered', 0) + e.get('existing obstacle on this edge', 0)} edge "
+                      f"pieces (sheltered / building or forest), {e.get('little drying wind from this side', 0)} with little wind",
+                      "   trust: shelter curves from literature, heights estimated; effect not measured", ""]
+        items = [f"{b['what'].split(' (')[0]} {b['height_m']:.0f} m, {b['distance_m']} m ({b['direction_from_field_deg']}°)"
+                 for b in near + trees]
+        lines += ["   nearest obstacles (height, distance, direction):"] + \
+                 ["     " + "; ".join(items[i:i + 2]) for i in range(0, len(items), 2)] + [""]
     lines += advice(plan) + ["Positions are screening suggestions; check ownership, permits and soil on site."]
     ax3.text(0, 1, "\n".join(lines), va="top", fontsize=8.6, family="DejaVu Sans")
     fig.savefig(png, dpi=120)

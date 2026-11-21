@@ -1,0 +1,45 @@
+what,layer,height_m,distance_m,direction_from_field_deg,shelters_up_to_m
+las,PTLZ_A,20.0,1,107,200
+drzewo lub grupa drzew,OIPR_P,12.0,14,45,180
+mały las,OIPR_P,12.0,18,224,180
+drzewo lub grupa drzew,OIPR_P,12.0,20,280,180
+drzewo lub grupa drzew,OIPR_P,12.0,26,152,180
+budynek gospodarczy (1 kond.),BUBD_A,5.0,39,141,50
+drzewo lub grupa drzew,OIPR_P,12.0,39,94,180
+drzewo lub grupa drzew,OIPR_P,12.0,39,72,180
+dom kultury|straż pożarna (1 kond.),BUBD_A,5.0,42,33,50
+drzewo lub grupa drzew,OIPR_P,12.0,45,36,180
+budynek gospodarczy (1 kond.),BUBD_A,5.0,47,76,50
+budynek jednorodzinny (1 kond.),BUBD_A,5.0,50,60,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,51,149,50
+budynek jednorodzinny (1 kond.),BUBD_A,5.0,51,132,50
+budynek jednorodzinny (1 kond.),BUBD_A,5.0,57,61,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,69,141,50
+drzewo lub grupa drzew,OIPR_P,12.0,72,48,180
+budynek gospodarczy (1 kond.),BUBD_A,5.0,80,49,50
+drzewo lub grupa drzew,OIPR_P,12.0,83,147,180
+drzewo lub grupa drzew,OIPR_P,12.0,88,35,180
+budynek jednorodzinny (3 kond.),BUBD_A,11.0,95,59,110
+drzewo lub grupa drzew,OIPR_P,12.0,107,258,180
+drzewo lub grupa drzew,OIPR_P,12.0,117,273,180
+las,PTLZ_A,20.0,118,240,200
+dom letniskowy (1 kond.),BUBD_A,5.0,122,124,50
+drzewo lub grupa drzew,OIPR_P,12.0,131,46,180
+drzewo lub grupa drzew,OIPR_P,12.0,138,72,180
+drzewo lub grupa drzew,OIPR_P,12.0,142,88,180
+drzewo lub grupa drzew,OIPR_P,12.0,155,61,180
+drzewo lub grupa drzew,OIPR_P,12.0,160,109,180
+budynek gospodarczy (1 kond.),BUBD_A,5.0,162,266,50
+budynek jednorodzinny (1 kond.),BUBD_A,5.0,166,114,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,173,83,50
+budynek jednorodzinny (2 kond.),BUBD_A,8.0,174,92,80
+budynek jednorodzinny (1 kond.),BUBD_A,5.0,176,60,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,178,82,50
+budynek jednorodzinny (1 kond.),BUBD_A,5.0,179,262,50
+drzewo lub grupa drzew,OIPR_P,12.0,180,247,180
+budynek gospodarczy (1 kond.),BUBD_A,5.0,185,109,50
+drzewo lub grupa drzew,OIPR_P,12.0,185,65,180
+budynek gospodarczy (1 kond.),BUBD_A,5.0,186,93,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,187,61,50
+drzewo lub grupa drzew,OIPR_P,12.0,188,262,180
+drzewo lub grupa drzew,OIPR_P,12.0,195,107,180
