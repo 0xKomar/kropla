@@ -109,6 +109,25 @@ export function ParcelCard({
         </select>
       </label>
 
+      <label className="field">
+        <span className="field-label">
+          <input
+            type="checkbox"
+            checked={terrainMode === "overview"}
+            onChange={(event) =>
+              onTerrainModeChange(
+                event.target.checked ? "overview" : "native",
+              )
+            }
+          />{" "}
+          Użyj poglądowego modelu terenu (siatka 5 m)
+        </span>
+        <span className="field-hint">
+          Obejmuje ogólną ocenę wody. Lokalizacje budowy i szczegółowe
+          mapy ryzyka wymagają dokładniejszego modelu.
+        </span>
+      </label>
+
       <Disclosure
         summary="Więcej opcji"
         className="disclosure options"
@@ -128,24 +147,6 @@ export function ParcelCard({
           />
           <span className="field-hint">
             Domyślnie dzisiaj. Możesz cofnąć się do 10 lat wstecz.
-          </span>
-        </label>
-        <label className="field">
-          <span className="field-label">
-            <input
-              type="checkbox"
-              checked={terrainMode === "overview"}
-              onChange={(event) =>
-                onTerrainModeChange(
-                  event.target.checked ? "overview" : "native",
-                )
-              }
-            />{" "}
-            Użyj poglądowego modelu terenu (siatka 5 m)
-          </span>
-          <span className="field-hint">
-            Bilans pozostaje dostępny. Raport pomija lokalizacje budowy i
-            szczegółowe mapy ryzyka.
           </span>
         </label>
       </Disclosure>
