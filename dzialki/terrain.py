@@ -235,13 +235,19 @@ def load_dem(bounds, buffer=300.0):
     """DEM window with the archive grid and provenance, optionally served by a prepared region."""
     x0, y0, x1, y1 = bounds[0] - buffer, bounds[1] - buffer, bounds[2] + buffer, bounds[3] + buffer
     area = (x0, y0, x1, y1)
+    catalog_path = os.environ.get("KOWR_NMT_COG_CATALOG")
     manifest_path = os.environ.get("KOWR_NMT_COG_MANIFEST")
     cog_base = os.environ.get("KOWR_NMT_COG_BASE_URL")
-    if manifest_path and cog_base:
+    if cog_base:
         from . import nmt_cog
 
         try:
-            data = nmt_cog.load_window(area, Path(manifest_path), cog_base)
+            if catalog_path or not manifest_path:
+                from . import nmt_cog_catalog
+
+                data = nmt_cog_catalog.load_window(area, Path(catalog_path) if catalog_path else None, cog_base)
+            else:
+                data = nmt_cog.load_window(area, Path(manifest_path), cog_base)
             if data is not None:
                 return data
         except (KeyError, TypeError, ValueError, OSError, nmt_cog.CogSourceError):

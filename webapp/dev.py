@@ -20,6 +20,7 @@ PREPARED_DATA = {
     "KOWR_SWI_CACHE": "swi.sqlite3",
     "KOWR_NMT_REGION": "nmt",
     "KOWR_NMT_COG_MANIFEST": "nmt-cog/index.json",
+    "KOWR_NMT_COG_CATALOG": "nmt-cog/catalog.json",
     "PARCELS_ARCHIVE_CACHE": "live-archives",
 }
 
@@ -38,6 +39,11 @@ def wait_for(url: str, process: subprocess.Popen[bytes]) -> None:
 
 def prepared_env(data_root: Path | None) -> dict[str, str]:
     env = os.environ.copy()
+    static_base = env.get("PARCELS_STATIC_DATA_URL")
+    if static_base:
+        origin = static_base.rstrip("/")
+        env.setdefault("PARCELS_BDOT_PACKS", f"{origin}/bdot")
+        env.setdefault("KOWR_NMT_COG_BASE_URL", f"{origin}/nmt")
     if data_root is not None:
         root = data_root.resolve(strict=True)
         if not root.is_dir():

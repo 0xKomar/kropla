@@ -61,6 +61,22 @@ Przechowuj manifest lokalnie przy procesach analizy. Adres bazowy wskazuje katal
 
 Dla okna poza regionem, brakującego arkusza, błędu serwera lub niepełnej siatki aplikacja używa standardowej ścieżki NMT. W raporcie nadal wskazuje oryginalne źródło GUGiK, rok i rozdzielczość. Dane BDOT10k i pogodowe przygotowuje się osobno. Czas dostawy raportu zależy także od ich dostępności oraz opóźnienia serwera plików.
 
+### Katalog wielu regionów
+
+Każdy pełny region wyeksportuj do podkatalogu w wersjonowanym wydaniu. Zachowaj zapas miejsca przez `--min-free-gib`, jeśli eksport działa na współdzielonym wolumenie. `--integer-centimetres` używa 16-bitowej reprezentacji tylko wtedy, gdy odtwarza każdą wartość Float32 i maskę źródłową. Dla innych wartości zachowuje Float32. Po przerwaniu eksportu gotowe pliki są ponownie sprawdzane względem pełnego źródła i wykorzystywane przy wznowieniu.
+
+```sh
+uv run --locked python -m dzialki.nmt_cog /srv/native/west /srv/nmt/v1/west \
+  --min-free-gib 20 --integer-centimetres
+uv run --locked python -m dzialki.nmt_cog /srv/native/east /srv/nmt/v1/east \
+  --min-free-gib 20 --integer-centimetres
+uv run --locked python -m dzialki.nmt_cog_catalog /srv/nmt/v1
+export PARCELS_STATIC_DATA_URL=https://geodata.example.org/parcels/v1
+uv run --no-project --python 3.12 python webapp/dev.py
+```
+
+Polecenie katalogu sprawdza rozmiary i SHA-256 wszystkich COG przed publikacją katalogu. Udostępnij katalog jako osobne wydanie statyczne po weryfikacji plików. Z jednego adresu wersji launcher korzysta z `nmt/catalog.json` i `bdot/manifest.json`. Aplikacja pobiera mały katalog NMT oraz jedynie manifesty regionów potrzebne do pokrycia całego okna analizy. Lokalny katalog to opcjonalny wariant operatora. Każdy pobrany manifest ma kontrolowaną długość i sumę SHA-256. W przypadku luki, niezgodnych arkuszy na styku albo braku połączenia dalej działa źródłowa ścieżka NMT. `--data-root` wykrywa także `nmt-cog/catalog.json`. Wersje regionów w katalogu powinny pochodzić z tego samego przygotowania, w tym z takiego samego kodowania COG dla powtarzających się arkuszy.
+
 ## Licencje
 
 Dane EGiB w zakresie ID i geometrii, BDOT10k i NMT pochodzą z państwowego zasobu geodezyjnego. Zapisuj pełną nazwę dostawcy, źródło, daty i informację o przetworzeniu zgodnie z warunkami GUGiK. Zachowaj analogiczne informacje dla [IMGW-PIB](https://danepubliczne.imgw.pl/apiinfo) i odrębne warunki używanego produktu Copernicus. [Warunki ponownego wykorzystania GUGiK](https://www.gov.pl/web/gugik/ponowne-wykorzystanie-informacji-sektora-publicznego)

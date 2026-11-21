@@ -4,7 +4,6 @@ import re
 import threading
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from urllib.parse import urlsplit
 
 import numpy as np
@@ -19,8 +18,14 @@ def range_server(directory):
     requests = []
 
     class RangedFiles(BaseHTTPRequestHandler):
+        def _path(self):
+            candidate = directory / urlsplit(self.path).path.lstrip("/")
+            if not candidate.resolve().is_relative_to(directory.resolve()):
+                return directory
+            return candidate
+
         def do_HEAD(self):
-            path = directory / Path(urlsplit(self.path).path).name
+            path = self._path()
             if not path.is_file() or path.suffix != ".tif":
                 self.send_error(404)
                 return
@@ -30,8 +35,21 @@ def range_server(directory):
             self.end_headers()
 
         def do_GET(self):
-            path = directory / Path(urlsplit(self.path).path).name
-            if not path.is_file() or path.suffix != ".tif":
+            path = self._path()
+            if not path.is_file():
+                self.send_error(404)
+                return
+            if path.suffix == ".json":
+                data = path.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                requests.append(
+                    (str(path.relative_to(directory)), len(data), len(data))
+                )
+                return
+            if path.suffix != ".tif":
                 self.send_error(404)
                 return
             length = path.stat().st_size
