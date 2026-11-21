@@ -19,6 +19,7 @@ test("a mobile user can view available terrain and wait for a full report", asyn
 }) => {
   const partial: ParcelReport = {
     ...zakrzowReport,
+    terrain_mode: "overview",
     headline: "Dostępne są obserwacje terenu.",
     actions: [],
     partners: [],
@@ -48,6 +49,7 @@ test("a mobile user can view available terrain and wait for a full report", asyn
     const final: ParcelReport = {
       ...zakrzowReport,
       crop: "maize",
+      terrain_mode: "overview",
       analysis_date: "2025-06-10",
       regional_swi: {
         status: "available",
@@ -97,6 +99,9 @@ test("a mobile user can view available terrain and wait for a full report", asyn
   await page.getByRole("button", { name: "Więcej opcji" }).click();
   await page.locator('input[type="date"]').fill("2025-06-10");
   await page
+    .getByRole("checkbox", { name: /poglądowego modelu terenu/ })
+    .check();
+  await page
     .getByRole("button", { name: "Sprawdź wodę na tej działce" })
     .click();
 
@@ -141,6 +146,7 @@ test("a mobile user can view available terrain and wait for a full report", asyn
     expect(url.searchParams.get("parcel_id")).toBe("260305_5.0022.271/2");
     expect(url.searchParams.get("crop")).toBe("maize");
     expect(url.searchParams.get("date")).toBe("2025-06-10");
+    expect(url.searchParams.get("terrain_mode")).toBe("overview");
   }
 
   await page.getByRole("button", { name: "Warstwy mapy" }).click();
@@ -152,6 +158,7 @@ test("a mobile user can view available terrain and wait for a full report", asyn
     page.getByRole("button", { name: "Warstwy mapy" }),
   ).toBeFocused();
   await page.emulateMedia({ media: "print" });
+  await expect(page.getByText(/Podgląd terenu 5 m/)).toBeVisible();
   await expect(swi.getByText(/41,5 \/ 100/)).toBeVisible();
   await expect(
     swi.getByRole("link", { name: /Źródło: Copernicus/ }),

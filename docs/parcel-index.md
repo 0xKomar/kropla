@@ -43,7 +43,7 @@ Przygotuj bazę raz na dysku współdzielonym z pracownikami API. Plik obejmuje 
 ```sh
 curl --fail --location \
   --output 0_dzialki.parquet.part \
-  'https://opendata.geoportal.gov.pl/InneDane/latest_exports/eziudp_wfs/PARQUET/0_dzialki.parquet'
+  'https://opendata.geoportal.gov.pl/InneDane/latest_exports/eziudp_wfs/PARQUET/0_dzialki.parquet' &&
 mv 0_dzialki.parquet.part 0_dzialki.parquet
 uv run --locked --group national-prep python prepare_egib.py 0_dzialki.parquet \
   --output /srv/parcels/egib.sqlite3

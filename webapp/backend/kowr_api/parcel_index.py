@@ -113,7 +113,7 @@ def at_point(lon: float, lat: float) -> Parcel | None:
     # Match the existing ULDK request's coordinate precision.
     lon, lat = round(lon, 7), round(lat, 7)
     query = """SELECT p.source_row FROM parcel_bounds AS b
-               JOIN parcels AS p ON p.rowid = b.rowid
+               CROSS JOIN parcels AS p ON p.rowid = b.rowid
                WHERE b.min_lon <= ? AND b.max_lon >= ?
                  AND b.min_lat <= ? AND b.max_lat >= ?
                LIMIT ?"""

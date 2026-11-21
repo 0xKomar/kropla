@@ -48,7 +48,7 @@ def import_class(db, code, pf, first_id):
     metadata = json.loads(pf.schema_arrow.metadata[b"geo"])
     geometry_name = metadata["primary_column"]
     geometry = metadata["columns"][geometry_name]
-    crs = CRS.from_json_dict(geometry["crs"])
+    crs = CRS.from_user_input(geometry["crs"])
     if crs.to_epsg() != 2180 or geometry["encoding"] != "WKB":
         raise ValueError(f"Unexpected BDOT geometry metadata for {code}.")
     names = set(pf.schema_arrow.names)

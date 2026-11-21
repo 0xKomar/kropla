@@ -12,6 +12,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pandas as pd
+import requests
 
 from dzialki import imgw
 
@@ -36,7 +37,17 @@ def prepare_current_daily(args, stations: list[int]) -> tuple[list[dict], list[d
     def load_month(month):
         url = imgw.monthly_archive_url(today.year, month)
         path = (args.archive_cache or imgw.sources.CACHE) / archive_key(url)
-        raw = path.read_bytes() if path.is_file() else (None if args.archive_cache else imgw._get(url))
+        if month == today.month and args.archive_cache is None:
+            # The publishing month can change in place. Check live instead of
+            # stamping yesterday's cached ZIP as a new source observation.
+            try:
+                response = requests.get(url, timeout=(5, 15))
+                response.raise_for_status()
+                raw = response.content
+            except requests.RequestException:
+                raw = None
+        else:
+            raw = path.read_bytes() if path.is_file() else (None if args.archive_cache else imgw._get(url))
         dec = {
             "year": today.year, "month": month, "source_url": url,
             "raw_sha256": hashlib.sha256(raw).hexdigest() if raw else None,
@@ -69,7 +80,7 @@ def prepare_current_daily(args, stations: list[int]) -> tuple[list[dict], list[d
         existing = imgw.read_prepared(path, "daily", today.year)
         if existing is not None:
             frame = frame.combine_first(existing).sort_index()
-        imgw.write_prepared(path, "daily", frame, checked_on=today)
+        imgw.write_prepared(path, "daily", frame, checked_on=today if args.archive_cache is None else None)
         partitions.append(entry | {
             "status": "prepared", "partition": str(path.relative_to(args.output)),
             "partition_bytes": path.stat().st_size, "rows": len(frame), "latest": frame.index[-1].date().isoformat(),
