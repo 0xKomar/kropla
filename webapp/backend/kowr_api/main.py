@@ -1,0 +1,18 @@
+from typing import Literal
+
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+from kowr_api.demo import router as demo_router
+
+app = FastAPI(title="KOWR API", version="0.1.0")
+app.include_router(demo_router, prefix="/api")
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok"]
+
+
+@app.get("/api/health", operation_id="getHealth")
+def get_health() -> HealthResponse:
+    return HealthResponse(status="ok")

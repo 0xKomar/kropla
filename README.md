@@ -35,3 +35,9 @@ install them with `uv pip install --no-index --find-links <dir>`, then use `uv r
 
 Note: `swap_parcel.py` patches two pySWAP 0.3.9 bugs at runtime. The vernalisation table is
 named `verntb` in the validator but `vernrtb` in SWAP, which breaks winter crops.
+
+## KOWR web application
+
+The web application for the KOWR challenge lives in [webapp/](webapp/README.md). Its backend uses
+its own uv environment. See the [KOWR task requirements and judging criteria](docs/kowr-task.md)
+and the [required source documents](AGENTS.md#obowiązkowe-źródła-zadania-kowr).

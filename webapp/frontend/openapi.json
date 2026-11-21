@@ -1,0 +1,546 @@
+{
+  "components": {
+    "schemas": {
+      "DemoParcel": {
+        "additionalProperties": false,
+        "properties": {
+          "area_ha": {
+            "exclusiveMinimum": 0.0,
+            "title": "Area Ha",
+            "type": "number"
+          },
+          "cadastral_district": {
+            "title": "Cadastral District",
+            "type": "string"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/GeoJsonPolygon"
+          },
+          "id": {
+            "const": "260305_5.0022.271/2",
+            "title": "Id",
+            "type": "string"
+          },
+          "municipality": {
+            "title": "Municipality",
+            "type": "string"
+          },
+          "source_url": {
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1,
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "municipality",
+          "cadastral_district",
+          "area_ha",
+          "geometry",
+          "source_url"
+        ],
+        "title": "DemoParcel",
+        "type": "object"
+      },
+      "DemoReport": {
+        "additionalProperties": false,
+        "properties": {
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Limitations",
+            "type": "array"
+          },
+          "mode": {
+            "const": "demo",
+            "title": "Mode",
+            "type": "string"
+          },
+          "parcel": {
+            "$ref": "#/components/schemas/DemoParcel"
+          },
+          "terrain": {
+            "$ref": "#/components/schemas/DemoTerrain"
+          },
+          "water_deficit_status": {
+            "const": "unavailable",
+            "title": "Water Deficit Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "water_deficit_status",
+          "parcel",
+          "terrain",
+          "limitations"
+        ],
+        "title": "DemoReport",
+        "type": "object"
+      },
+      "DemoReportNotFound": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "DemoReportNotFound",
+        "type": "object"
+      },
+      "DemoTerrain": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/TerrainCandidate"
+              },
+              {
+                "$ref": "#/components/schemas/TerrainCandidate"
+              },
+              {
+                "$ref": "#/components/schemas/TerrainCandidate"
+              }
+            ],
+            "title": "Candidates",
+            "type": "array"
+          },
+          "closed_depressions_in_parcel": {
+            "$ref": "#/components/schemas/ModeledDepressions"
+          },
+          "curve_number": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 100.0,
+            "title": "Curve Number",
+            "type": "integer"
+          },
+          "evidence_type": {
+            "const": "modeled",
+            "title": "Evidence Type",
+            "type": "string"
+          },
+          "mean_slope_degrees": {
+            "$ref": "#/components/schemas/SlopeDegrees"
+          },
+          "source": {
+            "$ref": "#/components/schemas/TerrainSource"
+          },
+          "storm_runoff": {
+            "items": {
+              "$ref": "#/components/schemas/ModeledStormRunoffDepth"
+            },
+            "title": "Storm Runoff",
+            "type": "array"
+          },
+          "storm_runoff_method": {
+            "const": "SCS-CN",
+            "title": "Storm Runoff Method",
+            "type": "string"
+          },
+          "upslope_contributing_area_ha": {
+            "$ref": "#/components/schemas/NonNegative"
+          }
+        },
+        "required": [
+          "evidence_type",
+          "source",
+          "mean_slope_degrees",
+          "upslope_contributing_area_ha",
+          "closed_depressions_in_parcel",
+          "storm_runoff_method",
+          "curve_number",
+          "storm_runoff",
+          "candidates"
+        ],
+        "title": "DemoTerrain",
+        "type": "object"
+      },
+      "GeoJsonPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "coordinates": {
+            "$ref": "#/components/schemas/Position"
+          },
+          "type": {
+            "const": "Point",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "GeoJsonPoint",
+        "type": "object"
+      },
+      "GeoJsonPolygon": {
+        "additionalProperties": false,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "$ref": "#/components/schemas/LinearRing"
+            },
+            "minItems": 1,
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "const": "Polygon",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "GeoJsonPolygon",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "Latitude": {
+        "maximum": 90.0,
+        "minimum": -90.0,
+        "type": "number"
+      },
+      "LinearRing": {
+        "items": {
+          "$ref": "#/components/schemas/Position"
+        },
+        "minItems": 4,
+        "type": "array"
+      },
+      "Longitude": {
+        "maximum": 180.0,
+        "minimum": -180.0,
+        "type": "number"
+      },
+      "ModeledDepressions": {
+        "additionalProperties": false,
+        "properties": {
+          "area_m2": {
+            "$ref": "#/components/schemas/NonNegative"
+          },
+          "max_depth_m": {
+            "$ref": "#/components/schemas/NonNegative"
+          },
+          "volume_m3": {
+            "$ref": "#/components/schemas/NonNegative"
+          }
+        },
+        "required": [
+          "area_m2",
+          "volume_m3",
+          "max_depth_m"
+        ],
+        "title": "ModeledDepressions",
+        "type": "object"
+      },
+      "ModeledStormRunoffDepth": {
+        "additionalProperties": false,
+        "properties": {
+          "rainfall_mm": {
+            "$ref": "#/components/schemas/StormDepth"
+          },
+          "runoff_mm": {
+            "$ref": "#/components/schemas/NonNegative"
+          }
+        },
+        "required": [
+          "rainfall_mm",
+          "runoff_mm"
+        ],
+        "title": "ModeledStormRunoffDepth",
+        "type": "object"
+      },
+      "ModeledStormRunoffVolume": {
+        "additionalProperties": false,
+        "properties": {
+          "rainfall_mm": {
+            "$ref": "#/components/schemas/StormDepth"
+          },
+          "runoff_m3": {
+            "$ref": "#/components/schemas/NonNegative"
+          }
+        },
+        "required": [
+          "rainfall_mm",
+          "runoff_m3"
+        ],
+        "title": "ModeledStormRunoffVolume",
+        "type": "object"
+      },
+      "NonNegative": {
+        "minimum": 0.0,
+        "type": "number"
+      },
+      "Position": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "$ref": "#/components/schemas/Longitude"
+          },
+          {
+            "$ref": "#/components/schemas/Latitude"
+          }
+        ],
+        "type": "array"
+      },
+      "SlopeDegrees": {
+        "maximum": 90.0,
+        "minimum": 0.0,
+        "type": "number"
+      },
+      "StormDepth": {
+        "enum": [
+          20,
+          35,
+          50
+        ],
+        "type": "integer"
+      },
+      "TerrainCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "contributing_area_ha": {
+            "$ref": "#/components/schemas/NonNegative"
+          },
+          "geometry": {
+            "$ref": "#/components/schemas/GeoJsonPoint"
+          },
+          "id": {
+            "enum": [
+              "P1",
+              "P2",
+              "P3"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "local_slope_degrees": {
+            "$ref": "#/components/schemas/SlopeDegrees"
+          },
+          "relationship_to_parcel": {
+            "const": "outside",
+            "title": "Relationship To Parcel",
+            "type": "string"
+          },
+          "storm_runoff": {
+            "items": {
+              "$ref": "#/components/schemas/ModeledStormRunoffVolume"
+            },
+            "title": "Storm Runoff",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "geometry",
+          "relationship_to_parcel",
+          "contributing_area_ha",
+          "local_slope_degrees",
+          "storm_runoff"
+        ],
+        "title": "TerrainCandidate",
+        "type": "object"
+      },
+      "TerrainSource": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "resolution_m": {
+            "exclusiveMinimum": 0.0,
+            "title": "Resolution M",
+            "type": "number"
+          },
+          "source_url": {
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1,
+            "title": "Source Url",
+            "type": "string"
+          },
+          "survey_date": {
+            "format": "date",
+            "title": "Survey Date",
+            "type": "string"
+          },
+          "tile_id": {
+            "title": "Tile Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "tile_id",
+          "survey_date",
+          "resolution_m",
+          "source_url"
+        ],
+        "title": "TerrainSource",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "KOWR API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/demo/report": {
+      "get": {
+        "description": "Return the archived terrain example for the single supported demonstration parcel.",
+        "operationId": "getDemoReport",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "parcel_id",
+            "required": false,
+            "schema": {
+              "default": "260305_5.0022.271/2",
+              "title": "Parcel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoReportNotFound"
+                }
+              }
+            },
+            "description": "Działka nie jest dostępna w demonstracji."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Demo Report",
+        "tags": [
+          "demo"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Health"
+      }
+    }
+  }
+}
