@@ -38,6 +38,34 @@ def km(lat1, lon1, lat2, lon2):
 
 
 # ---------------------------------------------------------------- data
+PRESETS = {
+    "lit": {"soil": "map_hypres", "rdc": 200, "hlim3h": -8000, "hlim3l": -10000},
+    "legacy": {"rdc": 120, "hlim3h": -500, "hlim3l": -900},
+}
+
+
+def map_texture_profile(d: dict):
+    """SoilGrids layer geometry, texture replaced by the 1:5000 soil-map texture at each depth,
+    hydraulics from HYPRES class PTFs (as the best COBORU variant, which used the trial's soil class).
+    Falls back to the SoilGrids profile when the soil map has no texture here."""
+    from dzialki import drought as dr
+    import coboru_validate as cv
+    soil = d.get("soil") or {}
+    layers = dr.profile_from_soil_map(soil.get("textures"), soil.get("markers"))
+    prof = d["profile"].copy()
+    if not layers:
+        print("  soil map has no texture here: HYPRES on SoilGrids texture")
+        return cv.hypres_profile(prof)
+    for i, r in prof.iterrows():
+        mid = (r.top_cm + r.bot_cm) / 2
+        t = next((t for t, a_, b_ in layers if a_ <= mid < b_), layers[-1][0])
+        if t == "org":
+            continue
+        sa, si, cl, bd, cf = dr.TEXTURE[t]
+        prof.loc[i, ["sand", "silt", "clay", "bdod", "cfvo"]] = [sa, si, cl, bd + (0.1 if r.top_cm >= 30 else 0.0), cf]
+    return cv.hypres_profile(prof)
+
+
 def gather(parcel_id: str, season: int, measured: bool = True) -> dict:
     t0 = time.time()
     rows = sources._uldk({"request": "GetParcelById", "id": parcel_id,
@@ -266,6 +294,10 @@ def main():
     ap.add_argument("--season", type=int, default=2025)
     ap.add_argument("--weather", choices=["measured", "estimated"], default="measured",
                     help="humidity & wind from IMGW hourly data, or FAO-56 estimates")
+    ap.add_argument("--preset", choices=list(PRESETS), default="lit",
+                    help="lit = best literature setup on COBORU (lit_tests H6: map texture -> HYPRES, "
+                         "Taylor & Ashcroft h3 -8000/-10000 cm, 200 cm roots; RMSE 31.2 vs 23.5 site-mean "
+                         "baseline, i.e. still worse than the baseline); legacy = SoilGrids+Rosetta, h3 -500/-900")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     d = gather(a.parcel_id, a.season, measured=a.weather == "measured")
@@ -275,7 +307,10 @@ def main():
     m = d["met"].loc[f"{a.season-1}-08-01":f"{a.season}-08-31"]
     d["met_measured_pct"] = 100 * ((m.SRC_HUM == "measured") & (m.SRC_WIND == "measured")).mean()
     t1 = time.time()
-    ml = build_model(d, a.season)
+    p = PRESETS[a.preset]
+    if p.get("soil") == "map_hypres":
+        d["profile"] = map_texture_profile(d)
+    ml = build_model(d, a.season, **{k: v for k, v in p.items() if k != "soil"})
     res = ml.run(str(OUT))
     t2 = time.time()
     png = OUT / f"{a.parcel_id.replace('/', '_')}_{a.season}_{a.weather}.png"

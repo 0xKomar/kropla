@@ -176,7 +176,7 @@ def main():
         s = sources.soil_at(rp.x, rp.y) or {}
         layers = dr.profile_from_soil_map(s.get("textures"), s.get("markers"))
         lon, lat = TO_WGS.transform(rp.x, rp.y)
-        rows.append({"parcel_id": pid, "area_ha": p["geom"].area / 1e4, "e": rp.x, "n": rp.y, "lon": lon,
+        rows.append({"parcel_id": pid, "area_ha": p["geom"].area / 1e4, "n_points": len(p["points"]), "e": rp.x, "n": rp.y, "lon": lon,
                      "lat": lat, "kompleks": s.get("kompleks"), "soil_type": s.get("typ"),
                      "texture_codes": "/".join(t or "-" for t in (s.get("textures") or [])), "layers": layers})
     df = pd.DataFrame(rows)
@@ -195,7 +195,7 @@ def main():
     d["slope"] = d.slope.fillna(0.0)
     d["top_texture"] = d.layers.map(lambda L: L[0][0])
     d["smsr_category"] = d.top_texture.map(dr.CATEGORY)
-    d["hydro_group"] = d.smsr_category.map(dr.HYDRO_GROUP)
+    d["hydro_group"] = d.layers.map(dr.hydro_group)
     d["wtd_m"] = gw.wtd_head_model(d.e.to_numpy(), d.n.to_numpy())
     d["taw_ref_mm"] = [dr.taw_mm(dr.REFERENCE_SOIL, dr.CROPS[g]["root_cm"]) for g in d.crop_group]
 
@@ -209,7 +209,7 @@ def main():
     # --- decompositions: central, low-water, high-water -------------------------------------
     res = {k: dr.run_decomposition(d, w, years, sc) for k, sc in (("c", None), ("lo", LOW), ("hi", HIGH))}
     C = res["c"]
-    gm = pd.Series(np.average(C["deficit"], axis=0, weights=d.area_ha), index=years)   # area-weighted mean
+    gm = pd.Series(np.average(C["deficit"], axis=0, weights=d.n_points), index=years)   # point-weighted = area share
     dry = sorted(gm.sort_values(ascending=False).index[:max(3, len(years) // 3)])
     dmask = np.isin(years, dry)
     print("dry years (top third of gmina mean deficit):", dry)
@@ -260,14 +260,25 @@ def main():
                               "dry_year": [y in dry for y in years]})
     years_tab.index.name = "year"
     woj = str(d.parcel_id.iloc[0])[:2]
-    W = lambda col: float(np.average(d[col], weights=d.area_ha))
+    W = lambda col: float(np.average(d[col], weights=d.n_points))
+    # random points sample the gmina by AREA, so each point (not each parcel's hectares) is one unit;
+    # weighting parcels by their area again would double-count large parcels (review #5)
+    share = lambda col: (d.groupby(col).n_points.sum() / d.n_points.sum()).round(3)
     shares = {f: W(f"c_{f}") for f in ["climate"] + dr.FACTORS}
     summary = {
         "gmina": cname, "commune_id": a.commune, "years": f"{a.first}-{a.last}", "dry_years": dry,
         "weather_stations": st_names, "crop_declarations": f"ARiMR GSA {a.crop_year}",
-        "sample": {"points": len(pts), "parcels": len(df), "modelled": len(d)},
-        "crop_groups_area_share": (d.groupby("crop_group").area_ha.sum() / d.area_ha.sum()).round(3).to_dict(),
-        "smsr_soil_category_area_share": (d.groupby("smsr_category").area_ha.sum() / d.area_ha.sum()).round(3)
+        "sample": {"points": len(pts), "parcels": len(df), "modelled_parcels": len(d),
+                   "points_on_modelled_parcels": int(d.n_points.sum()),
+                   "points_excluded": {
+                       "no_parcel_or_no_declaration (forest, built-up, water, undeclared)":
+                           int(len(pts) - df.n_points.sum() + df[df.crop_group.isna()].n_points.sum()),
+                       "declared_crop_share_below_0.5": int(df[df.crop_group.notna() & (df.crop_share.fillna(0) < 0.5)].n_points.sum()),
+                       "no_soil_map_profile": int(df[df.crop_group.notna() & (df.crop_share.fillna(0) >= 0.5) & df.layers.isna()].n_points.sum())},
+                   "weights": "points per parcel (area-proportional sample); shares below are of the modelled "
+                              "agricultural area, not of the whole gmina"},
+        "crop_groups_area_share": share("crop_group").to_dict(),
+        "smsr_soil_category_area_share": share("smsr_category")
         .rename(lambda k: f"{k}: {dr.CATEGORY_NAME[k]}").to_dict(),
         "dry_year_deficit_mm_area_weighted": {"central": round(W("dry_deficit_mm"), 1),
                                               "low": round(W("dry_deficit_low_mm"), 1),
@@ -277,9 +288,9 @@ def main():
                                 "mean_dry_years": round(shares["climate"], 1),
                                 "note": "deficit a well-buffered reference parcel (deep medium loam, no runoff, "
                                         "winter cereal) would still have under this weather"},
-        "main_cause_area_share": (d.groupby("main_cause").area_ha.sum() / d.area_ha.sum()).round(3).to_dict(),
-        "main_cause_robust_area_share": round(float(d[d.main_cause_robust].area_ha.sum() / d.area_ha.sum()), 3),
-        "main_fixable_cause_area_share": (d.groupby("main_fixable_cause").area_ha.sum() / d.area_ha.sum())
+        "main_cause_area_share": share("main_cause").to_dict(),
+        "main_cause_robust_area_share": round(float(d[d.main_cause_robust].n_points.sum() / d.n_points.sum()), 3),
+        "main_fixable_cause_area_share": share("main_fixable_cause")
         .round(3).to_dict(),
         "measure_gain_dry_year_mm_area_weighted": {k: round(W(f"gain_{k}_mm"), 1) for k in MEASURES},
         "residual_after_all_retention_mm": round(W("residual_after_retention_mm"), 1),

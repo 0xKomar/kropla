@@ -99,8 +99,17 @@ def norm_texture(code: str | None) -> str | None:
     return None
 
 
-def profile_from_soil_map(textures, markers) -> list[tuple[str, int, int]] | None:
-    """Layered profile [(texture, top_cm, bot_cm)] from PODLOZE1..5 slots (to 250 cm)."""
+MAPPED_DEPTH_CM = 150   # the soil-agricultural map describes the profile to 150 cm
+
+
+def profile_from_soil_map(textures, markers=None) -> list[tuple[str, int, int]] | None:
+    """Layered profile [(texture, top_cm, bot_cm)] from the PODLOZE1..5 depth slots.
+
+    Map convention: a symbol without an underlay (e.g. 'ps') means the same texture through the
+    mapped profile (0-150 cm); an underlay in slot k starts at that slot's depth (the MIAZSZOSC
+    markers '.'/':' repeat the slot information). Below 150 cm nothing is mapped: the last texture
+    is carried on only as the medium below the roots for capillary rise, never for root-zone water
+    (all crop rooting depths are <= 150 cm)."""
     layers = []
     for i, raw in enumerate(textures or []):
         t = norm_texture(raw)
@@ -132,8 +141,19 @@ def awc_vol(texture: str, fc_h: int = FC_H_CM) -> float:
         t = soilhydro.van_genuchten(pd.DataFrame([{"sand": sa, "silt": si, "clay": cl, "bdod": bd,
                                                    "cfvo": cf, "top_cm": 0, "bot_cm": 1}]))
         fine = 1 - cf / 100
-        _AWC_CACHE[key] = float((soilhydro.theta(fc_h, t) * fine - t.theta_wp).iloc[0])
+        v = float((soilhydro.theta(fc_h, t) * fine - t.theta_wp).iloc[0])
+        if fc_h <= FC_H_CM and sa >= 85:
+            # Rosetta gives very loose sands almost no storage at pF 2.0 (0.03); FAO-56 Table 19
+            # lists 0.05-0.11 for sand. Central estimate: not below the FAO-56 minimum (the
+            # pF 2.2 dry bound keeps the Rosetta value).
+            v = max(v, 0.05 * fine)
+        _AWC_CACHE[key] = v
     return _AWC_CACHE[key]
+
+
+def hydro_group(layers) -> str:
+    """SCS hydrologic group (A-D) from the topsoil texture category."""
+    return HYDRO_GROUP[CATEGORY.get(layers[0][0], 3)]
 
 
 def taw_mm(layers, root_cm: float, fc_h: int = FC_H_CM) -> float:
@@ -299,7 +319,9 @@ def shapley_weights(n=len(FACTORS)):
 def build_runs(parcels: pd.DataFrame, dates: pd.DatetimeIndex, scenario: dict | None = None):
     """Expand each parcel into the 16 factor combinations (+ optional scenario modifiers).
 
-    parcels needs: layers (list), crop_group, slope (m/m), hydro_group (A-D), wtd_m.
+    parcels needs: layers (list), crop_group, slope (m/m), wtd_m. Soil-dependent parameters
+    (available water, hydrologic group, capillary lift) are all derived from the soil STATE of each
+    run, so the reference parcel is identical for every parcel.
     scenario keys: fc_h, awc_scale, wtd_shift_m, cn_shift, taw_add_mm, no_runoff, et0_scale
     (applied to the ACTUAL states only, so the reference parcel stays fixed).
     Returns arrays for simulate() and the (parcel, mask) index."""
@@ -318,7 +340,9 @@ def build_runs(parcels: pd.DataFrame, dates: pd.DatetimeIndex, scenario: dict | 
             taw *= sc.get("awc_scale", 1.0) if act["soil"] else 1.0
             taw += sc.get("taw_add_mm", 0.0) if act["soil"] else 0.0
             if act["runoff"]:
-                hg = "ABCD".index(r.hydro_group)
+                # hydrologic group follows the soil STATE (reference soil when the soil factor is off),
+                # slope follows the runoff factor (landform)
+                hg = "ABCD".index(hydro_group(layers))
                 cn2 = cn_slope(np.array(float(CN2[c["cover"]][hg])), np.array(r.slope)) + sc.get("cn_shift", 0.0)
                 cn2 = float(np.clip(cn2, 30, 98)) if not sc.get("no_runoff") else np.nan
             else:
@@ -326,7 +350,7 @@ def build_runs(parcels: pd.DataFrame, dates: pd.DatetimeIndex, scenario: dict | 
             if act["groundwater"] and np.isfinite(r.wtd_m):
                 wtd = max(r.wtd_m + sc.get("wtd_shift_m", 0.0), 0.0)
                 gap = max(wtd - c["root_cm"] / 100, 0.0)
-                crp = CR_MAX_MM_D * math.exp(-gap / capillary_lambda_m(r.layers, c["root_cm"]))
+                crp = CR_MAX_MM_D * math.exp(-gap / capillary_lambda_m(layers, c["root_cm"]))
             else:
                 crp = 0.0
             rows.append((pi, mask, gi[crop], taw, c["p"], cn2, crp, c["ky"]))

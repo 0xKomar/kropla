@@ -165,6 +165,7 @@ def main():
           f"ET0 {w.et0.sum():.0f} mm, ETc {w.etc.sum():.0f} mm (1 Mar-20 Jul)")
     ar = df[is_wheat & df[awc_col].notna()].copy()
     ar = ar.join(pd.DataFrame([model.water_balance(w, t) for t in ar[awc_col]], index=ar.index))
+    # SoilGrids wv is fetched for 0-100 cm only; 100-200 cm is ASSUMED equal to it (scaled proxy)
     ar["deficit_wv_mm"] = [model.water_balance(w, t)["deficit_mm"] if t == t else np.nan
                            for t in ar.awc_wv_0_100_mm * (a.root_cm / 100)]
     ar["kompleks_factor"] = ar.kompleks.map(model.KOMPLEKS_FACTOR)
@@ -201,6 +202,7 @@ def main():
         "soil_water_mm": {
             f"rosetta_{a.root_cm}cm_mean": round(wmean(awc_col), 1),
             "rosetta_0_100_mean": round(wmean("awc_0_100_mm"), 1),
+            "note_deficit_wv": "deficit_wv_mm scales the 0-100 cm SoilGrids wv estimate to the root zone; not an independent 0-200 cm estimate",
             "soilgrids_wv_0_100_mean": round(wmean("awc_wv_0_100_mm"), 1) if ar.awc_wv_0_100_mm.notna().all() else None,
             "r_rosetta_vs_wv_0_100": round(float(ar.awc_0_100_mm.corr(ar.awc_wv_0_100_mm)), 2) if len(ar) > 2 else None},
         "official": {"region_wheat_yield_dt_ha": y_reg, "wheat_price_zl_dt": price,
@@ -208,7 +210,7 @@ def main():
                      "gmina_irrigation_abstraction_dam3_latest": last(bdl["irrigation_abstraction_dam3"]),
                      "gmina_agricultural_tax_zl_latest": last(bdl["agricultural_tax_zl"])},
         "index_scaling_factor_dt_ha": round(k_cal, 2) if k_cal == k_cal else None,
-        "share_of_index_variance_from_assumed_soil_factor": round(r2_soil, 3),
+        "corr2_assumed_soil_factor_vs_index": round(r2_soil, 3),   # squared correlation, not an additive variance share
         "per_ha_area_weighted_declared_wheat": {
             c: round(wmean(c), 2) for c in ["eta_mm", "etc_mm", "deficit_mm", "deficit_wv_mm",
                                             "wheat_index_dt_ha", "revenue_index_zl_ha"] if len(ar) and ar[c].notna().all()},
@@ -219,7 +221,7 @@ def main():
             "note": "sample wheat share x arable area; index scaled to the regional GUS mean (not an estimate)",
             "wheat_ha_estimate": round(wheat_ha), "crop_water_use_hm3": round(s["eta_mm"] * 10 * wheat_ha / 1e6, 2),
             "unmet_water_demand_hm3": round(s["deficit_mm"] * 10 * wheat_ha / 1e6, 2),
-            "unmet_water_demand_hm3_wv_soil": round(s.get("deficit_wv_mm", np.nan) * 10 * wheat_ha / 1e6, 2)}
+            "unmet_water_demand_hm3_wv_soil_scaled_0_100_proxy": round(s.get("deficit_wv_mm", np.nan) * 10 * wheat_ha / 1e6, 2)}
 
     # 7. validation vs regional GUS yields -----------------------------------
     st_reg = REGION_STATIONS.get(region)
