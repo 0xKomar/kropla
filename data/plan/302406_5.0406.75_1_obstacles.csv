@@ -1,0 +1,27 @@
+what,layer,height_m,distance_m,direction_from_field_deg,shelters_up_to_m
+las,PTLZ_A,20.0,0,200,200
+zagajnik,PTLZ_A,6.0,0,128,60
+sad,PTUT_A,4.0,0,33,60
+drzewo lub grupa drzew,OIPR_P,12.0,0,337,180
+drzewo lub grupa drzew,OIPR_P,12.0,0,341,180
+drzewo lub grupa drzew,OIPR_P,12.0,15,329,180
+drzewo lub grupa drzew,OIPR_P,12.0,20,348,180
+drzewo lub grupa drzew,OIPR_P,12.0,29,320,180
+budynek jednorodzinny (2 kond.),BUBD_A,8.0,35,339,80
+drzewo lub grupa drzew,OIPR_P,12.0,50,348,180
+budynek jednorodzinny (2 kond.),BUBD_A,8.0,68,81,80
+budynek jednorodzinny (2 kond.),BUBD_A,8.0,69,346,80
+zagajnik,PTLZ_A,6.0,74,232,60
+budynek gospodarczy (1 kond.),BUBD_A,5.0,80,348,50
+budynek jednorodzinny (1 kond.),BUBD_A,5.0,109,48,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,114,46,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,115,243,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,123,70,50
+budynek jednorodzinny (2 kond.),BUBD_A,8.0,128,66,80
+budynek jednorodzinny (2 kond.),BUBD_A,8.0,132,238,80
+budynek gospodarczy (1 kond.),BUBD_A,5.0,164,73,50
+budynek jednorodzinny (2 kond.),BUBD_A,8.0,169,71,80
+sad,PTUT_A,4.0,189,94,60
+budynek jednorodzinny (2 kond.),BUBD_A,8.0,190,182,80
+budynek jednorodzinny (2 kond.),BUBD_A,8.0,192,64,80
+budynek jednorodzinny (2 kond.),BUBD_A,8.0,195,176,80

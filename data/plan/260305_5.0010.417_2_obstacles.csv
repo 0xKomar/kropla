@@ -1,0 +1,27 @@
+what,layer,height_m,distance_m,direction_from_field_deg,shelters_up_to_m
+las,PTLZ_A,20.0,0,184,200
+drzewo lub grupa drzew,OIPR_P,12.0,26,162,180
+budynek gospodarczy (1 kond.),BUBD_A,5.0,32,176,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,40,163,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,47,173,50
+budynek jednorodzinny (1 kond.),BUBD_A,5.0,61,167,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,86,202,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,88,197,50
+drzewo lub grupa drzew,OIPR_P,12.0,103,205,180
+budynek gospodarczy (1 kond.),BUBD_A,5.0,113,201,50
+drzewo lub grupa drzew,OIPR_P,12.0,115,191,180
+budynek gospodarczy (1 kond.),BUBD_A,5.0,122,199,50
+drzewo lub grupa drzew,OIPR_P,12.0,122,178,180
+budynek jednorodzinny (2 kond.),BUBD_A,8.0,125,11,80
+budynek jednorodzinny (3 kond.),BUBD_A,11.0,126,195,110
+budynek gospodarczy (1 kond.),BUBD_A,5.0,130,7,50
+drzewo lub grupa drzew,OIPR_P,12.0,140,25,180
+budynek gospodarczy (1 kond.),BUBD_A,5.0,141,13,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,156,9,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,171,118,50
+drzewo lub grupa drzew,OIPR_P,12.0,174,101,180
+budynek gospodarczy (1 kond.),BUBD_A,5.0,185,208,50
+drzewo lub grupa drzew,OIPR_P,12.0,185,110,180
+budynek gospodarczy (1 kond.),BUBD_A,5.0,187,113,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,191,92,50
+budynek gospodarczy (1 kond.),BUBD_A,5.0,192,203,50
