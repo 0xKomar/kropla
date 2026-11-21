@@ -1,0 +1,61 @@
+/* Atlas color roles from the selected prototype. Graphite is the default. */
+:root {
+  --color-surface: white;
+  --color-text: #1b2430;
+  --color-muted-text: #5a6675;
+  --color-separator: #d8dee6;
+  --color-focus: #ffcc00;
+  --color-tool-surface: #1c1c1e;
+  --color-tool-text: white;
+  --color-tool-muted-text: #c8c8cc;
+  --color-tool-hover-surface: #34343a;
+  --color-tool-border: rgba(255, 255, 255, 0.18);
+  --color-tool-active-surface: white;
+  --color-tool-active-text: #000000;
+  --color-strong-accent: #1c1c1e;
+  --color-panel-header-surface: #1c1c1e;
+  --color-panel-header-text: white;
+  --color-status-surface: rgba(20, 20, 22, 0.94);
+  --color-status-text: #e6e6e8;
+  --color-status-strong-text: white;
+  --color-status-muted-text: #a3a3a8;
+  --color-map-canvas: #dcdcde;
+  --color-parcel-stroke: #ff3b30;
+  --color-parcel-fill: rgba(255, 59, 48, 0.1);
+  --color-parcel-casing: rgba(255, 255, 255, 0.75);
+  --color-map-match-text: #d70015;
+  --color-runoff: #00e5ff;
+  --color-depression: #ffd60a;
+  --color-point-marker: #1c1c1e;
+  --color-map-extent: #1c1c1e;
+  --color-link-text: #0057d9;
+  --color-brand-accent: #00e5ff;
+}
+
+:root[data-palette="jasna"] {
+  --color-tool-surface: white;
+  --color-tool-text: #1b2430;
+  --color-tool-muted-text: #5a6675;
+  --color-tool-hover-surface: #eef2f7;
+  --color-tool-border: #d8dee6;
+  --color-tool-active-surface: #1f5fbf;
+  --color-tool-active-text: white;
+  --color-strong-accent: #1f5fbf;
+  --color-panel-header-surface: #f1f4f8;
+  --color-panel-header-text: #1b2430;
+  --color-status-surface: rgba(255, 255, 255, 0.94);
+  --color-status-text: #3a4655;
+  --color-status-strong-text: #1b2430;
+  --color-status-muted-text: #6b7684;
+  --color-map-canvas: #eef0f2;
+  --color-parcel-stroke: #e4002b;
+  --color-parcel-fill: rgba(228, 0, 43, 0.1);
+  --color-parcel-casing: rgba(255, 255, 255, 0.8);
+  --color-map-match-text: #c50025;
+  --color-runoff: #0a9cff;
+  --color-depression: #ff8a00;
+  --color-point-marker: #1b2430;
+  --color-map-extent: #5a6675;
+  --color-link-text: #1f5fbf;
+  --color-brand-accent: #0a9cff;
+}

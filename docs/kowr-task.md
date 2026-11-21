@@ -24,4 +24,4 @@ Wagi według pełnej treści zadania, rozdział 7, oraz regulaminu, § 3 ust. 4:
 
 ## Zakres obecnego przykładu
 
-[`webapp/`](../webapp/README.md) udostępnia archiwalny przykład modelowania terenu dla działki w Zakrzowie. Raport oznacza wyniki jako modelowane i wskazuje brak oceny niedoboru wody. Służy do weryfikacji ścieżki HTTP i kontraktu danych. Pełny przebieg analizy i projekt interfejsu są do dalszego wdrożenia.
+[`webapp/`](../webapp/README.md) udostępnia archiwalny przykład modelowania terenu dla działki w Zakrzowie. Raport oznacza wyniki jako modelowane i wskazuje brak oceny niedoboru wody. Służy do weryfikacji ścieżki HTTP i kontraktu danych. Pełny przebieg analizy i [wstępnie wybrany interfejs Atlas](../webapp/docs/atlas-design.md) są do dalszego wdrożenia.

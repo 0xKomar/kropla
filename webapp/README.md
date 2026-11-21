@@ -61,4 +61,4 @@ pnpm --dir webapp/frontend api:generate
 
 Zapisz razem zmiany w modelach i trasach oraz wygenerowane `webapp/frontend/openapi.json` i `webapp/frontend/src/api/schema.d.ts`. CI sprawdza zgodność obu plików ze źródłem.
 
-Układ katalogów i połączenie serwisów opisuje [architektura](docs/architecture.md). Interfejs startowy pokazuje stan API. Wybór docelowego projektu interfejsu jest otwarty.
+Układ katalogów i połączenie serwisów opisuje [architektura](docs/architecture.md). Interfejs startowy pokazuje stan API i korzysta z tokenów [wstępnie wybranego kierunku Atlas](docs/atlas-design.md). Interaktywną mapę obejmuje osobne wdrożenie.
