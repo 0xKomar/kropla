@@ -19,7 +19,7 @@ from rasterio.windows import Window
 
 from . import terrain
 
-HEIGHT_DATUM = "PL-EVRF2007-NH"
+HEIGHT_DATUM = terrain.NATIVE_HEIGHT_DATUM
 
 
 class CogSourceError(RuntimeError):
@@ -31,11 +31,7 @@ def _object_name(sheet: dict) -> str:
 
 
 def _is_native_1m(sheet: dict) -> bool:
-    return (
-        terrain._sheet_rank(sheet)[0] == 1.0
-        and sheet.get("uklad_xy") == "PL-1992"
-        and sheet.get("uklad_h") == HEIGHT_DATUM
-    )
+    return terrain._compatible_sheet(sheet) and terrain._sheet_rank(sheet)[0] == 1.0
 
 
 def export_region(prepared: Path, output: Path) -> Path:

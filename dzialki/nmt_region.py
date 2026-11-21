@@ -28,7 +28,10 @@ def prepare_region(
     with ThreadPoolExecutor(max_workers=4) as workers:
         groups = list(workers.map(lambda year: terrain._index_sheets(bounds, year, regional=True),
                                   terrain.INDEX_YEARS))
-    candidates = sorted((sheet for group in groups for sheet in group), key=terrain._sheet_rank)
+    candidates = sorted(
+        (sheet for group in groups for sheet in group if terrain._compatible_sheet(sheet)),
+        key=terrain._sheet_rank,
+    )
     sheets = []
     footprints = {}
     for sheet in candidates:
@@ -39,7 +42,7 @@ def prepare_region(
         same_name.append(footprint)
         sheets.append(terrain._archive_choices(sheet, candidates))
     if not sheets:
-        raise ValueError("No NMT archive sheets intersect this region")
+        raise ValueError("No compatible PL-1992/EVRF2007 NMT archive sheets intersect this region")
     with ThreadPoolExecutor(max_workers=4) as workers:
         selected = [used for used, _, _ in workers.map(
             lambda sheet: terrain._read_archive_choice(sheet, raw=directory), sheets,

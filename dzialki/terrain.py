@@ -33,6 +33,16 @@ D8D = np.array([1, 2 ** .5, 1, 2 ** .5, 1, 2 ** .5, 1, 2 ** .5])
 
 
 INDEX_YEARS = range(2026, 2017, -1)
+NATIVE_HEIGHT_DATUM = "PL-EVRF2007-NH"
+
+
+class NmtCoverageUnavailable(RuntimeError):
+    """Compatible native rasters leave the requested terrain window uncovered."""
+
+
+def _compatible_sheet(sheet):
+    return sheet.get("uklad_xy") == "PL-1992" and sheet.get("uklad_h") == NATIVE_HEIGHT_DATUM
+
 _NS = {"wfs": "http://www.opengis.net/wfs/2.0", "gml": "http://www.opengis.net/gml/3.2",
        "gugik": "http://www.gugik.gov.pl"}
 
@@ -127,9 +137,7 @@ class CorruptNmtArchive(ValueError):
 def _archive_choices(primary, sheets):
     """Keep only strictly older candidates for the same indexed native grid."""
     keys = ("godlo", "uklad_xy", "uklad_h")
-    if (primary.get("uklad_xy") != "PL-1992"
-            or primary.get("uklad_h") != "PL-EVRF2007-NH"
-            or "geometry" not in primary):
+    if not _compatible_sheet(primary) or "geometry" not in primary:
         return primary
     geometry = shape(primary["geometry"])
     resolution = _sheet_rank(primary)[0]
@@ -204,7 +212,7 @@ def find_sheets(bounds, years=INDEX_YEARS) -> list[dict]:
     """Best (finest, LiDAR-preferred, newest) NMT sheets intersecting bounds (EPSG:2180)."""
     with ThreadPoolExecutor(max_workers=4) as workers:
         year_groups = list(workers.map(lambda year: _index_sheets(bounds, year, regional=True), years))
-    sheets = [sheet for group in year_groups for sheet in group]
+    sheets = [sheet for group in year_groups for sheet in group if _compatible_sheet(sheet)]
     return [_archive_choices(primary, sheets) for primary in _rank_sheets(sheets)]
 
 
@@ -217,7 +225,10 @@ def _select_region_sheets(manifest, bounds):
     if manifest["version"] != 1 or not box(*manifest["bounds"]).covers(box(*bounds)):
         return []
     requested = box(*bounds)
-    return _rank_sheets(s for s in manifest["sheets"] if shape(s["geometry"]).intersects(requested))
+    return _rank_sheets(
+        sheet for sheet in manifest["sheets"]
+        if _compatible_sheet(sheet) and shape(sheet["geometry"]).intersects(requested)
+    )
 
 
 def load_dem(bounds, buffer=300.0):
@@ -248,8 +259,11 @@ def load_dem(bounds, buffer=300.0):
             pass
     sheets = find_sheets(area)
     if not sheets:
-        raise RuntimeError("no NMT sheet found")
-    return _assemble_dem(area, sheets)
+        raise NmtCoverageUnavailable("No compatible PL-1992/EVRF2007 NMT archive covers the area")
+    result = _assemble_dem(area, sheets)
+    if not result[0].size or not np.isfinite(result[0]).all():
+        raise NmtCoverageUnavailable("Compatible NMT archives leave gaps in the analysis window")
+    return result
 
 
 def _assemble_dem(area, sheets, *, raw=None, local_only=False):

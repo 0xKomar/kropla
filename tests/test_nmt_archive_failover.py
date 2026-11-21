@@ -130,3 +130,29 @@ def test_preparation_publishes_the_actual_earlier_grid_and_then_loads_offline(tm
     assert np.all(z == 20)
     assert meta["sheets_info"][0]["year"] == 2023
     assert attempts == [newest["url_do_pobrania"], older["url_do_pobrania"]]
+
+
+def test_mismatched_coordinates_are_skipped_before_native_download(tmp_path, monkeypatch):
+    native = sheet(2024)
+    unsupported = sheet(2025, godlo="zone-six", char_przestrz="0.50 m", uklad_xy="PL-2000:S6")
+    other_datum = sheet(2026, godlo="kron86", uklad_h="PL-KRON86-NH")
+    by_year = {s["year"]: s for s in (native, unsupported, other_datum)}
+    monkeypatch.setattr(terrain, "_index_sheets", lambda _bounds, year, **_: (
+        [by_year[year]] if year in by_year else []
+    ))
+    monkeypatch.setattr(terrain, "RAW", tmp_path)
+    seen = []
+
+    def fetch(url, **_):
+        seen.append(url)
+        return ascii_grid(fill=25)
+
+    monkeypatch.setattr(terrain.sources, "cached_get", fetch)
+    grid, *_, meta = terrain.load_dem((0, 0, 4, 4), 0)
+    np.testing.assert_array_equal(grid, np.full((4, 4), 25))
+    assert seen == [native["url_do_pobrania"]]
+    assert meta["sheets_info"][0]["url"] == native["url_do_pobrania"]
+    del by_year[native["year"]]
+    with pytest.raises(terrain.NmtCoverageUnavailable, match="No compatible"):
+        terrain.load_dem((0, 0, 4, 4), 0)
+    assert seen == [native["url_do_pobrania"]]

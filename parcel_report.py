@@ -28,7 +28,7 @@ from pyproj.enums import TransformDirection
 from shapely import transform, wkt
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, mapping
 
-from dzialki import bdot, imgw, model, nmt_overview, risk, sources, waterhistory, webmap
+from dzialki import bdot, imgw, model, nmt_overview, risk, sources, terrain, waterhistory, webmap
 
 ULDK_INFO = "teryt,voivodeship,county,commune,region,parcel,geom_wkt"
 
@@ -413,6 +413,9 @@ def run(
     except LookupError:
         ex.shutdown(wait=False, cancel_futures=True)
         return 3, {"error": "not_found", "parcel_id": parcel_id}
+    except terrain.NmtCoverageUnavailable as e:
+        ex.shutdown(wait=False, cancel_futures=True)
+        return 4, {"error": "terrain_coverage_unavailable", "message": str(e)}
     except Exception as e:
         log(traceback.format_exc())
         ex.shutdown(wait=False, cancel_futures=True)
