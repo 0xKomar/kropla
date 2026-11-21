@@ -38,7 +38,11 @@ def nmt_heights(e, n, batch=150):
     out = np.full(len(e), np.nan)
     for i in range(0, len(e), batch):
         lst = ",".join(f"{nn:.1f} {ee:.1f}" for ee, nn in zip(e[i:i + batch], n[i:i + batch]))
-        txt = sources.cached_get(NMT_PT, {"request": "GetHByPointList", "list": lst}, min_interval=0.3)
+        n_pts = len(e[i:i + batch])
+        ok = lambda raw, n_pts=n_pts: len([x for x in raw.decode("utf-8", "replace").strip().split(",")
+                                           if len(x.split()) == 3]) == n_pts
+        txt = sources.cached_get(NMT_PT, {"request": "GetHByPointList", "list": lst}, min_interval=0.3,
+                                 validate=ok, retries=5)
         for k, item in enumerate(txt.strip().split(",")):
             parts = item.split()
             if len(parts) == 3:
