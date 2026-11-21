@@ -876,8 +876,18 @@ button {
   margin-left: 54px;
 }
 
-.search-error .button {
+.search-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-top: 6px;
+}
+
+.sheet > .search-error {
+  flex: none;
+  width: auto;
+  max-width: none;
+  margin: 8px 12px;
 }
 
 .demo-badge {

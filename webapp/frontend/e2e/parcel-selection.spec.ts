@@ -149,9 +149,23 @@ for (const viewport of [
         legend.getByRole("switch", { name: /^Działki sąsiadów/ }),
       ).toBeVisible();
       releaseLookup();
-      await expect(page.getByRole("alert")).toContainText(
+      const notice = page.locator(".sheet > .search-error");
+      await expect(notice.getByRole("alert")).toContainText(
+        "Nie udało się sprawdzić ostatniego kliknięcia.",
+      );
+      await expect(notice.getByRole("alert")).toContainText(
         "Ewidencja działek chwilowo nie odpowiada.",
       );
+      await expect(
+        notice.getByRole("button", { name: "Zamknij komunikat" }),
+      ).toBeVisible();
+      const noticeBox = await notice.boundingBox();
+      const legendBox = await legend
+        .getByRole("heading", { name: "Warstwy i legenda" })
+        .boundingBox();
+      expect(
+        (noticeBox?.y ?? 0) + (noticeBox?.height ?? 0),
+      ).toBeLessThanOrEqual(legendBox?.y ?? 0);
       await expect(
         page.getByText("Szukam działki…", { exact: true }),
       ).toHaveCount(0);
@@ -170,6 +184,26 @@ for (const viewport of [
     });
   });
 }
+
+test("backend status recovers after an initial preview restart", async ({
+  page,
+}) => {
+  let healthChecks = 0;
+  await page.route("**/api/health", (route) => {
+    healthChecks++;
+    return route.fulfill({
+      status: healthChecks === 1 ? 503 : 200,
+      json: { status: healthChecks === 1 ? "starting" : "ok" },
+    });
+  });
+  await page.goto("/");
+  const banner = page.getByText("Serwer chwilowo nie odpowiada", {
+    exact: false,
+  });
+  await expect(banner).toBeVisible();
+  await expect(banner).toBeHidden();
+  expect(healthChecks).toBeGreaterThan(1);
+});
 
 test("a failed ID lookup clears the spinner and the same search can be retried", async ({
   page,

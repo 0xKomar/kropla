@@ -8,6 +8,9 @@ from collections.abc import Mapping
 import httpx
 
 URL = "https://uldk.gugik.gov.pl/"
+EGIB_WFS_URL = "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza"
+OUTAGE_NOTICE = "https://integracja01.gugik.gov.pl/resp/uldk.php"
+GUGIK_JUNK = b"0101000020E6100000000000000080564000000000008056400101"
 TIMEOUT_S = 10.0
 MAX_BYTES = 4 * 1024 * 1024
 _UNKNOWN_LENGTH = 2**32 - 1
@@ -21,7 +24,7 @@ DETAILS = {
 }
 
 
-class UldkError(Exception):
+class UldkError(RuntimeError):
     def __init__(self, message: str, status: int = 502) -> None:
         super().__init__(message)
         self.status = status
@@ -53,7 +56,7 @@ def _complete_unknown_length(body: bytearray, fields: str) -> bool:
     return True
 
 
-async def _request(params: Mapping[str, str], timeout: float) -> str:
+async def _request(params: Mapping[str, str], timeout: float, endpoint: str) -> str:
     headers = {"User-Agent": "kowr-api/0.1", "Accept-Encoding": "identity"}
     async with (
         asyncio.timeout(timeout),
@@ -61,14 +64,22 @@ async def _request(params: Mapping[str, str], timeout: float) -> str:
             timeout=httpx.Timeout(timeout, connect=min(4.0, timeout)),
             follow_redirects=False,
         ) as client,
-        client.stream("GET", URL, params=params, headers=headers) as response,
+        client.stream("GET", endpoint, params=params, headers=headers) as response,
     ):
+        if (
+            response.status_code == 302
+            and endpoint == URL
+            and response.headers.get("location") == OUTAGE_NOTICE
+        ):
+            raise UldkError("ULDK redirected to its service incident notice", 503)
         if response.status_code in {429, 503}:
             raise UldkError(f"provider HTTP {response.status_code}", 503)
         if response.status_code == 504:
             raise UldkError("provider HTTP 504", 504)
         response.raise_for_status()
-        length = response.headers.get("content-length")
+        # HTTP chunked framing takes priority over any Content-Length header.
+        chunked = response.headers.get("transfer-encoding", "").lower().endswith("chunked")
+        length = None if chunked else response.headers.get("content-length")
         if length is not None and not length.isdecimal():
             raise UldkError("invalid Content-Length")
         declared = int(length) if length is not None else None
@@ -102,12 +113,17 @@ async def _request(params: Mapping[str, str], timeout: float) -> str:
         return text
 
 
-def fetch(params: Mapping[str, str], *, deadline: float | None = None) -> str:
-    remaining = TIMEOUT_S if deadline is None else deadline - time.monotonic()
-    if remaining <= 0:
-        raise UldkError("lookup deadline exceeded", 504)
+def fetch(params: Mapping[str, str], *, deadline: float | None = None, endpoint: str = URL) -> str:
+    end = time.monotonic() + TIMEOUT_S if deadline is None else deadline
     try:
-        return asyncio.run(_request(params, remaining))
+        for _ in range(3):
+            remaining = end - time.monotonic()
+            if remaining <= 0:
+                raise UldkError("lookup deadline exceeded", 504)
+            text = asyncio.run(_request(params, remaining, endpoint))
+            if endpoint != URL or GUGIK_JUNK not in text[:400].encode():
+                return text
+        raise UldkError("ULDK returned its junk geometry placeholder", 503)
     except (TimeoutError, httpx.TimeoutException) as exc:
         raise UldkError("lookup deadline exceeded", 504) from exc
     except httpx.ConnectError as exc:

@@ -5,11 +5,13 @@ the GRS80 ellipsoid around the parcel (meridian and prime-vertical radii of curv
 centroid latitude); for parcels of a few km this is accurate to well under 0.1 %.
 """
 
+import json
 import math
 import re
 import time
 from contextvars import ContextVar
 from dataclasses import dataclass
+from typing import Any
 
 from kowr_api import uldk_transport
 from kowr_api.uldk_transport import UldkError as UldkError
@@ -187,17 +189,115 @@ def by_id(parcel_id: str) -> Parcel | None:
 
 
 def at_point(lon: float, lat: float) -> Parcel | None:
-    rows = _rows(
-        _fetch(
-            {
-                "request": "GetParcelByXY",
-                "xy": f"{lon:.7f},{lat:.7f},4326",
-                "result": RESULT,
-                "srid": "4326",
-            }
-        )
+    deadline = _SEARCH_DEADLINE.set(time.monotonic() + uldk_transport.TIMEOUT_S)
+    try:
+        try:
+            rows = _rows(
+                _fetch(
+                    {
+                        "request": "GetParcelByXY",
+                        "xy": f"{lon:.7f},{lat:.7f},4326",
+                        "result": RESULT,
+                        "srid": "4326",
+                    }
+                )
+            )
+            return _parse_row(rows[0]) if rows else None
+        except UldkError as error:
+            if error.status not in {502, 503}:
+                raise
+            selected = _egib_point(lon, lat)
+            if selected is None:
+                raise error
+            return selected
+    finally:
+        _SEARCH_DEADLINE.reset(deadline)
+
+
+def _ring_location(ring: Ring, lon: float, lat: float) -> int:
+    inside = False
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:], strict=False):
+        if (x1, y1) != (x2, y2) and (
+            min(x1, x2) <= lon <= max(x1, x2) and min(y1, y2) <= lat <= max(y1, y2)
+        ):
+            cross = (x2 - x1) * (lat - y1) - (y2 - y1) * (lon - x1)
+            if abs(cross) <= math.hypot(x2 - x1, y2 - y1) * 1e-10:
+                return 0
+        if (y1 > lat) == (y2 > lat):
+            continue
+        crossing = x1 + (x2 - x1) * (lat - y1) / (y2 - y1)
+        if lon < crossing:
+            inside = not inside
+    return 1 if inside else -1
+
+
+def _contains(polygons: list[Polygon], lon: float, lat: float) -> bool:
+    return any(
+        polygon
+        and _ring_location(polygon[0], lon, lat) == 1
+        and all(_ring_location(hole, lon, lat) == -1 for hole in polygon[1:])
+        for polygon in polygons
     )
-    return _parse_row(rows[0]) if rows else None
+
+
+def _feature_polygons(geometry: dict[str, Any]) -> list[Polygon]:
+    if geometry["type"] == "Polygon":
+        all_polygons = [geometry["coordinates"]]
+    elif geometry["type"] == "MultiPolygon":
+        all_polygons = geometry["coordinates"]
+    else:
+        raise ValueError("Unexpected EGiB geometry")
+    return [
+        [[(float(point[0]), float(point[1])) for point in ring] for ring in polygon]
+        for polygon in all_polygons
+    ]
+
+
+def _egib_point(lon: float, lat: float) -> Parcel | None:
+    """Resolve an exact point against official EGiB before requesting parcel metadata."""
+    delta = 0.000015
+    crs = "urn:ogc:def:crs:EPSG::4326"
+    bbox = f"{lat - delta:.7f},{lon - delta:.7f},{lat + delta:.7f},{lon + delta:.7f},{crs}"
+    try:
+        text = uldk_transport.fetch(
+            {
+                "SERVICE": "WFS",
+                "VERSION": "2.0.0",
+                "REQUEST": "GetFeature",
+                "TYPENAMES": "ms:dzialki",
+                "OUTPUTFORMAT": "application/json",
+                "SRSNAME": crs,
+                "BBOX": bbox,
+                "COUNT": "4",
+            },
+            deadline=_SEARCH_DEADLINE.get(),
+            endpoint=uldk_transport.EGIB_WFS_URL,
+        )
+        result = json.loads(text)
+        features = result["features"]
+        if result["type"] != "FeatureCollection" or not isinstance(features, list):
+            return None
+        if len(features) >= 4:  # A filled response might omit candidates.
+            return None
+        ids = {
+            feature["properties"]["ID_DZIALKI"]
+            for feature in features
+            if _contains(_feature_polygons(feature["geometry"]), lon, lat)
+        }
+        if len(ids) != 1:
+            return None
+        parcel_id = next(iter(ids))
+        if not isinstance(parcel_id, str) or not TERYT_RE.fullmatch(parcel_id):
+            return None
+    except (KeyError, TypeError, ValueError, IndexError):
+        return None
+
+    parcel = by_id(parcel_id)
+    return (
+        parcel
+        if parcel and parcel.id == parcel_id and _contains(parcel.polygons, lon, lat)
+        else None
+    )
 
 
 def _by_name_number(query: str) -> list[Parcel]:

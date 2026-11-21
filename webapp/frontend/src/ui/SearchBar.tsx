@@ -9,6 +9,40 @@ interface SearchBarProps {
   onClearError: () => void;
 }
 
+export function LookupNotice({
+  message,
+  id,
+  retry,
+  dismiss,
+}: {
+  message: string;
+  id?: string;
+  retry?: (() => void) | undefined;
+  dismiss: () => void;
+}) {
+  return (
+    <div className="search-error no-print">
+      <p id={id} role="alert">
+        {message}
+      </p>
+      <div className="search-error-actions">
+        {retry ? (
+          <button type="button" className="button" onClick={retry}>
+            Spróbuj ponownie
+          </button>
+        ) : null}
+        <button
+          type="button"
+          className="button button-secondary"
+          onClick={dismiss}
+        >
+          Zamknij komunikat
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function SearchBar({
   pending,
   error,
@@ -85,16 +119,12 @@ export function SearchBar({
         </p>
       ) : null}
       {error ? (
-        <div className="search-error">
-          <p id={errorId} role="alert">
-            {error}
-          </p>
-          {onRetry ? (
-            <button type="button" className="button" onClick={onRetry}>
-              Spróbuj ponownie
-            </button>
-          ) : null}
-        </div>
+        <LookupNotice
+          message={error}
+          id={errorId}
+          retry={onRetry}
+          dismiss={onClearError}
+        />
       ) : null}
     </search>
   );

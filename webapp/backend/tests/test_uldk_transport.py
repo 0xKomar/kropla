@@ -64,6 +64,25 @@ def test_legacy_unknown_length_closes_after_complete_record(
     assert stream.closed
 
 
+def test_chunked_body_ignores_a_misleading_content_length(monkeypatch: pytest.MonkeyPatch) -> None:
+    stream = Stream([PAYLOAD])
+    setup(
+        monkeypatch,
+        stream,
+        {"transfer-encoding": "chunked", "content-length": "4294967296"},
+    )
+    assert uldk_transport.fetch(PARAMS) == PAYLOAD.decode()
+    assert stream.closed
+
+
+def test_official_outage_redirect_is_not_followed(monkeypatch: pytest.MonkeyPatch) -> None:
+    stream = Stream([])
+    setup(monkeypatch, stream, {"location": uldk_transport.OUTAGE_NOTICE}, status=302)
+    with pytest.raises(uldk_transport.UldkError) as error:
+        uldk_transport.fetch(PARAMS)
+    assert error.value.status == 503 and stream.closed
+
+
 @pytest.mark.parametrize("declared", ["4000000000", "invalid"])
 def test_invalid_declared_length_is_refused_without_reading(
     monkeypatch: pytest.MonkeyPatch, declared: str

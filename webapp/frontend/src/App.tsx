@@ -42,7 +42,7 @@ import { BaseMapPicker } from "./ui/BaseMapPicker";
 import { LayersIcon, MapPinIcon } from "./ui/icons";
 import { LayersPanel } from "./ui/LayersPanel";
 import { MapControls } from "./ui/MapControls";
-import { SearchBar } from "./ui/SearchBar";
+import { LookupNotice, SearchBar } from "./ui/SearchBar";
 import { Sheet, type SheetSnap } from "./ui/Sheet";
 
 type View =
@@ -161,22 +161,27 @@ export function App() {
   // Crops and a quiet health check.
   useEffect(() => {
     const controller = new AbortController();
+    let healthRetry: number | undefined;
     api
       .crops(controller.signal)
       .then((list) => {
         if (list.length > 0) setCrops(list);
       })
       .catch(() => undefined);
-    if (!isDemo) {
-      isApiHealthy(window.location.origin, controller.signal)
-        .then((healthy) => {
-          if (!controller.signal.aborted) setApiDown(!healthy);
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) setApiDown(true);
-        });
+    async function probeHealth() {
+      const healthy = await isApiHealthy(
+        window.location.origin,
+        controller.signal,
+      ).catch(() => false);
+      if (controller.signal.aborted) return;
+      setApiDown(!healthy);
+      if (!healthy) healthRetry = window.setTimeout(probeHealth, 2000);
     }
-    return () => controller.abort();
+    if (!isDemo) void probeHealth();
+    return () => {
+      window.clearTimeout(healthRetry);
+      controller.abort();
+    };
   }, [api, isDemo]);
 
   const startRequest = () => {
@@ -209,7 +214,10 @@ export function App() {
     [parcel?.id],
   );
 
-  const lookUp = (load: (signal: AbortSignal) => Promise<ParcelSummary>) => {
+  const lookUp = (
+    load: (signal: AbortSignal) => Promise<ParcelSummary>,
+    origin: "map" | "search",
+  ) => {
     lookupRef.current?.abort();
     const controller = new AbortController();
     lookupRef.current = controller;
@@ -235,11 +243,15 @@ export function App() {
           !(error instanceof ApiRequestError) ||
           error.kind === "network" ||
           error.kind === "unavailable";
+        const detail = timedOut
+          ? "Źródło danych o działkach długo nie odpowiada."
+          : errorMessage(error, "Nie udało się wyszukać działki.");
         setSearchError({
-          message: timedOut
-            ? "Źródło danych o działkach długo nie odpowiada."
-            : errorMessage(error, "Nie udało się wyszukać działki."),
-          ...(retry ? { retry: () => lookUp(load) } : {}),
+          message:
+            origin === "map"
+              ? `Nie udało się sprawdzić ostatniego kliknięcia. ${detail}`
+              : detail,
+          ...(retry ? { retry: () => lookUp(load, origin) } : {}),
         });
       })
       .finally(() => {
@@ -249,11 +261,11 @@ export function App() {
   };
 
   const handleMapClick = (lon: number, lat: number) => {
-    lookUp((signal) => api.parcelAt(lon, lat, signal));
+    lookUp((signal) => api.parcelAt(lon, lat, signal), "map");
   };
 
   const handleSearch = (query: string) =>
-    lookUp((signal) => api.searchParcel(query, signal));
+    lookUp((signal) => api.searchParcel(query, signal), "search");
 
   function applyReport(result: ParcelReport) {
     setReport(result);
@@ -589,7 +601,7 @@ export function App() {
       <header className="topbar no-print">
         <SearchBar
           pending={lookupPending}
-          error={searchError?.message ?? null}
+          error={sheetOpen ? null : (searchError?.message ?? null)}
           onRetry={searchError?.retry}
           onSearch={handleSearch}
           onClearError={() => setSearchError(null)}
@@ -667,6 +679,15 @@ export function App() {
                 : "Panel działki"
           }
           kind={layersOpen ? "layers" : "work"}
+          notice={
+            searchError ? (
+              <LookupNotice
+                message={searchError.message}
+                retry={searchError.retry}
+                dismiss={() => setSearchError(null)}
+              />
+            ) : null
+          }
         >
           {panel && panelOpen ? (
             <div className="sheet-pane" hidden={layersOpen}>

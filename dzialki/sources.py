@@ -88,22 +88,41 @@ def cached_get(url: str, params: dict | None = None, *, binary=False,
 ULDK = uldk_transport.URL
 
 
+# GUGiK services sometimes answer with status 0 plus a junk WKB point at (90, 90) instead of data
+GUGIK_JUNK = uldk_transport.GUGIK_JUNK
+
+
+def not_junk(raw: bytes) -> bool:
+    return GUGIK_JUNK not in raw[:400]
+
+
 def _uldk(params: dict) -> list[str]:
     key = hashlib.sha1((ULDK + json.dumps(params, sort_keys=True)).encode()).hexdigest()
     path = CACHE / key
+    txt = None
+    cached_ok = False
     if path.exists() and path.stat().st_size <= uldk_transport.MAX_BYTES:
-        txt = path.read_text(encoding="utf-8")
-    else:
+        cached = path.read_bytes()
+        if not_junk(cached):
+            cached_ok = True
+            txt = cached.decode("utf-8", errors="replace")
+    if txt is None:
         _throttle("uldk.gugik.gov.pl", 0.15)
         txt = uldk_transport.fetch(params)
-        if txt.lstrip().startswith("0"):
-            tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
-            tmp.write_text(txt, encoding="utf-8")
-            tmp.replace(path)
-    lines = [l for l in txt.strip().splitlines() if l.strip()]
-    if not lines or lines[0].strip() != "0":
+    lines = [line for line in txt.strip().splitlines() if line.strip()]
+    if not lines or not lines[0].split()[0].lstrip("-").isdigit():
+        raise uldk_transport.UldkError("invalid ULDK status")
+    if lines[0].strip() != "0":
         return []
-    return lines[1:]
+    rows = lines[1:]
+    columns = len(str(params.get("result", "")).split(","))
+    if not rows or any(len(row.split("|")) < columns for row in rows):
+        raise uldk_transport.UldkError("invalid ULDK parcel record")
+    tmp = path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
+    if not cached_ok:
+        tmp.write_text(txt, encoding="utf-8")
+        tmp.replace(path)
+    return rows
 
 
 def commune_geometry(commune_id: str):
