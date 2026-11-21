@@ -20,4 +20,6 @@ Na innym komputerze pobierz oficjalny pakiet z karty zadania KOWR na platformie 
 
 ## Publikowanie zmian KOWR
 
+Tytuły i opisy zgłoszeń i pull requestów na GitHubie pisz po angielsku. W rozmowie z użytkownikiem oraz w interfejsie dla rolnika używaj polskiego.
+
 Po ukończeniu zadania, którego publikację użytkownik zatwierdził, uruchom adekwatne testy, wypchnij gałąź zadania do istniejącego `origin` i otwórz PR do `main`. W opisie PR podaj `Closes #<numer>` dla właściwego issue oraz wyniki testów i dowody działania. Scalanie PR należy do zespołu.
