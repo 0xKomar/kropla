@@ -43,9 +43,13 @@
   }
  ],
  "well": {
-  "x": 598386.7,
-  "y": 268132.2,
-  "depth_to_water_m": 11.8,
+  "x": 598387.1,
+  "y": 268118.2,
+  "depth_to_water_m": 17.2,
+  "depth_range_in_parcel_m": [
+   16.1,
+   27.5
+  ],
   "uncertainty_m": 2.1,
   "dry_year_need_m3": 1776,
   "rate_m3_per_day": 19.7,
