@@ -58,6 +58,7 @@ for (const viewport of [
         const query = new URL(route.request().url()).searchParams;
         expect(query.get("parcel_id")).toBe(first.id);
         expect(query.get("crop")).toBe("maize");
+        expect(query.get("terrain_mode")).toBe("native");
         expect(query.get("date")).toBe("2025-07-12");
         if (analyses === 1)
           return route.fulfill({ status: 202, json: partial });
@@ -92,6 +93,9 @@ for (const viewport of [
       await parcel
         .getByRole("combobox", { name: "Co tu rośnie?" })
         .selectOption("maize");
+      await parcel
+        .getByRole("checkbox", { name: /miejsca na zbiornik/ })
+        .check();
       await parcel.getByRole("button", { name: "Więcej opcji" }).click();
       await draftDate.fill("2025-07-12");
       await page

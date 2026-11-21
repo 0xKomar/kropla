@@ -6,8 +6,10 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   const result = { parcel, responses: [] };
+  let finalResponse;
   page.on("response", response => {
     if (new URL(response.url()).pathname === "/api/report") {
+      if (response.status() === 200) finalResponse = response;
       result.responses.push([response.status(), response.headers()["server-timing"]]);
     }
   });
@@ -28,7 +30,18 @@ try {
     const end = performance.now();
     result.selectionToVisibleSeconds = (end - start) / 1000;
     result.submitToVisibleSeconds = (end - reportStart) / 1000;
-    if (!result.responses.some(([status]) => status === 200)) throw Error("Missing final HTTP 200");
+    if (!finalResponse) throw Error("Missing final HTTP 200");
+    const report = await finalResponse.json();
+    if (report.parcel?.id !== parcel || report.terrain_mode !== "overview") {
+      throw Error("Unexpected parcel or terrain mode in final response");
+    }
+    result.within30Seconds = result.selectionToVisibleSeconds < 30;
+    result.waterStatus = report.water.status;
+    result.seasons = report.water.seasons.length;
+    result.omittedSeasons = report.water.omitted_season_years;
+    result.waterAssessmentUnavailable = report.water.assessment_unavailable_reason;
+    result.swiStatus = report.regional_swi?.status ?? "missing";
+    result.swiReason = report.regional_swi?.reason ?? null;
   } catch (error) {
     result.error = error.message;
     result.screen = (await page.locator("body").innerText()).slice(0, 1400);
