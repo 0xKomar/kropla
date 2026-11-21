@@ -17,11 +17,13 @@ from shapely.geometry import shape
 from . import terrain
 
 
-def prepare_region(bounds: tuple[float, float, float, float], directory: Path) -> dict:
+def prepare_region(
+    bounds: tuple[float, float, float, float], directory: Path, *, archives_only: bool = False,
+) -> dict:
     west, south, east, north = bounds
     if not all(map(math.isfinite, bounds)) or west >= east or south >= north:
         raise ValueError("Supply ordered EPSG:2180 region bounds")
-    if (directory / "index.json").exists():
+    if not archives_only and (directory / "index.json").exists():
         raise ValueError("Prepare a new directory for an updated region")
     with ThreadPoolExecutor(max_workers=4) as workers:
         groups = list(workers.map(lambda year: terrain._index_sheets(bounds, year, regional=True),
@@ -45,7 +47,8 @@ def prepare_region(bounds: tuple[float, float, float, float], directory: Path) -
     # Full offline queries only use this manifest once every selected array is ready.
     manifest = {"version": 1, "prepared_utc": datetime.now(UTC).isoformat(),
                 "bounds": bounds, "index_source": terrain.NMT_INDEX, "sheets": selected}
-    terrain._replace_file(directory / "index.json", lambda fh: fh.write(json.dumps(manifest).encode()))
+    if not archives_only:
+        terrain._replace_file(directory / "index.json", lambda fh: fh.write(json.dumps(manifest).encode()))
     return manifest
 
 
@@ -53,8 +56,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bounds", type=float, nargs=4, metavar="BOUND")
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument(
+        "--archives-only", action="store_true",
+        help="Fill a shared archive directory without replacing or creating its regional index.",
+    )
     args = parser.parse_args()
-    manifest = prepare_region(tuple(args.bounds), args.output_dir)
+    manifest = prepare_region(tuple(args.bounds), args.output_dir, archives_only=args.archives_only)
     print(json.dumps({"bounds": manifest["bounds"], "archive_sheets": len(manifest["sheets"]),
                       "prepared_utc": manifest["prepared_utc"]}))
 
