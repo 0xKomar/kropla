@@ -535,6 +535,8 @@ button {
 /* Switch */
 
 .switch-row {
+  /* Keep the focused checkbox inside its own row when the legend is scrolled. */
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;

@@ -82,3 +82,75 @@ for (const viewport of [
     ).toBe(viewport.width);
   });
 }
+
+for (const viewport of [
+  { width: 1186, height: 796 },
+  { width: 390, height: 844 },
+]) {
+  test(`long layer legend stays in place when switching a layer at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/?mock=1&delay=0");
+    await page
+      .getByRole("searchbox", { name: "Numer działki" })
+      .fill("260305_5.0022.271/2");
+    await page.getByRole("button", { name: "Szukaj działki" }).click();
+    await page
+      .getByRole("button", { name: "Sprawdź wodę na tej działce" })
+      .click();
+    await expect(
+      page.getByRole("complementary", { name: "Raport" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Warstwy mapy" }).click();
+
+    const legend = page.getByRole("dialog", { name: "Warstwy i legenda" });
+    const heading = legend.getByRole("heading", { name: "Warstwy i legenda" });
+    const close = legend.getByRole("button", { name: "Zamknij warstwy" });
+    const label = legend.getByText("Działki sąsiadów", { exact: true });
+    const toggle = legend.getByRole("switch", { name: /^Działki sąsiadów/ });
+
+    await label.evaluate((element) => {
+      const pane = element.closest(".layers-panel");
+      if (!pane) throw new Error("Expected switch in the layer legend");
+      pane.scrollTop +=
+        element.getBoundingClientRect().top -
+        pane.getBoundingClientRect().top -
+        pane.clientHeight / 3;
+    });
+    await expect(label).toBeInViewport();
+    await expect(heading).toBeInViewport();
+    const measure = () =>
+      label.evaluate((element) => {
+        const pane = element.closest(".layers-panel");
+        const shell = element.closest(".sheet");
+        const header = pane?.querySelector("h2");
+        if (!pane || !shell || !header)
+          throw new Error("Expected complete layer legend");
+        return {
+          paneScroll: pane.scrollTop,
+          shellScroll: shell.scrollTop,
+          headingY: header.getBoundingClientRect().y,
+          labelY: element.getBoundingClientRect().y,
+        };
+      });
+    const original = await measure();
+    expect(original.paneScroll).toBeGreaterThan(0);
+    expect(original.shellScroll).toBe(0);
+
+    for (const gesture of ["click", "Space", "click"] as const) {
+      const before = await toggle.isChecked();
+      if (gesture === "click") await label.click();
+      else await page.keyboard.press(gesture);
+      await expect(toggle).toHaveJSProperty("checked", !before);
+      await expect(toggle).toBeFocused();
+      await expect(heading).toBeInViewport();
+      await expect(close).toBeInViewport();
+      const next = await measure();
+      expect(next.shellScroll).toBe(0);
+      expect(next.paneScroll).toBe(original.paneScroll);
+      expect(next.headingY).toBeCloseTo(original.headingY, 1);
+      expect(next.labelY).toBeCloseTo(original.labelY, 1);
+    }
+  });
+}
