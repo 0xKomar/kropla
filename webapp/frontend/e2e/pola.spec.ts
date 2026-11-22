@@ -104,6 +104,8 @@ for (const viewport of [
         crop: "winter_wheat",
         is_demo: true,
       });
+      expect(sent?.report?.actions?.join(" ")).toMatch(/szacunek .*zł/);
+      expect(sent?.report?.actions?.join(" ")).toContain("stan na ");
       expect(sent?.report?.findings?.length).toBeGreaterThan(0);
       expect(sent?.report).not.toHaveProperty("geometry");
     });

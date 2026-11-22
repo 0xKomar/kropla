@@ -10,6 +10,12 @@ import type {
   PolaMessage,
   PolaReportContext,
 } from "../api/types";
+import {
+  estimatePeriodLabels,
+  fundingStatusLabels,
+  formatPln,
+} from "../lib/format";
+import { parcelQueryFromMessage } from "./parcelQuery";
 import polaAvatar from "../assets/pola.png";
 
 type ChatEntry = PolaMessage & {
@@ -45,9 +51,18 @@ function reportContext(
     risks: report.risks
       .slice(0, 10)
       .map((item) => text(`${item.title}: ${item.text}`)),
-    actions: report.actions
-      .slice(0, 10)
-      .map((item) => text(`${item.title}: ${item.benefit}`)),
+    actions: report.actions.slice(0, 10).map((item) => {
+      const programmes = (item.funding ?? []).map((f) => {
+        const amount =
+          f.status !== "unavailable" &&
+          f.estimate_pln != null &&
+          f.estimate_period
+            ? `, szacunek ${formatPln(f.estimate_pln)} ${estimatePeriodLabels[f.estimate_period]}`
+            : "";
+        return `${f.program} — ${fundingStatusLabels[f.status]}${amount} (stan na ${f.as_of}). ${f.reason}`;
+      });
+      return text([item.title, item.benefit, ...programmes].join(" · "));
+    }),
     water_summary: text(
       [report.water.assessment_unavailable_reason, report.water.summary]
         .filter(Boolean)
@@ -197,11 +212,7 @@ export function PolaChat({
     const current = new AbortController();
     controller.current = current;
 
-    const identifier = content.match(/\b\d{6}_\d\.\d{4}\.[a-zA-Z0-9/-]+/u)?.[0];
-    const namedParcel =
-      !parcel &&
-      /^[\p{L}][\p{L}\p{M} .'-]{1,60}\s+\d+[a-zA-Z]?(?:\/\d+)?$/u.test(content);
-    const query = identifier ?? (namedParcel ? content : null);
+    const query = parcelQueryFromMessage(content, !parcel);
     setPending(query ? "parcel" : "chat");
     let timedOut = false;
     const deadline = query
