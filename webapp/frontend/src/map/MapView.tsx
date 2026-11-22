@@ -70,6 +70,8 @@ interface MapViewProps {
   panelOpen: boolean;
   overviewOpen: boolean;
   onCloseOverview: () => void;
+  /** Restarts Pola's guided tour ("Jak to działa?" in the status bar). */
+  onShowTour?: () => void;
   onMapClick: (lon: number, lat: number) => void;
   onActionClick: (actionId: string) => void;
   onZoomChange: (zoom: number) => void;
@@ -266,6 +268,7 @@ export function MapView({
   panelOpen,
   overviewOpen,
   onCloseOverview,
+  onShowTour,
   onMapClick,
   onActionClick,
   onZoomChange,
@@ -746,6 +749,11 @@ export function MapView({
               {position.lat.toFixed(5)}°, {position.lng.toFixed(5)}°
             </b>
           </span>
+        ) : null}
+        {onShowTour ? (
+          <button type="button" className="status-help" onClick={onShowTour}>
+            Jak to działa?
+          </button>
         ) : null}
         <span className="status-credit">
           <b>Prototyp konkursowy · HackNation 2026</b>
