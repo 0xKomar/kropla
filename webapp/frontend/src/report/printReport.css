@@ -1,0 +1,310 @@
+@page {
+  size: A4;
+  margin: 15mm 16mm 17mm;
+  @bottom-left {
+    content: "Woda na polu  /  Raport wodny";
+    font: 8pt var(--font);
+    color: var(--muted);
+  }
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font: 8pt var(--font);
+    color: var(--muted);
+  }
+}
+@media print {
+  .report {
+    color: var(--ink);
+    font: 10pt / 1.44 var(--font);
+    print-color-adjust: exact;
+  }
+  .report > :is(.report-header, .headline, .assessment-notice, .farm-decision) {
+    display: none;
+  }
+  .report .field-cover[hidden] {
+    display: block !important;
+    break-after: page;
+  }
+  .field-mast {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 5mm;
+    color: var(--ink);
+    border-bottom: 0.5mm solid var(--ink);
+    padding-bottom: 3mm;
+  }
+  .field-mast strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 2mm;
+    font: 650 13pt var(--font);
+  }
+  .field-mast span,
+  .field-metrics dt {
+    font: bold 8pt / 1.3 var(--font);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .field-cover h1 {
+    font: 650 29pt / 1.08 var(--font);
+    color: var(--ink);
+    margin: 8mm 0 2mm;
+  }
+  .field-district {
+    margin: 0;
+    color: var(--muted);
+  }
+  .field-metrics {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr 1.2fr;
+    gap: 4mm;
+    margin: 6mm 0;
+    border-block: 0.3mm solid var(--hairline);
+    padding: 4mm 0;
+  }
+  .field-metrics dt {
+    color: var(--muted);
+  }
+  .field-metrics dd {
+    margin: 1mm 0 0;
+    font: 15pt var(--font);
+  }
+  .field-cover .print-map {
+    margin: 0;
+  }
+  .field-cover .print-map svg {
+    border: 0.3mm solid var(--hairline);
+    border-radius: 0;
+  }
+  .field-cover figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 4mm;
+    padding: 2mm 0;
+  }
+  .field-cover figcaption span {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5mm;
+  }
+  .field-cover figcaption i {
+    width: 4mm;
+    height: 1mm;
+  }
+  .field-conclusion {
+    margin: 4mm 0 2mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8mm;
+    border-top: 0.5mm solid var(--ink);
+    padding-top: 4mm;
+    break-inside: avoid;
+  }
+  .field-conclusion h2 {
+    margin: 0;
+    font: bold 17pt / 1.16 var(--font);
+    color: var(--ink);
+  }
+  .field-conclusion p {
+    margin: 2mm 0 0;
+  }
+  .field-location,
+  .field-conclusion strong {
+    display: block;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 9pt;
+    margin-bottom: 2mm;
+  }
+  .field-conclusion > p {
+    margin: 0;
+  }
+  .field-note,
+  .field-id {
+    margin: 2mm 0;
+    font-size: 9pt;
+  }
+  .field-id {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .report .section {
+    display: block;
+    margin-top: 5mm;
+    border-top: 0.55mm solid var(--ink);
+  }
+  .report .section-heading,
+  .report .section-button {
+    break-after: avoid;
+  }
+  .report .section-button {
+    display: block;
+    padding: 3mm 0;
+    text-align: left;
+  }
+  .report .section-icon {
+    display: none;
+  }
+  .report .section-title {
+    color: var(--ink);
+    font: bold 17pt / 1.2 var(--font);
+  }
+  .report :is(.card-list, .section-body, .source-list, .local-call-list) {
+    display: block;
+  }
+  .report :is(.card, .local-call, .source) {
+    border: 0;
+    border-top: 0.25mm solid var(--hairline);
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 3mm 0;
+  }
+  .report .card-title {
+    font-size: 11pt;
+  }
+  .report .why {
+    font-size: 9pt;
+  }
+}
+@media print {
+  .report *,
+  .report *::before,
+  .report *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .field-cover .print-pin circle {
+    fill: var(--ink);
+  }
+  .field-cover .print-pin .print-priority-ring {
+    fill: white;
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .field-cover .print-pin text {
+    fill: white;
+  }
+  .report .why :is(.why-method, .why-sources, .why-summary, .fact) {
+    font-size: 9pt;
+    line-height: 1.32;
+  }
+  .report :is(.card, .funding-item, .why, .local-call, .break-even-result) {
+    break-inside: avoid;
+  }
+  .report .funding-list {
+    display: block;
+  }
+  .report .funding-item {
+    overflow: visible;
+    padding: 2.5mm 0;
+    border: 0;
+    border-top: 0.25mm solid var(--hairline);
+    background: none;
+  }
+  .report :is(.funding-heading, .funding-title) {
+    break-after: avoid;
+  }
+  .report .funding-top {
+    justify-content: flex-start;
+    gap: 3mm;
+  }
+  .report .pin {
+    box-shadow: none;
+  }
+  .report .funding-source a::after {
+    content: none;
+  }
+  .report .action-body {
+    padding-inline: 0;
+  }
+  .report .facts {
+    background: none;
+  }
+  .report .fact dd {
+    text-align: right;
+  }
+  .report .break-even {
+    display: none;
+  }
+
+  .report
+    :is(.finding-head, .action-head, .card-title, .why-summary, .subheading) {
+    break-after: avoid;
+  }
+  .report .fact {
+    break-inside: avoid;
+  }
+}
+@media print {
+  .report .action-body .funding {
+    margin-inline: 0;
+  }
+  .report .funding-item::before {
+    display: none;
+  }
+  .report #sources {
+    break-before: page;
+  }
+  .report .limitations {
+    break-inside: avoid;
+  }
+}
+
+@media print {
+  .report #local {
+    break-before: page;
+  }
+  .report .local-call {
+    display: grid;
+    grid-template-columns: 34mm minmax(0, 1fr);
+    column-gap: 6mm;
+    padding: 4mm 0;
+    overflow: visible;
+    font-size: 10pt;
+  }
+  .report .local-call::before {
+    display: none;
+  }
+  .report .local-call > * {
+    grid-column: 2;
+    margin: 0;
+  }
+  .report .local-call .local-call-top {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: start;
+    gap: 1.5mm;
+  }
+  .report .local-call .local-chip {
+    padding: 0;
+    background: transparent;
+    font-size: 9pt;
+    font-weight: 650;
+    white-space: normal;
+  }
+  .report .local-call-title {
+    font-size: 12pt;
+    line-height: 1.22;
+  }
+  .report .local-call-institution {
+    margin-top: 1mm;
+    color: var(--muted);
+  }
+  .report .local-call .local-call-terms {
+    background: transparent;
+    padding: 0;
+    margin: 2mm 0;
+  }
+  .report .local-call .funding-term {
+    grid-template-columns: 21mm minmax(0, 1fr);
+    padding: 1mm 0;
+  }
+  .report .local-call .local-call-source {
+    margin-top: 1.5mm;
+  }
+}
