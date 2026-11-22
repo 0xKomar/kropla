@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type {
   Action,
   Crop,
+  CropCode,
   Finding,
   ParcelReport,
   Partner,
@@ -19,6 +20,7 @@ import {
   LeafIcon,
 } from "../ui/icons";
 import { Actions } from "./Actions";
+import { Dashboard } from "./Dashboard";
 import { Findings } from "./Findings";
 import { Partners } from "./Partners";
 import { PrintMap } from "./PrintMap";
@@ -59,6 +61,9 @@ export interface ReportPanelProps {
   onShowPartner: (partner: Partner) => void;
   onToggleRisk: (risk: Risk, show: boolean) => void;
   onNewParcel: () => void;
+  onChangeCrop?: (crop: CropCode) => void;
+  /** Changes when the mobile tab bar asks to show a part of the report. */
+  focusRequest?: { key: number; target: "top" | "measures" } | null;
 }
 
 export function ReportPanel({
@@ -74,6 +79,8 @@ export function ReportPanel({
   onShowPartner,
   onToggleRisk,
   onNewParcel,
+  onChangeCrop,
+  focusRequest,
 }: ReportPanelProps) {
   const [open, setOpen] = useState(defaultOpen);
   const rootRef = useRef<HTMLElement>(null);
@@ -100,6 +107,30 @@ export function ReportPanel({
     });
     return () => cancelAnimationFrame(frame);
   }, [scrollRequest, expandedActionId]);
+
+  useEffect(() => {
+    if (!focusRequest) return;
+    const frame = requestAnimationFrame(() => {
+      const root = rootRef.current;
+      if (!root) return;
+      const target =
+        focusRequest.target === "measures"
+          ? (root.querySelector("#money-measures") ??
+            root.querySelector("#actions"))
+          : root;
+      target?.scrollIntoView({ behavior: "auto", block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusRequest]);
+
+  const showMeasures = () => {
+    setOpen((current) => ({ ...current, actions: true }));
+    requestAnimationFrame(() =>
+      rootRef.current
+        ?.querySelector("#money-measures")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  };
 
   const { parcel } = report;
   const memberIds = parcel.parcel_ids ?? [];
@@ -174,6 +205,14 @@ export function ReportPanel({
       ) : null}
       {assessmentReason ? (
         <p className="assessment-notice">{assessmentReason}</p>
+      ) : null}
+
+      {!assessmentReason ? (
+        <Dashboard
+          report={report}
+          onChangeCrop={(code) => onChangeCrop?.(code)}
+          onOpenMeasures={showMeasures}
+        />
       ) : null}
 
       <PrintMap report={report} visibleLayers={visibleLayers} />

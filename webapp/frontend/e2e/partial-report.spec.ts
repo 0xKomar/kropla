@@ -113,7 +113,7 @@ test("a mobile user automatically receives the complete native report after two 
   const boundary = page.locator(
     '.leaflet-parcel-pane path[stroke="var(--color-parcel-stroke)"]',
   );
-  await expect(boundary).toHaveCSS("stroke", "rgb(255, 59, 48)");
+  await expect(boundary).toHaveCSS("stroke", "rgb(20, 20, 20)");
 
   const panel = page.getByRole("complementary", { name: "Panel działki" });
   const frame = await panel.boundingBox();

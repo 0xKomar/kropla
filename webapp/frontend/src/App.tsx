@@ -26,6 +26,13 @@ import type {
   Risk,
 } from "./api/types";
 import { cropFallbackLabels, isoDay } from "./lib/format";
+import {
+  loadFields,
+  removeField,
+  type SavedField,
+  saveField,
+  savedCrop,
+} from "./lib/myFields";
 import type { BaseMapId, OverlayState } from "./map/baseLayers";
 import type { CadastreStatus } from "./map/cadastreStatus";
 import {
@@ -36,16 +43,24 @@ import {
 } from "./map/MapView";
 import type { TopographyId } from "./map/topography";
 import { ErrorNotice } from "./panel/Notices";
+import { MyFields } from "./panel/MyFields";
 import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
 import { ReportPanel } from "./report/ReportPanel";
 import { PolaChat } from "./report/PolaChat";
 import { BaseMapPicker } from "./ui/BaseMapPicker";
-import { LayersIcon, MapPinIcon } from "./ui/icons";
+import {
+  CheckIcon,
+  DropIcon,
+  LayersIcon,
+  LeafIcon,
+  MapPinIcon,
+} from "./ui/icons";
 import { LayersPanel } from "./ui/LayersPanel";
 import { MapControls } from "./ui/MapControls";
 import { LookupNotice, SearchBar } from "./ui/SearchBar";
 import { Sheet, type SheetSnap } from "./ui/Sheet";
+import polaAvatar from "./assets/pola.png";
 
 type View =
   | { name: "intro" }
@@ -172,6 +187,17 @@ export function App() {
   const [expandedActionId, setExpandedActionId] = useState<string | null>(null);
   const [scrollRequest, setScrollRequest] = useState(0);
   const [snap, setSnap] = useState<SheetSnap>("half");
+  const [fields, setFields] = useState<SavedField[]>(() => loadFields());
+  const [myFieldsOpen, setMyFieldsOpen] = useState(false);
+  const [saveToFields, setSaveToFields] = useState(false);
+  const [fieldName, setFieldName] = useState("");
+  const [mobileTab, setMobileTab] = useState<"dashboard" | "actions">(
+    "dashboard",
+  );
+  const [reportFocus, setReportFocus] = useState<{
+    key: number;
+    target: "top" | "measures";
+  } | null>(null);
 
   useEffect(() => {
     if (view.name !== "intro" && !panelCollapsed) {
@@ -248,6 +274,12 @@ export function App() {
       }
       setSelectedParcels(next);
       setParcel(next[0] ?? found);
+      if (!adding) {
+        const known = fields.find((item) => item.id === found.id);
+        setSaveToFields(Boolean(known));
+        setFieldName(known?.name ?? "");
+        if (known) setCrop(known.crop);
+      }
       setAddingParcel(false);
       setSearchError(null);
       setPanelCollapsed(false);
@@ -257,7 +289,7 @@ export function App() {
         setPolaOpen(true);
       }
     },
-    [addingParcel, parcel?.id, selectedParcels],
+    [addingParcel, fields, parcel?.id, selectedParcels],
   );
 
   const lookUp = (
@@ -332,6 +364,14 @@ export function App() {
   }
 
   function runReport(request: ReportRequest) {
+    if (request.parcels.length <= 1) {
+      const known = savedCrop(fields, request.parcel.id) !== null;
+      if (saveToFields || known)
+        setFields((current) =>
+          saveField(current, request.parcel, request.crop, fieldName),
+        );
+    }
+    setMyFieldsOpen(false);
     const controller = startRequest();
     const { parcel: target, crop: cropCode, day } = request;
     let pollTimer: number | undefined;
@@ -398,6 +438,33 @@ export function App() {
     }
     void receive();
   }
+
+  const openField = (field: SavedField) => {
+    setMyFieldsOpen(false);
+    setPolaOpen(false);
+    selectParcel(field.parcel, true);
+    setCrop(field.crop);
+    setSaveToFields(true);
+    setFieldName(field.name);
+    runReport({
+      parcel: field.parcel,
+      parcels: [field.parcel],
+      crop: field.crop,
+      day: date,
+    });
+  };
+
+  const changeCrop = (code: CropCode) => {
+    const target = report?.parcel ?? parcel;
+    if (!target) return;
+    setCrop(code);
+    runReport({
+      parcel: target,
+      parcels: selectedParcels.length > 1 ? selectedParcels : [target],
+      crop: code,
+      day: report?.analysis_date ?? date,
+    });
+  };
 
   const cancel = () => {
     requestRef.current?.abort();
@@ -539,6 +606,33 @@ export function App() {
       ? { peek: 24, half: 44, full: 78 }[snap]
       : 46;
 
+  const tabsOn =
+    isMobile &&
+    !polaOpen &&
+    !layersOpen &&
+    (view.name === "report" || view.name === "loading");
+  const activeTab: "dashboard" | "map" | "actions" =
+    !panelOpen || snap === "peek" ? "map" : mobileTab;
+  const showTab = (tab: "dashboard" | "map" | "actions" | "pola") => {
+    if (tab === "pola") {
+      setPolaOpen(true);
+      return;
+    }
+    setLayersOpen(false);
+    if (tab === "map") {
+      setPanelCollapsed(false);
+      setSnap("peek");
+      return;
+    }
+    setMobileTab(tab);
+    setPanelCollapsed(false);
+    setSnap("full");
+    setReportFocus((current) => ({
+      key: (current?.key ?? 0) + 1,
+      target: tab === "actions" ? "measures" : "top",
+    }));
+  };
+
   const reportPanel = report ? (
     <ReportPanel
       key={`${report.parcel.id}:${report.parcel.parcel_ids?.join(",") ?? ""}:${report.crop}:${report.analysis_date}`}
@@ -554,6 +648,8 @@ export function App() {
       onShowPartner={showPartner}
       onToggleRisk={toggleRisk}
       onNewParcel={closePanel}
+      onChangeCrop={changeCrop}
+      focusRequest={reportFocus}
     />
   ) : null;
 
@@ -590,6 +686,10 @@ export function App() {
             }}
             onCancelAdd={() => setAddingParcel(false)}
             onRemoveParcel={removeSelectedParcel}
+            fieldName={fieldName}
+            onFieldNameChange={setFieldName}
+            saveToFields={saveToFields}
+            onSaveToFieldsChange={setSaveToFields}
             onBackToReport={
               report
                 ? () => {
@@ -632,6 +732,8 @@ export function App() {
       className="app"
       data-view={view.name}
       data-panel={sheetOpen ? "open" : "closed"}
+      data-tabs={tabsOn ? "on" : "off"}
+      data-snap={snap}
       style={
         { "--pola-sheet-height": `${mobileSheetHeight}dvh` } as CSSProperties
       }
@@ -685,6 +787,20 @@ export function App() {
           ) : null}
         </header>
 
+        {myFieldsOpen ? (
+          <div className="my-fields-panel no-print">
+            <MyFields
+              fields={fields}
+              crops={crops}
+              activeId={report?.parcel.id ?? parcel?.id ?? null}
+              onOpen={openField}
+              onRemove={(id) =>
+                setFields((current) => removeField(current, id))
+              }
+            />
+          </div>
+        ) : null}
+
         <BaseMapPicker value={baseMap} onChange={setBaseMap} />
 
         <nav className="tool-rail no-print" aria-label="Narzędzia mapy">
@@ -713,6 +829,19 @@ export function App() {
             onClick={() => setOverviewOpen((open) => !open)}
           >
             <LayersIcon />
+          </button>
+          <button
+            type="button"
+            className="tool-button my-fields-button"
+            aria-label="Moje pola"
+            aria-expanded={myFieldsOpen}
+            title="Moje pola"
+            onClick={() => setMyFieldsOpen((open) => !open)}
+          >
+            <LeafIcon />
+            {fields.length ? (
+              <span className="tool-badge">{fields.length}</span>
+            ) : null}
           </button>
           {view.name !== "intro" ? (
             <button
@@ -809,6 +938,38 @@ export function App() {
           />
         </div>
       </div>
+      {tabsOn ? (
+        <nav className="k-tabbar no-print" aria-label="Widoki raportu">
+          {(
+            [
+              ["dashboard", "Pulpit", <DropIcon key="i" size={22} />],
+              ["map", "Mapa", <MapPinIcon key="i" size={22} />],
+              ["actions", "Działania", <CheckIcon key="i" size={22} />],
+              [
+                "pola",
+                "Pola",
+                <img
+                  key="i"
+                  className="k-tab-avatar"
+                  src={polaAvatar}
+                  alt=""
+                />,
+              ],
+            ] as const
+          ).map(([tab, label, icon]) => (
+            <button
+              key={tab}
+              type="button"
+              className="k-tab"
+              aria-current={activeTab === tab ? "page" : undefined}
+              onClick={() => showTab(tab)}
+            >
+              {icon}
+              {label}
+            </button>
+          ))}
+        </nav>
+      ) : null}
       <PolaChat
         open={polaOpen}
         mobile={isMobile}

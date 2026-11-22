@@ -1943,6 +1943,17 @@
             "title": "Limitations",
             "type": "array"
           },
+          "money": {
+            "default": [],
+            "description": "Gross margin per season and what each option earns, in plain Polish",
+            "items": {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Money",
+            "type": "array"
+          },
           "parcel_count": {
             "default": 1,
             "maximum": 10.0,

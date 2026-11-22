@@ -112,7 +112,8 @@ def evaluate(water: dict, crop_code: str, parcel_id: str, area_ha: float,
     irr = sc.get("irrigation", {})
     if irr:
         a = ec.A0
-        cost = ec.irrigation_costs(max(area_ha, 0.1), a)
+        # one hose reel serves ~12 ha of the farm: a small parcel does not carry a whole machine
+        cost = ec.irrigation_costs(max(area_ha, ec.irrigation_capacity_ha(a)), a)
         water_m3 = np.array([irr[str(yy)]["irrigation_mm"] for yy in years]) * 10 / a.efficiency
         passes = np.array([irr[str(yy)]["irrigation_mm"] for yy in years]) / 25.0
         running = water_m3 * cost["variable_zl_m3"] + passes * a.labour_h_per_ha_event * a.labour_zl_h

@@ -2088,7 +2088,8 @@ def build_economics(ctx: Ctx) -> Economics | None:
             "międzyplon i obornik +10 mm zapasu wody w glebie; pas drzew −5% parowania, koszt: "
             "ziemia pod drzewami; deszczownia szpulowa: woda, energia, praca i rata sprzętu "
             "(6% rocznie). Przyczyny: podział Shapleya względem głębokiej gliny i pszenicy "
-            "ozimej w najsuchszej 1/3 sezonów. "
+            "ozimej w najsuchszej 1/3 sezonów. Porównanie upraw to różnica nadwyżek "
+            "bezpośrednich: nie uwzględnia sprzętu, przechowalni, rynku zbytu ani płodozmianu. "
             f"{e.get('budget_source', '')}.",
             ctx.src("imgw_daily", "soil_map", "gus_bdl"),
         ),

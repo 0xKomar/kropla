@@ -940,6 +940,12 @@ export interface components {
              */
             limitations: string[];
             /**
+             * Money
+             * @description Gross margin per season and what each option earns, in plain Polish
+             * @default []
+             */
+            money: string[];
+            /**
              * Parcel Count
              * @default 1
              */

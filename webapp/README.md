@@ -54,6 +54,24 @@ Wspólny, opcjonalny katalog danych można wskazać przez `--data-root /srv/parc
 
 Interfejs i domyślne wywołanie API korzystają z dokładnego NMT w siatce 1 m, także przy analizie lokalizacji zbiorników. Klienci API mogą jawnie zamówić podgląd 5 m przez `terrain_mode=overview`. Obraz Docker zawiera skompilowane obliczenia przepływu. Lokalnie można je zbudować z katalogu głównego poleceniem `c++ -std=c++17 -O3 -fPIC -shared dzialki/terrain_flow.cpp -o dzialki/_terrain_flow.so`. Przy braku biblioteki działa implementacja Python.
 
+## Pulpit rolnika, „Moje pola” i widok na telefonie
+
+Raport zaczyna się od pulpitu w systemie Kropla:
+- najlepszy krok w złotówkach;
+- woda w glebie na dzień analizy i próg stresu uprawy;
+- dochód z hektara w kolejnych sezonach;
+- przyczyny niedoboru w suchym roku w mm (pogoda, gleba, uprawa);
+- działania z zyskiem w zł/ha rocznie i liczbą sezonów na plus;
+- porównanie upraw na tej samej działce.
+
+Przycisk **Przelicz** przy innej uprawie uruchamia raport dla niej. Liczby pochodzą z pola `economics` raportu (`dzialki/report_economics.py`, metoda w [docs/farm_economics.md](../docs/farm_economics.md#5-w-raporcie-webowym)).
+
+Rolnik może zapisać działkę w **Moich polach** razem z nazwą i uprawą, która na niej rośnie. Lista jest pod ikoną liścia na pasku narzędzi. Jedno dotknięcie uruchamia raport dla zapisanej uprawy. Lista jest przechowywana tylko w przeglądarce (`localStorage`) i nie trafia na serwer.
+
+Na telefonie raport ma dolny pasek zakładek: **Pulpit**, **Mapa**, **Działania** i **Pola**.
+
+Ceny skupu i typowe plony GUS są zamrożone w `data/economics/market.json` przez `prepare_market.py`. Skrypt domyślnie czyta tylko lokalną pamięć podręczną, bo API BDL blokuje zbyt częste zapytania.
+
 ## Asystentka Pola
 
 Pola jest dostępna z przycisku w prawym dolnym rogu mapy; na telefonie rozmowa jest ekranem startowym, a przycisk **Mapa** otwiera mapę. Można rozmawiać bez gotowego raportu. Pola pyta o działkę: w rozmowie można podać pełny identyfikator albo nazwę obrębu i numer, ewentualnie wybrać działkę na mapie. Po wyborze uprawy przycisk **Przeanalizuj działkę** uruchamia raport i automatycznie czeka na wynik. Po analizie Pola uwzględnia go w dalszej rozmowie o wodzie i wsparciu.
