@@ -93,25 +93,11 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
         aria-label="Szkic mapy działki z proponowanymi miejscami"
       >
         <defs>
-          <pattern
-            id="field-grid"
-            width="40"
-            height="40"
-            patternUnits="userSpaceOnUse"
-          >
-            <path
-              d="M40 0H0V40"
-              fill="none"
-              stroke="#cddbd3"
-              strokeWidth="0.7"
-            />
-          </pattern>
           <clipPath id="print-map-clip">
             <rect width={WIDTH} height={HEIGHT} />
           </clipPath>
         </defs>
-        <rect width={WIDTH} height={HEIGHT} fill="#eff4ec" />
-        <rect width={WIDTH} height={HEIGHT} fill="url(#field-grid)" />
+        <rect width={WIDTH} height={HEIGHT} fill="var(--color-surface)" />
         <g clipPath="url(#print-map-clip)">
           {layers.map((layer) => {
             const fill = layer.style.kind === "fill";
@@ -160,9 +146,9 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
           })}
           <path
             d={geometryPath(report.parcel.geometry, project)}
-            fill="#527e58"
+            fill="var(--color-parcel-fill)"
             fillOpacity={0.08}
-            stroke="#22483c"
+            stroke="var(--color-parcel-stroke)"
             strokeWidth={2.5}
           />
           {report.actions.map((action) => {
@@ -216,7 +202,7 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
       </svg>
       <figcaption>
         <span>
-          <i style={{ backgroundColor: "#22483c" }} />
+          <i style={{ backgroundColor: "var(--color-parcel-stroke)" }} />
           Granica działki
         </span>
         {layers.map((layer) => (
