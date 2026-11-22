@@ -1,8 +1,10 @@
+import { useState } from "react";
 import type { Geometry, ParcelReport } from "../api/types";
 import { anchorOf, extentOf, type LonLat } from "../map/geo";
 import { layerColor } from "../map/layerColors";
 
 interface PrintMapProps {
+  priorityId: string | undefined;
   report: ParcelReport;
   visibleLayers: Record<string, boolean>;
 }
@@ -50,11 +52,13 @@ function geometryPath(geometry: Geometry, project: Project): string {
   }
 }
 
-/** Static vector snapshot of the report map for the printed A4 report (no tiles needed). */
-export function PrintMap({ report, visibleLayers }: PrintMapProps) {
+/** Orthophoto and report geometry share a geographic bounding box. */
+export function PrintMap({ report, visibleLayers, priorityId }: PrintMapProps) {
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
+  const actions = report.actions.filter((action) => action.id === priorityId);
   const focus = [
     report.parcel.geometry,
-    ...report.actions.flatMap((a) => (a.location ? [a.location] : [])),
+    ...actions.flatMap((a) => (a.location ? [a.location] : [])),
   ];
   const extent = extentOf(focus);
   if (!extent) return null;
@@ -65,6 +69,25 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
   const scale = Math.min(WIDTH / (spanX * 1.45), HEIGHT / (spanY * 1.45));
   const cx = ((extent.west + extent.east) / 2) * kx;
   const cy = (extent.south + extent.north) / 2;
+  const bounds = [
+    (cx - WIDTH / (2 * scale)) / kx,
+    cy - HEIGHT / (2 * scale),
+    (cx + WIDTH / (2 * scale)) / kx,
+    cy + HEIGHT / (2 * scale),
+  ];
+  const params = new URLSearchParams({
+    SERVICE: "WMS",
+    VERSION: "1.1.1",
+    REQUEST: "GetMap",
+    LAYERS: "Raster",
+    STYLES: "",
+    SRS: "EPSG:4326",
+    BBOX: bounds.join(","),
+    WIDTH: String(WIDTH * 2),
+    HEIGHT: String(HEIGHT * 2),
+    FORMAT: "image/jpeg",
+  });
+  const photoUrl = `https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?${params}`;
   const project: Project = ([lon, lat]) => [
     WIDTH / 2 + (lon * kx - cx) * scale,
     HEIGHT / 2 - (lat - cy) * scale,
@@ -78,12 +101,17 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
   })();
   const scalePx = (scaleMeters * scale) / METERS_PER_DEGREE;
 
-  const layers = report.layers.filter((layer) => visibleLayers[layer.id]);
+  const layers = report.layers.filter(
+    (layer) =>
+      ["flow", "flow-main", "watercourses", "stream"].includes(layer.id) &&
+      visibleLayers[layer.id] &&
+      layer.data.features.length > 0,
+  );
 
   return (
     <figure className="print-map print-only">
       <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        viewBox={`0 0 ${WIDTH} ${HEIGHT + 38}`}
         role="img"
         aria-label="Szkic mapy działki z proponowanymi miejscami"
       >
@@ -92,7 +120,16 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
             <rect width={WIDTH} height={HEIGHT} />
           </clipPath>
         </defs>
-        <rect width={WIDTH} height={HEIGHT} fill="var(--color-map-canvas)" />
+        <rect width={WIDTH} height={HEIGHT} fill="var(--color-surface)" />
+        <image
+          onLoad={() => setFailedPhoto(null)}
+          onError={() => setFailedPhoto(photoUrl)}
+          href={photoUrl}
+          width={WIDTH}
+          height={HEIGHT}
+          preserveAspectRatio="none"
+          opacity={0.8}
+        />
         <g clipPath="url(#print-map-clip)">
           {layers.map((layer) => {
             const fill = layer.style.kind === "fill";
@@ -146,12 +183,20 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
             stroke="var(--color-parcel-stroke)"
             strokeWidth={2.5}
           />
-          {report.actions.map((action) => {
+          {actions.map((action) => {
             const anchor = action.location ? anchorOf(action.location) : null;
             if (!anchor) return null;
             const [x, y] = project(anchor);
             return (
               <g key={action.id} className={`print-pin pin-${action.kind}`}>
+                {action.id === priorityId && (
+                  <circle
+                    className="print-priority-ring"
+                    cx={x}
+                    cy={y}
+                    r={16}
+                  />
+                )}
                 <circle
                   cx={x}
                   cy={y}
@@ -166,7 +211,7 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
             );
           })}
         </g>
-        <g className="print-scale" transform={`translate(16 ${HEIGHT - 18})`}>
+        <g className="print-scale" transform={`translate(16 ${HEIGHT + 23})`}>
           <rect
             x={-6}
             y={-16}
@@ -188,7 +233,10 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
             {scaleMeters} m
           </text>
         </g>
-        <g className="print-north" transform={`translate(${WIDTH - 24} 26)`}>
+        <g
+          className="print-north"
+          transform={`translate(${WIDTH - 24} ${HEIGHT + 16})`}
+        >
           <path d="M0,-12 L6,6 L0,2 L-6,6 Z" fill="var(--color-text)" />
           <text y={18} textAnchor="middle">
             N
@@ -196,8 +244,21 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
         </g>
       </svg>
       <figcaption>
-        Twoja działka (niebieska) i proponowane miejsca. Szkic bez podkładu
-        mapowego.
+        <span>
+          <i style={{ backgroundColor: "var(--color-parcel-stroke)" }} />
+          Granica działki
+        </span>
+        {layers.map((layer) => (
+          <span key={layer.id}>
+            <i style={{ backgroundColor: layerColor(layer) }} />
+            {layer.title}
+          </span>
+        ))}
+        <small>
+          {failedPhoto === photoUrl
+            ? "Podkład GUGiK niedostępny. Na mapie widoczne są warstwy raportu."
+            : "Ortofotomapa © GUGiK"}
+        </small>
       </figcaption>
     </figure>
   );

@@ -5,7 +5,12 @@ import type {
   ParcelReport,
   WaterNow,
 } from "../api/types";
-import { formatGain, formatNumber, formatThousandsPln } from "../lib/format";
+import {
+  formatDate,
+  formatGain,
+  formatNumber,
+  formatThousandsPln,
+} from "../lib/format";
 import { Why } from "./Why";
 
 interface DashboardProps {
@@ -22,7 +27,10 @@ export function Dashboard({
 }: DashboardProps) {
   const money =
     report.economics?.status === "available" ? report.economics : null;
-  const now = report.water.current ?? null;
+  const now =
+    report.water.current?.date === report.analysis_date
+      ? report.water.current
+      : null;
   if (!money && !now) return null;
   return (
     <div className="k-dashboard" data-testid="dashboard">
@@ -80,7 +88,10 @@ export function TopPick({
         <span className="k-agent-mark" aria-hidden="true">
           <DropMark />
         </span>
-        <p className="k-agent-text">{text}</p>
+        <div>
+          <span className="k-unit">Porównanie wieloletnie</span>
+          <p className="k-agent-text">{text}</p>
+        </div>
       </div>
       <button type="button" className="k-btn k-btn-primary" onClick={onOpen}>
         Zobacz, co się opłaca
@@ -176,6 +187,7 @@ export function WaterGauge({ now }: { now: WaterNow }) {
         </svg>
         <span className="k-display k-gauge-value">{value}%</span>
       </div>
+      <p className="k-unit">Bilans na {formatDate(now.date)}</p>
       <div className="k-mini-stats">
         <span>
           Deszcz 30 dni <b>{formatNumber(now.rain_30d_mm)} mm</b>
@@ -297,7 +309,7 @@ export function StatTiles({ money }: { money: Economics }) {
         >
           {money.loss_years} z {money.n_years}
         </span>
-        <span className="k-tile-label">Lata ze stratą</span>
+        <span className="k-tile-label">Sezony ze stratą plonu ponad 20%</span>
       </div>
       <div className="k-tile">
         <span className="k-tile-value">

@@ -78,6 +78,27 @@ describe("Workspace", () => {
     expect(screen.queryByRole("img", { name: /^Woda w glebie:/ })).toBeNull();
   });
 
+  it("counts only completed assessed seasons and discloses omissions", () => {
+    const [season] = zakrzowReport.water.seasons;
+    if (!season) throw new Error("Missing season fixture");
+    renderWorkspace({
+      report: {
+        ...zakrzowReport,
+        water: {
+          ...zakrzowReport.water,
+          seasons: [
+            { ...season, year: 2023, rating: "very_dry", partial: false },
+            { ...season, year: 2024, rating: "normal", partial: false },
+            { ...season, year: 2026, rating: "dry", partial: true },
+          ],
+          omitted_season_years: [2025],
+        },
+      },
+    });
+    expect(screen.getByText(/1 z 2 zakończonych sezonów/)).toBeTruthy();
+    expect(screen.getByText(/Pominięte sezony: 2025/)).toBeTruthy();
+  });
+
   it("the actions page shows the weir procedure and adds steps to the plan", () => {
     const props = renderWorkspace({ page: "dzialania" });
     const z2 = screen

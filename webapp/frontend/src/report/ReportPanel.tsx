@@ -47,7 +47,7 @@ import {
   sortLocalCalls,
 } from "./LocalFunding";
 import { Partners } from "./Partners";
-import { PrintMap } from "./PrintMap";
+import { PrintCover } from "./PrintCover";
 import { RegionalSwi } from "./RegionalSwi";
 import { Risks } from "./Risks";
 import { Section } from "./Section";
@@ -206,6 +206,9 @@ export function ReportPanel({
     crops.find((crop) => crop.code === report.crop)?.label ??
     cropFallbackLabels[report.crop];
 
+  const title = multiple
+    ? `Wspólny obszar · ${memberIds.length} ${memberIds.length <= 4 ? "działki" : "działek"}`
+    : `Działka ${parcel.number}${parcel.precinct ? ` · ${parcel.precinct}` : ""}`;
   // Checks use the same Exa key as the local search: when that is off, so are the buttons.
   const [eligibilityOff, setEligibilityOff] = useState(false);
   const searchOff =
@@ -313,9 +316,7 @@ export function ReportPanel({
               {isDemo ? " · dane przykładowe" : ""}
             </p>
             <h2 id="report-title" className="report-title">
-              {multiple
-                ? `Wspólny obszar · ${memberIds.length} ${memberIds.length <= 4 ? "działki" : "działek"}`
-                : `Działka ${parcel.number}${parcel.precinct ? ` · ${parcel.precinct}` : ""}`}
+              {title}
             </h2>
             <p className="report-meta">
               {district ? `${district} · ` : ""}
@@ -333,7 +334,21 @@ export function ReportPanel({
               <button
                 type="button"
                 className="button button-secondary"
-                onClick={() => window.print()}
+                onClick={async () => {
+                  const url = rootRef.current
+                    ?.querySelector(".print-map image")
+                    ?.getAttribute("href");
+                  if (url) {
+                    const image = new Image();
+                    image.src = url;
+                    try {
+                      await image.decode();
+                    } catch {
+                      /* The vector map still prints. */
+                    }
+                  }
+                  window.print();
+                }}
               >
                 <PrintIcon size={16} />
                 Drukuj / zapisz PDF
@@ -385,6 +400,15 @@ export function ReportPanel({
             onCalls={() => goToSection("local")}
           />
 
+          <PrintCover
+            report={report}
+            visibleLayers={visibleLayers}
+            title={title}
+            district={district}
+            crop={cropLabel}
+            isDemo={isDemo}
+            reason={assessmentReason}
+          />
           {!assessmentReason && (
             <Dashboard
               report={report}
@@ -392,7 +416,6 @@ export function ReportPanel({
               onOpenMeasures={showMeasures}
             />
           )}
-          <PrintMap report={report} visibleLayers={visibleLayers} />
 
           {showActions ? (
             <Section
@@ -508,7 +531,7 @@ export function ReportPanel({
           >
             <WaterSection water={report.water} sources={report.sources} />
             {!isDemo && report.regional_swi ? (
-              <RegionalSwi swi={report.regional_swi} />
+              <RegionalSwi report={report} />
             ) : null}
           </Section>
 

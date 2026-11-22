@@ -30,6 +30,8 @@ import {
   togglePlanned,
 } from "../lib/plan";
 import { fieldDecision } from "../report/fieldDecision";
+import { RegionalSwi } from "../report/RegionalSwi";
+import { WaterChart } from "../report/WaterChart";
 import { Actions } from "../report/Actions";
 import {
   CausesCard,
@@ -264,6 +266,17 @@ function PulpitPage(props: WorkspaceProps) {
   const money =
     report.economics?.status === "available" ? report.economics : null;
   const now = report.water.current ?? null;
+  const seasons =
+    report.water.status === "available"
+      ? [...report.water.seasons].sort((a, b) => a.year - b.year)
+      : [];
+  const complete = seasons.filter((s) => !s.partial);
+  const dry = complete.filter(
+    (s) => s.rating === "dry" || s.rating === "very_dry",
+  );
+  const allowRecommendation =
+    report.water.status === "available" &&
+    !report.water.assessment_unavailable_reason;
   const slot = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -307,11 +320,44 @@ function PulpitPage(props: WorkspaceProps) {
               {report.water.assessment_unavailable_reason ||
                 "Model nie wyliczył wilgotności gleby na ten dzień."}
             </p>
+            {now && now.date < report.analysis_date && (
+              <p className="ws-summary-detail">
+                Ostatni bilans: {formatDate(now.date)} · {now.soil_water_pct}%
+                pojemności strefy korzeni.
+              </p>
+            )}
           </section>
+        )}
+        <section className="k-card">
+          <h2 className="k-card-title">Historia niedoborów wody</h2>
+          <p>
+            {complete.length
+              ? `Sezony suche lub bardzo suche: ${dry.length} z ${complete.length} zakończonych sezonów.`
+              : "Brak pełnych sezonów do porównania."}
+          </p>
+          {seasons.length > 0 && (
+            <details>
+              <summary>Wyniki rok po roku</summary>
+              <WaterChart seasons={seasons} />
+            </details>
+          )}
+          {!!report.water.omitted_season_years?.length && (
+            <p className="ws-summary-detail">
+              Pominięte sezony: {report.water.omitted_season_years.join(", ")}.
+            </p>
+          )}
+        </section>
+        {report.regional_swi && (
+          <details className="k-card">
+            <summary>Dane satelitarne dla uprawy</summary>
+            <RegionalSwi report={report} />
+          </details>
         )}
         {money ? (
           <>
-            <TopPick money={money} onOpen={() => props.onPage("dzialania")} />
+            {allowRecommendation && (
+              <TopPick money={money} onOpen={() => props.onPage("dzialania")} />
+            )}
             <CausesCard money={money} />
             <StatTiles money={money} />
             <IncomeCard money={money} />

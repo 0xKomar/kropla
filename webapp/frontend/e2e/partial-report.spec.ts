@@ -52,6 +52,20 @@ test("a mobile user automatically receives the complete native report after two 
       crop: "maize",
       terrain_mode: "native",
       analysis_date: "2025-06-10",
+      water: {
+        ...zakrzowReport.water,
+        crop: "maize",
+        current: {
+          date: "2025-06-10",
+          in_season: true,
+          soil_water_pct: 33,
+          stress_threshold_pct: 45,
+          stress_now: true,
+          rain_30d_mm: 26,
+          balance_30d_mm: -20,
+          balance_30d_normal_mm: null,
+        },
+      },
       regional_swi: {
         status: "available",
         requested_date: "2025-06-10",
@@ -123,6 +137,11 @@ test("a mobile user automatically receives the complete native report after two 
     320,
   );
 
+  const workspace = page.getByRole("main", { name: "Pulpit" });
+  await workspace.getByText("Dane satelitarne dla uprawy").click();
+  await expect(
+    workspace.getByText(/Kukurydza.*model wskazuje stres wodny.*Wzrost SWI/),
+  ).toBeVisible();
   await openFullReport(page);
   await expect(
     page.getByRole("button", { name: /Co warto zrobić/ }),
