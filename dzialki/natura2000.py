@@ -18,6 +18,7 @@ backend under ``raw["natura2000"]``::
 from __future__ import annotations
 
 import json
+import time
 
 from shapely.geometry import shape
 from shapely.geometry.base import BaseGeometry
@@ -30,8 +31,9 @@ LAYERS = (
     ("GDOS:ObszarySpecjalnejOchrony", "OSO"),
     ("GDOS:SpecjalneObszaryOchrony", "SOO"),
 )
-TIMEOUT_S = 20.0
+TIMEOUT_S = (3.0, 8.0)  # connect, read [s]
 RETRIES = 2
+BUDGET_S = 12.0  # whole check (both layers); the report must not wait on a slow GDOŚ
 MAX_FEATURES = 100
 # A site counts only when it shares real area with the parcel. Touching boundaries or a sliver
 # from digitising differences (shapely ``intersects`` is true for both) must not exclude a parcel.
@@ -61,10 +63,12 @@ def _params(layer: str, bounds: tuple[float, float, float, float]) -> dict:
     }
 
 
-def _features(layer: str, bounds: tuple[float, float, float, float]) -> list[dict]:
+def _features(
+    layer: str, bounds: tuple[float, float, float, float], deadline: float | None = None
+) -> list[dict]:
     raw = sources.cached_get(
         URL, _params(layer, bounds), binary=True, timeout=TIMEOUT_S, retries=RETRIES,
-        backoff=2.0, validate=_is_feature_collection,
+        backoff=2.0, validate=_is_feature_collection, deadline=deadline,
     )
     if not _is_feature_collection(raw):
         raise ValueError(f"{layer}: response is not a GeoJSON FeatureCollection")
@@ -97,9 +101,10 @@ def check(geom: BaseGeometry) -> dict:
     if geom is None or geom.is_empty:
         return unchecked("empty parcel geometry")
     sites: list[dict] = []
+    deadline = time.monotonic() + BUDGET_S
     try:
         for layer, kind in LAYERS:
-            sites.extend(sites_in(geom, _features(layer, geom.bounds), kind))
+            sites.extend(sites_in(geom, _features(layer, geom.bounds, deadline), kind))
     except Exception as exc:  # noqa: BLE001 - network, HTTP, JSON or geometry errors: report, never fail
         return unchecked(f"{type(exc).__name__}: {exc}"[:300])
     unique = {(s["kind"], s["code"]): s for s in sites}

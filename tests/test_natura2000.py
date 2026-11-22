@@ -54,7 +54,7 @@ class Natura2000Tests(TestCase):
         self.assertEqual(params["bbox"], "1000.0,1000.0,1100.0,1100.0,EPSG:2180")
         self.assertEqual(params["srsName"], "EPSG:2180")
         self.assertEqual(params["outputFormat"], "application/json")
-        self.assertLessEqual(kwargs["timeout"], 30)
+        self.assertLessEqual(max(kwargs["timeout"]), 30)
         self.assertIs(kwargs["validate"], natura2000._is_feature_collection)
 
     def test_bbox_hit_without_real_overlap_is_not_a_site(self):
@@ -109,6 +109,22 @@ class Natura2000Tests(TestCase):
 
         self.assertFalse(result["checked"])
         self.assertIn("FeatureCollection", result["error"])
+
+    def test_both_layers_share_one_time_budget(self):
+        with patch.object(natura2000.sources, "cached_get", return_value=collection()) as get:
+            natura2000.check(PARCEL)
+
+        deadlines = [c.kwargs["deadline"] for c in get.call_args_list]
+        self.assertEqual(len(deadlines), len(natura2000.LAYERS))
+        self.assertEqual(len(set(deadlines)), 1)
+
+    def test_exhausted_budget_is_unchecked(self):
+        with patch.object(natura2000.sources, "cached_get",
+                          side_effect=TimeoutError("Source request budget exhausted")):
+            result = natura2000.check(PARCEL)
+
+        self.assertFalse(result["checked"])
+        self.assertIn("TimeoutError", result["error"])
 
     def test_empty_geometry_is_unchecked_without_requests(self):
         with patch.object(natura2000.sources, "cached_get") as get:
