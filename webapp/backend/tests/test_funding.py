@@ -7,6 +7,9 @@ from kowr_api.report_builder import build_report
 from tests.synthetic import raw_report
 
 DOC_URLS = {
+    "https://dziennikustaw.gov.pl/D2026000117301.pdf",
+    "https://www.umww.pl/umowy-o-wartosci-12-mln-zl-na-18-zbiornikow-malej-retencji",
+    "https://wodnesprawy.pl/mala-retencja-dla-rolnikow-dotacje-2026/",
     "https://www.gov.pl/web/rolnictwo/tworzenie-zadrzewien-srodpolnych",
     "https://www.gov.pl/web/arimr/i104-inwestycje-przyczyniajace-sie-do-ochrony-srodowiska-i-klimatu-",
     "https://www.gov.pl/attachment/8ced8e54-3811-43a6-9751-dcf82c3a4361",
@@ -31,7 +34,7 @@ def test_windbreak_estimate_uses_assumed_width_and_premium() -> None:
     assert item.estimate_pln == pytest.approx(expected, abs=5)
     assert item.estimate_note is not None and "10 m szerokości" in item.estimate_note
     assert item.applicant == "właściciel gruntu"
-    assert item.as_of == "2026-11-21"
+    assert item.as_of == funding.AS_OF
     assert "Prawdopodobnie kwalifikuje się" not in item.reason  # the chip already says it
     assert "musisz być właścicielem" in item.reason
     assert "0,14 ha" in item.reason  # 2 decimals above the 0.1 ha threshold
@@ -65,15 +68,34 @@ def test_windbreak_on_grassland_or_foreign_land_needs_checking() -> None:
     assert funding.windbreak_funding(0, 3.0, "maize") == []
 
 
-def test_open_pond_is_honestly_unfunded_and_mentions_group_rate_for_neighbour() -> None:
+def test_open_pond_is_honestly_unfunded_and_group_rate_never_applies() -> None:
     [own] = funding.pond_funding(True)
     assert own.status == "unavailable"
     assert "zamkniętych zbiorników" in own.reason
-    assert own.rate is not None and own.rate.startswith("tylko zbiornik zamknięty")
+    assert own.rate == "tylko zbiornik zamknięty: 65% kosztów"
     assert own.cap is not None and own.cap.startswith("tylko zbiornik zamknięty")
+    assert "grup" not in (own.applicant or "")
+    assert any("tylko maszyn i urządzeń" in c for c in own.conditions)
     [shared] = funding.pond_funding(False, "220/2")
-    assert "220/2" in shared.reason and "80%" in shared.reason
-    assert shared.reason.index("zwykle") < shared.reason.index("80%")
+    assert "220/2" in shared.reason
+    assert "nie podnosi stawki" in shared.reason
+
+
+def test_regional_pond_grant_depends_on_voivodeship_and_size() -> None:
+    tank, wlkp = funding.pond_funding(True, None, "wielkopolskie", 5_000)
+    assert "urząd marszałkowski" in tank.reason
+    assert wlkp.status == "check" and wlkp.program.endswith("wielkopolskiego")
+    assert "75 tys. zł/ha" in (wlkp.rate or "")
+    assert "m²" not in wlkp.reason  # 5 000 m² fits 0,3–2 ha
+
+    _, small = funding.pond_funding(True, None, "Województwo Kujawsko-Pomorskie", 400)
+    assert "400 m²" in small.reason and "1 000" in small.reason
+
+    _, mp = funding.pond_funding(False, "17/3", "małopolskie", 800)
+    assert "sąsiad z działki 17/3" in mp.reason
+
+    [only_tank] = funding.pond_funding(True, None, "świętokrzyskie", 800)
+    assert "nie znaleźliśmy" in only_tank.reason
 
 
 @pytest.mark.parametrize(
@@ -144,7 +166,7 @@ def test_drainage_lists_pilot_and_water_company_grant() -> None:
 
 def test_soil_and_depression_funding_follow_land_use() -> None:
     [catch] = funding.soil_funding("S1", "winter_wheat", 2.0)
-    assert catch.estimate_pln == pytest.approx(2.0 * 437.60, abs=5)
+    assert catch.estimate_pln == pytest.approx(2.0 * 463.80, abs=5)
     assert catch.status == "check" and catch.estimate_period == "per_year"
     assert funding.soil_funding("S2", "winter_wheat", 2.0) == []
     assert funding.soil_funding("S1", "grassland", 2.0) == []
@@ -178,7 +200,7 @@ def test_report_actions_carry_funding_with_windbreak_estimate() -> None:
     for action in report.actions:
         for item in action.funding:
             assert item.source_url in DOC_URLS
-            assert item.as_of == "2026-11-21"
+            assert item.as_of == funding.AS_OF
             assert not PROMISE.search(item.reason + item.title), item.reason
     money = next(line for line in report.limitations if "nie obietnica" in line)
     total = funding.total_estimate([i for a in report.actions for i in a.funding])

@@ -86,7 +86,7 @@ function detailOf(error: unknown): string | undefined {
 async function unwrap<T>(
   call: Promise<{ data?: unknown; error?: unknown; response: Response }>,
   signal?: AbortSignal,
-  lookup = false,
+  showGatewayDetail = false,
 ): Promise<T> {
   let result: Awaited<typeof call>;
   try {
@@ -99,7 +99,7 @@ async function unwrap<T>(
   if (data !== undefined && response.ok) return data as T;
   const showDetail =
     [404, 422, 429, 503, 504].includes(response.status) ||
-    (lookup && response.status === 502);
+    (showGatewayDetail && response.status === 502);
   const detail = showDetail ? detailOf(error) : undefined;
   throw new ApiRequestError(kindForStatus(response.status), detail);
 }
@@ -152,6 +152,7 @@ export function createApiService(
           signal: signal ?? null,
         }),
         signal,
+        true,
       ),
     localFunding: (parcelId, signal, analysisDate) =>
       unwrap<LocalFunding>(
@@ -170,6 +171,7 @@ export function createApiService(
       unwrap<PolaChatResponse>(
         client.POST("/api/pola/chat", { body: query, signal: signal ?? null }),
         signal,
+        true,
       ),
   };
 }
