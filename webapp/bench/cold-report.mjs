@@ -18,8 +18,11 @@ try {
   const page = await browser.newPage();
   const result = { parcel, mode, responses: [] };
   let finalResponse;
+  let wakeOnFailure;
+  const reportFailure = new Promise(resolve => { wakeOnFailure = resolve; });
   page.on("response", response => {
     if (new URL(response.url()).pathname === "/api/report") {
+      if (response.status() >= 400) wakeOnFailure(response);
       if (response.status() === 200) finalResponse = response;
       result.responses.push([response.status(), response.headers()["server-timing"]]);
     }
@@ -42,11 +45,17 @@ try {
     await submit.click();
     const complete = page.locator(".report").filter({ has: page.getByText("Raport wodny", { exact: true }) });
     const final = complete.filter({ hasNotText: "Podgląd terenu 5 m" });
-    await final.getByRole("heading", { name: /^Działka / }).waitFor({ timeout: 180000 });
+    const failed = await Promise.race([
+      reportFailure,
+      final.getByRole("heading", { name: /^Działka / }).waitFor({ timeout: 180000 }),
+    ]);
+    if (failed) throw Error(`Report HTTP ${failed.status()}: ${(await failed.text()).slice(0, 250)}`);
     const end = performance.now();
     result.selectionToVisibleSeconds = (end - start) / 1000;
     result.submitToVisibleSeconds = (end - reportStart) / 1000;
     if (!finalResponse) throw Error("Missing final HTTP 200");
+    const trial = new URL(base).searchParams.get("trial");
+    if (trial && finalResponse.headers()["x-parcel-trial"] !== trial) throw Error("Unexpected worker");
     const report = await finalResponse.json();
     if (report.parcel?.id !== parcel || report.terrain_mode !== mode) {
       throw Error("Unexpected parcel or terrain mode in final response");
