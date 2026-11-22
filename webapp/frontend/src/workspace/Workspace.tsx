@@ -12,6 +12,7 @@ import {
   actionKindLabels,
   cropFallbackLabels,
   formatHectares,
+  formatPln,
   isoDay,
   minAnalysisDay,
   formatDate,
@@ -30,6 +31,13 @@ import {
   toggleStep,
   togglePlanned,
 } from "../lib/plan";
+import { fundingTotal } from "../report/FundingList";
+import {
+  LocalFunding,
+  hasLocalFundingSection,
+  actionableCallCount,
+  type LocalFundingState,
+} from "../report/LocalFunding";
 import { Why } from "../report/Why";
 import { fieldDecision } from "../report/fieldDecision";
 import { RegionalSwi } from "../report/RegionalSwi";
@@ -72,6 +80,8 @@ export interface WorkspaceProps {
   polaAnswer: string | null;
   plan: ParcelPlan;
   actionResources?: ReactNode;
+  localFunding?: LocalFundingState | null;
+  onOpenFundingAction: (action: Action) => void;
   onShowFinding: (finding: Finding) => void;
   onToggleRisk: (risk: Risk, show: boolean) => void;
   visibleLayers: Record<string, boolean>;
@@ -142,7 +152,6 @@ function WorkspaceHeader({
         <span className="ws-logo" aria-hidden="true">
           <DropIcon size={18} />
         </span>
-        <span className="ws-brand-name">Kropla</span>
       </div>
       <div className="ws-parcel">
         <h1 className="ws-parcel-title">
@@ -260,6 +269,56 @@ function WorkspaceHeader({
 
 /* ------------------------------------------------------------------ Pulpit */
 
+function DashboardFunding({
+  report,
+  localFunding,
+  onPage,
+  onOpenFundingAction,
+}: WorkspaceProps) {
+  const total = fundingTotal(report.actions);
+  const showCalls = hasLocalFundingSection(localFunding);
+  const hasPrograms = report.actions.some((action) => action.funding?.length);
+  if (!showCalls && !hasPrograms) return null;
+  return (
+    <section className="k-card" aria-label="Dofinansowania">
+      <h2 className="k-card-title">Dofinansowania</h2>
+      {total > 0 && (
+        <p>
+          Szacowane wsparcie dla działań na tej działce:{" "}
+          <strong>ok. {formatPln(total)}</strong>.
+        </p>
+      )}
+      {showCalls && (
+        <details key={report.parcel.id}>
+          <summary>
+            Nabory w twojej okolicy
+            {localFunding.phase === "loaded" &&
+            localFunding.data.status === "ok"
+              ? ` · otwarte i zapowiedziane: ${actionableCallCount(localFunding)}`
+              : ""}
+          </summary>
+          <LocalFunding
+            state={localFunding}
+            commune={report.parcel.commune}
+            analysisDate={report.analysis_date}
+            actions={report.actions}
+            onGoToAction={onOpenFundingAction}
+          />
+        </details>
+      )}
+      {hasPrograms && (
+        <button
+          type="button"
+          className="k-btn k-btn-ghost"
+          onClick={() => onPage("dzialania")}
+        >
+          Sprawdź dopłaty do działań
+        </button>
+      )}
+    </section>
+  );
+}
+
 function PulpitPage(props: WorkspaceProps) {
   const { report, isMobile, onMapSlot } = props;
   const money =
@@ -315,6 +374,7 @@ function PulpitPage(props: WorkspaceProps) {
           <p>Działki: {report.parcel.parcel_ids?.join(", ")}</p>
         )}
         <AgentCard {...props} />
+        <DashboardFunding {...props} />
         {now && now.date === report.analysis_date ? (
           <WaterGauge now={now} />
         ) : (

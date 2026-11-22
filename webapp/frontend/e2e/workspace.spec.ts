@@ -48,13 +48,20 @@ test("desktop: Pulpit with the map in a card, actions page, weir papers and dock
       .toBe(true);
   };
   await checkMapControls();
+  const funding = page.getByRole("region", { name: "Dofinansowania" });
+  await funding.getByText(/Nabory w twojej okolicy/).click();
+  await expect(
+    funding.getByText(/dotacja do budowy studni/).first(),
+  ).toBeVisible();
   // no big table on the Pulpit
   await expect(
     page.getByRole("heading", { name: "Zastawki na rowach" }),
   ).toHaveCount(0);
 
   const nav = page.getByRole("navigation", { name: "Widoki" });
-  await nav.getByRole("button", { name: "Działania i wnioski" }).click();
+  await funding
+    .getByRole("button", { name: "Sprawdź dopłaty do działań" })
+    .click();
   await expect(
     page.getByRole("main", { name: "Działania i wnioski" }),
   ).toBeVisible();
