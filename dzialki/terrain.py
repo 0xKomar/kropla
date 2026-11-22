@@ -551,8 +551,9 @@ def _parse_xyz(path, spacing):
 def _prepare_sheet(s, path):
     npy, hdr_path = path.with_suffix(".npy"), path.with_suffix(".hdr.json")
     if not path.exists():
-        content = sources.cached_get(s["url_do_pobrania"], binary=True, timeout=300)
-        _replace_file(path, lambda fh: fh.write(content))
+        from . import nmt_archive
+
+        nmt_archive.fetch_archive(s["url_do_pobrania"], path, _replace_file)
     if _archive_format(s["url_do_pobrania"]) == "xyz":
         hdr, arr = _parse_xyz(path, _sheet_rank(s)[0])
     else:
