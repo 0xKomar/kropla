@@ -46,13 +46,17 @@ def _throttle(host: str, min_interval: float, deadline: float | None = None) -> 
         _last_call[host] = time.monotonic()
 
 
+def cache_path(url: str, params: dict | None = None) -> Path:
+    key = hashlib.sha1((url + json.dumps(params or {}, sort_keys=True)).encode()).hexdigest()
+    return CACHE / key
+
+
 def cached_get(url: str, params: dict | None = None, *, binary=False,
                min_interval=0.2, retries=6, timeout=60.0, backoff=15.0, validate=None,
-               deadline: float | None = None) -> bytes | str:
+               deadline: float | None = None, transport=None) -> bytes | str:
     """GET with a disk cache. ``validate(bytes) -> bool``: a cached or fresh answer that fails it
     is not trusted - refetched (a few quick retries) and never cached; the last answer is returned."""
-    key = hashlib.sha1((url + json.dumps(params or {}, sort_keys=True)).encode()).hexdigest()
-    path = CACHE / key
+    path = cache_path(url, params)
     if path.exists():
         data = path.read_bytes()
         if validate is None or validate(data):
@@ -71,7 +75,7 @@ def cached_get(url: str, params: dict | None = None, *, binary=False,
             connect, read = timeout if isinstance(timeout, tuple) else (timeout, timeout)
             request_timeout = min(connect, remaining / 2), min(read, remaining / 2)
         try:
-            r = SESSION.get(url, params=params, timeout=request_timeout)
+            r = (transport or SESSION.get)(url, params=params, timeout=request_timeout)
         except requests.RequestException:
             if attempt < retries - 1:
                 time.sleep(delay); delay *= 2

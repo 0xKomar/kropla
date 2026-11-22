@@ -5,12 +5,16 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
+import os
 import shutil
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
+import httpx
 import numpy as np
 import rasterio
 from rasterio.errors import RasterioError
@@ -101,6 +105,7 @@ def export_region(
     *,
     min_free_bytes: int = 0,
     integer_centimetres: bool = False,
+    gzip_originals: bool = False,
     manifest: dict | None = None,
 ) -> Path:
     """Convert the validated published region without reprojecting or resampling."""
@@ -195,6 +200,12 @@ def export_region(
                 product.replace(existing)
             sheet["cog_sha256"] = _digest(existing)
             sheet["cog_bytes"] = existing.stat().st_size
+            if gzip_originals:
+                from . import nmt_gzip
+
+                identity = name[:16]
+                archive = prepared / f"{sheet['godlo']}_{sheet['year']}_{identity}.asc"
+                sheet.update(nmt_gzip.pack_archive(sheet, archive, output))
     manifest["encoding"] = ENCODING
     terrain._replace_file(index, lambda out: out.write(json.dumps(manifest).encode()))
     return index
@@ -209,24 +220,40 @@ def _read_part(sheet, base_url, area, shape):
     cs = slice(max(col, 0), min(col + nx, width))
     if rs.stop <= rs.start or cs.stop <= cs.start:
         return None
-    url = f"/vsicurl/{base_url}/{_object_name(sheet)}"
-    with (
-        rasterio.Env(
-            GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
-            GDAL_HTTP_CONNECTTIMEOUT="3",
-            GDAL_HTTP_TIMEOUT="5",
-            GDAL_HTTP_MAX_RETRY="0",
-            CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
-            GDAL_HTTP_MULTIRANGE="SERIAL",
-            CPL_VSIL_CURL_USE_HEAD="YES",
-        ),
-        rasterio.open(url) as src,
-    ):
-        grid = _elevation(
-            src,
-            sheet,
-            window=Window(cs.start, rs.start, cs.stop - cs.start, rs.stop - rs.start),
-        )
+    if os.environ.get("KOWR_NMT_TRANSFER") == "gzip":
+        from . import nmt_gzip
+
+        try:
+            grid = nmt_gzip.read_window(sheet, base_url, rs, cs)
+        except (
+            httpx.HTTPError,
+            OSError,
+            EOFError,
+            zlib.error,
+            terrain.CorruptNmtArchive,
+        ) as error:
+            raise CogSourceError("Prepared gzip archive could not be read") from error
+    else:
+        url = f"/vsicurl/{base_url}/{_object_name(sheet)}"
+        with (
+            rasterio.Env(
+                GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
+                GDAL_HTTP_CONNECTTIMEOUT="3",
+                GDAL_HTTP_TIMEOUT="5",
+                GDAL_HTTP_MAX_RETRY="0",
+                CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
+                GDAL_HTTP_MULTIRANGE="SERIAL",
+                CPL_VSIL_CURL_USE_HEAD="YES",
+            ),
+            rasterio.open(url) as src,
+        ):
+            grid = _elevation(
+                src,
+                sheet,
+                window=Window(
+                    cs.start, rs.start, cs.stop - cs.start, rs.stop - rs.start
+                ),
+            )
     return (
         slice(rs.start - row, rs.stop - row),
         slice(cs.start - col, cs.stop - col),
@@ -300,6 +327,11 @@ def assemble_window(area, inputs, *, check_ties=False):
         raise CogSourceError("The prepared COG range read failed") from error
     if not np.isfinite(grid).all():
         return None
+    delivery = os.environ.get("KOWR_NMT_TRANSFER")
+    if delivery in {"gzip", "cog"}:
+        logging.getLogger(__name__).info(
+            "native NMT delivery=%s sheets=%d shape=%s", delivery, len(used), grid.shape
+        )
     return grid, x0, north, 1.0, terrain._dem_meta(used)
 
 
@@ -315,6 +347,11 @@ def main() -> None:
         action="store_true",
         help="Use compact centimetre cells only if they reproduce the original Float32 grid exactly",
     )
+    parser.add_argument(
+        "--gzip-originals",
+        action="store_true",
+        help="Include checksum-verified whole archives for gzip delivery comparisons",
+    )
     args = parser.parse_args()
     if not np.isfinite(args.min_free_gib) or args.min_free_gib < 0:
         parser.error("--min-free-gib must be finite and nonnegative")
@@ -324,6 +361,7 @@ def main() -> None:
             args.output,
             min_free_bytes=int(args.min_free_gib * 1024**3),
             integer_centimetres=args.integer_centimetres,
+            gzip_originals=args.gzip_originals,
         )
     )
 

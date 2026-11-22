@@ -7,3 +7,5 @@
 webapp/frontend/dist
 data/raw
 data/cache
+
+dzialki/_terrain_flow.so

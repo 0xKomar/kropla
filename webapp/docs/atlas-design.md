@@ -34,4 +34,4 @@ W aplikacji startujemy od widoku Polski. Po wyszukaniu lub kliknięciu działki 
 
 Pasek mapy pokazuje obliczoną skalę, współrzędne kursora w WGS84 oraz rzeczywiste źródło podkładu. Przykładowe odczyty wysokości i wybór trzech scenariuszy w prototypie zależą od jego rastrów. Aplikacja pokazuje wartości scenariuszy i modelowane obserwacje tylko wtedy, gdy zwraca je raport dla wybranej działki.
 
-Po upływie 30 sekund serwer może zwrócić częściowy raport. Widoczna pozostaje działka oraz dostępne warstwy i obserwacje. Rolnik może wybrać „Czekaj na pełny raport” lub wrócić do działki. Gdy brakuje oceny wody, widoczne są przyczyna i obserwacje do sprawdzenia w terenie. Zalecenia wymagają wystarczającej oceny.
+Po 30 sekundach serwer może zwrócić status przetwarzania. Widoczna pozostaje granica działki i czas oczekiwania. Interfejs automatycznie pobiera ukończony raport. Rolnik może przerwać oczekiwanie i wrócić do działki. Gdy brakuje oceny wody, widoczne są przyczyna i obserwacje do sprawdzenia w terenie. Zalecenia wymagają wystarczającej oceny.
