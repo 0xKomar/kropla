@@ -136,6 +136,7 @@ export function PolaChat({
   onCropChange,
   onAnalyze,
   onChat,
+  onShowTour,
 }: {
   open: boolean;
   mobile: boolean;
@@ -153,6 +154,8 @@ export function PolaChat({
   onCropChange: (crop: CropCode) => void;
   onAnalyze: () => void;
   onChat: ApiService["chat"];
+  /** Restarts the guided tour of the app. */
+  onShowTour?: () => void;
 }) {
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<ChatEntry[]>([]);
@@ -343,6 +346,15 @@ export function PolaChat({
                     Na początek: jaka jest Twoja działka? Wpisz jej pełny
                     identyfikator albo nazwę obrębu i numer.
                   </p>
+                ) : null}
+                {onShowTour ? (
+                  <button
+                    type="button"
+                    className="link-button pola-tour-link"
+                    onClick={onShowTour}
+                  >
+                    Jak to działa? Pokażę Ci w minutę
+                  </button>
                 ) : null}
               </div>
             </div>
