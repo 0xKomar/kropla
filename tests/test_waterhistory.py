@@ -73,7 +73,7 @@ class WeatherEvidenceTests(TestCase):
         return pd.DataFrame({"precip": 1.0}, index=idx)
 
     @staticmethod
-    def mocked_history(frame, analysis, crop="winter_wheat"):
+    def mocked_history(frame, analysis, crop="winter_wheat", awc_mm=120.0):
         def daily_et0(weather, lat, altitude):
             if weather.index[-1].date() > analysis:
                 raise AssertionError("future weather reached ET0")
@@ -86,7 +86,15 @@ class WeatherEvidenceTests(TestCase):
             ),
             patch("dzialki.waterhistory.daily_et0", side_effect=daily_et0),
         ):
-            return waterhistory.history(50.0, 20.0, crop, analysis, awc_mm=120.0, n=2)
+            return waterhistory.history(50.0, 20.0, crop, analysis, awc_mm=awc_mm, n=2)
+
+    def test_deferred_soil_evidence_produces_the_same_water_assessment(self):
+        frame, analysis = self.frame(), date(2024, 6, 20)
+        numeric = self.mocked_history(frame, analysis)
+        deferred = self.mocked_history(frame, analysis, awc_mm=lambda: 120.0)
+        numeric.pop("imgw_daily_s")
+        deferred.pop("imgw_daily_s")
+        self.assertEqual(numeric, deferred)
 
     def test_missing_rainfall_or_entire_day_omits_season_without_hiding_other_years(self):
         for mode in ("missing value", "missing date"):

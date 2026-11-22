@@ -96,11 +96,13 @@ test("a mobile user can view available terrain and wait for a full report", asyn
   await page
     .getByRole("combobox", { name: "Co tu rośnie?" })
     .selectOption("maize");
+  const native = page.getByRole("checkbox", {
+    name: /miejsca na zbiornik/,
+  });
+  await expect(native).toBeVisible();
+  await expect(native).not.toBeChecked();
   await page.getByRole("button", { name: "Więcej opcji" }).click();
   await page.locator('input[type="date"]').fill("2025-06-10");
-  await page
-    .getByRole("checkbox", { name: /poglądowego modelu terenu/ })
-    .check();
   await page
     .getByRole("button", { name: "Sprawdź wodę na tej działce" })
     .click();

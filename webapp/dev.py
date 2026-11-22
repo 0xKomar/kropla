@@ -8,6 +8,12 @@ import time
 from pathlib import Path
 from urllib.error import URLError
 from urllib.request import urlopen
+from zipfile import BadZipFile
+
+if __package__:
+    from . import imgw_release
+else:
+    import imgw_release
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "webapp" / "backend"
@@ -17,9 +23,11 @@ PREPARED_DATA = {
     "KOWR_PARCEL_INDEX": "egib.sqlite3",
     "PARCELS_BDOT_INDEX": "bdot.sqlite3",
     "PARCELS_IMGW_PREPARED": "imgw",
+    "PARCELS_SOILGRIDS_RETENTION": "soilgrids-retention.tif",
     "KOWR_SWI_CACHE": "swi.sqlite3",
     "KOWR_NMT_REGION": "nmt",
     "KOWR_NMT_COG_MANIFEST": "nmt-cog/index.json",
+    "KOWR_NMT_COG_CATALOG": "nmt-cog/catalog.json",
     "PARCELS_ARCHIVE_CACHE": "live-archives",
 }
 
@@ -38,6 +46,15 @@ def wait_for(url: str, process: subprocess.Popen[bytes]) -> None:
 
 def prepared_env(data_root: Path | None) -> dict[str, str]:
     env = os.environ.copy()
+    static_base = env.get("PARCELS_STATIC_DATA_URL")
+    if static_base:
+        origin = static_base.rstrip("/")
+        env.setdefault("PARCELS_BDOT_PACKS", f"{origin}/bdot")
+        env.setdefault("KOWR_NMT_COG_BASE_URL", f"{origin}/nmt")
+        env.setdefault("PARCELS_EGIB_PACKS", f"{origin}/egib")
+        env.setdefault("PARCELS_SWI_STATIC_URL", f"{origin}/swi")
+        env.setdefault("PARCELS_IMGW_STATIC_URL", f"{origin}/imgw")
+        env.setdefault("PARCELS_SOILGRIDS_STATIC_URL", f"{origin}/soilgrids/retention.tif")
     if data_root is not None:
         root = data_root.resolve(strict=True)
         if not root.is_dir():
@@ -49,8 +66,20 @@ def prepared_env(data_root: Path | None) -> dict[str, str]:
     return env
 
 
-def start(api_port: int, web_port: int, data_root: Path | None = None) -> int:
+def source_env(data_root: Path | None) -> dict[str, str]:
     env = prepared_env(data_root)
+    imgw_url = env.get("PARCELS_IMGW_STATIC_URL")
+    if imgw_url and not env.get("PARCELS_IMGW_PREPARED"):
+        try:
+            imgw = imgw_release.bootstrap(imgw_url, ROOT / "data" / "prepared-release" / "imgw")
+            env["PARCELS_IMGW_PREPARED"] = str(imgw)
+        except (OSError, ValueError, TypeError, KeyError, BadZipFile) as exc:
+            print(f"Pakiet IMGW jest niedostępny. Aplikacja spróbuje użyć danych publicznych ({exc}).")
+    return env
+
+
+def start(api_port: int, web_port: int, data_root: Path | None = None) -> int:
+    env = source_env(data_root)
     tools = {name: shutil.which(name) for name in ("uv", "node", "pnpm")}
     for name, path in tools.items():
         if path is None:
@@ -79,6 +108,20 @@ def start(api_port: int, web_port: int, data_root: Path | None = None) -> int:
         check=True,
     )
 
+    env.setdefault("PARCELS_PYTHON", str(ROOT / ".venv" / PYTHON))
+    print("Ładuję biblioteki analityczne przed uruchomieniem aplikacji.", flush=True)
+    subprocess.run(
+        [
+            env["PARCELS_PYTHON"],
+            "-c",
+            "import parcel_report; import parcel_terrain; from scipy.sparse.csgraph import dijkstra",
+        ],
+        cwd=ROOT,
+        env=env,
+        check=True,
+        timeout=120,
+    )
+
     api_url = f"http://127.0.0.1:{api_port}"
     web_url = f"http://127.0.0.1:{web_port}"
     processes: list[subprocess.Popen[bytes]] = []
@@ -95,10 +138,7 @@ def start(api_port: int, web_port: int, data_root: Path | None = None) -> int:
                 str(api_port),
             ],
             cwd=BACKEND,
-            env={
-                **env,
-                "PARCELS_PYTHON": env.get("PARCELS_PYTHON", str(ROOT / ".venv" / PYTHON)),
-            },
+            env=env,
         )
         processes.append(api)
         wait_for(f"{api_url}/api/health", api)
@@ -146,7 +186,7 @@ def main() -> int:
         return start(arguments.api_port, arguments.web_port, arguments.data_root)
     except KeyboardInterrupt:
         return 0
-    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         parser.exit(1, f"{exc}\n")
 
 

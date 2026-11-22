@@ -17,6 +17,9 @@ import json
 import os
 import sys
 import time
+
+process_started = time.perf_counter()
+
 import traceback
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -28,7 +31,7 @@ from pyproj.enums import TransformDirection
 from shapely import transform, wkt
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, mapping
 
-from dzialki import bdot, imgw, model, natura2000, nmt_overview, risk, sources, waterhistory, webmap
+from dzialki import bdot, imgw, model, natura2000, nmt_overview, nmt_tiles, risk, soilgrids, sources, terrain, waterhistory, webmap
 
 ULDK_INFO = "teryt,voivodeship,county,commune,region,parcel,geom_wkt"
 
@@ -89,12 +92,16 @@ def soil_info(geom, lon: float, lat: float) -> dict:
         p = Point(minx + fx * (maxx - minx), miny + fy * (maxy - miny))
         if geom.contains(p):
             pts.append(p)
+    def probe(point):
+        return _safe(sources.soil_at, point.x, point.y, retries=1, timeout=(2.0, 5.0))
+
     found = []
+    started = time.perf_counter()
     with ThreadPoolExecutor(max_workers=5) as ex:
-        for res in ex.map(lambda p: _safe(sources.soil_at, p.x, p.y), pts):
+        for res in ex.map(probe, pts):
             if res and res.get("kompleks"):
                 found.append(res)
-    out = {"probes": len(pts), "hits": len(found), "complex": None, "complex_name": None,
+    out = {"probes": len(pts), "hits": len(found), "soil_map_s": round(time.perf_counter() - started, 2), "complex": None, "complex_name": None,
            "soil_type": None, "parent_rock": None, "soilgrids": None}
     if found:
         k = Counter(s["kompleks"] for s in found).most_common(1)[0][0]
@@ -107,7 +114,9 @@ def soil_info(geom, lon: float, lat: float) -> dict:
         out["awc_mm"], out["awc_source"] = float(waterhistory.AWC_BY_COMPLEX[k]), "soil_map_complex"
     else:
         started = time.perf_counter()
-        sg = _safe(sources.soilgrids_awc, lon, lat, retries=1, timeout=8.0)
+        sg = _safe(soilgrids.prepared_awc, lon, lat)
+        if sg is None:
+            sg = _safe(sources.soilgrids_awc, lon, lat, retries=1, timeout=(2.0, 6.0))
         out["soilgrids"] = {
             key: round(value, 1) if isinstance(value, float) else value for key, value in sg.items()
         } if sg else None
@@ -142,10 +151,18 @@ def pond_relations(g: dict, ponds: list[dict]) -> None:
     """For each pond: does water from the pond site run on into the parcel (pond is upslope =
     it protects the parcel), and which share of the parcel drains through the pond site
     (pond is downslope = it catches the parcel's own runoff)."""
+    if not ponds:
+        return
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import dijkstra
+
     rec = g["rec"].ravel()
-    ny, nx = g["rec"].shape
+    nx = g["rec"].shape[1]
     pm = g["pmask"].ravel()
-    cells = np.flatnonzero(pm)
+    parcel_cells = np.count_nonzero(pm)
+    donors = np.flatnonzero(rec >= 0)
+    # Reverse the D8 edges so one bounded search finds all cells draining to each pond.
+    upstream = csr_matrix((np.ones(donors.size), (rec[donors], donors)), shape=(rec.size, rec.size))
     for p in ponds:
         c = int((p["x"] - g["x0"]) / g["cell"])
         rr = int((g["ytop"] - p["y"]) / g["cell"])
@@ -158,15 +175,10 @@ def pond_relations(g: dict, ponds: list[dict]) -> None:
             if pm[j]:
                 into = True
                 break
-        cur, hit = cells.copy(), np.zeros(cells.size, bool)
-        for _ in range(4000):
-            alive = (cur >= 0) & ~hit
-            if not alive.any():
-                break
-            cur = np.where(alive, rec[np.clip(cur, 0, None)], cur)
-            hit |= cur == i
+        steps = dijkstra(upstream, indices=i, limit=4000)
+        hits = np.count_nonzero(pm & (steps > 0) & np.isfinite(steps))
         p["drains_into_parcel"] = bool(into) and not bool(pm[i])
-        p["parcel_share_draining_here_pct"] = round(100 * float(hit.mean()), 1) if cells.size else 0.0
+        p["parcel_share_draining_here_pct"] = round(100 * (hits / parcel_cells), 1) if parcel_cells else 0.0
 
 
 def depression_parts(geom, min_m2: float = 30.0, max_n: int = 250):
@@ -275,23 +287,36 @@ def sources_used(info, r, soil, water, bdot_version, today, *, overview=False) -
     cadastral_url = selected_source or sources.ULDK
     cadastral_name = ("Usługa Lokalizacji Działek Katastralnych (ULDK)" if cadastral_url == sources.ULDK
                       else "Ewidencja gruntów i budynków (EGiB)")
-    out = [{"id": "uldk", "name": cadastral_name, "provider": "GUGiK", "url": cadastral_url,
+    lpis = cadastral_url == sources.uldk_transport.LPIS_WFS_URL
+    out = [{"id": "lpis" if lpis else "uldk", "name": "Działki referencyjne LPIS" if lpis else cadastral_name,
+            "provider": "ARiMR" if lpis else "GUGiK", "url": cadastral_url,
             "data_date": "" if selected_source else str(today), "used_for": "parcel geometry"}]
     if overview:
-        out.append({"id": "nmt_wcs_5m", "name": "Numeryczny Model Terenu (WCS), siatka eksportu 5 m",
-                    "provider": "GUGiK", "url": nmt_overview.URL, "data_date": "",
-                    "source": "PL-EVRF2007-NH", "resolution": "5 m", "used_for": "terrain"})
-    for s in r["dem_meta"].get("sheets_info", []):
-        out.append({"id": f"nmt_{s['sheet']}", "name": f"Numeryczny Model Terenu, arkusz {s['sheet']}",
+        if r["dem_meta"].get("overview_source") == "mapterhorn":
+            out.append({"id": "nmt_mapterhorn_5m", "name": "Kafle wysokościowe Mapterhorn, przeliczone na siatkę 5 m",
+                        "provider": "Mapterhorn", "url": nmt_tiles.ATTRIBUTION_URL, "data_date": "",
+                        "used_for": "terrain_overview"})
+        else:
+            out.append({"id": "nmt_wcs_5m", "name": "Numeryczny Model Terenu (WCS), siatka eksportu 5 m",
+                        "provider": "GUGiK", "url": nmt_overview.URL, "data_date": "",
+                        "source": "PL-EVRF2007-NH", "resolution": "5 m", "used_for": "terrain_overview"})
+    terrain_sources = r["dem_meta"].get("sheets_info", [])
+    counts = Counter(s["sheet"] for s in terrain_sources)
+    for index, s in enumerate(terrain_sources):
+        suffix = f"_{index + 1}" if counts[s["sheet"]] > 1 else ""
+        out.append({"id": f"nmt_{s['sheet']}{suffix}", "name": f"Numeryczny Model Terenu, arkusz {s['sheet']}",
                     "provider": "GUGiK", "url": s.get("url") or "https://www.geoportal.gov.pl/",
                     "data_date": str(s["year"]), "source": s.get("source"), "resolution": s.get("resolution"),
                     "registration": s.get("registration"), "used_for": "terrain",
-                    **({"archive_fallback": s["archive_fallback"],
-                        "vertical_error_m": s.get("vertical_error_m")}
+                    "vertical_error_m": s.get("vertical_error_m"),
+                    **({"archive_fallback": s["archive_fallback"]}
                        if "archive_fallback" in s else {})})
     if os.environ.get(bdot.PREPARED_ENV):
         bdot_name = "BDOT10k, klasy krajowe GeoParquet"
-        bdot_url = "https://www.geoportal.gov.pl/aktualnosci/nowy-sposob-udostepniania-danych-bdot10k-w-geoportalu/"
+        bdot_url = bdot.bdot_packs.SOURCE_URL
+    elif os.environ.get(bdot.PACKS_ENV):
+        bdot_name = "BDOT10k, klasy krajowe GeoParquet w przygotowanych pakietach przestrzennych"
+        bdot_url = bdot.bdot_packs.SOURCE_URL
     else:
         bdot_name = f"BDOT10k, powiat {info['id'][:4]}"
         bdot_url = bdot.URL.format(woj=info["id"][:2], pow=info["id"][:4])
@@ -311,9 +336,13 @@ def sources_used(info, r, soil, water, bdot_version, today, *, overview=False) -
         out.append({"id": "soil_map", "name": "Mapa glebowo-rolnicza 1:5000", "provider": "GUGiK / IUNG",
                     "url": sources.SOIL_WMS, "data_date": "archiwalna (bez daty w usłudze)",
                     "used_for": "soil complex"})
-    if soil.get("soilgrids"):
+    if grid := soil.get("soilgrids"):
+        prepared = grid.get("prepared", False)
         out.append({"id": "soilgrids", "name": "SoilGrids 2.0", "provider": "ISRIC",
-                    "url": "https://soilgrids.org/", "data_date": "2020", "used_for": "soil water capacity"})
+                    "url": soilgrids.SOURCE_RECORDS[0] if prepared else "https://soilgrids.org/",
+                    "data_date": "2021-11-05" if prepared else "2020", "used_for": "soil water capacity",
+                    **({"resolution": "250 m", "source": "CC BY 4.0", "used_for": "regional soil water capacity"}
+                       if prepared else {})})
     return out
 
 
@@ -340,10 +369,13 @@ def main() -> int:
     except ValueError:
         print(json.dumps({"error": "bad_date"}))
         return 2
+    startup_s = time.perf_counter() - process_started
     out_stream = sys.stdout
     with contextlib.redirect_stdout(sys.stderr):       # libraries that print must not spoil stdout
         code, result = run(a.parcel_id, analysis, a.crop, a.radius, a.buffer,
                            a.progress_file, a.selected_parcel, a.terrain_mode)
+    if code == 0:
+        result["timing_s"]["startup"] = round(startup_s, 3)
     out_stream.write(json.dumps(result, ensure_ascii=False, default=_json_default, separators=(",", ":")))
     out_stream.write("\n")
     return code
@@ -363,10 +395,10 @@ def run(
     parcel_id: str, analysis: date, crop: str, radius: float, buffer: float,
     progress_file: Path | None = None, selected_parcel: Path | None = None, terrain_mode: str = "native",
 ) -> tuple[int, dict]:
+    t0 = time.perf_counter()
     import parcel_terrain
 
-    t0 = time.perf_counter()
-    timing: dict[str, float] = {}
+    timing: dict[str, float] = {"terrain_import": round(time.perf_counter() - t0, 3)}
     overview = terrain_mode == "overview"
     try:
         info = selected_parcel_info(parcel_id, selected_parcel) if selected_parcel else parcel_info(parcel_id)
@@ -390,8 +422,11 @@ def run(
         finally:
             job_timing[name] = round(time.perf_counter() - started, 2)
 
-    wind_years = imgw.recent_full_years(3, today=analysis)
-    f_wind = ex.submit(timed, "wind", imgw.wind_rose, lat, lon, wind_years)
+    def wind_job():
+        with imgw.archive_budget(14.0):
+            return imgw.wind_rose(lat, lon, imgw.recent_full_years(3, today=analysis))
+
+    f_wind = ex.submit(timed, "wind", wind_job)
     f_soil = ex.submit(timed, "soil", soil_info, geom, lon, lat)
     ex.submit(timed, "bdot_prepare", bdot.prepare, info["id"][:4])
     f_natura = ex.submit(timed, "natura2000", natura2000.check, geom)
@@ -399,8 +434,10 @@ def run(
     def water_job():
         t = time.perf_counter()
         try:
-            soil = f_soil.result() or {}
-            res = waterhistory.history(lat, lon, crop, analysis, soil["awc_mm"])
+            with imgw.archive_budget(14.0):
+                res = waterhistory.history(
+                    lat, lon, crop, analysis, lambda: f_soil.result()["awc_mm"],
+                )
         except Exception as e:
             log(traceback.format_exc())
             res = {
@@ -421,6 +458,9 @@ def run(
     except LookupError:
         ex.shutdown(wait=False, cancel_futures=True)
         return 3, {"error": "not_found", "parcel_id": parcel_id}
+    except terrain.NmtCoverageUnavailable as e:
+        ex.shutdown(wait=False, cancel_futures=True)
+        return 4, {"error": "terrain_coverage_unavailable", "message": str(e)}
     except Exception as e:
         log(traceback.format_exc())
         ex.shutdown(wait=False, cancel_futures=True)
@@ -467,7 +507,9 @@ def run(
     versions = [f.get("version") for f in r["feats"] if f.get("version")]
     timing["layers"] = round(time.perf_counter() - t, 2)
 
+    t = time.perf_counter()
     _safe(pond_relations, g, st["pond_candidates"])
+    timing["pond_relations"] = round(time.perf_counter() - t, 3)
     ponds = []
     for p in st["pond_candidates"]:
         ponds.append({
@@ -552,6 +594,9 @@ def run(
             layers["shelter"] = fc([(shelter_geom, {"reach_m": 15 * parcel_terrain.TREE_H})])
     timing.update(job_timing)
     timing["water_including_soil_wait"] = water["compute_s"]
+    timing["soil_map"] = soil.get("soil_map_s")
+    timing["soilgrids"] = soil.get("soilgrids_s")
+    timing["imgw_daily"] = water.get("imgw_daily_s")
     from dzialki import swi_region
 
     started = time.perf_counter()

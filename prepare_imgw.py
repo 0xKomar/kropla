@@ -5,6 +5,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import re
+import tempfile
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -88,6 +91,51 @@ def prepare_current_daily(args, stations: list[int]) -> tuple[list[dict], list[d
     return partitions, [record for record, _ in months]
 
 
+
+def verify_missing(output: Path, records: list[dict]) -> None:
+    """Inventory an affected archive year once and mark only confirmed absent partitions."""
+    today = date.today()
+    missing = {
+        (row["kind"], row["year"]) for row in records
+        if row.get("status") == "source_unavailable" and row["year"] < today.year
+    }
+    for kind, year in sorted(missing):
+        base = imgw.DAILY if kind == "daily" else imgw.HOURLY
+        try:
+            with requests.get(f"{base}{year}/", timeout=(2, 5)) as response:
+                response.raise_for_status()
+                links = set(re.findall(r'href="(' + str(year) + r'_\d{2,3}_s\.zip)"', response.text))
+        except requests.RequestException:
+            continue
+        # An error page or a year still published in mixed-station months is inconclusive.
+        if not any(len(name.split("_")[1]) == 3 for name in links) or (
+            kind == "daily" and any(len(name.split("_")[1]) == 2 for name in links)
+        ):
+            continue
+        for row in records:
+            if (row["kind"], row["year"]) != (kind, year) or row.get("status") != "source_unavailable":
+                continue
+            code = row["station"]
+            if f"{year}_{code:03d}_s.zip" in links:
+                continue
+            path = imgw.prepared_path(output, kind, code, year).with_suffix(".absent")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False, encoding="ascii") as marker:
+                marker.write(today.isoformat() + "\n")
+            os.replace(marker.name, path)
+            row["status"] = "source_absent"
+
+def report_build_status(records: list[dict], years: dict) -> int:
+    """Allow local gaps while rejecting builds missing an entire historical input year."""
+    for kind, span in years.items():
+        covered = {row["year"] for row in records if row["kind"] == kind and row["status"] == "prepared"}
+        missing = set(span) - covered
+        if missing:
+            print(f"Missing all {kind} data for {sorted(missing)}")
+            return 1
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
@@ -99,7 +147,20 @@ def main() -> int:
     parser.add_argument("--daily-current", action="store_true", help="Prepare published current-year monthly archives.")
     parser.add_argument("--archive-cache", type=Path, help="Read original ZIPs from this cache only")
     parser.add_argument("--workers", type=int, default=6, choices=range(1, 9))
+    parser.add_argument(
+        "--report-lookback", type=int, choices=range(11), metavar="0..10",
+        help="Prepare the full weather input window for reports dated this year or up to N years ago.",
+    )
     args = parser.parse_args()
+    if args.report_lookback is not None:
+        if args.daily or args.hourly:
+            parser.error("--report-lookback selects its own daily and hourly ranges.")
+        year = date.today().year
+        earliest = year - args.report_lookback
+        # A report before sowing uses the previous ten seasons and a year of soil-water warmup.
+        args.daily = range(earliest - 11, year)
+        args.hourly = range(earliest - 3, year)
+        args.daily_current = True
     stations = sorted(imgw.STATIONS) if args.all_stations else list(dict.fromkeys(args.stations))
     years = {"daily": args.daily or [], "hourly": args.hourly or []}
     jobs = [(kind, station, year) for kind, span in years.items() for station in stations for year in span]
@@ -144,6 +205,8 @@ def main() -> int:
     started = time.perf_counter()
     with ThreadPoolExecutor(max_workers=args.workers) as executor:
         records = list(executor.map(prepare, jobs))
+    if args.archive_cache is None:
+        verify_missing(args.output, records)
     current_sources = []
     if args.daily_current:
         partitions, current_sources = prepare_current_daily(args, stations)
@@ -161,6 +224,8 @@ def main() -> int:
     manifest_file.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     count = sum(row["status"] == "prepared" for row in records)
     print(f"Prepared {count}/{len(records)} station/year partitions in {wall_seconds:.3f} s. {manifest_file}")
+    if args.report_lookback is not None:
+        return report_build_status(records, years)
     return 0 if count == len(records) and all(month["status"] == "available" for month in current_sources) else 1
 
 

@@ -1,4 +1,4 @@
-"""Read a bounded 5 m numerical terrain export from GUGiK WCS."""
+"""Read a bounded numerical terrain grid for the explicit 5 m overview."""
 
 from __future__ import annotations
 
@@ -8,6 +8,9 @@ import math
 
 import httpx
 import numpy as np
+from rasterio.errors import RasterioError
+
+from . import nmt_tiles
 
 URL = (
     "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel"
@@ -103,8 +106,21 @@ async def _download(params):
 
 
 def load_dem(bounds, buffer=300.0):
-    """Return a 5 m export covering the whole request window, with no interpolation here."""
+    """Return a complete 5 m overview from the tile mosaic or the WCS export."""
     params, (west, south, north) = query(bounds, buffer)
-    payload = asyncio.run(_download(params))
-    values = _decode(payload, params["WIDTH"], params["HEIGHT"], west, south)
-    return values, west, north, CELL_M, {"sheets": [], "sheets_info": []}
+    width, height = params["WIDTH"], params["HEIGHT"]
+    east = west + width * CELL_M
+    source = "mapterhorn"
+    try:
+        values = nmt_tiles.load((west, south, east, north), width, height, CELL_M)
+    except (TimeoutError, ValueError, RasterioError):
+        source = "wcs"
+        payload = asyncio.run(_download(params))
+        values = _decode(payload, width, height, west, south)
+    return (
+        values,
+        west,
+        north,
+        CELL_M,
+        {"sheets": [], "sheets_info": [], "overview_source": source},
+    )

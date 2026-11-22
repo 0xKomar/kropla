@@ -97,7 +97,7 @@ def _qualified(row: sqlite3.Row) -> Observation | None:
 def latest(
     lon: float, lat: float, analysis: date, cache_path: str | Path | None = None
 ) -> Snapshot:
-    """Read observations no later than the selected date. Never contacts a provider."""
+    """Read observations no later than the selected date from prepared data."""
     out: Snapshot = {
         "status": "unavailable", "reason": "unconfigured", "requested_date": analysis.isoformat(),
         "observed_date": None, "collection": None, "version": None, "source_url": None,
@@ -105,36 +105,49 @@ def latest(
         "ssf": None, "recent": [],
     }
     path = cache_path if cache_path is not None else os.environ.get(CACHE_ENV)
-    if not path:
+    from . import swi_static
+
+    use_static = path is None and cache_path is None and swi_static.ENV in os.environ
+    if not path and not use_static:
         return out
     index = grid_index(lon, lat)
     if index is None:
         out["reason"] = "outside_coverage"
         return out
-    try:
-        uri = Path(path).resolve().as_uri() + "?mode=ro"
-        with closing(sqlite3.connect(uri, uri=True, timeout=1.0)) as store:
-            if store.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
-                out["reason"] = "cache_unavailable"
-                return out
-            store.row_factory = sqlite3.Row
-            registered = store.execute(
-                "SELECT 1 FROM cells WHERE col = ? AND row = ?", index,
-            ).fetchone()
-            if not registered:
-                out["reason"] = "outside_coverage"
-                return out
-            rows = store.execute(
-                """
-                SELECT day, collection, version, source_url, swi010, swi020, qflag010, qflag020, ssf
-                FROM observations WHERE col = ? AND row = ? AND day BETWEEN ? AND ?
-                ORDER BY day DESC
-                """,
-                (*index, (analysis - timedelta(days=MAX_AGE_DAYS)).isoformat(), analysis.isoformat()),
-            ).fetchall()
-    except (OSError, sqlite3.Error, ValueError):
-        out["reason"] = "cache_unavailable"
-        return out
+    if use_static:
+        try:
+            rows = swi_static.read_rows(index, analysis)
+        except (OSError, EOFError, ValueError, KeyError, TypeError):
+            out["reason"] = "cache_unavailable"
+            return out
+        if rows is None:
+            out["reason"] = "outside_coverage"
+            return out
+    else:
+        try:
+            uri = Path(path).resolve().as_uri() + "?mode=ro"
+            with closing(sqlite3.connect(uri, uri=True, timeout=1.0)) as store:
+                if store.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
+                    out["reason"] = "cache_unavailable"
+                    return out
+                store.row_factory = sqlite3.Row
+                registered = store.execute(
+                    "SELECT 1 FROM cells WHERE col = ? AND row = ?", index,
+                ).fetchone()
+                if not registered:
+                    out["reason"] = "outside_coverage"
+                    return out
+                rows = store.execute(
+                    """
+                    SELECT day, collection, version, source_url, swi010, swi020, qflag010, qflag020, ssf
+                    FROM observations WHERE col = ? AND row = ? AND day BETWEEN ? AND ?
+                    ORDER BY day DESC
+                    """,
+                    (*index, (analysis - timedelta(days=MAX_AGE_DAYS)).isoformat(), analysis.isoformat()),
+                ).fetchall()
+        except (OSError, sqlite3.Error, ValueError):
+            out["reason"] = "cache_unavailable"
+            return out
     out["cell"] = grid_cell(*index)
     out["reason"] = "no_qualified_observation"
     for row in rows:

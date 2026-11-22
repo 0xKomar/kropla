@@ -1,5 +1,7 @@
 # Aplikacja webowa KOWR
 
+Jeżeli zespół udostępnia przygotowane dane, przed uruchomieniem ustaw `PARCELS_STATIC_DATA_URL` na adres wersji plików. Frontend i backend pracują na Twoim komputerze. Pierwsze uruchomienie pobiera mały pakiet stacji IMGW, a raport korzysta ze wspólnych danych tylko dla wybranej okolicy. [Konfiguracja źródeł](../docs/national-report-data.md#katalog-wielu-regionów)
+
 Punktem startowym aplikacji jest katalog `webapp/` w repozytorium Parcels. Zakres zadania i kryteria oceny opisuje [notatka o zadaniu KOWR](../docs/kowr-task.md). Strona pozwala wybrać działkę na mapie lub wyszukać ją po identyfikatorze. Dokumentacja interaktywna FastAPI jest dostępna pod `http://127.0.0.1:8000/docs` po uruchomieniu backendu.
 
 `GET /api/demo/report` udostępnia archiwalne wyniki modelowania terenu dla działki `260305_5.0022.271/2` w Zakrzowie, w gminie Skalbmierz. Przykład działa na danych zapisanych w repozytorium. Parametr `parcel_id` jest opcjonalny. API zwraca `404` dla pozostałych działek.
@@ -25,7 +27,7 @@ Aplikacja udostępnia następujące trasy. Wynik analizy zależy od dostępnośc
 
 Raport liczy moduł analityczny Parcels (`parcel_report.py` w katalogu głównym repozytorium). Backend uruchamia go jako osobny proces interpreterem ze zmiennej `PARCELS_PYTHON`. Domyślnie jest to `<repozytorium>/.venv/bin/python`, czyli środowisko z numpy, scipy, shapely, rasterio i pyproj. Wynik trafia do pamięci podręcznej według działki, daty i uprawy.
 
-Pierwsza analiza może pobrać duże pliki NMT i BDOT10k. Czas odpowiedzi zależy od źródeł i stanu lokalnej pamięci podręcznej. Dane trafiają do `data/raw` i `data/cache`. [Czytnik WCS](../notes/terrain-window-reader.md) pozostaje osobnym narzędziem pomiarowym. Ocena satelitarna jest do wdrożenia.
+Pierwsza analiza może pobrać duże pliki NMT i BDOT10k. Czas odpowiedzi zależy od źródeł i stanu lokalnej pamięci podręcznej. Dane trafiają do `data/raw` i `data/cache`. Przygotowany SWI może uzupełnić raport o regionalną obserwację satelitarną z datą i jakością.
 
 Przykładowa pełna odpowiedź dla działki w Zakrzowie: `backend/kowr_api/demo_data/report_example.json`.
 
@@ -37,7 +39,7 @@ Wymagane są `uv`, Node.js 24 i pnpm w wersji zapisanej w `frontend/package.json
 uv run --no-project --python 3.12 python webapp/dev.py
 ```
 
-Polecenie przygotowuje osobne środowiska analizy i backendu oraz instaluje frontend z lockfile. Po sprawdzeniu połączenia przez Vite pokaże adres `http://127.0.0.1:5173/`. Backend działa domyślnie na porcie 8000. Jeśli te porty są zajęte, podaj np. `--api-port 8010 --web-port 5180`. Zatrzymasz oba procesy przez Ctrl+C.
+Polecenie przygotowuje osobne środowiska analizy i backendu oraz instaluje frontend z lockfile. Przed otwarciem portów ładuje biblioteki modelu. Czas pierwszego uruchomienia obejmuje instalację i importy. Raport jest obliczany dopiero po wybraniu działki, uprawy i daty. Po sprawdzeniu połączenia przez Vite pokaże adres `http://127.0.0.1:5173/`. Backend działa domyślnie na porcie 8000. Jeśli te porty są zajęte, podaj np. `--api-port 8010 --web-port 5180`. Zatrzymasz oba procesy przez Ctrl+C.
 
 Na świeżej kopii wyszukiwarka i wybór z mapy korzystają z ULDK. Pierwszy pełny raport pobiera niezbędne dane analityczne do `data/raw` i `data/cache`; czas zależy od usług publicznych. Na wypadek wolnego źródła aplikacja pokazuje stan przetwarzania po 30 s oraz możliwość dalszego czekania. Gotowe dane regionalne są opcjonalne. Podgląd przykładu działa pod `http://127.0.0.1:5173/?mock=1&delay=0`.
 
@@ -45,7 +47,7 @@ Opcjonalne dane regionalne przygotuj według [instrukcji NMT, BDOT10k i IMGW](..
 
 Wspólny, opcjonalny katalog danych można wskazać przez `--data-root /srv/parcels`. Launcher rozpoznaje `egib.sqlite3`, `bdot.sqlite3`, `imgw/`, `swi.sqlite3` i `nmt/`. Zmienne środowiskowe mają pierwszeństwo. Bazy i partycje służą jako dane wejściowe. Raport powstaje na żądanie dla działki, daty i uprawy.
 
-Tryb domyślny korzysta z natywnego NMT. Opcja „Użyj poglądowego modelu terenu (siatka 5 m)” pobiera okno WCS i zachowuje bilans wody oraz zalecenia oparte na dostępnych danych sezonowych. Nie wyznacza miejsc budowy ani szczegółowych stref erozji, przesychania i podmakania. Niedostępność WCS kończy ten tryb komunikatem o braku źródła.
+Raport domyślnie korzysta z poglądowej siatki 5 m. Na karcie działki zaznacz „Sprawdź miejsca na zbiornik (dokładny model 1 m)”, aby przeanalizować lokalizację zbiornika. API przyjmuje wtedy `terrain_mode=native`.
 
 ## Interfejs
 
@@ -89,3 +91,16 @@ pnpm --dir webapp/frontend api:generate
 Zapisz razem zmiany w modelach i trasach oraz wygenerowane `webapp/frontend/openapi.json` i `webapp/frontend/src/api/schema.d.ts`. CI sprawdza zgodność obu plików ze źródłem.
 
 Układ katalogów i połączenie serwisów opisuje [architektura](docs/architecture.md). Punktem odniesienia dla interfejsu jest [wstępnie wybrany kierunek Atlas](docs/atlas-design.md).
+
+### Wdrożenie na Render
+
+W Render wybierz **New → Blueprint**, połącz repozytorium i wybierz gałąź z plikiem `render.yaml`. Przed zatwierdzeniem sprawdź koszt planu Standard i dysku 5 GB. Jedna usługa we Frankfurcie udostępnia frontend i API pod tym samym adresem. Render buduje obraz z obu lockfile’i Pythona i gotowymi plikami strony. Kolejne zmiany na wybranej gałęzi uruchamiają deploy. Adres `/api/health` sprawdza działanie API. Dysk przechowuje pobrane archiwa źródłowe. Przygotowane indeksy regionalne są opcjonalne i wymagają osobnego dostarczenia.
+
+The optional `PARCELS_SOILGRIDS_RETENTION` path points to a local ISRIC SoilGrids
+2.0 GeoTIFF. Run `python prepare_soilgrids.py /path/to/soilgrids-retention.tif`
+with the model interpreter to create a Polish subset from the public 250 m mean
+retention maps. Preparation uses only the needed windows and preserves the native
+grid and original Int16 values. The report uses this regional estimate when the
+agricultural soil map yields no modeled complex. Cells without retention values
+fall back to the configured live sources. SoilGrids is licensed CC BY 4.0.
+The provenance JSON includes source URLs and checksums for all ten input windows.
