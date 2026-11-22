@@ -1,0 +1,734 @@
+{
+ "as_of": "2026-11-22",
+ "trend_year": 2025,
+ "source": "GUS BDL: P1458 ceny skupu (kukurydza P2967), plony z trendu kwadratowego od 2005",
+ "crops": {
+  "wheat": {
+   "national": {
+    "price_zl_dt": 82.62,
+    "price_low_zl_dt": 66.44,
+    "price_high_zl_dt": 98.79,
+    "price_years": "2023-2025",
+    "typical_yield_dt_ha": 54.6
+   },
+   "by_voivodeship": {
+    "02": {
+     "price_zl_dt": 79.19,
+     "price_low_zl_dt": 64.4,
+     "price_high_zl_dt": 96.33,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 52.6
+    },
+    "04": {
+     "price_zl_dt": 84.32,
+     "price_low_zl_dt": 69.16,
+     "price_high_zl_dt": 104.15,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 58.4
+    },
+    "06": {
+     "price_zl_dt": 79.85,
+     "price_low_zl_dt": 62.72,
+     "price_high_zl_dt": 92.83,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 60.3
+    },
+    "08": {
+     "price_zl_dt": 85.22,
+     "price_low_zl_dt": 65.76,
+     "price_high_zl_dt": 108.65,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 43.9
+    },
+    "10": {
+     "price_zl_dt": 83.78,
+     "price_low_zl_dt": 66.45,
+     "price_high_zl_dt": 97.55,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 48.6
+    },
+    "12": {
+     "price_zl_dt": 79.05,
+     "price_low_zl_dt": 63.42,
+     "price_high_zl_dt": 94.99,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 54.9
+    },
+    "14": {
+     "price_zl_dt": 85.64,
+     "price_low_zl_dt": 66.65,
+     "price_high_zl_dt": 99.16,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 44.8
+    },
+    "16": {
+     "price_zl_dt": 81.71,
+     "price_low_zl_dt": 64.05,
+     "price_high_zl_dt": 95.82,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 64.6
+    },
+    "18": {
+     "price_zl_dt": 77.13,
+     "price_low_zl_dt": 60.37,
+     "price_high_zl_dt": 94.61,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 48.1
+    },
+    "20": {
+     "price_zl_dt": 84.55,
+     "price_low_zl_dt": 65.36,
+     "price_high_zl_dt": 99.07,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 45.9
+    },
+    "22": {
+     "price_zl_dt": 87.95,
+     "price_low_zl_dt": 68.65,
+     "price_high_zl_dt": 104.65,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 59.7
+    },
+    "24": {
+     "price_zl_dt": 80.39,
+     "price_low_zl_dt": 65.61,
+     "price_high_zl_dt": 96.49,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 52.7
+    },
+    "26": {
+     "price_zl_dt": 82.91,
+     "price_low_zl_dt": 60.5,
+     "price_high_zl_dt": 96.81,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 46.4
+    },
+    "28": {
+     "price_zl_dt": 84.69,
+     "price_low_zl_dt": 67.39,
+     "price_high_zl_dt": 98.56,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 56.8
+    },
+    "30": {
+     "price_zl_dt": 82.7,
+     "price_low_zl_dt": 67.22,
+     "price_high_zl_dt": 100.85,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 58.3
+    },
+    "32": {
+     "price_zl_dt": 85.07,
+     "price_low_zl_dt": 66.19,
+     "price_high_zl_dt": 103.94,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 51.2
+    }
+   }
+  },
+  "rye": {
+   "national": {
+    "price_zl_dt": 64.79,
+    "price_low_zl_dt": 51.73,
+    "price_high_zl_dt": 75.36,
+    "price_years": "2023-2025",
+    "typical_yield_dt_ha": 37.2
+   },
+   "by_voivodeship": {
+    "02": {
+     "price_zl_dt": 64.25,
+     "price_low_zl_dt": 50.87,
+     "price_high_zl_dt": 72.83,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 37.6
+    },
+    "04": {
+     "price_zl_dt": 63.17,
+     "price_low_zl_dt": 52.85,
+     "price_high_zl_dt": 75.5,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 41.9
+    },
+    "06": {
+     "price_zl_dt": 64.3,
+     "price_low_zl_dt": 48.01,
+     "price_high_zl_dt": 71.55,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 34.2
+    },
+    "08": {
+     "price_zl_dt": 68.36,
+     "price_low_zl_dt": 52.63,
+     "price_high_zl_dt": 77.47,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 34.7
+    },
+    "10": {
+     "price_zl_dt": 65.47,
+     "price_low_zl_dt": 52.11,
+     "price_high_zl_dt": 73.31,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 34.3
+    },
+    "12": {
+     "price_zl_dt": 68.38,
+     "price_low_zl_dt": 47.27,
+     "price_high_zl_dt": 75.38,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 35.5
+    },
+    "14": {
+     "price_zl_dt": 67.48,
+     "price_low_zl_dt": 50.1,
+     "price_high_zl_dt": 76.44,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 34.0
+    },
+    "16": {
+     "price_zl_dt": 67.85,
+     "price_low_zl_dt": 49.84,
+     "price_high_zl_dt": 73.51,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 44.4
+    },
+    "18": {
+     "price_zl_dt": 63.9,
+     "price_low_zl_dt": 46.26,
+     "price_high_zl_dt": 76.08,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 33.1
+    },
+    "20": {
+     "price_zl_dt": 65.47,
+     "price_low_zl_dt": 48.71,
+     "price_high_zl_dt": 74.49,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 35.9
+    },
+    "22": {
+     "price_zl_dt": 62.51,
+     "price_low_zl_dt": 52.93,
+     "price_high_zl_dt": 75.89,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 37.8
+    },
+    "24": {
+     "price_zl_dt": 66.53,
+     "price_low_zl_dt": 51.39,
+     "price_high_zl_dt": 74.76,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 32.8
+    },
+    "26": {
+     "price_zl_dt": 71.84,
+     "price_low_zl_dt": 51.18,
+     "price_high_zl_dt": 74.58,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 33.9
+    },
+    "28": {
+     "price_zl_dt": 67.71,
+     "price_low_zl_dt": 50.88,
+     "price_high_zl_dt": 73.99,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 39.8
+    },
+    "30": {
+     "price_zl_dt": 64.52,
+     "price_low_zl_dt": 51.51,
+     "price_high_zl_dt": 73.82,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 40.2
+    },
+    "32": {
+     "price_zl_dt": 62.74,
+     "price_low_zl_dt": 53.31,
+     "price_high_zl_dt": 76.75,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 39.8
+    }
+   }
+  },
+  "triticale": {
+   "national": {
+    "price_zl_dt": 73.58,
+    "price_low_zl_dt": 57.19,
+    "price_high_zl_dt": 87.13,
+    "price_years": "2023-2025",
+    "typical_yield_dt_ha": 46.5
+   },
+   "by_voivodeship": {
+    "02": {
+     "price_zl_dt": 69.21,
+     "price_low_zl_dt": 55.25,
+     "price_high_zl_dt": 80.95,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 46.0
+    },
+    "04": {
+     "price_zl_dt": 75.12,
+     "price_low_zl_dt": 58.86,
+     "price_high_zl_dt": 90.68,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 52.7
+    },
+    "06": {
+     "price_zl_dt": 70.47,
+     "price_low_zl_dt": 49.81,
+     "price_high_zl_dt": 81.06,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 46.4
+    },
+    "08": {
+     "price_zl_dt": 81.52,
+     "price_low_zl_dt": 57.8,
+     "price_high_zl_dt": 97.34,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 43.3
+    },
+    "10": {
+     "price_zl_dt": 70.48,
+     "price_low_zl_dt": 56.85,
+     "price_high_zl_dt": 84.85,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 45.2
+    },
+    "12": {
+     "price_zl_dt": 64.13,
+     "price_low_zl_dt": 51.24,
+     "price_high_zl_dt": 79.14,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 42.1
+    },
+    "14": {
+     "price_zl_dt": 73.89,
+     "price_low_zl_dt": 56.02,
+     "price_high_zl_dt": 83.01,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 39.7
+    },
+    "16": {
+     "price_zl_dt": 73.52,
+     "price_low_zl_dt": 53.47,
+     "price_high_zl_dt": 82.23,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 52.5
+    },
+    "18": {
+     "price_zl_dt": 67.1,
+     "price_low_zl_dt": 48.57,
+     "price_high_zl_dt": 74.99,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 41.9
+    },
+    "20": {
+     "price_zl_dt": 72.31,
+     "price_low_zl_dt": 53.53,
+     "price_high_zl_dt": 84.38,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 45.0
+    },
+    "22": {
+     "price_zl_dt": 74.8,
+     "price_low_zl_dt": 57.07,
+     "price_high_zl_dt": 89.21,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 44.7
+    },
+    "24": {
+     "price_zl_dt": 72.37,
+     "price_low_zl_dt": 52.39,
+     "price_high_zl_dt": 83.5,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 41.1
+    },
+    "26": {
+     "price_zl_dt": 79.12,
+     "price_low_zl_dt": 54.53,
+     "price_high_zl_dt": 83.07,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 41.5
+    },
+    "28": {
+     "price_zl_dt": 74.63,
+     "price_low_zl_dt": 55.75,
+     "price_high_zl_dt": 83.02,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 48.2
+    },
+    "30": {
+     "price_zl_dt": 72.72,
+     "price_low_zl_dt": 58.07,
+     "price_high_zl_dt": 84.43,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 54.1
+    },
+    "32": {
+     "price_zl_dt": 75.28,
+     "price_low_zl_dt": 59.14,
+     "price_high_zl_dt": 99.54,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 48.8
+    }
+   }
+  },
+  "barley": {
+   "national": {
+    "price_zl_dt": 75.9,
+    "price_low_zl_dt": 61.04,
+    "price_high_zl_dt": 87.92,
+    "price_years": "2023-2025",
+    "typical_yield_dt_ha": 46.2
+   },
+   "by_voivodeship": {
+    "02": {
+     "price_zl_dt": 79.74,
+     "price_low_zl_dt": 63.24,
+     "price_high_zl_dt": 95.25,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 48.4
+    },
+    "04": {
+     "price_zl_dt": 72.93,
+     "price_low_zl_dt": 60.08,
+     "price_high_zl_dt": 83.08,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 47.4
+    },
+    "06": {
+     "price_zl_dt": 81.29,
+     "price_low_zl_dt": 61.47,
+     "price_high_zl_dt": 102.38,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 46.8
+    },
+    "08": {
+     "price_zl_dt": 72.25,
+     "price_low_zl_dt": 55.88,
+     "price_high_zl_dt": 75.36,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 43.1
+    },
+    "10": {
+     "price_zl_dt": 76.44,
+     "price_low_zl_dt": 58.24,
+     "price_high_zl_dt": 83.7,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 38.3
+    },
+    "12": {
+     "price_zl_dt": 76.17,
+     "price_low_zl_dt": 54.91,
+     "price_high_zl_dt": 88.82,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 44.0
+    },
+    "14": {
+     "price_zl_dt": 75.79,
+     "price_low_zl_dt": 59.36,
+     "price_high_zl_dt": 86.23,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 38.2
+    },
+    "16": {
+     "price_zl_dt": 74.29,
+     "price_low_zl_dt": 60.67,
+     "price_high_zl_dt": 83.31,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 56.7
+    },
+    "18": {
+     "price_zl_dt": 70.95,
+     "price_low_zl_dt": 52.64,
+     "price_high_zl_dt": 89.76,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 40.5
+    },
+    "20": {
+     "price_zl_dt": 78.66,
+     "price_low_zl_dt": 56.38,
+     "price_high_zl_dt": 83.4,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 43.3
+    },
+    "22": {
+     "price_zl_dt": 78.28,
+     "price_low_zl_dt": 58.0,
+     "price_high_zl_dt": 90.03,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 40.5
+    },
+    "24": {
+     "price_zl_dt": 73.02,
+     "price_low_zl_dt": 55.27,
+     "price_high_zl_dt": 82.54,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 43.3
+    },
+    "26": {
+     "price_zl_dt": 75.4,
+     "price_low_zl_dt": 55.0,
+     "price_high_zl_dt": 83.14,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 40.5
+    },
+    "28": {
+     "price_zl_dt": 78.82,
+     "price_low_zl_dt": 60.57,
+     "price_high_zl_dt": 97.25,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 42.3
+    },
+    "30": {
+     "price_zl_dt": 75.26,
+     "price_low_zl_dt": 59.96,
+     "price_high_zl_dt": 81.71,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 52.7
+    },
+    "32": {
+     "price_zl_dt": 70.61,
+     "price_low_zl_dt": 57.17,
+     "price_high_zl_dt": 78.93,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 44.9
+    }
+   }
+  },
+  "oats": {
+   "national": {
+    "price_zl_dt": 80.53,
+    "price_low_zl_dt": 51.29,
+    "price_high_zl_dt": 87.95,
+    "price_years": "2023-2025",
+    "typical_yield_dt_ha": 33.0
+   },
+   "by_voivodeship": {
+    "02": {
+     "price_zl_dt": 78.21,
+     "price_low_zl_dt": 49.84,
+     "price_high_zl_dt": 79.79,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 36.1
+    },
+    "04": {
+     "price_zl_dt": 81.08,
+     "price_low_zl_dt": 54.6,
+     "price_high_zl_dt": 88.41,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 35.6
+    },
+    "06": {
+     "price_zl_dt": 75.74,
+     "price_low_zl_dt": 52.56,
+     "price_high_zl_dt": 76.47,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 34.5
+    },
+    "08": {
+     "price_zl_dt": 71.13,
+     "price_low_zl_dt": 53.53,
+     "price_high_zl_dt": 77.99,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 29.5
+    },
+    "10": {
+     "price_zl_dt": 84.0,
+     "price_low_zl_dt": 50.85,
+     "price_high_zl_dt": 84.36,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 31.9
+    },
+    "12": {
+     "price_zl_dt": 66.06,
+     "price_low_zl_dt": 45.0,
+     "price_high_zl_dt": 73.4,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 35.2
+    },
+    "14": {
+     "price_zl_dt": 85.39,
+     "price_low_zl_dt": 54.54,
+     "price_high_zl_dt": 88.54,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 29.0
+    },
+    "16": {
+     "price_zl_dt": 60.03,
+     "price_low_zl_dt": 45.82,
+     "price_high_zl_dt": 70.68,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 41.9
+    },
+    "18": {
+     "price_zl_dt": 63.98,
+     "price_low_zl_dt": 44.39,
+     "price_high_zl_dt": 69.81,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 33.8
+    },
+    "20": {
+     "price_zl_dt": 78.62,
+     "price_low_zl_dt": 51.21,
+     "price_high_zl_dt": 82.54,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 32.6
+    },
+    "22": {
+     "price_zl_dt": 86.69,
+     "price_low_zl_dt": 50.56,
+     "price_high_zl_dt": 97.85,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 32.9
+    },
+    "24": {
+     "price_zl_dt": 68.12,
+     "price_low_zl_dt": 45.42,
+     "price_high_zl_dt": 77.64,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 36.4
+    },
+    "26": {
+     "price_zl_dt": 95.96,
+     "price_low_zl_dt": 50.55,
+     "price_high_zl_dt": 107.11,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 33.1
+    },
+    "28": {
+     "price_zl_dt": 76.32,
+     "price_low_zl_dt": 51.08,
+     "price_high_zl_dt": 83.46,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 32.9
+    },
+    "30": {
+     "price_zl_dt": 85.47,
+     "price_low_zl_dt": 52.45,
+     "price_high_zl_dt": 97.75,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 37.2
+    },
+    "32": {
+     "price_zl_dt": 80.67,
+     "price_low_zl_dt": 50.25,
+     "price_high_zl_dt": 92.99,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 30.0
+    }
+   }
+  },
+  "maize_grain": {
+   "national": {
+    "price_zl_dt": 66.54,
+    "price_low_zl_dt": 54.23,
+    "price_high_zl_dt": 80.26,
+    "price_years": "2023-2025",
+    "typical_yield_dt_ha": 74.3
+   },
+   "by_voivodeship": {
+    "02": {
+     "price_zl_dt": 60.08,
+     "price_low_zl_dt": 53.29,
+     "price_high_zl_dt": 79.34,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 76.6
+    },
+    "04": {
+     "price_zl_dt": 67.71,
+     "price_low_zl_dt": 57.24,
+     "price_high_zl_dt": 80.91,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 75.0
+    },
+    "06": {
+     "price_zl_dt": 61.03,
+     "price_low_zl_dt": 53.95,
+     "price_high_zl_dt": 71.87,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 80.4
+    },
+    "08": {
+     "price_zl_dt": 73.12,
+     "price_low_zl_dt": 53.59,
+     "price_high_zl_dt": 91.27,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 68.3
+    },
+    "10": {
+     "price_zl_dt": 61.94,
+     "price_low_zl_dt": 53.11,
+     "price_high_zl_dt": 77.84,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 74.9
+    },
+    "12": {
+     "price_zl_dt": 72.14,
+     "price_low_zl_dt": 54.86,
+     "price_high_zl_dt": 84.26,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 86.7
+    },
+    "14": {
+     "price_zl_dt": 68.24,
+     "price_low_zl_dt": 59.31,
+     "price_high_zl_dt": 89.35,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 63.5
+    },
+    "16": {
+     "price_zl_dt": 58.64,
+     "price_low_zl_dt": 52.19,
+     "price_high_zl_dt": 73.13,
+     "price_years": "2023-2025",
+     "typical_yield_dt_ha": 83.9
+    }
+   }
+  },
+  "potatoes": {
+   "national": {
+    "price_zl_dt": 94.94,
+    "price_low_zl_dt": 75.95,
+    "price_high_zl_dt": 113.93,
+    "price_years": "2023-2025",
+    "typical_yield_dt_ha": 311.9,
+    "from_voivodeships": [
+     "26"
+    ],
+    "price_range_estimated": true,
+    "origin": "data/economics/parcels_Skalbmierz.json"
+   },
+   "by_voivodeship": {}
+  },
+  "sugar_beet": {
+   "national": {
+    "price_zl_dt": 17.15,
+    "price_low_zl_dt": 13.72,
+    "price_high_zl_dt": 20.58,
+    "price_years": "2023-2025",
+    "typical_yield_dt_ha": 689.3,
+    "from_voivodeships": [
+     "30"
+    ],
+    "price_range_estimated": true,
+    "origin": "data/economics/parcels_Pniewy.json"
+   },
+   "by_voivodeship": {}
+  },
+  "rapeseed": {
+   "national": {
+    "price_zl_dt": 203.45,
+    "price_low_zl_dt": 162.76,
+    "price_high_zl_dt": 244.14,
+    "price_years": "2023-2025",
+    "typical_yield_dt_ha": 35.4,
+    "from_voivodeships": [
+     "30"
+    ],
+    "price_range_estimated": true,
+    "origin": "data/economics/parcels_Pniewy.json"
+   },
+   "by_voivodeship": {}
+  }
+ }
+}

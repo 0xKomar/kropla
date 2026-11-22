@@ -89,13 +89,22 @@ for (const viewport of [
         .getByRole("textbox", { name: "Twoja wiadomość" })
         .fill("Od czego zacząć, żeby zatrzymać wodę?");
       await page.getByRole("button", { name: "Wyślij" }).click();
-      await expect(page.getByText(/Z raportu przykładowego/)).toBeVisible();
+      await expect(
+        page
+          .getByRole("log", { name: "Wiadomości z Polą" })
+          .getByText(/Z raportu przykładowego/),
+      ).toBeVisible();
       expect(sent?.report).toBeNull();
       await page
         .getByRole("textbox", { name: "Twoja wiadomość" })
         .fill("Jakie dofinansowanie pasuje?");
       await page.getByRole("button", { name: "Wyślij" }).click();
-      await expect(page.getByText(/Sprawdź nabory ARiMR/)).toHaveCount(2);
+      // the Pulpit's agent card repeats Pola's latest answer: count inside the chat only
+      await expect(
+        page
+          .getByRole("dialog", { name: "Pola" })
+          .getByText(/Sprawdź nabory ARiMR/),
+      ).toHaveCount(2);
       await expect(
         page.getByRole("link", { name: /Nabory ARiMR/ }).last(),
       ).toHaveAttribute("href", "https://www.gov.pl/web/arimr/nabory");
@@ -187,9 +196,11 @@ test("Pola keeps checking until a delayed parcel analysis is ready", async ({
   await page
     .getByRole("button", { name: "Od czego zacząć, żeby zatrzymać wodę?" })
     .click();
-  await expect(page.getByText(/Z raportu dla wybranego obszaru/)).toContainText(
-    reason,
-  );
+  await expect(
+    page
+      .getByRole("log", { name: "Wiadomości z Polą" })
+      .getByText(/Z raportu dla wybranego obszaru/),
+  ).toContainText(reason);
   const request = page.waitForRequest("**/api/pola/chat");
   await page
     .getByRole("textbox", { name: "Twoja wiadomość" })

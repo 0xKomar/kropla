@@ -1,35 +1,35 @@
 /* Atlas color roles from the selected prototype. Graphite is the default. */
 :root {
   --color-surface: white;
-  --color-text: #1b2430;
-  --color-muted-text: #5a6675;
-  --color-separator: #d8dee6;
-  --color-focus: #ffcc00;
-  --color-tool-surface: #1c1c1e;
-  --color-tool-text: white;
-  --color-tool-muted-text: #c8c8cc;
-  --color-tool-hover-surface: #34343a;
-  --color-tool-border: rgba(255, 255, 255, 0.18);
-  --color-tool-active-surface: white;
-  --color-tool-active-text: #000000;
-  --color-strong-accent: #1c1c1e;
-  --color-panel-header-surface: #1c1c1e;
-  --color-panel-header-text: white;
-  --color-status-surface: rgba(20, 20, 22, 0.94);
-  --color-status-text: #e6e6e8;
-  --color-status-strong-text: white;
-  --color-status-muted-text: #a3a3a8;
-  --color-map-canvas: #dcdcde;
-  --color-parcel-stroke: #ff3b30;
-  --color-parcel-fill: rgba(255, 59, 48, 0.1);
-  --color-parcel-casing: rgba(255, 255, 255, 0.75);
-  --color-map-match-text: #d70015;
-  --color-runoff: #00e5ff;
-  --color-depression: #ffd60a;
-  --color-point-marker: #1c1c1e;
-  --color-map-extent: #1c1c1e;
-  --color-link-text: #0057d9;
-  --color-brand-accent: #00e5ff;
+  --color-text: #141414;
+  --color-muted-text: #66665f;
+  --color-separator: #e6e6e2;
+  --color-focus: #4da6ff;
+  --color-tool-surface: white;
+  --color-tool-text: #141414;
+  --color-tool-muted-text: #66665f;
+  --color-tool-hover-surface: #f6f6f4;
+  --color-tool-border: #e6e6e2;
+  --color-tool-active-surface: #141414;
+  --color-tool-active-text: white;
+  --color-strong-accent: #141414;
+  --color-panel-header-surface: #f3f3f1;
+  --color-panel-header-text: #141414;
+  --color-status-surface: rgba(255, 255, 255, 0.94);
+  --color-status-text: #3a3a35;
+  --color-status-strong-text: #141414;
+  --color-status-muted-text: #66665f;
+  --color-map-canvas: #ecece9;
+  --color-parcel-stroke: #141414;
+  --color-parcel-fill: rgba(140, 198, 63, 0.18);
+  --color-parcel-casing: rgba(255, 255, 255, 0.85);
+  --color-map-match-text: #9a4a08;
+  --color-runoff: #0a84ff;
+  --color-depression: #f2df4b;
+  --color-point-marker: #141414;
+  --color-map-extent: #141414;
+  --color-link-text: #0060c7;
+  --color-brand-accent: #8cc63f;
 }
 
 :root[data-palette="jasna"] {
@@ -62,20 +62,75 @@
 
 /* Additional live report roles. Shared inks and fills follow the active palette. */
 :root {
-  --color-water: #006d97;
-  --color-vegetation: #32704d;
-  --color-erosion: #a33827;
-  --color-drying: #955600;
+  --color-water: #0060c7;
+  --color-vegetation: #3a6f10;
+  --color-erosion: #b3261e;
+  --color-drying: #9a4a08;
   --color-map-context: #48484b;
   --color-map-highlight: var(--color-depression);
   --color-location: var(--color-link-text);
-  --color-positive-text: #285f3e;
-  --color-warning-text: #804300;
-  --color-error-text: #a1261e;
-  --color-chart-wet: var(--color-water);
-  --color-chart-normal: #a3a3a8;
-  --color-chart-dry: #ba6800;
-  --color-chart-very-dry: var(--color-erosion);
+  --color-positive-text: #3a6f10;
+  --color-warning-text: #9a4a08;
+  --color-error-text: #b3261e;
+  --color-chart-wet: #0a84ff;
+  --color-chart-normal: #b4b4ad;
+  --color-chart-dry: #f5a256;
+  --color-chart-very-dry: #d93a3f;
+}
+
+/* Kropla: the farmer app's design system (data hues, hatch fills, type scale). */
+:root {
+  --k-canvas: #f3f3f1;
+  --k-surface: #ffffff;
+  --k-surface-muted: #f6f6f4;
+  --k-ghost: #ecece9;
+  --k-border: #e6e6e2;
+  --k-ink: #141414;
+  --k-ink-muted: #66665f;
+  --k-ink-faint: #b4b4ad;
+  --k-lime-600: #6fae24;
+  --k-lime-500: #8cc63f;
+  --k-lime-400: #a3d360;
+  --k-lime-300: #c9e6a0;
+  --k-lime-100: #eef7e1;
+  --k-green-text: #3a6f10;
+  --k-blue-500: #0a84ff;
+  --k-blue-400: #4da6ff;
+  --k-blue-100: #e5f1ff;
+  --k-blue-text: #0060c7;
+  --k-yellow-400: #f2df4b;
+  --k-yellow-100: #fbf6d3;
+  --k-orange-400: #f5a256;
+  --k-orange-300: #f8be88;
+  --k-orange-100: #fdebda;
+  --k-orange-text: #9a4a08;
+  --k-red-500: #d93a3f;
+  --k-shadow-card: 0 1px 2px rgba(20, 20, 20, 0.04);
+  --k-shadow-pop: 0 12px 32px rgba(20, 20, 20, 0.1);
+  --k-radius-sm: 6px;
+  --k-radius-md: 10px;
+  --k-radius-lg: 16px;
+  --k-radius-xl: 22px;
+  --k-hatch-lime: repeating-linear-gradient(
+    135deg,
+    var(--k-lime-500) 0 5px,
+    var(--k-lime-400) 5px 10px
+  );
+  --k-hatch-blue: repeating-linear-gradient(
+    135deg,
+    var(--k-blue-500) 0 5px,
+    var(--k-blue-400) 5px 10px
+  );
+  --k-hatch-orange: repeating-linear-gradient(
+    135deg,
+    var(--k-orange-400) 0 5px,
+    var(--k-orange-300) 5px 10px
+  );
+  --k-hatch-ghost: repeating-linear-gradient(
+    135deg,
+    var(--k-ghost) 0 5px,
+    var(--k-surface-muted) 5px 10px
+  );
 }
 
 :root[data-palette="jasna"] {

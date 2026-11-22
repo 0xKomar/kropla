@@ -12,8 +12,9 @@ import type {
 } from "../api/types";
 import {
   estimatePeriodLabels,
-  fundingStatusLabels,
+  formatGain,
   formatPln,
+  fundingStatusLabels,
 } from "../lib/format";
 import { parcelQueryFromMessage } from "./parcelQuery";
 import polaAvatar from "../assets/pola.png";
@@ -28,7 +29,32 @@ const retentionQuestion = "Od czego zacząć, żeby zatrzymać wodę?";
 const suggested = [
   "Jakie dofinansowanie pasuje do tego obszaru?",
   retentionQuestion,
+  "Co mi się najbardziej opłaci na tym polu?",
 ];
+
+function moneyLines(report: ParcelReport): string[] {
+  const money = report.economics;
+  if (money?.status !== "available") return [];
+  const lines: string[] = [];
+  if (money.margin_zl_ha_mean != null)
+    lines.push(
+      `Nadwyżka bezpośrednia z ha: średnio ${formatPln(money.margin_zl_ha_mean)}, najgorzej ${formatPln(money.margin_zl_ha_worst ?? 0)} (${money.worst_year ?? "–"}); strata plonu > 20% w ${money.loss_years} z ${money.n_years} sezonów.`,
+    );
+  if (money.dry_deficit_mm != null)
+    lines.push(
+      `Niedobór w suchym roku ${Math.round(money.dry_deficit_mm)} mm: ${(money.causes ?? []).map((c) => `${c.label} ${Math.round(c.mm)} mm`).join(", ")}.`,
+    );
+  for (const m of money.measures ?? [])
+    lines.push(
+      `${m.title}: ${formatGain(m.gain_zl_ha_year)}/ha rocznie (od ${formatGain(m.gain_low_zl_ha_year)} do ${formatGain(m.gain_high_zl_ha_year)}), na plus w ${m.years_positive} z ${m.n_years} sezonów.`,
+    );
+  const crops = (money.crop_options ?? []).slice(0, 5);
+  if (crops.length)
+    lines.push(
+      `Uprawy na tym polu (nadwyżka z ha): ${crops.map((o) => `${o.label}${o.current ? " (obecna)" : ""} ${formatPln(o.margin_zl_ha_mean)}`).join(", ")}.`,
+    );
+  return lines.slice(0, 12);
+}
 
 function reportContext(
   report: ParcelReport,
@@ -70,6 +96,7 @@ function reportContext(
     ),
     soil_summary: text(report.water.soil?.plain ?? ""),
     limitations: report.limitations.slice(0, 15).map(text),
+    money: moneyLines(report).map(text),
     is_demo: isDemo,
   };
 }
@@ -136,6 +163,7 @@ export function PolaChat({
   onCropChange,
   onAnalyze,
   onChat,
+  onLatestAnswer,
   onShowTour,
 }: {
   open: boolean;
@@ -154,11 +182,19 @@ export function PolaChat({
   onCropChange: (crop: CropCode) => void;
   onAnalyze: () => void;
   onChat: ApiService["chat"];
+  /** Called with Pola's newest answer, for the dashboard's agent summary. */
+  onLatestAnswer?: (text: string) => void;
   /** Restarts the guided tour of the app. */
   onShowTour?: () => void;
 }) {
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<ChatEntry[]>([]);
+  const latestAnswer = useRef(onLatestAnswer);
+  latestAnswer.current = onLatestAnswer;
+  useEffect(() => {
+    const last = [...messages].reverse().find((m) => m.role === "assistant");
+    if (last) latestAnswer.current?.(last.content);
+  }, [messages]);
   const [pending, setPending] = useState<"parcel" | "chat" | null>(null);
   const [error, setError] = useState("");
   const controller = useRef<AbortController | null>(null);

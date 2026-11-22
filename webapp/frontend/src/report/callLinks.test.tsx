@@ -22,13 +22,16 @@ describe("calls linked to actions by topic", () => {
     expect(ids(byTopic("zadrzewienia"))).toEqual(["W"]);
     expect(ids(byTopic("studnia"))).toEqual([]);
     expect(ids(byTopic("retencja"))).toEqual(["P1", "P2", "P3"]);
-    expect(ids(byTopic("spolka_wodna"))).toEqual(["Z1"]);
+    expect(ids(byTopic("spolka_wodna"))).toEqual(["Z1", "Z2"]);
     expect(ids({ ...byTopic("studnia"), topic: "deszczowka" })).toEqual([
       "P1",
       "P2",
       "P3",
     ]);
-    expect(ids({ ...byTopic("studnia"), topic: "melioracja" })).toEqual(["Z1"]);
+    expect(ids({ ...byTopic("studnia"), topic: "melioracja" })).toEqual([
+      "Z1",
+      "Z2",
+    ]);
     expect(ids({ ...byTopic("studnia"), topic: "nawadnianie" })).toEqual([]);
   });
 

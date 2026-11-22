@@ -21,6 +21,10 @@ interface ParcelCardProps {
   onCancelAdd: () => void;
   onRemoveParcel: (id: string) => void;
   onBackToReport?: (() => void) | undefined;
+  fieldName?: string;
+  onFieldNameChange?: (name: string) => void;
+  saveToFields?: boolean;
+  onSaveToFieldsChange?: (save: boolean) => void;
 }
 
 export function ParcelCard({
@@ -40,8 +44,14 @@ export function ParcelCard({
   onCancelAdd,
   onRemoveParcel,
   onBackToReport,
+  fieldName = "",
+  onFieldNameChange,
+  saveToFields = false,
+  onSaveToFieldsChange,
 }: ParcelCardProps) {
   const cropId = useId();
+  const nameId = useId();
+  const saveId = useId();
   const dateId = useId();
   const today = new Date();
   const max = isoDay(today);
@@ -171,6 +181,36 @@ export function ParcelCard({
           </span>
         ) : null}
       </label>
+
+      {!multiple && onSaveToFieldsChange ? (
+        <div className="field">
+          <label className="field-save" htmlFor={saveId}>
+            <input
+              id={saveId}
+              type="checkbox"
+              checked={saveToFields}
+              onChange={(event) => onSaveToFieldsChange(event.target.checked)}
+            />
+            <span className="field-label">Zapisz w moich polach</span>
+          </label>
+          {saveToFields && onFieldNameChange ? (
+            <>
+              <label className="visually-hidden" htmlFor={nameId}>
+                Nazwa pola
+              </label>
+              <input
+                id={nameId}
+                className="input"
+                type="text"
+                maxLength={40}
+                placeholder={`Działka ${parcel.number}`}
+                value={fieldName}
+                onChange={(event) => onFieldNameChange(event.target.value)}
+              />
+            </>
+          ) : null}
+        </div>
+      ) : null}
 
       <Disclosure
         summary="Więcej opcji"

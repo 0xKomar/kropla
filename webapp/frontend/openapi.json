@@ -5,6 +5,16 @@
         "additionalProperties": false,
         "description": "A concrete thing to do, ranked by benefit for the farmer.",
         "properties": {
+          "backwater": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Backwater"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "benefit": {
             "description": "Plain effect, e.g. 'zatrzyma ok. 520 m³ wody po ulewie'",
             "title": "Benefit",
@@ -265,6 +275,109 @@
         "title": "ApiError",
         "type": "object"
       },
+      "Backwater": {
+        "additionalProperties": false,
+        "description": "Where the water held by a weir reaches, and the procedure that follows from it.\n\n`none`: the backwater stays on the farmer's land, no permit or notification (Prawo wodne\nart. 395 pkt 11); `consent`: it reaches other parcels, whose owners must agree in writing\nfirst; `permit`: natural watercourse, a water-law permit is needed.",
+        "properties": {
+          "height_m": {
+            "exclusiveMinimum": 0.0,
+            "title": "Height M",
+            "type": "number"
+          },
+          "length_m": {
+            "minimum": 0.0,
+            "title": "Length M",
+            "type": "number"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Geometry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "natural_watercourse": {
+            "title": "Natural Watercourse",
+            "type": "boolean"
+          },
+          "neighbours": {
+            "items": {
+              "$ref": "#/components/schemas/BackwaterParcel"
+            },
+            "title": "Neighbours",
+            "type": "array"
+          },
+          "own_m": {
+            "minimum": 0.0,
+            "title": "Own M",
+            "type": "number"
+          },
+          "procedure": {
+            "enum": [
+              "none",
+              "consent",
+              "permit"
+            ],
+            "title": "Procedure",
+            "type": "string"
+          },
+          "unattributed_m": {
+            "description": "Backwater on parcels we could not identify",
+            "minimum": 0.0,
+            "title": "Unattributed M",
+            "type": "number"
+          },
+          "watercourse_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watercourse Name"
+          }
+        },
+        "required": [
+          "height_m",
+          "length_m",
+          "own_m",
+          "unattributed_m",
+          "procedure",
+          "natural_watercourse"
+        ],
+        "title": "Backwater",
+        "type": "object"
+      },
+      "BackwaterParcel": {
+        "additionalProperties": false,
+        "properties": {
+          "length_m": {
+            "minimum": 0.0,
+            "title": "Length M",
+            "type": "number"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "parcel_id": {
+            "title": "Parcel Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parcel_id",
+          "number",
+          "length_m"
+        ],
+        "title": "BackwaterParcel",
+        "type": "object"
+      },
       "Crop": {
         "additionalProperties": false,
         "properties": {
@@ -272,7 +385,10 @@
             "enum": [
               "winter_wheat",
               "winter_rapeseed",
+              "winter_rye",
+              "winter_triticale",
               "spring_barley",
+              "oats",
               "maize",
               "potato",
               "sugar_beet",
@@ -291,6 +407,82 @@
           "label"
         ],
         "title": "Crop",
+        "type": "object"
+      },
+      "CropOption": {
+        "additionalProperties": false,
+        "properties": {
+          "crop": {
+            "enum": [
+              "winter_wheat",
+              "winter_rapeseed",
+              "winter_rye",
+              "winter_triticale",
+              "spring_barley",
+              "oats",
+              "maize",
+              "potato",
+              "sugar_beet",
+              "grassland"
+            ],
+            "title": "Crop",
+            "type": "string"
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "margin_zl_ha_mean": {
+            "title": "Margin Zl Ha Mean",
+            "type": "number"
+          },
+          "margin_zl_ha_worst": {
+            "title": "Margin Zl Ha Worst",
+            "type": "number"
+          }
+        },
+        "required": [
+          "crop",
+          "label",
+          "margin_zl_ha_mean",
+          "margin_zl_ha_worst",
+          "current"
+        ],
+        "title": "CropOption",
+        "type": "object"
+      },
+      "DeficitCause": {
+        "additionalProperties": false,
+        "properties": {
+          "factor": {
+            "enum": [
+              "weather",
+              "soil",
+              "crop"
+            ],
+            "title": "Factor",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "mm": {
+            "description": "Share of the dry-year deficit in mm; negative = helps",
+            "title": "Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "factor",
+          "label",
+          "mm"
+        ],
+        "title": "DeficitCause",
         "type": "object"
       },
       "DemoParcel": {
@@ -582,6 +774,161 @@
           "reason"
         ],
         "title": "DemoWaterDeficitEvidence",
+        "type": "object"
+      },
+      "Economics": {
+        "additionalProperties": false,
+        "description": "Money view of the parcel: past seasons, causes in mm, options and crops ranked.",
+        "properties": {
+          "causes": {
+            "items": {
+              "$ref": "#/components/schemas/DeficitCause"
+            },
+            "title": "Causes",
+            "type": "array"
+          },
+          "crop_options": {
+            "items": {
+              "$ref": "#/components/schemas/CropOption"
+            },
+            "title": "Crop Options",
+            "type": "array"
+          },
+          "dry_deficit_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dry Deficit Mm"
+          },
+          "loss_years": {
+            "default": 0,
+            "title": "Loss Years",
+            "type": "integer"
+          },
+          "margin_zl_ha_mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Zl Ha Mean"
+          },
+          "margin_zl_ha_worst": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Zl Ha Worst"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/MeasureMoney"
+            },
+            "title": "Measures",
+            "type": "array"
+          },
+          "n_years": {
+            "default": 0,
+            "title": "N Years",
+            "type": "integer"
+          },
+          "price_zl_dt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Zl Dt"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "seasons": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonMoney"
+            },
+            "title": "Seasons",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "typical_yield_dt_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typical Yield Dt Ha"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Explanation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "worst_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst Year"
+          },
+          "yield_dt_ha_mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yield Dt Ha Mean"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "Economics",
         "type": "object"
       },
       "EligibilityCheck": {
@@ -1932,6 +2279,86 @@
         "title": "MapLayer",
         "type": "object"
       },
+      "MeasureMoney": {
+        "additionalProperties": false,
+        "description": "What one option would have earned on this parcel, season by season, after its costs.",
+        "properties": {
+          "capex_zl_ha": {
+            "minimum": 0.0,
+            "title": "Capex Zl Ha",
+            "type": "number"
+          },
+          "gain_high_zl_ha_year": {
+            "title": "Gain High Zl Ha Year",
+            "type": "number"
+          },
+          "gain_low_zl_ha_year": {
+            "title": "Gain Low Zl Ha Year",
+            "type": "number"
+          },
+          "gain_zl_ha_year": {
+            "description": "Mean net gain per hectare and year (central)",
+            "title": "Gain Zl Ha Year",
+            "type": "number"
+          },
+          "id": {
+            "enum": [
+              "organic_matter",
+              "shelterbelt",
+              "irrigation"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "n_years": {
+            "minimum": 1.0,
+            "title": "N Years",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "pays",
+              "uncertain",
+              "loses"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          },
+          "water_m3_ha_year": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water M3 Ha Year"
+          },
+          "years_positive": {
+            "minimum": 0.0,
+            "title": "Years Positive",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "gain_zl_ha_year",
+          "gain_low_zl_ha_year",
+          "gain_high_zl_ha_year",
+          "years_positive",
+          "n_years",
+          "capex_zl_ha",
+          "verdict"
+        ],
+        "title": "MeasureMoney",
+        "type": "object"
+      },
       "ModeledDepressions": {
         "additionalProperties": false,
         "properties": {
@@ -2154,7 +2581,10 @@
             "enum": [
               "winter_wheat",
               "winter_rapeseed",
+              "winter_rye",
+              "winter_triticale",
               "spring_barley",
+              "oats",
               "maize",
               "potato",
               "sugar_beet",
@@ -2162,6 +2592,16 @@
             ],
             "title": "Crop",
             "type": "string"
+          },
+          "economics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Economics"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "findings": {
             "items": {
@@ -2658,6 +3098,17 @@
             },
             "maxItems": 15,
             "title": "Limitations",
+            "type": "array"
+          },
+          "money": {
+            "default": [],
+            "description": "Gross margin per season and what each option earns, in plain Polish",
+            "items": {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Money",
             "type": "array"
           },
           "parcel_count": {
@@ -3162,6 +3613,37 @@
         "title": "Risk",
         "type": "object"
       },
+      "SeasonMoney": {
+        "additionalProperties": false,
+        "properties": {
+          "loss_pct": {
+            "description": "Yield the water shortage took, % of the potential",
+            "title": "Loss Pct",
+            "type": "number"
+          },
+          "margin_zl_ha": {
+            "description": "Gross margin with area payments, zł/ha",
+            "title": "Margin Zl Ha",
+            "type": "number"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          },
+          "yield_dt_ha": {
+            "title": "Yield Dt Ha",
+            "type": "number"
+          }
+        },
+        "required": [
+          "year",
+          "yield_dt_ha",
+          "margin_zl_ha",
+          "loss_pct"
+        ],
+        "title": "SeasonMoney",
+        "type": "object"
+      },
       "SeasonWater": {
         "additionalProperties": false,
         "properties": {
@@ -3505,7 +3987,10 @@
             "enum": [
               "winter_wheat",
               "winter_rapeseed",
+              "winter_rye",
+              "winter_triticale",
               "spring_barley",
+              "oats",
               "maize",
               "potato",
               "sugar_beet",
@@ -3513,6 +3998,16 @@
             ],
             "title": "Crop",
             "type": "string"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WaterNow"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "dry_seasons": {
             "title": "Dry Seasons",
@@ -3576,6 +4071,70 @@
           "why"
         ],
         "title": "WaterHistory",
+        "type": "object"
+      },
+      "WaterNow": {
+        "additionalProperties": false,
+        "description": "Root-zone water on the analysis date, from the same daily balance as the seasons.",
+        "properties": {
+          "balance_30d_mm": {
+            "title": "Balance 30D Mm",
+            "type": "number"
+          },
+          "balance_30d_normal_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance 30D Normal Mm"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "in_season": {
+            "title": "In Season",
+            "type": "boolean"
+          },
+          "rain_30d_mm": {
+            "title": "Rain 30D Mm",
+            "type": "number"
+          },
+          "soil_water_pct": {
+            "description": "Plant-available water left in the root zone, % of its capacity",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Soil Water Pct",
+            "type": "number"
+          },
+          "stress_now": {
+            "title": "Stress Now",
+            "type": "boolean"
+          },
+          "stress_threshold_pct": {
+            "description": "Below this level the crop closes its stomata (100 % - FAO-56 depletion p)",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Stress Threshold Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "in_season",
+          "soil_water_pct",
+          "stress_threshold_pct",
+          "stress_now",
+          "rain_30d_mm",
+          "balance_30d_mm",
+          "balance_30d_normal_mm"
+        ],
+        "title": "WaterNow",
         "type": "object"
       }
     }
@@ -4231,7 +4790,10 @@
               "enum": [
                 "winter_wheat",
                 "winter_rapeseed",
+                "winter_rye",
+                "winter_triticale",
                 "spring_barley",
+                "oats",
                 "maize",
                 "potato",
                 "sugar_beet",

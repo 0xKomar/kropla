@@ -104,7 +104,7 @@ describe("ReportPanel", () => {
     const order = [...document.querySelectorAll(".action-head .pin")].map(
       (pin) => pin.textContent,
     );
-    expect(order).toEqual(["P1", "U", "W", "P2", "P3", "Z1"]);
+    expect(order).toEqual(["P1", "U", "W", "P2", "P3", "Z1", "Z2"]);
     expect(
       heads.some((button) => button.textContent?.startsWith("P1Mały zbiornik")),
     ).toBe(true);

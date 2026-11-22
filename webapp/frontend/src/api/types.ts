@@ -3,9 +3,17 @@ import type { components } from "./schema";
 type Schemas = components["schemas"];
 
 export type Action = Schemas["Action"];
+export type Backwater = Schemas["Backwater"];
+export type BackwaterParcel = Schemas["BackwaterParcel"];
 export type Advisor = Schemas["Advisor"];
 export type ContractorKind = NearbyContractors["kind"];
 export type Crop = Schemas["Crop"];
+export type CropOption = Schemas["CropOption"];
+export type DeficitCause = Schemas["DeficitCause"];
+export type Economics = Schemas["Economics"];
+export type MeasureMoney = Schemas["MeasureMoney"];
+export type SeasonMoney = Schemas["SeasonMoney"];
+export type WaterNow = Schemas["WaterNow"];
 export type CropCode = Crop["code"];
 export type EligibilityCheck = Schemas["EligibilityCheck"];
 export type EligibilityCriterion = Schemas["EligibilityCriterion"];

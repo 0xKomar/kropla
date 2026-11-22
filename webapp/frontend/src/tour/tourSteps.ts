@@ -8,6 +8,8 @@ export interface TourControls {
   showParcelForm: () => void;
   /** Show the finished report in an open panel (full height on a phone). */
   showReport: () => void;
+  /** Show a view once a report exists: the Pulpit, the actions page or the full map. */
+  showPage: (page: "pulpit" | "dzialania" | "mapa") => void;
   /** Search the bundled example parcel, the same way as typing it into the search box. */
   loadExample: () => void;
   /** Press "Sprawdź wodę" for the selected parcel, crop and date. */
@@ -116,6 +118,26 @@ export function buildTourSteps(controls: TourControls): TourStep[] {
       },
     },
     {
+      id: "pulpit",
+      when: (ctx) => ctx.hasReport,
+      title: "Twój pulpit",
+      body: "Tu masz w skrócie: wodę w glebie, najlepszy krok w złotówkach, przyczyny niedoboru i dochód z hektara w kolejnych latach.",
+      targets: () => [".ws-side"],
+      before: () => controls.showPage("pulpit"),
+      waiting: (ctx) =>
+        ctx.loading && !ctx.hasReport
+          ? "Analizuję działkę. Pulpit pojawi się za chwilę."
+          : null,
+    },
+    {
+      id: "plan",
+      when: (ctx) => ctx.hasReport,
+      title: "Działania i wnioski",
+      body: "Tu wybierasz działania do planu i odhaczasz kroki. Przy zastawkach widać, czyja zgoda jest potrzebna, i można pobrać gotowe pismo do Wód Polskich.",
+      targets: () => [".ws-plan"],
+      before: () => controls.showPage("dzialania"),
+    },
+    {
       id: "headline",
       when: (ctx) => ctx.hasReport || ctx.loading,
       title: "Najważniejsze na początek",
@@ -161,7 +183,10 @@ export function buildTourSteps(controls: TourControls): TourStep[] {
           ? "Tym przyciskiem włączasz warstwy, np. spływ wody i gleby. Znaczniki z literami na mapie to miejsca proponowanych działań."
           : "Tym przyciskiem włączasz warstwy, np. granice działek, gleby i ukształtowanie terenu.",
       targets: () => [".tool-rail .layers-button"],
-      before: () => controls.showPola(false),
+      before: () => {
+        controls.showPola(false);
+        controls.showPage("mapa");
+      },
       placement: "right",
     },
     {
@@ -169,7 +194,10 @@ export function buildTourSteps(controls: TourControls): TourStep[] {
       title: "Zapytaj mnie",
       body: "Masz pytanie o wodę albo dotacje? Kliknij tutaj i napisz do mnie. Odpowiadam na podstawie raportu i stron urzędowych.",
       targets: () => [".pola-launcher"],
-      before: () => controls.showPola(false),
+      before: () => {
+        controls.showPola(false);
+        controls.showPage("mapa");
+      },
     },
     {
       id: "print",

@@ -125,18 +125,20 @@ describe("tour step machine", () => {
       showPola: noop,
       showParcelForm: noop,
       showReport: noop,
+      showPage: noop,
       loadExample: noop,
       runAnalysis: noop,
     });
     const ids = tour.map((step) => step.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(visibleSteps(tour, withReport)).toHaveLength(10);
+    // + Pulpit and "Działania i wnioski" of the farmer workspace
+    expect(visibleSteps(tour, withReport)).toHaveLength(12);
     expect(visibleSteps(tour, { ...withReport, mobile: true })).toHaveLength(
-      11,
+      13,
     );
     expect(
       visibleSteps(tour, { ...withReport, hasLocalFunding: false }),
-    ).toHaveLength(9);
+    ).toHaveLength(11);
   });
 });
 

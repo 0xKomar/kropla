@@ -62,7 +62,7 @@ CROPS: dict[str, dict] = {
 YIELD_VAR = {"wheat": 4332, "rye": 4338, "triticale": 4356, "barley": 4344, "oats": 4350,
              "maize_grain": 47752, "potatoes": 4368, "sugar_beet": 4374, "rapeseed": 4380}
 # declared-crop codes (dzialki/crops.py, waterhistory) -> economics crop
-FROM_CODE = {"winter_wheat": "wheat", "wheat": "wheat", "spring_wheat": "wheat", "rye": "rye",
+FROM_CODE = {"winter_wheat": "wheat", "wheat": "wheat", "spring_wheat": "wheat", "rye": "rye", "winter_rye": "rye",
              "winter_triticale": "triticale", "triticale": "triticale", "spring_triticale": "triticale",
              "spring_barley": "barley", "barley": "barley", "winter_barley": "barley", "oats": "oats",
              "mixed_cereals": "oats", "maize_grain": "maize_grain", "maize": "maize_grain",

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   Action,
   Crop,
+  CropCode,
   Finding,
   ParcelReport,
   Partner,
@@ -20,6 +21,7 @@ import {
   LeafIcon,
 } from "../ui/icons";
 import { Actions } from "./Actions";
+import { Dashboard } from "./Dashboard";
 import {
   type CallLinks,
   CallLinksContext,
@@ -98,6 +100,9 @@ export interface ReportPanelProps {
   onShowPartner: (partner: Partner) => void;
   onToggleRisk: (risk: Risk, show: boolean) => void;
   onNewParcel: () => void;
+  onChangeCrop?: (crop: CropCode) => void;
+  /** Changes when the mobile tab bar asks to show a part of the report. */
+  focusRequest?: { key: number; target: "top" | "measures" } | null;
 }
 
 export function ReportPanel({
@@ -115,6 +120,8 @@ export function ReportPanel({
   onShowPartner,
   onToggleRisk,
   onNewParcel,
+  onChangeCrop,
+  focusRequest,
 }: ReportPanelProps) {
   const [open, setOpen] = useState(defaultOpen);
   // The local calls arrive after the report: until the farmer toggles the section, it follows
@@ -154,6 +161,30 @@ export function ReportPanel({
     });
     return () => cancelAnimationFrame(frame);
   }, [scrollRequest, expandedActionId]);
+
+  useEffect(() => {
+    if (!focusRequest) return;
+    const frame = requestAnimationFrame(() => {
+      const root = rootRef.current;
+      if (!root) return;
+      const target =
+        focusRequest.target === "measures"
+          ? (root.querySelector("#money-measures") ??
+            root.querySelector("#actions"))
+          : root;
+      target?.scrollIntoView({ behavior: "auto", block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusRequest]);
+
+  const showMeasures = () => {
+    setOpen((current) => ({ ...current, actions: true }));
+    requestAnimationFrame(() =>
+      rootRef.current
+        ?.querySelector("#money-measures")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  };
 
   const { parcel } = report;
   const memberIds = parcel.parcel_ids ?? [];
@@ -378,6 +409,13 @@ export function ReportPanel({
             isDemo={isDemo}
             reason={assessmentReason}
           />
+          {!assessmentReason && (
+            <Dashboard
+              report={report}
+              onChangeCrop={(code) => onChangeCrop?.(code)}
+              onOpenMeasures={showMeasures}
+            />
+          )}
 
           {showActions ? (
             <Section
@@ -493,7 +531,7 @@ export function ReportPanel({
           >
             <WaterSection water={report.water} sources={report.sources} />
             {!isDemo && report.regional_swi ? (
-              <RegionalSwi swi={report.regional_swi} />
+              <RegionalSwi report={report} />
             ) : null}
           </Section>
 

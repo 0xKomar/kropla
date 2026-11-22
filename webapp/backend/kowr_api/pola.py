@@ -46,6 +46,10 @@ class PolaReportContext(BaseModel):
     water_summary: ShortText = ""
     soil_summary: ShortText = ""
     limitations: Annotated[list[ShortText], Field(max_length=15)] = []
+    money: Annotated[list[ShortText], Field(max_length=12)] = Field(
+        default=[],
+        description="Gross margin per season and what each option earns, in plain Polish",
+    )
     is_demo: bool = False
 
 

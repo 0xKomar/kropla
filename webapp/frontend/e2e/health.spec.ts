@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openFullReport } from "./open-map";
 
 test("strona startowa pokazuje mapę i pole wyszukiwania", async ({ page }) => {
   const statusPromise = page.waitForResponse((response) =>
@@ -39,12 +40,16 @@ test("tryb pokazowy prowadzi od wyszukania działki do raportu", async ({
     .getByRole("button", { name: "Sprawdź wodę na tej działce" })
     .click();
   await expect(
+    page.getByRole("heading", { name: "Działka 271/2" }),
+  ).toBeVisible();
+  await openFullReport(page);
+  await expect(
     page.getByRole("heading", { name: "Działka 271/2 · Zakrzów" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: /Co warto zrobić/ }),
   ).toBeVisible();
-  await expect(page.locator(".leaflet-marker-icon")).toHaveCount(6);
+  await expect(page.locator(".leaflet-marker-icon")).toHaveCount(7);
 
   const local = page.getByRole("region", { name: /Nabory w twojej okolicy/ });
   // Open and announced calls first; past and undated ones behind a toggle.

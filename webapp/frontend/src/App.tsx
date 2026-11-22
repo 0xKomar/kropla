@@ -26,6 +26,13 @@ import type {
   Risk,
 } from "./api/types";
 import { cropFallbackLabels, isoDay } from "./lib/format";
+import {
+  loadFields,
+  removeField,
+  type SavedField,
+  saveField,
+  savedCrop,
+} from "./lib/myFields";
 import type { BaseMapId, OverlayState } from "./map/baseLayers";
 import type { CadastreStatus } from "./map/cadastreStatus";
 import {
@@ -36,6 +43,7 @@ import {
 } from "./map/MapView";
 import type { TopographyId } from "./map/topography";
 import { ErrorNotice } from "./panel/Notices";
+import { MyFields } from "./panel/MyFields";
 import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
 import { hasLocalFundingSection, useLocalFunding } from "./report/LocalFunding";
@@ -50,11 +58,21 @@ import {
   type TourControls,
 } from "./tour/tourSteps";
 import { BaseMapPicker } from "./ui/BaseMapPicker";
-import { LayersIcon, MapPinIcon, OverviewMapIcon } from "./ui/icons";
+import {
+  CheckIcon,
+  DropIcon,
+  LayersIcon,
+  LeafIcon,
+  MapPinIcon,
+  OverviewMapIcon,
+} from "./ui/icons";
 import { LayersPanel } from "./ui/LayersPanel";
 import { MapControls } from "./ui/MapControls";
 import { LookupNotice, SearchBar } from "./ui/SearchBar";
 import { Sheet, type SheetSnap } from "./ui/Sheet";
+import { type Page, pageLabels, Workspace } from "./workspace/Workspace";
+import { loadPlan, type ParcelPlan, savePlan } from "./lib/plan";
+import polaAvatar from "./assets/pola.png";
 
 type View =
   | { name: "intro" }
@@ -204,6 +222,37 @@ export function App() {
   const [expandedActionId, setExpandedActionId] = useState<string | null>(null);
   const [scrollRequest, setScrollRequest] = useState(0);
   const [snap, setSnap] = useState<SheetSnap>("half");
+  const [fields, setFields] = useState<SavedField[]>(() => loadFields());
+  const [myFieldsOpen, setMyFieldsOpen] = useState(false);
+  const [saveToFields, setSaveToFields] = useState(false);
+  const [fieldName, setFieldName] = useState("");
+  const [page, setPage] = useState<Page>("pulpit");
+  const [polaAnswer, setPolaAnswer] = useState<string | null>(null);
+  const [plan, setPlan] = useState<ParcelPlan>({});
+  const [mapSlot, setMapSlot] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+  } | null>(null);
+  const handleMapSlot = useCallback((rect: DOMRect | null) => {
+    setMapSlot((current) => {
+      if (!rect) return null;
+      const next = {
+        top: Math.round(rect.top),
+        left: Math.round(rect.left),
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+      };
+      return current &&
+        current.top === next.top &&
+        current.left === next.left &&
+        current.width === next.width &&
+        current.height === next.height
+        ? current
+        : next;
+    });
+  }, []);
   const [tourStart] = useState(() =>
     initialTourMode({
       search: window.location.search,
@@ -290,6 +339,12 @@ export function App() {
       }
       setSelectedParcels(next);
       setParcel(next[0] ?? found);
+      if (!adding) {
+        const known = fields.find((item) => item.id === found.id);
+        setSaveToFields(Boolean(known));
+        setFieldName(known?.name ?? "");
+        if (known) setCrop(known.crop);
+      }
       setAddingParcel(false);
       setSearchError(null);
       setPanelCollapsed(false);
@@ -299,7 +354,7 @@ export function App() {
         setPolaOpen(true);
       }
     },
-    [addingParcel, parcel?.id, selectedParcels],
+    [addingParcel, fields, parcel?.id, selectedParcels],
   );
 
   const lookUp = (
@@ -356,6 +411,11 @@ export function App() {
     lookUp((signal) => api.searchParcel(query, signal), "search");
 
   function applyReport(result: ParcelReport) {
+    if (report?.parcel.id !== result.parcel.id) {
+      setPage("pulpit");
+      setPolaAnswer(null);
+    }
+    setPlan(loadPlan(result.parcel.id));
     setReport(result);
     setParcel(result.parcel);
     setVisibleLayers((current) =>
@@ -374,6 +434,14 @@ export function App() {
   }
 
   function runReport(request: ReportRequest) {
+    if (request.parcels.length <= 1) {
+      const known = savedCrop(fields, request.parcel.id) !== null;
+      if (saveToFields || known)
+        setFields((current) =>
+          saveField(current, request.parcel, request.crop, fieldName),
+        );
+    }
+    setMyFieldsOpen(false);
     const controller = startRequest();
     const { parcel: target, crop: cropCode, day } = request;
     let pollTimer: number | undefined;
@@ -440,6 +508,59 @@ export function App() {
     }
     void receive();
   }
+
+  const openField = (field: SavedField) => {
+    setMyFieldsOpen(false);
+    setPolaOpen(false);
+    selectParcel(field.parcel, true);
+    setCrop(field.crop);
+    setSaveToFields(true);
+    setFieldName(field.name);
+    runReport({
+      parcel: field.parcel,
+      parcels: [field.parcel],
+      crop: field.crop,
+      day: date,
+    });
+  };
+
+  const openFields = (chosen: SavedField[]) => {
+    const parcels = chosen.map((f) => f.parcel).slice(0, 10);
+    const first = parcels[0];
+    if (!first) return;
+    setMyFieldsOpen(false);
+    setPolaOpen(false);
+    setSelectedParcels(parcels);
+    setParcel(first);
+    setAddingParcel(false);
+    setSaveToFields(false);
+    const together = chosen[0]?.crop ?? crop;
+    setCrop(together);
+    runReport({ parcel: first, parcels, crop: together, day: date });
+  };
+
+  const addParcelToAnalysis = () => {
+    if (report && selectedParcels.length === 0)
+      setSelectedParcels([report.parcel]);
+    setPage("mapa");
+    setView({ name: "parcel" });
+    setAddingParcel(true);
+    setSearchError(null);
+    setPanelCollapsed(false);
+    setSnap("peek");
+  };
+
+  const changeCrop = (code: CropCode) => {
+    const target = report?.parcel ?? parcel;
+    if (!target) return;
+    setCrop(code);
+    runReport({
+      parcel: target,
+      parcels: selectedParcels.length > 1 ? selectedParcels : [target],
+      crop: code,
+      day: report?.analysis_date ?? date,
+    });
+  };
 
   const cancel = () => {
     requestRef.current?.abort();
@@ -581,6 +702,47 @@ export function App() {
       ? { peek: 24, half: 44, full: 78 }[snap]
       : 46;
 
+  const workspaceOn = showReport && page !== "mapa";
+  const embedMap =
+    workspaceOn && !isMobile && page === "pulpit" && mapSlot !== null;
+  const tabsOn =
+    isMobile &&
+    !polaOpen &&
+    !layersOpen &&
+    (view.name === "report" || view.name === "loading");
+  const activeTab: Page = page;
+  const showTab = (tab: Page | "pola") => {
+    if (tab === "pola") {
+      setPolaOpen(true);
+      return;
+    }
+    setLayersOpen(false);
+    setPage(tab);
+    if (tab === "mapa") {
+      setPanelCollapsed(false);
+      setSnap("half");
+    }
+  };
+  const goToPage = (next: Page) => {
+    setPage(next);
+    if (next === "mapa") {
+      setPanelCollapsed(false);
+      setSnap("half");
+    }
+  };
+  const updatePlan = (next: ParcelPlan) => {
+    if (!report) return;
+    setPlan(savePlan(report.parcel.id, next));
+  };
+
+  // the map moves between the dashboard card and the whole screen: refit the parcel
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-run on every layout change
+  useEffect(() => {
+    if (!showReport) return;
+    const timer = window.setTimeout(() => mapHandle.current?.resetView(), 120);
+    return () => window.clearTimeout(timer);
+  }, [embedMap, page, showReport]);
+
   const reportPanel = report ? (
     <ContractorsContext.Provider value={contractors}>
       <ReportPanel
@@ -599,6 +761,7 @@ export function App() {
         onShowPartner={showPartner}
         onToggleRisk={toggleRisk}
         onNewParcel={closePanel}
+        onChangeCrop={changeCrop}
       />
     </ContractorsContext.Provider>
   ) : null;
@@ -636,6 +799,10 @@ export function App() {
             }}
             onCancelAdd={() => setAddingParcel(false)}
             onRemoveParcel={removeSelectedParcel}
+            fieldName={fieldName}
+            onFieldNameChange={setFieldName}
+            saveToFields={saveToFields}
+            onSaveToFieldsChange={setSaveToFields}
             onBackToReport={
               report
                 ? () => {
@@ -694,9 +861,20 @@ export function App() {
         current.name === "report" ? { name: "parcel" } : current,
       );
     },
+    showPage: (next) => {
+      setPolaOpen(false);
+      setLayersOpen(false);
+      setPage(next);
+      setView((current) =>
+        current.name === "parcel" && reportRef.current
+          ? { name: "report" }
+          : current,
+      );
+    },
     showReport: () => {
       setPolaOpen(false);
       setLayersOpen(false);
+      setPage("mapa");
       setPanelCollapsed(false);
       if (isMobile) setSnap("full");
       setView((current) =>
@@ -723,15 +901,39 @@ export function App() {
       className="app"
       data-view={view.name}
       data-panel={sheetOpen ? "open" : "closed"}
+      data-tabs={tabsOn ? "on" : "off"}
+      data-snap={snap}
+      data-layout={workspaceOn ? "workspace" : "map"}
+      data-report={showReport ? "on" : undefined}
+      data-embed={embedMap ? "on" : undefined}
+      data-pola={polaOpen ? "open" : "closed"}
       style={
-        { "--pola-sheet-height": `${mobileSheetHeight}dvh` } as CSSProperties
+        {
+          "--pola-sheet-height": `${mobileSheetHeight}dvh`,
+          ...(embedMap && mapSlot
+            ? {
+                "--ws-map-top": `${mapSlot.top}px`,
+                "--ws-map-left": `${mapSlot.left}px`,
+                "--ws-map-width": `${mapSlot.width}px`,
+                "--ws-map-height": `${mapSlot.height}px`,
+              }
+            : {}),
+        } as CSSProperties
       }
     >
       <h1 className="visually-hidden">Woda na polu</h1>
       <div
         className="map-shell"
-        aria-hidden={polaOpen && isMobile ? true : undefined}
-        inert={polaOpen && isMobile ? true : undefined}
+        aria-hidden={
+          (polaOpen && isMobile) || (workspaceOn && !embedMap)
+            ? true
+            : undefined
+        }
+        inert={
+          (polaOpen && isMobile) || (workspaceOn && !embedMap)
+            ? true
+            : undefined
+        }
       >
         <MapView
           ref={mapHandle}
@@ -744,7 +946,7 @@ export function App() {
           highlight={highlight}
           focus={focus}
           selectedActionId={showReport ? expandedActionId : null}
-          panelOpen={sheetOpen}
+          panelOpen={sheetOpen && !workspaceOn}
           overviewOpen={overviewOpen}
           onCloseOverview={() => {
             setOverviewOpen(false);
@@ -777,6 +979,21 @@ export function App() {
           ) : null}
         </header>
 
+        {myFieldsOpen ? (
+          <div className="my-fields-panel no-print">
+            <MyFields
+              fields={fields}
+              crops={crops}
+              activeId={report?.parcel.id ?? parcel?.id ?? null}
+              onOpen={openField}
+              onOpenMany={openFields}
+              onRemove={(id) =>
+                setFields((current) => removeField(current, id))
+              }
+            />
+          </div>
+        ) : null}
+
         <BaseMapPicker value={baseMap} onChange={setBaseMap} />
 
         <nav className="tool-rail no-print" aria-label="Narzędzia mapy">
@@ -805,6 +1022,19 @@ export function App() {
             onClick={() => setOverviewOpen((open) => !open)}
           >
             <OverviewMapIcon />
+          </button>
+          <button
+            type="button"
+            className="tool-button my-fields-button"
+            aria-label="Moje pola"
+            aria-expanded={myFieldsOpen}
+            title="Moje pola"
+            onClick={() => setMyFieldsOpen((open) => !open)}
+          >
+            <LeafIcon />
+            {fields.length ? (
+              <span className="tool-badge">{fields.length}</span>
+            ) : null}
           </button>
           {view.name !== "intro" ? (
             <button
@@ -901,6 +1131,100 @@ export function App() {
           />
         </div>
       </div>
+      {workspaceOn && report ? (
+        <Workspace
+          report={report}
+          crops={crops}
+          page={page === "dzialania" ? "dzialania" : "pulpit"}
+          isMobile={isMobile}
+          polaOpen={polaOpen}
+          polaAnswer={polaAnswer}
+          plan={plan}
+          localFunding={localFunding}
+          visibleLayers={visibleLayers}
+          onPage={goToPage}
+          onCropChange={changeCrop}
+          onDateChange={(day) => {
+            setDate(day);
+            if (report)
+              runReport({
+                parcel: report.parcel,
+                parcels:
+                  selectedParcels.length > 1
+                    ? selectedParcels
+                    : [report.parcel],
+                crop: report.crop,
+                day,
+              });
+          }}
+          onPlanChange={updatePlan}
+          onTogglePola={() => setPolaOpen((open) => !open)}
+          onNewParcel={closePanel}
+          onAddParcel={addParcelToAnalysis}
+          onPrint={() => {
+            goToPage("mapa");
+            window.setTimeout(() => window.print(), 400);
+          }}
+          onShowAction={(action) => {
+            goToPage("mapa");
+            showAction(action);
+          }}
+          onShowPartner={(partner) => {
+            goToPage("mapa");
+            showPartner(partner);
+          }}
+          onLayerToggle={(id, visible) => showLayers([id], visible)}
+          onMapSlot={handleMapSlot}
+        />
+      ) : null}
+      {showReport && page === "mapa" && !isMobile ? (
+        <nav className="ws-float-nav no-print" aria-label="Widoki">
+          {(["pulpit", "dzialania", "mapa"] as const).map((p) => (
+            <button
+              key={p}
+              type="button"
+              aria-current={p === page ? "page" : undefined}
+              onClick={() => goToPage(p)}
+            >
+              {pageLabels[p]}
+            </button>
+          ))}
+        </nav>
+      ) : null}
+      {tabsOn ? (
+        <nav className="k-tabbar no-print" aria-label="Widoki raportu">
+          {(
+            [
+              ["pulpit", "Pulpit", <DropIcon key="i" size={22} />],
+              ["mapa", "Mapa", <MapPinIcon key="i" size={22} />],
+              ["dzialania", "Działania", <CheckIcon key="i" size={22} />],
+              [
+                "pola",
+                "Pola",
+                <img
+                  key="i"
+                  className="k-tab-avatar"
+                  src={polaAvatar}
+                  alt=""
+                />,
+              ],
+            ] as const
+          ).map(([tab, label, icon]) => (
+            <button
+              key={tab}
+              type="button"
+              className="k-tab"
+              aria-current={
+                tab !== "pola" && activeTab === tab ? "page" : undefined
+              }
+              onClick={() => showTab(tab)}
+            >
+              {icon}
+              {label}
+            </button>
+          ))}
+        </nav>
+      ) : null}
       <PolaChat
         open={polaOpen}
         mobile={isMobile}
@@ -945,6 +1269,7 @@ export function App() {
             });
         }}
         onChat={api.chat}
+        onLatestAnswer={setPolaAnswer}
         onShowTour={startTour}
       />
       {tourOffer && !tourOpen ? (

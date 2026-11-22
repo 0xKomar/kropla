@@ -274,6 +274,16 @@ export const zakrzowReport: ParcelReport = {
   water: {
     status: "available",
     crop: "winter_wheat",
+    current: {
+      date: "2026-06-15",
+      in_season: true,
+      soil_water_pct: 37.0,
+      stress_threshold_pct: 45.0,
+      stress_now: true,
+      rain_30d_mm: 59.1,
+      balance_30d_mm: -49.2,
+      balance_30d_normal_mm: -37.3,
+    },
     summary:
       "W 6 z ostatnich 10 sezonów pszenicy ozimej brakowało wody. Najgorsze były lata 2018 i 2023.",
     seasons: [
@@ -578,6 +588,74 @@ export const zakrzowReport: ParcelReport = {
         source_ids: ["nmt", "bdot10k"],
       },
       layer_ids: ["stream"],
+      backwater: {
+        height_m: 0.6,
+        length_m: 31,
+        own_m: 0,
+        neighbours: [
+          { parcel_id: "260305_5.0022.194/1", number: "194/1", length_m: 31 },
+        ],
+        unattributed_m: 0,
+        procedure: "permit",
+        natural_watercourse: true,
+        line: {
+          type: "LineString",
+          coordinates: [
+            [20.385136, 50.298917],
+            [20.38492, 50.29911],
+          ],
+        },
+      },
+    },
+    {
+      id: "Z2",
+      kind: "weir",
+      funding: [],
+      priority: 7,
+      title: "Zastawka na rowie",
+      where: "na rowie melioracyjnym 6 m od twojej działki",
+      benefit:
+        "zatrzyma ok. 20 m³ wody w rowie zamiast odpływu (2 beczkowozy po 10 m³) i podniesie wodę w glebie przy brzegu",
+      effort: "low",
+      permits: [
+        "Spiętrzona woda sięga działek 273: przed pracami potrzebna jest pisemna zgoda ich właścicieli (Prawo wodne, art. 395 pkt 11). Bez zgody – pozwolenie wodnoprawne.",
+        "Przebudowa rowu pod zastawkę: powiadomienie Wód Polskich przed robotami (art. 395a).",
+        "Rów w systemie spółki wodnej: uzgodnij zastawkę ze spółką wodną.",
+      ],
+      location: { type: "Point", coordinates: [20.38821, 50.29938] },
+      in_own_parcel: false,
+      on_parcel_id: null,
+      partner_ids: ["water-authority"],
+      why: {
+        summary:
+          "Zastawka o wysokości 0,6 m cofa wodę w górę rowu na ok. 12 m.",
+        facts: [
+          { label: "Spadek dna", value: "5%" },
+          { label: "Długość cofki", value: "12 m" },
+        ],
+        method:
+          "Rowy z BDOT10k; spadek dna z modelu terenu. Zasięg cofki przecięty z granicami działek ewidencyjnych.",
+        source_ids: ["nmt", "bdot10k"],
+      },
+      layer_ids: ["weirs"],
+      backwater: {
+        height_m: 0.6,
+        length_m: 12,
+        own_m: 6,
+        neighbours: [
+          { parcel_id: "260305_5.0022.273", number: "273", length_m: 6 },
+        ],
+        unattributed_m: 0,
+        procedure: "consent",
+        natural_watercourse: false,
+        line: {
+          type: "LineString",
+          coordinates: [
+            [20.38821, 50.29938],
+            [20.38832, 50.29945],
+          ],
+        },
+      },
     },
   ],
   partners: [
@@ -893,6 +971,14 @@ export const zakrzowReport: ParcelReport = {
       used_for: "parowanie i wilgotność gleby",
     },
     {
+      id: "gus_bdl",
+      name: "Bank Danych Lokalnych GUS: ceny skupu i plony",
+      provider: "Główny Urząd Statystyczny",
+      url: "https://bdl.stat.gov.pl/",
+      data_date: "2005–2025",
+      used_for: "ceny, typowe plony i dochód z hektara",
+    },
+    {
       id: "soil",
       name: "Mapa glebowo-rolnicza 1:25 000",
       provider: "GUGiK / IUNG-PIB",
@@ -910,4 +996,227 @@ export const zakrzowReport: ParcelReport = {
     "Szacunek możliwego dofinansowania zaleceń: ok. 3 500 zł łącznie (tylko pozycje „prawdopodobnie kwalifikuje się”, bez kwot rocznych). Dofinansowanie podajemy według stanu na 22 listopada 2026: to orientacja, nie obietnica. Zasady i terminy naborów się zmieniają, a o przyznaniu pieniędzy decyduje ARiMR lub inna instytucja po ocenie wniosku.",
   ],
   compute_seconds: 14.3,
+  economics: {
+    status: "available",
+    price_zl_dt: 82.91,
+    typical_yield_dt_ha: 46.4,
+    seasons: [
+      {
+        year: 2017,
+        yield_dt_ha: 48.5,
+        margin_zl_ha: 239.0,
+        loss_pct: 6.5,
+      },
+      {
+        year: 2018,
+        yield_dt_ha: 40.5,
+        margin_zl_ha: -416.0,
+        loss_pct: 21.8,
+      },
+      {
+        year: 2019,
+        yield_dt_ha: 47.7,
+        margin_zl_ha: 175.0,
+        loss_pct: 8.0,
+      },
+      {
+        year: 2020,
+        yield_dt_ha: 50.5,
+        margin_zl_ha: 405.0,
+        loss_pct: 2.6,
+      },
+      {
+        year: 2021,
+        yield_dt_ha: 50.8,
+        margin_zl_ha: 432.0,
+        loss_pct: 1.9,
+      },
+      {
+        year: 2022,
+        yield_dt_ha: 43.1,
+        margin_zl_ha: -204.0,
+        loss_pct: 16.8,
+      },
+      {
+        year: 2023,
+        yield_dt_ha: 50.3,
+        margin_zl_ha: 389.0,
+        loss_pct: 2.9,
+      },
+      {
+        year: 2024,
+        yield_dt_ha: 47.1,
+        margin_zl_ha: 122.0,
+        loss_pct: 9.2,
+      },
+      {
+        year: 2025,
+        yield_dt_ha: 43.9,
+        margin_zl_ha: -137.0,
+        loss_pct: 15.3,
+      },
+    ],
+    margin_zl_ha_mean: 112.0,
+    margin_zl_ha_worst: -416.0,
+    worst_year: 2018,
+    yield_dt_ha_mean: 46.9,
+    loss_years: 1,
+    n_years: 9,
+    dry_deficit_mm: 83.8,
+    causes: [
+      {
+        factor: "weather",
+        label: "Pogoda",
+        mm: 91.7,
+      },
+      {
+        factor: "soil",
+        label: "Gleba",
+        mm: -7.8,
+      },
+      {
+        factor: "crop",
+        label: "Uprawa",
+        mm: 0.0,
+      },
+    ],
+    measures: [
+      {
+        id: "organic_matter",
+        title: "Międzyplon i obornik",
+        gain_zl_ha_year: 40.0,
+        gain_low_zl_ha_year: 30.0,
+        gain_high_zl_ha_year: 51.0,
+        years_positive: 9,
+        n_years: 9,
+        capex_zl_ha: 0.0,
+        verdict: "pays",
+      },
+      {
+        id: "shelterbelt",
+        title: "Pas drzew od wiatru",
+        gain_zl_ha_year: 26.0,
+        gain_low_zl_ha_year: 1.0,
+        gain_high_zl_ha_year: 52.0,
+        years_positive: 6,
+        n_years: 9,
+        capex_zl_ha: 0.0,
+        verdict: "pays",
+      },
+      {
+        id: "irrigation",
+        title: "Deszczownia",
+        gain_zl_ha_year: -2583.0,
+        gain_low_zl_ha_year: -2689.0,
+        gain_high_zl_ha_year: -2471.0,
+        years_positive: 0,
+        n_years: 9,
+        capex_zl_ha: 16232.0,
+        water_m3_ha_year: 1310.0,
+        verdict: "loses",
+      },
+    ],
+    crop_options: [
+      {
+        crop: "potato",
+        label: "Ziemniaki",
+        margin_zl_ha_mean: 17141.0,
+        margin_zl_ha_worst: 14198.0,
+        current: false,
+      },
+      {
+        crop: "sugar_beet",
+        label: "Buraki cukrowe",
+        margin_zl_ha_mean: 3880.0,
+        margin_zl_ha_worst: 3171.0,
+        current: false,
+      },
+      {
+        crop: "winter_rapeseed",
+        label: "Rzepak ozimy",
+        margin_zl_ha_mean: 2409.0,
+        margin_zl_ha_worst: 1366.0,
+        current: false,
+      },
+      {
+        crop: "oats",
+        label: "Owies",
+        margin_zl_ha_mean: 1130.0,
+        margin_zl_ha_worst: 875.0,
+        current: false,
+      },
+      {
+        crop: "winter_wheat",
+        label: "Pszenica ozima",
+        margin_zl_ha_mean: 112.0,
+        margin_zl_ha_worst: -416.0,
+        current: true,
+      },
+      {
+        crop: "spring_barley",
+        label: "Jęczmień jary",
+        margin_zl_ha_mean: -53.0,
+        margin_zl_ha_worst: -245.0,
+        current: false,
+      },
+      {
+        crop: "winter_triticale",
+        label: "Pszenżyto ozime",
+        margin_zl_ha_mean: -337.0,
+        margin_zl_ha_worst: -797.0,
+        current: false,
+      },
+      {
+        crop: "winter_rye",
+        label: "Żyto ozime",
+        margin_zl_ha_mean: -836.0,
+        margin_zl_ha_worst: -1211.0,
+        current: false,
+      },
+      {
+        crop: "maize",
+        label: "Kukurydza",
+        margin_zl_ha_mean: -3108.0,
+        margin_zl_ha_worst: -3402.0,
+        current: false,
+      },
+    ],
+    why: {
+      summary:
+        "Plon w każdym sezonie liczymy z niedoboru wody na tej działce, a dochód z cen skupu i kosztów uprawy. Działania porównujemy na tej samej pogodzie, po ich kosztach.",
+      facts: [
+        {
+          label: "Cena skupu GUS",
+          value: "82,9 zł/dt (2023-2025)",
+        },
+        {
+          label: "Ceny od 2015 r. (10–90%)",
+          value: "60,5–96,8 zł/dt",
+        },
+        {
+          label: "Typowy plon w województwie (trend GUS)",
+          value: "46,4 dt/ha",
+        },
+        {
+          label: "Koszty bezpośrednie",
+          value: "4 417 zł/ha",
+        },
+        {
+          label: "Dopłaty obszarowe",
+          value: "665 zł/ha",
+        },
+        {
+          label: "Reakcja plonu na brak wody Ky (GUS / środek / FAO-33)",
+          value: "0,64 / 0,85 / 1,05",
+        },
+        {
+          label: "Suche sezony w podziale przyczyn",
+          value: "2018, 2022 i 2025",
+        },
+      ],
+      method:
+        "Plon Y = Ym·(1 − Ky·x), x = 1 − ETa/ETc z dobowego bilansu wody; Ky dopasowane do plonów GUS 2005–2025 w 7 województwach (środek między tym dopasowaniem a FAO-33, przedział pokazuje oba końce). Nadwyżka bezpośrednia z dopłatami: plon × cena − koszty bezpośrednie (budżety WODR Poznań i PODR Lubań 2025) + dopłaty. Działania: międzyplon i obornik +10 mm zapasu wody w glebie; pas drzew −5% parowania, koszt: ziemia pod drzewami; deszczownia szpulowa: woda, energia, praca i rata sprzętu (6% rocznie). Przyczyny: podział Shapleya względem głębokiej gliny i pszenicy ozimej w najsuchszej 1/3 sezonów. Porównanie upraw to różnica nadwyżek bezpośrednich: nie uwzględnia sprzętu, przechowalni, rynku zbytu ani płodozmianu. WODR Poznań, kalkulacje rolnicze, październik 2025.",
+      source_ids: ["imgw_daily", "soil_map", "gus_bdl"],
+    },
+  },
 };

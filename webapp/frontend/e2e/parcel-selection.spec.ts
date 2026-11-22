@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { openMap } from "./open-map";
+import { openMap, openFullReport } from "./open-map";
 import type { ParcelReport, ReportPending } from "../src/api/types";
 
 const report = JSON.parse(
@@ -141,6 +141,7 @@ for (const viewport of [
         .click();
       releaseReport();
       await expect(wait).toHaveCount(0);
+      await openFullReport(page);
       await openLegend();
       await expect(
         legend.getByRole("switch", { name: /^Działki sąsiadów/ }),
