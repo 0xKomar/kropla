@@ -153,6 +153,8 @@ export interface components {
              * @enum {string}
              */
             effort: "low" | "medium" | "high";
+            /** Funding */
+            funding?: components["schemas"]["Funding"][];
             /**
              * Id
              * @description Short map label, e.g. P1, Z2, W
@@ -394,6 +396,66 @@ export interface components {
              */
             tone: "good" | "info" | "warning" | "alert";
             why: components["schemas"]["Explanation"];
+        };
+        /**
+         * Funding
+         * @description A subsidy or cost-sharing rule that may pay for an action ('Dopłaty').
+         *
+         *     `status`: `likely` when the parcel data we have fits the known conditions, `check` when it
+         *     depends on things we cannot see (ownership, farm size, membership in a water company),
+         *     `unavailable` when no instrument covers the action (said honestly).
+         */
+        Funding: {
+            /**
+             * Applicant
+             * @description Who files the application
+             */
+            applicant: string | null;
+            /**
+             * As Of
+             * @description Date the subsidy facts were checked, e.g. '2026-11-21'
+             */
+            as_of: string;
+            /** Cap */
+            cap: string | null;
+            /** Conditions */
+            conditions?: string[];
+            /**
+             * Estimate Note
+             * @description How the estimate was computed, assumptions
+             */
+            estimate_note: string | null;
+            /**
+             * Estimate Period
+             * @description What `estimate_pln` covers: 'total' for the whole programme period (e.g. planting plus 5 years of premium), 'per_year' for a yearly payment
+             */
+            estimate_period?: ("total" | "per_year") | null;
+            /** Estimate Pln */
+            estimate_pln: number | null;
+            /**
+             * Program
+             * @description Instrument code, e.g. 'PS WPR I.10.4'
+             */
+            program: string;
+            /** Rate */
+            rate: string | null;
+            /**
+             * Reason
+             * @description Why this status, in plain Polish
+             */
+            reason: string;
+            /** Source Url */
+            source_url: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "likely" | "check" | "unavailable";
+            /**
+             * Title
+             * @description Farmer wording of the subsidy
+             */
+            title: string;
         };
         /** GeoJsonPoint */
         GeoJsonPoint: {

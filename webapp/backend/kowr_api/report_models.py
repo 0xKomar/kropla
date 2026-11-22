@@ -114,6 +114,36 @@ class Finding(ApiModel):
 
 ActionKind = Literal["pond", "weir", "windbreak", "depression", "soil", "drainage"]
 
+FundingStatus = Literal["likely", "check", "unavailable"]
+EstimatePeriod = Literal["total", "per_year"]
+
+
+class Funding(ApiModel):
+    """A subsidy or cost-sharing rule that may pay for an action ('Dopłaty').
+
+    `status`: `likely` when the parcel data we have fits the known conditions, `check` when it
+    depends on things we cannot see (ownership, farm size, membership in a water company),
+    `unavailable` when no instrument covers the action (said honestly).
+    """
+
+    program: str = Field(description="Instrument code, e.g. 'PS WPR I.10.4'")
+    title: str = Field(description="Farmer wording of the subsidy")
+    status: FundingStatus
+    reason: str = Field(description="Why this status, in plain Polish")
+    rate: str | None
+    cap: str | None
+    estimate_pln: Annotated[float, Field(ge=0)] | None
+    estimate_note: str | None = Field(description="How the estimate was computed, assumptions")
+    estimate_period: EstimatePeriod | None = Field(
+        default=None,
+        description="What `estimate_pln` covers: 'total' for the whole programme period "
+        "(e.g. planting plus 5 years of premium), 'per_year' for a yearly payment",
+    )
+    applicant: str | None = Field(description="Who files the application")
+    conditions: list[str] = Field(default_factory=list)
+    source_url: str
+    as_of: str = Field(description="Date the subsidy facts were checked, e.g. '2026-11-21'")
+
 
 class Action(ApiModel):
     """A concrete thing to do, ranked by benefit for the farmer."""
@@ -126,6 +156,7 @@ class Action(ApiModel):
     benefit: str = Field(description="Plain effect, e.g. 'zatrzyma ok. 520 m³ wody po ulewie'")
     effort: Level
     permits: list[str] = Field(default_factory=list)
+    funding: list[Funding] = Field(default_factory=list)
     location: Geometry | None = None
     in_own_parcel: bool
     on_parcel_id: str | None = None

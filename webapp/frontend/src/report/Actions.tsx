@@ -1,6 +1,7 @@
 import type { Action, Partner, Source } from "../api/types";
 import { effortDots, effortLabels } from "../lib/format";
 import { ChevronIcon, MapPinIcon } from "../ui/icons";
+import { FundingList, FundingSummary } from "./FundingList";
 import { Why } from "./Why";
 
 interface ActionsProps {
@@ -36,84 +37,91 @@ export function Actions({
 }: ActionsProps) {
   const sorted = [...actions].sort((a, b) => a.priority - b.priority);
   return (
-    <ol className="card-list">
-      {sorted.map((action) => {
-        const open = action.id === expandedId;
-        const permits = action.permits ?? [];
-        // Short permit names read well as chips; full sentences need a list.
-        const shortPermits = permits.every((permit) => permit.length <= 40);
-        const people = (action.partner_ids ?? []).flatMap((id) => {
-          const partner = partners.find((p) => p.id === id);
-          return partner ? [partner.name] : [];
-        });
-        const bodyId = `action-body-${action.id}`;
-        return (
-          <li
-            key={action.id}
-            id={`action-${action.id}`}
-            className="card action"
-            data-open={open}
-          >
-            <button
-              type="button"
-              className="action-head"
-              aria-expanded={open}
-              aria-controls={bodyId}
-              onClick={() => onExpand(open ? null : action.id)}
+    <>
+      <FundingSummary actions={sorted} />
+      <ol className="card-list">
+        {sorted.map((action) => {
+          const open = action.id === expandedId;
+          const permits = action.permits ?? [];
+          // Short permit names read well as chips; full sentences need a list.
+          const shortPermits = permits.every((permit) => permit.length <= 40);
+          const people = (action.partner_ids ?? []).flatMap((id) => {
+            const partner = partners.find((p) => p.id === id);
+            return partner ? [partner.name] : [];
+          });
+          const bodyId = `action-body-${action.id}`;
+          return (
+            <li
+              key={action.id}
+              id={`action-${action.id}`}
+              className="card action"
+              data-open={open}
             >
-              <span className={`pin pin-${action.kind}`}>{action.id}</span>
-              <span className="action-summary">
-                <span className="card-title">{action.title}</span>
-                <span className="action-benefit">{action.benefit}</span>
-              </span>
-              <ChevronIcon className="chevron" size={16} />
-            </button>
-            <div id={bodyId} className="action-body" hidden={!open}>
-              <p className="action-where">
-                <MapPinIcon size={15} />
-                <span>{action.where}</span>
-              </p>
-              <div className="action-meta">
-                <EffortMeter effort={action.effort} />
-                {permits.length === 0 ? (
-                  <span className="chip chip-good">Bez pozwoleń</span>
-                ) : shortPermits ? (
-                  permits.map((permit) => (
-                    <span key={permit} className="chip">
-                      {permit}
-                    </span>
-                  ))
-                ) : null}
-              </div>
-              {permits.length > 0 && !shortPermits ? (
-                <ul className="permits" aria-label="Formalności">
-                  {permits.map((permit) => (
-                    <li key={permit}>{permit}</li>
-                  ))}
-                </ul>
-              ) : null}
-              {people.length > 0 ? (
-                <p className="action-people">
-                  Porozmawiaj z: {people.join(", ")}
+              <button
+                type="button"
+                className="action-head"
+                aria-expanded={open}
+                aria-controls={bodyId}
+                onClick={() => onExpand(open ? null : action.id)}
+              >
+                <span className={`pin pin-${action.kind}`}>{action.id}</span>
+                <span className="action-summary">
+                  <span className="card-title">{action.title}</span>
+                  <span className="action-benefit">{action.benefit}</span>
+                </span>
+                <ChevronIcon className="chevron" size={16} />
+              </button>
+              <div id={bodyId} className="action-body" hidden={!open}>
+                <p className="action-where">
+                  <MapPinIcon size={15} />
+                  <span>{action.where}</span>
                 </p>
-              ) : null}
-              <div className="card-footer">
-                <Why why={action.why} sources={sources} />
-                {action.location || (action.layer_ids ?? []).length > 0 ? (
-                  <button
-                    type="button"
-                    className="link-button no-print"
-                    onClick={() => onShow(action)}
-                  >
-                    <MapPinIcon size={15} />
-                    Pokaż na mapie
-                  </button>
+                <div className="action-meta">
+                  <EffortMeter effort={action.effort} />
+                  {permits.length === 0 ? (
+                    <span className="chip chip-good">Bez pozwoleń</span>
+                  ) : shortPermits ? (
+                    permits.map((permit) => (
+                      <span key={permit} className="chip">
+                        {permit}
+                      </span>
+                    ))
+                  ) : null}
+                </div>
+                {permits.length > 0 && !shortPermits ? (
+                  <ul className="permits" aria-label="Formalności">
+                    {permits.map((permit) => (
+                      <li key={permit}>{permit}</li>
+                    ))}
+                  </ul>
                 ) : null}
+                {people.length > 0 ? (
+                  <p className="action-people">
+                    Porozmawiaj z: {people.join(", ")}
+                  </p>
+                ) : null}
+                <FundingList
+                  funding={action.funding ?? []}
+                  actionId={action.id}
+                />
+                <div className="card-footer">
+                  <Why why={action.why} sources={sources} />
+                  {action.location || (action.layer_ids ?? []).length > 0 ? (
+                    <button
+                      type="button"
+                      className="link-button no-print"
+                      onClick={() => onShow(action)}
+                    >
+                      <MapPinIcon size={15} />
+                      Pokaż na mapie
+                    </button>
+                  ) : null}
+                </div>
               </div>
-            </div>
-          </li>
-        );
-      })}
-    </ol>
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }
