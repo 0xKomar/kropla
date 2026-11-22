@@ -38,6 +38,10 @@ for (const viewport of [
     }) => {
       let lookups = 0;
       let analyses = 0;
+      let releaseReport = () => {};
+      const reportReady = new Promise<void>((resolve) => {
+        releaseReport = resolve;
+      });
       let releaseLookup = () => {};
       const delayedLookup = new Promise<void>((resolve) => {
         releaseLookup = resolve;
@@ -53,7 +57,7 @@ for (const viewport of [
         }
         return route.fulfill({ json: lookups === 1 ? first : next });
       });
-      await page.route("**/api/report?*", (route) => {
+      await page.route("**/api/report?*", async (route) => {
         analyses++;
         const query = new URL(route.request().url()).searchParams;
         expect(query.get("parcel_id")).toBe(first.id);
@@ -62,6 +66,7 @@ for (const viewport of [
         expect(query.get("date")).toBe("2025-07-12");
         if (analyses === 1)
           return route.fulfill({ status: 202, json: partial });
+        await reportReady;
         return route.fulfill({
           json: {
             ...report,
@@ -93,9 +98,6 @@ for (const viewport of [
       await parcel
         .getByRole("combobox", { name: "Co tu rośnie?" })
         .selectOption("maize");
-      await parcel
-        .getByRole("checkbox", { name: /miejsca na zbiornik/ })
-        .check();
       await parcel.getByRole("button", { name: "Więcej opcji" }).click();
       await draftDate.fill("2025-07-12");
       await page
@@ -125,17 +127,17 @@ for (const viewport of [
       await parcel
         .getByRole("button", { name: "Sprawdź wodę na tej działce" })
         .click();
-      const wait = page.getByRole("button", { name: "Czekaj na pełny raport" });
+      const wait = page.getByRole("heading", { name: "Przygotowuję raport" });
       await expect(wait).toBeVisible();
       await openLegend();
       await expect(
         legend.getByRole("button", { name: "Pokaż postęp analizy" }),
       ).toBeVisible();
-      await layersCount(8 + partial.partial_report.layers.length);
+      await layersCount(8);
       await legend
         .getByRole("button", { name: "Pokaż postęp analizy" })
         .click();
-      await wait.click();
+      releaseReport();
       await expect(wait).toHaveCount(0);
       await openLegend();
       await expect(

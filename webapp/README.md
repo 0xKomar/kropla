@@ -23,7 +23,7 @@ Aplikacja udostępnia następujące trasy. Wynik analizy zależy od dostępnośc
 - `GET /api/crops` – lista upraw z polskimi nazwami.
 - `GET /api/parcels/at?lon=…&lat=…` – działka w punkcie (WGS84) z ULDK.
 - `GET /api/parcels/search?q=…` – pełny identyfikator TERYT (np. `260305_5.0022.271/2`) albo nazwa obrębu i numer (np. `Zakrzów Skalbmierz 271/2`; gmina może stać przed albo po obrębie). Gdy sama nazwa obrębu i numer pasują do działek w kilku gminach (np. `Zakrzów 271/2`), API zwraca `404` z listą gmin do wyboru.
-- `GET /api/report?parcel_id=…&crop=…&date=RRRR-MM-DD` – raport `ParcelReport`. Data jest opcjonalna, domyślnie dzisiejsza. Daty z przyszłości i starsze niż 10 lat dają `422`. Nieznana działka daje `404`. Po 30 s API zwraca `202` ze stanem przetwarzania, informacją o ponowieniu oraz częściowym raportem, jeśli dane są już dostępne. Ponowienie z tą samą działką, datą i uprawą kontynuuje odczyt tego samego zadania.
+- `GET /api/report?parcel_id=…&crop=…&date=RRRR-MM-DD` – raport `ParcelReport`. Data jest opcjonalna, domyślnie dzisiejsza. Daty z przyszłości i starsze niż 10 lat dają `422`. Nieznana działka daje `404`. Po 30 s API zwraca `202` ze stanem przetwarzania i czasem do ponowienia. Ponowienie z tą samą działką, datą i uprawą kontynuuje odczyt tego samego zadania.
 
 Raport liczy moduł analityczny Parcels (`parcel_report.py` w katalogu głównym repozytorium). Backend uruchamia go jako osobny proces interpreterem ze zmiennej `PARCELS_PYTHON`. Domyślnie jest to `<repozytorium>/.venv/bin/python`, czyli środowisko z numpy, scipy, shapely, rasterio i pyproj. Wynik trafia do pamięci podręcznej według działki, daty i uprawy.
 
@@ -41,17 +41,17 @@ uv run --no-project --python 3.12 python webapp/dev.py
 
 Polecenie przygotowuje osobne środowiska analizy i backendu oraz instaluje frontend z lockfile. Przed otwarciem portów ładuje biblioteki modelu. Czas pierwszego uruchomienia obejmuje instalację i importy. Raport jest obliczany dopiero po wybraniu działki, uprawy i daty. Po sprawdzeniu połączenia przez Vite pokaże adres `http://127.0.0.1:5173/`. Backend działa domyślnie na porcie 8000. Jeśli te porty są zajęte, podaj np. `--api-port 8010 --web-port 5180`. Zatrzymasz oba procesy przez Ctrl+C.
 
-Na świeżej kopii wyszukiwarka i wybór z mapy korzystają z ULDK. Pierwszy pełny raport pobiera niezbędne dane analityczne do `data/raw` i `data/cache`; czas zależy od usług publicznych. Na wypadek wolnego źródła aplikacja pokazuje stan przetwarzania po 30 s oraz możliwość dalszego czekania. Gotowe dane regionalne są opcjonalne. Podgląd przykładu działa pod `http://127.0.0.1:5173/?mock=1&delay=0`.
+Na świeżej kopii wyszukiwarka i wybór z mapy korzystają z ULDK. Pierwszy pełny raport pobiera niezbędne dane analityczne do `data/raw` i `data/cache`; czas zależy od usług publicznych. Podczas pobierania aplikacja pokazuje czas oczekiwania i pozwala wrócić do działki. Gotowe dane regionalne są opcjonalne. Podgląd przykładu działa pod `http://127.0.0.1:5173/?mock=1&delay=0`.
 
 Opcjonalne dane regionalne przygotuj według [instrukcji NMT, BDOT10k i IMGW](../notes/report-regional-performance.md), [instrukcji SWI](../docs/swi-regional-cache.md) oraz [instrukcji przygotowania indeksu działek](../docs/parcel-index.md).
 
 Wspólny, opcjonalny katalog danych można wskazać przez `--data-root /srv/parcels`. Launcher rozpoznaje `egib.sqlite3`, `bdot.sqlite3`, `imgw/`, `swi.sqlite3` i `nmt/`. Zmienne środowiskowe mają pierwszeństwo. Bazy i partycje służą jako dane wejściowe. Raport powstaje na żądanie dla działki, daty i uprawy.
 
-Raport domyślnie korzysta z poglądowej siatki 5 m. Na karcie działki zaznacz „Sprawdź miejsca na zbiornik (dokładny model 1 m)”, aby przeanalizować lokalizację zbiornika. API przyjmuje wtedy `terrain_mode=native`.
+Interfejs i domyślne wywołanie API korzystają z dokładnego NMT w siatce 1 m, także przy analizie lokalizacji zbiorników. Klienci API mogą jawnie zamówić podgląd 5 m przez `terrain_mode=overview`. Obraz Docker zawiera skompilowane obliczenia przepływu. Lokalnie można je zbudować z katalogu głównego poleceniem `c++ -std=c++17 -O3 -fPIC -shared dzialki/terrain_flow.cpp -o dzialki/_terrain_flow.so`. Przy braku biblioteki działa implementacja Python.
 
 ## Interfejs
 
-Aplikacja „Woda na działce” korzysta z mapy Leaflet z wyszukiwaniem działki i panelem raportu. Rolnik wskazuje działkę, wybiera uprawę i otrzymuje mapę, dostępne obserwacje oraz źródła. Jeżeli brakuje oceny wodnej, raport pokazuje powód i pozostawia zalecenia puste. Po 30 s interfejs pokazuje dostępne dane częściowe i pozwala dalej czekać na raport. Szczegóły liczbowe są pod „Skąd to wiemy?”. Przycisk „Drukuj / zapisz PDF” otwiera wydruk raportu.
+Aplikacja „Woda na działce” korzysta z mapy Leaflet z wyszukiwaniem działki i panelem raportu. Rolnik wskazuje działkę, wybiera uprawę i otrzymuje mapę, dostępne obserwacje oraz źródła. Jeżeli brakuje oceny wodnej, raport pokazuje powód i pozostawia zalecenia puste. Gdy analiza trwa ponad 30 s, interfejs automatycznie sprawdza jej postęp i pokazuje ukończony raport. Szczegóły liczbowe są pod „Skąd to wiemy?”. Przycisk „Drukuj / zapisz PDF” otwiera wydruk raportu.
 
 Kod jest w `frontend/src/`: `api/` (typowany klient), `map/` (mapa i warstwy WMS), `report/` (sekcje raportu), `panel/` i `ui/` (karty, kontrolki). W trybie deweloperskim adres `http://127.0.0.1:5173/?mock=1` działa bez backendu na przykładowym raporcie dla Zakrzowa (`frontend/src/mocks/`); parametr `delay` ustawia czas symulowanej analizy w milisekundach.
 

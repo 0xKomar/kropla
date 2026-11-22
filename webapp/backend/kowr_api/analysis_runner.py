@@ -45,18 +45,14 @@ class AnalysisError(Exception):
         self.detail = detail
 
 
-@dataclass(frozen=True)
 class PendingAnalysis:
-    partial: Raw | None
-    elapsed_s: float
+    """The report job is still running."""
 
 
 @dataclass(frozen=True)
 class _Job:
     future: Future[Result]
     workspace: tempfile.TemporaryDirectory[str]
-    progress: Path
-    started: float
 
 
 _cache: OrderedDict[Key, Result | tuple[AnalysisError, float]] = OrderedDict()
@@ -99,7 +95,7 @@ def _resolve_parcel(parcel_id: str) -> uldk.Parcel:
 
 
 def _run(
-    parcel_id: str, analysis_date: date, crop: str, progress: Path, terrain_mode: TerrainMode
+    parcel_id: str, analysis_date: date, crop: str, parcel_path: Path, terrain_mode: TerrainMode
 ) -> Result:
     cmd = [
         python_path(),
@@ -109,14 +105,11 @@ def _run(
         analysis_date.isoformat(),
         "--crop",
         crop,
-        "--progress-file",
-        str(progress),
         "--terrain-mode",
         terrain_mode,
     ]
     started = time.monotonic()
     parcel = _resolve_parcel(parcel_id)
-    parcel_path = progress.with_name("parcel.json")
     parcel_path.write_text(json.dumps(asdict(parcel), allow_nan=False), encoding="utf-8")
     cmd.extend(("--selected-parcel", str(parcel_path)))
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
@@ -168,7 +161,7 @@ def _run(
             raise AnalysisError(
                 502,
                 "Brakuje zgodnego NMT o rozdzielczości 1 m lub lepszej dla całej działki "
-                "i bufora 300 m. Wybierz podgląd terenu 5 m, aby otrzymać ogólną ocenę wody."
+                "i bufora 300 m."
                 if terrain_mode == "native"
                 else "Brakuje zgodnych danych wysokościowych dla całej działki i jej otoczenia.",
             )
@@ -229,21 +222,16 @@ def run_report(
             if len(_jobs) >= MAX_ACTIVE:
                 raise AnalysisError(503, "Trwa zbyt wiele analiz. Spróbuj ponownie za chwilę.")
             workspace = tempfile.TemporaryDirectory(prefix="kowr-report-")
-            progress = Path(workspace.name) / "terrain.json"
-            future = _pool.submit(_run, parcel_id, analysis_date, crop, progress, terrain_mode)
-            job = _Job(future, workspace, progress, time.monotonic())
+            parcel_path = Path(workspace.name) / "parcel.json"
+            future = _pool.submit(_run, parcel_id, analysis_date, crop, parcel_path, terrain_mode)
+            job = _Job(future, workspace)
             _jobs[key] = job
     if first_request:
         job.future.add_done_callback(lambda _: _finish(key, job))
     try:
         return job.future.result(timeout=WAIT_S if first_request else 0)
     except TimeoutError:
-        try:
-            decoded = json.loads(job.progress.read_bytes())
-        except (OSError, ValueError):
-            decoded = None
-        partial: Raw | None = decoded if isinstance(decoded, dict) else None
-        return PendingAnalysis(partial, time.monotonic() - job.started)
+        return PendingAnalysis()
     except AnalysisError:
         raise
     except Exception as exc:

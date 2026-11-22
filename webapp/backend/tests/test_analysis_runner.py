@@ -39,7 +39,7 @@ def test_missing_model_interpreter_explains_local_setup(
     monkeypatch.setattr(uldk, "by_id", lambda _: PARCEL)
     with pytest.raises(analysis_runner.AnalysisError) as failed:
         analysis_runner._run(
-            "missing-environment", DAY, "maize", tmp_path / "progress.json", "native"
+            "missing-environment", DAY, "maize", tmp_path / "parcel.json", "native"
         )
     assert failed.value.status == 500
     assert "Brakuje środowiska analizy" in failed.value.detail
@@ -53,7 +53,7 @@ def configure_worker(monkeypatch: pytest.MonkeyPatch, script: Path) -> None:
     monkeypatch.setattr(uldk, "by_id", lambda _: PARCEL)
 
 
-def test_running_job_exposes_snapshot_and_reuses_process(
+def test_polls_reuse_the_running_process_until_the_full_report(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     script = tmp_path / "worker.py"
@@ -65,14 +65,12 @@ import sys
 import time
 from pathlib import Path
 
-progress = Path(sys.argv[sys.argv.index("--progress-file") + 1])
-payload = {"pid": os.getpid(), "phase": "terrain"}
-staging = progress.with_suffix(".tmp")
-staging.write_text(json.dumps(payload))
-staging.replace(progress)
+assert "--progress-file" not in sys.argv
+with Path(__file__).with_name("started").open("x") as output:
+    output.write(str(os.getpid()))
 while not Path(__file__).with_name("release").exists():
     time.sleep(0.01)
-print(json.dumps({**payload, "phase": "complete"}))
+print(json.dumps({"pid": os.getpid(), "phase": "complete"}))
 """,
         encoding="utf-8",
     )
@@ -83,15 +81,10 @@ print(json.dumps({**payload, "phase": "complete"}))
     try:
         first = analysis_runner.run_report("terrain-test", DAY, "maize")
         assert isinstance(first, analysis_runner.PendingAnalysis)
-        pending = first
-        limit = time.monotonic() + 2
-        while pending.partial is None and time.monotonic() < limit:
-            time.sleep(0.01)
-            current = analysis_runner.run_report("terrain-test", DAY, "maize")
-            assert isinstance(current, analysis_runner.PendingAnalysis)
-            pending = current
-        assert pending.partial is not None
-        assert pending.partial["phase"] == "terrain"
+        assert isinstance(
+            analysis_runner.run_report("terrain-test", DAY, "maize"),
+            analysis_runner.PendingAnalysis,
+        )
     finally:
         release.touch()
 
@@ -101,7 +94,7 @@ print(json.dumps({**payload, "phase": "complete"}))
         time.sleep(0.01)
         result = analysis_runner.run_report("terrain-test", DAY, "maize")
     assert not isinstance(result, analysis_runner.PendingAnalysis)
-    assert result[0] == {"pid": pending.partial["pid"], "phase": "complete"}
+    assert result[0] == {"pid": int((tmp_path / "started").read_text()), "phase": "complete"}
     analysis_runner.clear_cache()
 
 

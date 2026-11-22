@@ -14,12 +14,12 @@ const zakrzowParcel = zakrzowReport.parcel;
 
 test.use({ viewport: { width: 320, height: 640 }, hasTouch: true });
 
-test("a mobile user can view available terrain and wait for a full report", async ({
+test("a mobile user automatically receives the complete native report after two pending responses", async ({
   page,
 }) => {
   const partial: ParcelReport = {
     ...zakrzowReport,
-    terrain_mode: "overview",
+    terrain_mode: "native",
     headline: "Dostępne są obserwacje terenu.",
     actions: [],
     partners: [],
@@ -49,7 +49,7 @@ test("a mobile user can view available terrain and wait for a full report", asyn
     const final: ParcelReport = {
       ...zakrzowReport,
       crop: "maize",
-      terrain_mode: "overview",
+      terrain_mode: "native",
       analysis_date: "2025-06-10",
       regional_swi: {
         status: "available",
@@ -96,11 +96,6 @@ test("a mobile user can view available terrain and wait for a full report", asyn
   await page
     .getByRole("combobox", { name: "Co tu rośnie?" })
     .selectOption("maize");
-  const native = page.getByRole("checkbox", {
-    name: /miejsca na zbiornik/,
-  });
-  await expect(native).toBeVisible();
-  await expect(native).not.toBeChecked();
   await page.getByRole("button", { name: "Więcej opcji" }).click();
   await page.locator('input[type="date"]').fill("2025-06-10");
   await page
@@ -108,25 +103,17 @@ test("a mobile user can view available terrain and wait for a full report", asyn
     .click();
 
   await expect(
-    page.getByText("Raport częściowy", { exact: true }),
+    page.getByRole("heading", { name: "Przygotowuję raport" }),
   ).toBeVisible();
-  await expect(
-    page.getByText("Brak oceny wody. Analiza nadal trwa."),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: /Co warto zrobić/ }),
-  ).toHaveCount(0);
+  await expect(page.locator(".report")).toHaveCount(0);
+  await expect(page.getByText(partial.headline)).toHaveCount(0);
   const swi = page.getByRole("region", { name: "Wilgotność w okolicy (SWI)" });
-  await expect(swi).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: "Czekaj na pełny raport" }),
-  ).toBeVisible();
   const boundary = page.locator(
     '.leaflet-parcel-pane path[stroke="var(--color-parcel-stroke)"]',
   );
   await expect(boundary).toHaveCSS("stroke", "rgb(255, 59, 48)");
 
-  const panel = page.getByRole("complementary", { name: "Raport" });
+  const panel = page.getByRole("complementary", { name: "Panel działki" });
   const frame = await panel.boundingBox();
   expect(frame?.width).toBe(320);
   expect(frame?.y).toBeGreaterThan(270);
@@ -134,8 +121,6 @@ test("a mobile user can view available terrain and wait for a full report", asyn
     320,
   );
 
-  await page.getByRole("button", { name: "Czekaj na pełny raport" }).click();
-  await expect(page.getByText("Czekam na pełny raport…")).toBeVisible();
   await expect(
     page.getByRole("button", { name: /Co warto zrobić/ }),
   ).toBeVisible();
@@ -148,7 +133,7 @@ test("a mobile user can view available terrain and wait for a full report", asyn
     expect(url.searchParams.get("parcel_id")).toBe("260305_5.0022.271/2");
     expect(url.searchParams.get("crop")).toBe("maize");
     expect(url.searchParams.get("date")).toBe("2025-06-10");
-    expect(url.searchParams.get("terrain_mode")).toBe("overview");
+    expect(url.searchParams.get("terrain_mode")).toBe("native");
   }
 
   await page.getByRole("button", { name: "Warstwy mapy" }).click();
@@ -160,7 +145,7 @@ test("a mobile user can view available terrain and wait for a full report", asyn
     page.getByRole("button", { name: "Warstwy mapy" }),
   ).toBeFocused();
   await page.emulateMedia({ media: "print" });
-  await expect(page.getByText(/Podgląd terenu 5 m/)).toBeVisible();
+  await expect(page.getByText(/Podgląd terenu 5 m/)).toHaveCount(0);
   await expect(swi.getByText(/41,5 \/ 100/)).toBeVisible();
   await expect(
     swi.getByRole("link", { name: /Źródło: Copernicus/ }),
@@ -192,9 +177,11 @@ test("a pending report without terrain keeps the selected parcel visible", async
     .getByRole("button", { name: "Sprawdź wodę na tej działce" })
     .click();
 
-  await expect(page.getByRole("status")).toHaveText(pending.message);
   await expect(
-    page.getByRole("button", { name: "Czekaj na pełny raport" }),
+    page.getByRole("heading", { name: "Przygotowuję raport" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Przerwij oczekiwanie" }),
   ).toBeVisible();
   await expect(page.getByText("Raport częściowy", { exact: true })).toHaveCount(
     0,
@@ -203,5 +190,9 @@ test("a pending report without terrain keeps the selected parcel visible", async
     page.locator(
       '.leaflet-parcel-pane path[stroke="var(--color-parcel-stroke)"]',
     ),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Przerwij oczekiwanie" }).click();
+  await expect(
+    page.getByRole("button", { name: "Sprawdź wodę na tej działce" }),
   ).toBeVisible();
 });

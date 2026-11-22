@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { Crop, CropCode, ParcelSummary, TerrainMode } from "../api/types";
+import type { Crop, CropCode, ParcelSummary } from "../api/types";
 import { formatHectares, isoDay, minAnalysisDay } from "../lib/format";
 import { Disclosure } from "../ui/controls";
 import { BackIcon, CloseIcon, DropIcon } from "../ui/icons";
@@ -10,8 +10,6 @@ interface ParcelCardProps {
   crop: CropCode;
   date: string;
   dateOptionsOpen: boolean;
-  terrainMode: TerrainMode;
-  onTerrainModeChange: (mode: TerrainMode) => void;
   onDateOptionsChange: (open: boolean) => void;
   onCropChange: (crop: CropCode) => void;
   onDateChange: (date: string) => void;
@@ -26,8 +24,6 @@ export function ParcelCard({
   crop,
   date,
   dateOptionsOpen,
-  terrainMode,
-  onTerrainModeChange,
   onDateOptionsChange,
   onCropChange,
   onDateChange,
@@ -107,22 +103,6 @@ export function ParcelCard({
             </option>
           ))}
         </select>
-      </label>
-
-      <label className="field">
-        <span className="field-label">
-          <input
-            type="checkbox"
-            checked={terrainMode === "native"}
-            onChange={(event) =>
-              onTerrainModeChange(event.target.checked ? "native" : "overview")
-            }
-          />{" "}
-          Sprawdź miejsca na zbiornik (dokładny model 1 m)
-        </span>
-        <span className="field-hint">
-          Domyślnie raport korzysta z siatki 5 m. Analiza 1 m trwa dłużej.
-        </span>
       </label>
 
       <Disclosure

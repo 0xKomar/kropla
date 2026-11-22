@@ -23,7 +23,7 @@ from xml.etree import ElementTree as ET
 import numpy as np
 from shapely.geometry import MultiPolygon, Polygon, box, shape
 
-from . import archive_cache, sources
+from . import _native_flow, archive_cache, sources
 
 NMT_INDEX = ("https://mapy.geoportal.gov.pl/wss/service/PZGIK/NumerycznyModelTerenuEVRF2007/"
              "WFS/Skorowidze")
@@ -615,6 +615,17 @@ def d8_flow(filled: np.ndarray, cell: float):
         if j >= 0:
             acc[j] += acc[i]
     return rec, acc.reshape(ny, nx)
+
+
+def surface_flow(z: np.ndarray, cell: float):
+    """Fill the terrain and compute D8 receivers and contributing cell counts."""
+    kernel = _native_flow.load_kernel()
+    if (kernel is not None and z.dtype in (np.float32, np.float64)
+            and 0 < z.size <= np.iinfo(np.int32).max and cell > 0):
+        return _native_flow.compute(kernel, z, cell, 1e-4)
+    filled = priority_flood(z)
+    receivers, accumulation = d8_flow(filled, cell)
+    return filled, receivers, accumulation
 
 
 def slope_deg(z: np.ndarray, cell: float) -> np.ndarray:
