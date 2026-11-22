@@ -13,7 +13,7 @@ from typing import Any, Literal
 
 from kowr_api.report_models import EstimatePeriod, Funding, FundingStatus
 
-AS_OF = "2026-11-21"
+AS_OF = "2026-11-22"
 
 # --------------------------------------------------------------------------- catalogue
 
@@ -30,9 +30,10 @@ WINDBREAK_TREES_PER_HA = (1_500, 2_500)
 # Our assumption, not a programme rule: 2-3 rows of trees and shrubs.
 ASSUMED_STRIP_WIDTH_M = 10.0
 
-# Ekoschemat "Rolnictwo węglowe" (2025 rates)
-CATCH_CROP_PLN_HA = 437.60
-REDUCED_TILLAGE_PLN_HA = 262.56
+# Ekoschemat "Rolnictwo węglowe": official 2026 advance rates (Dz.U. 2026 poz. 1173, 92,76 zł per
+# point); the draft final 2026 rates are higher (484,30 and 290,58 zł/ha).
+CATCH_CROP_PLN_HA = 463.80
+REDUCED_TILLAGE_PLN_HA = 278.28
 
 
 @dataclass(frozen=True)
@@ -70,16 +71,16 @@ WINDBREAK = Instrument(
 CLOSED_TANK = Instrument(
     program="PS WPR I.10.4",
     title="Otwarty zbiornik w polu – bez dopłaty",
-    rate="tylko zbiornik zamknięty: 65% kosztów (80% w grupie co najmniej 3 rolników)",
+    rate="tylko zbiornik zamknięty: 65% kosztów",
     cap="tylko zbiornik zamknięty: do 200 tys. zł na gospodarstwo",
-    applicant="rolnik (gospodarstwo do 300 ha użytków rolnych) albo grupa co najmniej 3 rolników",
+    applicant="rolnik (gospodarstwo do 300 ha użytków rolnych)",
     conditions=(
         "Dotyczy zamkniętych zbiorników na deszczówkę (naziemnych lub podziemnych) oraz "
         "instalacji do obiegu i oszczędzania wody – nie otwartych stawów.",
         "Koszt inwestycji musi przekraczać 20 tys. zł.",
         "Gospodarstwo może mieć najwyżej 300 ha użytków rolnych.",
-        "Grupa to co najmniej 3 rolników z umową na co najmniej 7 lat.",
-        "Pierwszy nabór był w 2024 r.; nie wiadomo, czy będzie kolejny.",
+        "Stawka 80% dla grupy rolników dotyczy tylko maszyn i urządzeń, nie zbiorników.",
+        "Jedyny nabór był w 2024 r. (23 października – 20 listopada); kolejnego nie ogłoszono.",
     ),
     source_url="https://www.gov.pl/web/arimr/i104-inwestycje-przyczyniajace-sie-do-ochrony-srodowiska-i-klimatu-",
 )
@@ -99,6 +100,8 @@ WEIR_PILOT = Instrument(
         "Inwestycja nie może wymagać pozwolenia wodnoprawnego.",
         "Przyjęto ok. 1 urządzenie na 10 ha.",
         "Nabór jest zapowiadany na 2027 r., ale ten termin nie jest potwierdzony.",
+        "Według planu w całym kraju sfinansuje ok. 44 takie inwestycje, z wypłatami w latach "
+        "2028–2029.",
     ),
     source_url="https://www.gov.pl/attachment/8ced8e54-3811-43a6-9751-dcf82c3a4361",
 )
@@ -137,21 +140,25 @@ STATE_WEIRS = Instrument(
 CARBON_FARMING = Instrument(
     program="Ekoschemat „Rolnictwo węglowe”",
     title="Ekoschemat za międzyplony i uprawę uproszczoną",
-    rate="międzyplony 437,60 zł/ha, uprawa uproszczona 262,56 zł/ha (stawki z 2025 r.)",
+    rate=(
+        "międzyplony 463,80 zł/ha, uprawa uproszczona 278,28 zł/ha (stawki zaliczkowe na "
+        "2026 r.; projekt stawek końcowych: 484,30 i 290,58 zł/ha)"
+    ),
     cap=None,
     applicant="rolnik, we wniosku obszarowym",
     conditions=(
         "Zgłaszasz praktykę we wniosku o dopłaty bezpośrednie (wniosek obszarowy).",
-        "Stawki podano dla 2025 r. według portalu branżowego; w kolejnych latach mogą być inne.",
+        "Stawki zaliczkowe na 2026 r. podaje rozporządzenie (Dz.U. 2026 poz. 1173); stawki "
+        "końcowe ogłasza ministerstwo i mogą być wyższe.",
         "Jeśli już zgłaszasz międzyplon, to nie jest dodatkowa dopłata.",
     ),
-    source_url="https://agronews.com.pl/artykul/wyzsze-doplaty-w-ekoschematach-mrirw-wprowadza-korekty-stawek-na-2025-rok/",
+    source_url="https://dziennikustaw.gov.pl/D2026000117301.pdf",
 )
 
 GRASSLAND_RETENTION = Instrument(
     program="Ekoschemat „Retencjonowanie wody na TUZ” (łąki i pastwiska)",
     title="Ekoschemat za zatrzymanie wody na łące",
-    rate="ok. 63 EUR/ha (stawka z 2025 r.)",
+    rate="245,98 zł/ha (stawka z 2025 r.; zaliczka na 2026 r.: 260,69 zł/ha)",
     cap=None,
     applicant="rolnik z łąką lub pastwiskiem, we wniosku obszarowym",
     conditions=(
@@ -159,10 +166,65 @@ GRASSLAND_RETENTION = Instrument(
         "Woda musi utrzymywać się co najmniej 12 dni między 1 maja a 30 września "
         "(wysycenie gleby co najmniej 80%).",
         "Zalanie potwierdza IUNG (Instytut Uprawy Nawożenia i Gleboznawstwa).",
-        "Na cały kraj jest pula 85 mln zł.",
+        "Według ARiMR na cały kraj przeznaczono ok. 85 mln zł (kwoty nie potwierdziliśmy).",
     ),
     source_url="https://www.gov.pl/web/arimr/retencjonowanie-wody-na-trwalych-uzytkach-zielonych-2025",
 )
+
+# Regional (urząd marszałkowski) grants for open ponds on farmland, by voivodeship.
+# Area limits in m²; see docs/knowledge-base/nabory-dotacji.md.
+REGIONAL_PONDS: dict[str, tuple[Instrument, int, int]] = {
+    "wielkopolskie": (
+        Instrument(
+            program="Samorząd województwa wielkopolskiego",
+            title="Dotacja województwa do stawu małej retencji",
+            rate="75 tys. zł/ha za budowę (30 tys. zł/ha za renowację)",
+            cap=None,
+            applicant="właściciel gruntu rolnego w województwie wielkopolskim",
+            conditions=(
+                "Staw od 0,3 do 2 ha.",
+                "Wniosek do 30 listopada roku przed budową (na budowę w 2027 r. – do "
+                "30.11.2026; termin podaje prasa branżowa, potwierdź w urzędzie marszałkowskim).",
+            ),
+            source_url="https://www.umww.pl/umowy-o-wartosci-12-mln-zl-na-18-zbiornikow-malej-retencji",
+        ),
+        3_000,
+        20_000,
+    ),
+    "kujawsko-pomorskie": (
+        Instrument(
+            program="Samorząd województwa kujawsko-pomorskiego",
+            title="Dotacja województwa do stawu na gruncie rolnym",
+            rate="75% kosztów (wkład własny 25%)",
+            cap="do 100 tys. zł",
+            applicant="właściciel gruntu rolnego w województwie kujawsko-pomorskim",
+            conditions=(
+                "Staw od 0,1 do 1 ha, do 3 m głębokości.",
+                "Wniosek do 31 marca roku, w którym staw powstaje.",
+            ),
+            source_url="https://wodnesprawy.pl/mala-retencja-dla-rolnikow-dotacje-2026/",
+        ),
+        1_000,
+        10_000,
+    ),
+    "małopolskie": (
+        Instrument(
+            program="Samorząd województwa małopolskiego",
+            title="Dotacja województwa do stawu na gruncie rolnym",
+            rate="80% kosztów",
+            cap="do 50 tys. zł",
+            applicant="właściciel gruntu rolnego w województwie małopolskim",
+            conditions=(
+                "Staw od 100 do 10 000 m², do celów rolniczych (nie staw rybny).",
+                "W 2026 r. nabór trwał od 2 do 30 stycznia; kolejny prawdopodobnie w styczniu "
+                "2027 r. (termin niepotwierdzony).",
+            ),
+            source_url="https://wodnesprawy.pl/mala-retencja-dla-rolnikow-dotacje-2026/",
+        ),
+        100,
+        10_000,
+    ),
+}
 
 CATALOGUE: dict[str, Instrument] = {
     "windbreak": WINDBREAK,
@@ -172,6 +234,7 @@ CATALOGUE: dict[str, Instrument] = {
     "state_weirs": STATE_WEIRS,
     "carbon_farming": CARBON_FARMING,
     "grassland_retention": GRASSLAND_RETENTION,
+    **{f"regional_pond_{k}": v[0] for k, v in REGIONAL_PONDS.items()},
 }
 
 
@@ -323,21 +386,61 @@ def windbreak_funding(
     ]
 
 
-def pond_funding(in_own_parcel: bool, on_parcel_number: str | None = None) -> list[Funding]:
-    """I.10.4 does not fund open ponds; explain the closed-tank alternative honestly."""
+def _voivodeship_key(name: str | None) -> str:
+    return (name or "").strip().lower().removeprefix("województwo ").strip()
+
+
+def pond_funding(
+    in_own_parcel: bool,
+    on_parcel_number: str | None = None,
+    voivodeship: str | None = None,
+    area_m2: float | None = None,
+) -> list[Funding]:
+    """I.10.4 does not fund open ponds; some voivodeships do (urząd marszałkowski)."""
+    regional = REGIONAL_PONDS.get(_voivodeship_key(voivodeship))
     reason = (
         "W programie I.10.4 (ARiMR) otwarte zbiorniki w polu nie są wymienione. Dopłata dotyczy "
-        "tylko zamkniętych zbiorników na deszczówkę, np. przy budynkach, gdzie wodę zbiera "
-        "dach. Innej dopłaty do takiego zbiornika nie znaleźliśmy."
+        "tylko zamkniętych zbiorników na deszczówkę, np. przy budynkach, gdzie wodę zbiera dach."
     )
+    if regional:
+        reason += " Dotację do stawu daje jednak twój urząd marszałkowski – patrz niżej."
+    else:
+        reason += (
+            " Dotacje do stawów na polu dają niektóre urzędy marszałkowskie (np. wielkopolski, "
+            "kujawsko-pomorski, małopolski); w twoim województwie takiej nie znaleźliśmy – "
+            "zapytaj w urzędzie marszałkowskim lub ośrodku doradztwa rolniczego."
+        )
     if not in_own_parcel:
         where = f" {on_parcel_number}" if on_parcel_number else ""
         reason += (
-            f" To miejsce leży na działce sąsiada{where}. Inwestycje wodne w I.10.4 są zwykle "
-            "indywidualne, więc stawka 80% dla grupy co najmniej 3 rolników może nie mieć "
-            "zastosowania nawet przy wspólnym zamkniętym zbiorniku – zapytaj w ARiMR."
+            f" To miejsce leży na działce sąsiada{where}. Wspólna inwestycja nie podnosi stawki: "
+            "w I.10.4 stawka 80% dla grupy rolników dotyczy tylko maszyn i urządzeń."
         )
-    return [_item(CLOSED_TANK, "unavailable", reason)]
+    items = [_item(CLOSED_TANK, "unavailable", reason)]
+    if regional:
+        ins, min_m2, max_m2 = regional
+        owner = (
+            "Wniosek składa właściciel gruntu"
+            + ("" if in_own_parcel else f" – tu sąsiad z działki {on_parcel_number or ''}".rstrip())
+            + "."
+        )
+        if area_m2 is not None and not (min_m2 <= area_m2 <= max_m2):
+            size = (
+                f" Ten zbiornik ma ok. {_num(area_m2)} m², a program wymaga od "
+                f"{_num(min_m2)} do {_num(max_m2)} m² – trzeba by go powiększyć lub zmniejszyć."
+            )
+        else:
+            size = ""
+        items.append(
+            _item(
+                ins,
+                "check",
+                "Samorząd twojego województwa dopłaca do stawów małej retencji na gruntach "
+                f"rolnych. {owner}{size} Nabory i zasady zmieniają się co roku – sprawdź "
+                "aktualne ogłoszenie urzędu marszałkowskiego.",
+            )
+        )
+    return items
 
 
 def _pilot_status(natura: Any, *, what: str) -> tuple[FundingStatus, str]:
@@ -396,8 +499,8 @@ def drainage_funding(natura: Any = None) -> list[Funding]:
 def soil_funding(action_id: str, crop: str, area_ha: float) -> list[Funding]:
     """Carbon-farming eco-scheme for catch crops on arable land (action S1 only).
 
-    Status stays `check`: the research note lists the rate only as a 2025 example from a trade
-    portal, and we cannot see whether the farmer already declares catch crops.
+    Status stays `check`: only the 2026 advance rate is official (final rates may differ), and
+    we cannot see whether the farmer already declares catch crops.
     """
     if action_id != "S1" or crop == "grassland" or area_ha <= 0:
         return []
@@ -407,12 +510,13 @@ def soil_funding(action_id: str, crop: str, area_ha: float) -> list[Funding]:
             CARBON_FARMING,
             "check",
             "Międzyplon na gruncie ornym to jedna z praktyk ekoschematu „Rolnictwo węglowe”. "
-            "Stawkę z 2025 r. podaje portal branżowy, a warunki sprawdź we wniosku o dopłaty "
-            "bezpośrednie. Jeśli już zgłaszasz międzyplon, to nie jest dodatkowa dopłata.",
+            "Stawkę zaliczkową na 2026 r. podaje rozporządzenie, a warunki sprawdź we wniosku o "
+            "dopłaty bezpośrednie. Jeśli już zgłaszasz międzyplon, to nie jest dodatkowa dopłata.",
             estimate_pln=estimate,
             estimate_note=(
                 f"Międzyplon na całej działce: {_num(area_ha, 2)} ha × "
-                f"{_num(CATCH_CROP_PLN_HA, 2)} zł/ha (stawka z 2025 r.) = {_pln(estimate)} "
+                f"{_num(CATCH_CROP_PLN_HA, 2)} zł/ha (stawka zaliczkowa na 2026 r.) = "
+                f"{_pln(estimate)} "
                 "za rok. Nie dodajemy stawki za uprawę uproszczoną."
             ),
             estimate_period="per_year",

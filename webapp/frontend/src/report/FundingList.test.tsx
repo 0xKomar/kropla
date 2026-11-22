@@ -70,7 +70,7 @@ describe("FundingList", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toContain("noopener");
     expect(link.textContent).toContain("otwiera się w nowej karcie");
-    expect(within(item).getByText("stan na 21 listopada 2026")).toBeTruthy();
+    expect(within(item).getByText("stan na 22 listopada 2026")).toBeTruthy();
   });
 
   it("keeps conditions collapsed until asked", () => {
@@ -109,7 +109,7 @@ describe("FundingList", () => {
     render(<FundingList funding={fundingOf("U")} actionId="U" />);
     const amount = document.querySelector(".funding-amount");
     expect(plain(amount?.textContent ?? null)).toBe(
-      "ok. 430 zł rocznie – nasz szacunek",
+      "ok. 460 zł rocznie – nasz szacunek",
     );
     expect(screen.getByText("Do sprawdzenia")).toBeTruthy();
   });
