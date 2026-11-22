@@ -5,7 +5,8 @@ import { localCallDeadlineLabel } from "../lib/format";
 /** Which actions of the report a local call may pay for, by its topic. */
 export const topicActionKinds: Record<LocalCallTopic, Action["kind"][]> = {
   zadrzewienia: ["windbreak"],
-  studnia: ["pond"],
+  // Gmina well grants pay for household or farm wells, not for a pond: no action to link.
+  studnia: [],
   retencja: ["pond"],
   deszczowka: ["pond"],
   spolka_wodna: ["weir", "drainage"],

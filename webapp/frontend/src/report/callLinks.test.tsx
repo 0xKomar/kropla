@@ -20,7 +20,7 @@ const ids = (call: LocalCall) =>
 describe("calls linked to actions by topic", () => {
   it("matches topics to action kinds", () => {
     expect(ids(byTopic("zadrzewienia"))).toEqual(["W"]);
-    expect(ids(byTopic("studnia"))).toEqual(["P1", "P2", "P3"]);
+    expect(ids(byTopic("studnia"))).toEqual([]);
     expect(ids(byTopic("retencja"))).toEqual(["P1", "P2", "P3"]);
     expect(ids(byTopic("spolka_wodna"))).toEqual(["Z1"]);
     expect(ids({ ...byTopic("studnia"), topic: "deszczowka" })).toEqual([
@@ -34,18 +34,17 @@ describe("calls linked to actions by topic", () => {
 
   it("links only current calls with a confirmed date to the actions", () => {
     const links = callLinksByAction(calls, zakrzowReport.actions, "2026-11-22");
-    expect(links.get("P1")?.map((link) => link.label)).toEqual([
-      "Otwarty do 11.12.2026 · zostało 19 dni",
-    ]);
-    expect(links.get("P1")?.[0]?.domId).toBe(
-      localCallDomId(byTopic("studnia")),
+    // The open well call is not linked: a well grant does not pay for a pond.
+    expect(links.has("P1")).toBe(false);
+    expect(links.get("Z1")?.[0]?.domId).toBe(
+      localCallDomId(byTopic("spolka_wodna")),
     );
     expect(links.get("Z1")?.[0]?.label).toBe(
       "Wkrótce od 12.01.2027 · za 51 dni",
     );
     // The windbreak call is over, the retention one has no confirmed date.
     expect(links.has("W")).toBe(false);
-    const unverified = { ...byTopic("studnia"), verified: false };
+    const unverified = { ...byTopic("spolka_wodna"), verified: false };
     expect(callLinksByAction([unverified], zakrzowReport.actions).size).toBe(0);
   });
 

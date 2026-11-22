@@ -294,21 +294,8 @@ describe("LocalFunding section body", () => {
       HTMLElement,
       HTMLElement,
     ];
-    // A well call points at the ponds; the kind is named once per run.
-    const pondChips = well.querySelectorAll(".local-action-chip");
-    // Visible text only (screen readers also hear the kind and what the button does).
-    const visible = (chip: Element) =>
-      [...chip.childNodes]
-        .filter((node) => node.nodeType === Node.TEXT_NODE)
-        .map((node) => node.textContent)
-        .join("")
-        .trim();
-    expect(
-      within(well).getByRole("button", {
-        name: "P2 – Zbiornik, pokaż działanie i miejsce na mapie",
-      }),
-    ).toBeTruthy();
-    expect([...pondChips].map(visible)).toEqual(["P1 – Zbiornik", "P2", "P3"]);
+    // A well grant does not pay for a pond, so the well call links to nothing.
+    expect(well.querySelectorAll(".local-action-chip")).toHaveLength(0);
     fireEvent.click(
       within(waterCompany).getByRole("button", { name: /Z1 – Zastawka/ }),
     );
@@ -319,6 +306,19 @@ describe("LocalFunding section body", () => {
     // Closed calls keep the link; irrigation has no matching action.
     fireEvent.click(screen.getByRole("button", { name: /Pokaż zakończone/ }));
     expect(screen.getByRole("button", { name: /W – Pas drzew/ })).toBeTruthy();
+    // The retention call points at the ponds; the kind is named once per run.
+    const visible = (chip: Element) =>
+      [...chip.childNodes]
+        .filter((node) => node.nodeType === Node.TEXT_NODE)
+        .map((node) => node.textContent)
+        .join("")
+        .trim();
+    const pond = screen.getByRole("button", {
+      name: "P2 – Zbiornik, pokaż działanie i miejsce na mapie",
+    });
+    const chips =
+      pond.parentElement?.querySelectorAll(".local-action-chip") ?? [];
+    expect([...chips].map(visible)).toEqual(["P1 – Zbiornik", "P2", "P3"]);
   });
 
   it("renders web text as plain text and drops unsafe links", () => {
