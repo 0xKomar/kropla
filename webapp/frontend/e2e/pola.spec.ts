@@ -85,6 +85,12 @@ for (const viewport of [
       await expect(page.getByText(/Analiza jest gotowa/)).toBeVisible();
       await page
         .getByRole("textbox", { name: "Twoja wiadomość" })
+        .fill("Od czego zacząć, żeby zatrzymać wodę?");
+      await page.getByRole("button", { name: "Wyślij" }).click();
+      await expect(page.getByText(/Z raportu przykładowego/)).toBeVisible();
+      expect(sent?.report).toBeNull();
+      await page
+        .getByRole("textbox", { name: "Twoja wiadomość" })
         .fill("Jakie dofinansowanie pasuje?");
       await page.getByRole("button", { name: "Wyślij" }).click();
       await expect(page.getByText(/Sprawdź nabory ARiMR/)).toHaveCount(2);
@@ -172,6 +178,12 @@ test("Pola keeps checking until a delayed parcel analysis is ready", async ({
   await expect(page.getByText(/Przygotowuję analizę działki/)).toBeVisible();
   await expect(page.getByText(/Analiza jest gotowa/)).toBeVisible();
   expect(polls).toBe(2);
+  await page
+    .getByRole("button", { name: "Od czego zacząć, żeby zatrzymać wodę?" })
+    .click();
+  await expect(page.getByText(/Z raportu dla wybranego obszaru/)).toContainText(
+    reason,
+  );
   const request = page.waitForRequest("**/api/pola/chat");
   await page
     .getByRole("textbox", { name: "Twoja wiadomość" })

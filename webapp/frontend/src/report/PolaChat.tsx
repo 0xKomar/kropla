@@ -1,3 +1,4 @@
+import { fieldDecision } from "./fieldDecision";
 import { useEffect, useRef, useState } from "react";
 import { ApiRequestError, type ApiService } from "../api/client";
 import type {
@@ -17,9 +18,10 @@ type ChatEntry = PolaMessage & {
   checkedOn?: string;
 };
 
+const retentionQuestion = "Od czego zacząć, żeby zatrzymać wodę?";
 const suggested = [
   "Jakie dofinansowanie pasuje do tego obszaru?",
-  "Od czego zacząć, żeby zatrzymać wodę?",
+  retentionQuestion,
 ];
 
 function reportContext(
@@ -169,6 +171,29 @@ export function PolaChat({
     setMessages(next);
     setDraft("");
     setError("");
+    if (report && content === retentionQuestion) {
+      const reason =
+        report.water.assessment_unavailable_reason ??
+        (report.water.status === "unavailable"
+          ? "Brakuje danych do oceny wody na wybrany dzień."
+          : null);
+      const decision = fieldDecision(report, reason);
+      const answer = [
+        isDemo ? "Z raportu przykładowego" : "Z raportu dla wybranego obszaru",
+        reason,
+        decision?.title ?? report.headline,
+        decision?.benefit,
+        decision?.step ??
+          "Raport nie wskazuje konkretnego działania. Po deszczu sprawdź, gdzie woda zostaje na polu.",
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+      setMessages([
+        ...next,
+        { id: nextId.current++, role: "assistant", content: answer },
+      ]);
+      return;
+    }
     const current = new AbortController();
     controller.current = current;
 
