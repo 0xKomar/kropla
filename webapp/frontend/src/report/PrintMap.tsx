@@ -3,6 +3,7 @@ import { anchorOf, extentOf, type LonLat } from "../map/geo";
 import { layerColor } from "../map/layerColors";
 
 interface PrintMapProps {
+  priorityId: string | undefined;
   report: ParcelReport;
   visibleLayers: Record<string, boolean>;
 }
@@ -51,7 +52,7 @@ function geometryPath(geometry: Geometry, project: Project): string {
 }
 
 /** Static vector snapshot of the report map for the printed A4 report (no tiles needed). */
-export function PrintMap({ report, visibleLayers }: PrintMapProps) {
+export function PrintMap({ report, visibleLayers, priorityId }: PrintMapProps) {
   const focus = [
     report.parcel.geometry,
     ...report.actions.flatMap((a) => (a.location ? [a.location] : [])),
@@ -157,6 +158,14 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
             const [x, y] = project(anchor);
             return (
               <g key={action.id} className={`print-pin pin-${action.kind}`}>
+                {action.id === priorityId && (
+                  <circle
+                    className="print-priority-ring"
+                    cx={x}
+                    cy={y}
+                    r={16}
+                  />
+                )}
                 <circle
                   cx={x}
                   cy={y}

@@ -1,6 +1,7 @@
 import type { ParcelReport } from "../api/types";
 import { formatDate, formatHectares } from "../lib/format";
 import { fieldDecision } from "./fieldDecision";
+import { DropIcon } from "../ui/icons";
 import { PrintMap } from "./PrintMap";
 import "./printReport.css";
 
@@ -31,7 +32,10 @@ export function PrintCover({
       aria-label="Karta działki"
     >
       <header className="field-mast">
-        <strong>Woda na polu</strong>
+        <strong>
+          <DropIcon size={22} />
+          Woda na polu
+        </strong>
         <span>Raport wodny{isDemo && " · dane przykładowe"}</span>
       </header>
       <h1>{title}</h1>
@@ -50,10 +54,21 @@ export function PrintCover({
           <dd>{formatDate(report.analysis_date)}</dd>
         </div>
       </dl>
-      <PrintMap report={report} visibleLayers={visibleLayers} />
+      <PrintMap
+        report={report}
+        visibleLayers={visibleLayers}
+        priorityId={decision?.action?.id}
+      />
       <div className="field-conclusion">
-        <h2>{decision?.title ?? report.headline}</h2>
-        {decision?.benefit && <p>{decision.benefit}</p>}
+        <div>
+          {decision?.action?.location && (
+            <span className="field-location">
+              Punkt {decision.action.id} na mapie
+            </span>
+          )}
+          <h2>{decision?.title ?? report.headline}</h2>
+          {decision?.benefit && <p>{decision.benefit}</p>}
+        </div>
         {decision && (
           <p>
             <strong>Pierwszy krok</strong> {decision.step}
