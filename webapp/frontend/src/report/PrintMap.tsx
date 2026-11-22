@@ -55,9 +55,10 @@ function geometryPath(geometry: Geometry, project: Project): string {
 /** Orthophoto and report geometry share a geographic bounding box. */
 export function PrintMap({ report, visibleLayers, priorityId }: PrintMapProps) {
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
+  const actions = report.actions.filter((action) => action.id === priorityId);
   const focus = [
     report.parcel.geometry,
-    ...report.actions.flatMap((a) => (a.location ? [a.location] : [])),
+    ...actions.flatMap((a) => (a.location ? [a.location] : [])),
   ];
   const extent = extentOf(focus);
   if (!extent) return null;
@@ -102,7 +103,7 @@ export function PrintMap({ report, visibleLayers, priorityId }: PrintMapProps) {
 
   const layers = report.layers.filter(
     (layer) =>
-      layer.id !== "parcel" &&
+      ["flow", "flow-main", "watercourses", "stream"].includes(layer.id) &&
       visibleLayers[layer.id] &&
       layer.data.features.length > 0,
   );
@@ -110,7 +111,7 @@ export function PrintMap({ report, visibleLayers, priorityId }: PrintMapProps) {
   return (
     <figure className="print-map print-only">
       <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        viewBox={`0 0 ${WIDTH} ${HEIGHT + 38}`}
         role="img"
         aria-label="Szkic mapy działki z proponowanymi miejscami"
       >
@@ -182,7 +183,7 @@ export function PrintMap({ report, visibleLayers, priorityId }: PrintMapProps) {
             stroke="var(--color-parcel-stroke)"
             strokeWidth={2.5}
           />
-          {report.actions.map((action) => {
+          {actions.map((action) => {
             const anchor = action.location ? anchorOf(action.location) : null;
             if (!anchor) return null;
             const [x, y] = project(anchor);
@@ -210,7 +211,7 @@ export function PrintMap({ report, visibleLayers, priorityId }: PrintMapProps) {
             );
           })}
         </g>
-        <g className="print-scale" transform={`translate(16 ${HEIGHT - 18})`}>
+        <g className="print-scale" transform={`translate(16 ${HEIGHT + 23})`}>
           <rect
             x={-6}
             y={-16}
@@ -232,7 +233,7 @@ export function PrintMap({ report, visibleLayers, priorityId }: PrintMapProps) {
             {scaleMeters} m
           </text>
         </g>
-        <g className="print-north" transform={`translate(${WIDTH - 24} 26)`}>
+        <g className="print-north" transform={`translate(${WIDTH - 24} ${HEIGHT + 16})`}>
           <path d="M0,-12 L6,6 L0,2 L-6,6 Z" fill="var(--color-text)" />
           <text y={18} textAnchor="middle">
             N
