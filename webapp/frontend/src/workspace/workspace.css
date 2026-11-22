@@ -675,7 +675,6 @@
 /* ------------------------------------------------------------------ phone */
 
 @container ws (max-width: 1180px) {
-  .ws-brand-name,
   .ws-parcel-meta {
     display: none;
   }
@@ -727,9 +726,6 @@
     gap: 10px;
     padding: 8px 12px;
     padding-top: calc(8px + var(--safe-top));
-  }
-  .ws-brand-name {
-    display: none;
   }
   .ws-parcel {
     flex: 1;

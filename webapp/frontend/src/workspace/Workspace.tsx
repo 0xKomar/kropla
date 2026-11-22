@@ -152,7 +152,6 @@ function WorkspaceHeader({
         <span className="ws-logo" aria-hidden="true">
           <DropIcon size={18} />
         </span>
-        <span className="ws-brand-name">Kropla</span>
       </div>
       <div className="ws-parcel">
         <h1 className="ws-parcel-title">
