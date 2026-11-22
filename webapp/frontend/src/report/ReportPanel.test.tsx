@@ -59,7 +59,7 @@ describe("ReportPanel", () => {
         .getAttribute("aria-expanded");
     expect(expanded("Najważniejsze")).toBe("true");
     expect(expanded("Co warto zrobić")).toBe("true");
-    expect(expanded("Historia wody na działce")).toBe("true");
+    expect(expanded("Historia wody na działce")).toBe("false");
     expect(expanded("Z kim się dogadać")).toBe("false");
     expect(expanded("Skąd są dane")).toBe("false");
   });
@@ -85,6 +85,19 @@ describe("ReportPanel", () => {
     expect(props.onShowAction).toHaveBeenCalledWith(
       expect.objectContaining({ id: "P1" }),
     );
+  });
+
+  it("calculates the break-even yield only from farm inputs", () => {
+    renderReport();
+    const card = document.getElementById("action-P1");
+    if (!card) throw new Error("Missing action P1");
+    const cost = within(card).getByLabelText(/Twój koszt/);
+    const margin = within(card).getByLabelText(/Kwota ze sprzedaży/);
+    fireEvent.change(cost, { target: { value: "1500" } });
+    fireEvent.change(margin, { target: { value: "500,00" } });
+    expect(within(card).getByText(/ok. 3 t plonu/)).toBeTruthy();
+    fireEvent.change(margin, { target: { value: "0" } });
+    expect(within(card).queryByText(/3 t plonu/)).toBeNull();
   });
 
   it("shows funding inside the expanded action and a summary above the list", () => {
@@ -131,6 +144,7 @@ describe("ReportPanel", () => {
 
   it("toggles a risk layer on the map", () => {
     const props = renderReport();
+    fireEvent.click(screen.getByRole("button", { name: /Miejsca narażone/ }));
     const risk = screen
       .getByRole("heading", { name: "Wysuszający wiatr" })
       .closest("li");

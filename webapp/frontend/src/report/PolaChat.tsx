@@ -46,7 +46,11 @@ function reportContext(
     actions: report.actions
       .slice(0, 10)
       .map((item) => text(`${item.title}: ${item.benefit}`)),
-    water_summary: text(report.water.summary),
+    water_summary: text(
+      [report.water.assessment_unavailable_reason, report.water.summary]
+        .filter(Boolean)
+        .join(" "),
+    ),
     soil_summary: text(report.water.soil?.plain ?? ""),
     limitations: report.limitations.slice(0, 15).map(text),
     is_demo: isDemo,

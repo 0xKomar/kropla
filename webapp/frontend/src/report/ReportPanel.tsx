@@ -40,8 +40,8 @@ const defaultOpen: Record<SectionId, boolean> = {
   findings: true,
   actions: true,
   partners: false,
-  risks: true,
-  water: true,
+  risks: false,
+  water: false,
   sources: false,
 };
 
@@ -178,6 +178,32 @@ export function ReportPanel({
 
       <PrintMap report={report} visibleLayers={visibleLayers} />
 
+      {!assessmentReason && report.actions.length > 0 ? (
+        <Section
+          id="actions"
+          title="Co warto zrobić"
+          icon={<CheckIcon size={16} />}
+          count={report.actions.length}
+          open={open.actions}
+          onToggle={toggle("actions")}
+        >
+          <Actions
+            key={
+              report.generated_at +
+              parcel.id +
+              report.analysis_date +
+              report.crop
+            }
+            actions={report.actions}
+            partners={report.partners}
+            sources={report.sources}
+            expandedId={expandedActionId}
+            onExpand={onExpandAction}
+            onShow={onShowAction}
+          />
+        </Section>
+      ) : null}
+
       <Section
         id="findings"
         title={
@@ -195,26 +221,6 @@ export function ReportPanel({
           onShow={onShowFinding}
         />
       </Section>
-
-      {!assessmentReason && report.actions.length > 0 ? (
-        <Section
-          id="actions"
-          title="Co warto zrobić"
-          icon={<CheckIcon size={16} />}
-          count={report.actions.length}
-          open={open.actions}
-          onToggle={toggle("actions")}
-        >
-          <Actions
-            actions={report.actions}
-            partners={report.partners}
-            sources={report.sources}
-            expandedId={expandedActionId}
-            onExpand={onExpandAction}
-            onShow={onShowAction}
-          />
-        </Section>
-      ) : null}
 
       {!assessmentReason && report.partners.length > 0 ? (
         <Section

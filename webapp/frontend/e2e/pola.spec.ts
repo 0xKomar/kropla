@@ -134,6 +134,17 @@ test("Pola keeps checking until a delayed parcel analysis is ready", async ({
       "utf8",
     ),
   ) as ParcelReport;
+  const reason = "Brakuje pogody na wybrany dzień.";
+  report.water.assessment_unavailable_reason = reason;
+  await page.route("**/api/pola/chat", (route) =>
+    route.fulfill({
+      json: {
+        answer: "Sprawdź datę pogody.",
+        citations: [],
+        checked_on: "2026-11-22",
+      },
+    }),
+  );
   let polls = 0;
   await page.route("**/api/parcels/search?*", (route) =>
     route.fulfill({ json: report.parcel }),
@@ -161,4 +172,10 @@ test("Pola keeps checking until a delayed parcel analysis is ready", async ({
   await expect(page.getByText(/Przygotowuję analizę działki/)).toBeVisible();
   await expect(page.getByText(/Analiza jest gotowa/)).toBeVisible();
   expect(polls).toBe(2);
+  const request = page.waitForRequest("**/api/pola/chat");
+  await page
+    .getByRole("textbox", { name: "Twoja wiadomość" })
+    .fill("Czy dziś brakuje wody?");
+  await page.getByRole("button", { name: "Wyślij" }).click();
+  expect((await request).postDataJSON().report.water_summary).toContain(reason);
 });
