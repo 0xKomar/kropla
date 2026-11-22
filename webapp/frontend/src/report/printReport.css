@@ -174,22 +174,6 @@
     padding: 3mm 0;
     border-bottom: 0.2mm solid #d5dacd;
   }
-  .paper-entry h3 b {
-    display: inline-block;
-    background: var(--k-ink);
-    color: white;
-    padding: 0 1.6mm;
-    border-radius: 1.4mm;
-    font-size: 9pt;
-    vertical-align: middle;
-  }
-  .paper .paper-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 6mm;
-    border-bottom: 0.2mm solid #d5dacd;
-    padding: 1mm 0;
-  }
   .paper .water-chart {
     max-width: 118mm;
     margin: 3mm 0;
@@ -257,5 +241,123 @@
 
   .paper .limitations li {
     break-inside: avoid;
+  }
+}
+
+@media print {
+  .paper .paper-economics {
+    break-inside: avoid-page;
+    padding: 5mm 6mm;
+    border: 0.3mm solid var(--k-border);
+    border-radius: 4mm;
+    background: var(--k-surface-muted);
+  }
+  .paper .paper-economics h2 {
+    margin: 0 0 4mm;
+    padding: 0;
+    border: 0;
+  }
+  .paper .paper-margin {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6mm;
+    padding: 3mm 0 4mm;
+    margin: 0;
+  }
+  .paper-margin strong {
+    font-size: 22pt;
+    line-height: 1;
+  }
+  .paper-margin strong small {
+    font-size: 10pt;
+    color: var(--k-ink-muted);
+  }
+  .paper-economics table {
+    border-collapse: collapse;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+  .paper-economics th,
+  .paper-economics td {
+    padding: 2mm 0;
+    text-align: left;
+    border-top: 0.25mm solid var(--k-border);
+  }
+  .paper-economics thead th {
+    font-weight: 550;
+    font-size: 8.5pt;
+    color: var(--k-ink-muted);
+  }
+  .paper-economics tbody th {
+    font-weight: 500;
+  }
+  .paper-economics th:last-child,
+  .paper-economics td {
+    text-align: right;
+  }
+  .paper-economics td {
+    font-weight: 700;
+  }
+  .paper-action {
+    display: grid;
+    grid-template-columns: 8mm 1fr;
+    gap: 3mm;
+    padding: 4mm 0;
+    break-inside: avoid;
+    border-bottom: 0.25mm solid var(--k-border);
+  }
+  .paper-pin {
+    background: var(--k-ink);
+    color: white;
+    width: 8mm;
+    height: 8mm;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 8pt;
+    font-weight: 650;
+  }
+  .paper-action h3 {
+    margin-top: 0.5mm;
+  }
+  .paper-action .paper-benefit {
+    margin: 1mm 0 3mm;
+  }
+  .paper-action-facts {
+    display: grid;
+    grid-template-columns: 23mm 1fr;
+    gap: 1mm 2mm;
+    font-size: 9pt;
+    line-height: 1.35;
+    margin: 0;
+  }
+  .paper-action-facts dt {
+    color: var(--k-ink-muted);
+  }
+  .paper-action-facts dd,
+  .paper-action-facts dd p {
+    margin: 0;
+  }
+  .paper-action-facts p + p {
+    margin-top: 1mm;
+  }
+  .paper-risk {
+    display: grid;
+    grid-template-columns: 1fr 1.85fr;
+    gap: 6mm;
+    align-items: baseline;
+    padding: 3mm 0;
+    border-bottom: 0.25mm solid var(--k-border);
+    break-inside: avoid;
+  }
+  .paper-risk h3 {
+    font-size: 10.5pt;
+  }
+  .paper-risk p {
+    margin: 0;
+  }
+  .paper-sources {
+    break-before: page;
   }
 }

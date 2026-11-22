@@ -119,6 +119,11 @@ test("printing from the dashboard keeps the view and prints one parcel cover", a
   await expect(
     paper.getByRole("heading", { name: "Działka 271/2 · Zakrzów" }),
   ).toBeVisible();
+  const economics = paper.locator(".paper-economics");
+  await expect(economics).toHaveCSS("break-inside", "avoid-page");
+  await expect(
+    economics.getByRole("row", { name: /Deszczownia/ }),
+  ).toBeVisible();
   await expect(paper.locator(".print-map")).toHaveCount(1);
   await expect(page.locator(".ws")).toBeHidden();
   await page.emulateMedia({ media: "screen" });

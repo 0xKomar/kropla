@@ -108,6 +108,37 @@ export function PrintReport({
         )}
         <RegionalSwi report={report} />
       </section>
+      {economics?.status === "available" && (
+        <section className="paper-economics">
+          <h2>Opłacalność</h2>
+          {economics.margin_zl_ha_mean != null && (
+            <p className="paper-margin">
+              <span>Średnia nadwyżka bezpośrednia</span>
+              <strong>
+                {formatNumber(economics.margin_zl_ha_mean)} <small>zł/ha</small>
+              </strong>
+            </p>
+          )}
+          {!!economics.measures?.length && (
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Działanie</th>
+                  <th scope="col">Zmiana wyniku na ha rocznie</th>
+                </tr>
+              </thead>
+              <tbody>
+                {economics.measures.map((m) => (
+                  <tr key={m.id}>
+                    <th scope="row">{m.title}</th>
+                    <td>{formatGain(m.gain_zl_ha_year)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      )}
       {report.findings.length > 0 && (
         <section>
           <h2>Wnioski dla gospodarstwa</h2>
@@ -125,52 +156,59 @@ export function PrintReport({
           {[...report.actions]
             .sort((a, b) => a.priority - b.priority)
             .map((action) => (
-              <div className="paper-entry" key={action.id}>
-                <h3>
-                  <b>{action.id}</b> {action.title}
-                  {plan[action.id] && " · w planie"}
-                </h3>
-                <p>{action.benefit}</p>
-                <small>{action.where}</small>
-                {!!action.permits?.length && (
-                  <p>Formalności · {action.permits.join(". ")}</p>
-                )}
-                {action.funding?.map((f) => (
-                  <p key={f.program + f.title}>
-                    <a href={f.source_url}>{f.title}</a> ·{" "}
-                    {f.status === "unavailable"
-                      ? "Brak dopłaty dla tego działania."
-                      : [f.rate, f.cap, f.estimate_note]
-                          .filter(Boolean)
-                          .join(" · ") || f.reason}
-                  </p>
-                ))}
-              </div>
+              <article className="paper-action" key={action.id}>
+                <span className="paper-pin">{action.id}</span>
+                <div>
+                  <h3>
+                    {action.title}
+                    {plan[action.id] && " · w planie"}
+                  </h3>
+                  <p className="paper-benefit">{action.benefit}</p>
+                  <dl className="paper-action-facts">
+                    <dt>Miejsce</dt>
+                    <dd>{action.where}</dd>
+                    {!!action.permits?.length && (
+                      <>
+                        <dt>Formalności</dt>
+                        <dd>
+                          {action.permits.map((permit) => (
+                            <p key={permit}>{permit}</p>
+                          ))}
+                        </dd>
+                      </>
+                    )}
+                    {!!action.funding?.length && (
+                      <>
+                        <dt>Dopłaty</dt>
+                        <dd>
+                          {action.funding.map((f) => (
+                            <p key={f.program + f.title}>
+                              <a href={f.source_url}>{f.title}</a>
+                              {f.status !== "unavailable" && (
+                                <>
+                                  {" "}
+                                  ·{" "}
+                                  {[f.rate, f.cap, f.estimate_note]
+                                    .filter(Boolean)
+                                    .join(" · ") || f.reason}
+                                </>
+                              )}
+                            </p>
+                          ))}
+                        </dd>
+                      </>
+                    )}
+                  </dl>
+                </div>
+              </article>
             ))}
-        </section>
-      )}
-      {economics?.status === "available" && (
-        <section>
-          <h2>Opłacalność</h2>
-          {economics.margin_zl_ha_mean != null && (
-            <p className="paper-lead">
-              Średnia nadwyżka bezpośrednia ·{" "}
-              {formatNumber(economics.margin_zl_ha_mean)} zł/ha
-            </p>
-          )}
-          {economics.measures?.map((m) => (
-            <p className="paper-row" key={m.id}>
-              <span>{m.title}</span>
-              <strong>{formatGain(m.gain_zl_ha_year)} / ha rocznie</strong>
-            </p>
-          ))}
         </section>
       )}
       {report.risks.length > 0 && (
         <section>
           <h2>Miejsca narażone</h2>
           {report.risks.map((r) => (
-            <div key={r.id} className="paper-entry">
+            <div key={r.id} className="paper-risk">
               <h3>{r.title}</h3>
               <p>{r.text}</p>
             </div>
@@ -208,7 +246,7 @@ export function PrintReport({
           ))}
         </section>
       )}
-      <section>
+      <section className="paper-sources">
         <h2>Źródła i ograniczenia</h2>
         <SourcesSection report={report} />
       </section>
