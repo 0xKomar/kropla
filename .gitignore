@@ -28,3 +28,4 @@ data/validation/*.pkl
 
 data/swi/
 data/crop_calibration/*.pkl
+/dzialki/_terrain_flow.so

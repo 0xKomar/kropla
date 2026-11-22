@@ -2492,7 +2492,6 @@ button {
   color: var(--color-tool-active-text);
 }
 
-.waiting-notice,
 .assessment-notice {
   margin-bottom: 12px;
   padding: 10px;
@@ -2501,14 +2500,6 @@ button {
   border-radius: var(--radius-small);
   background: var(--warning-bg);
   color: var(--warning);
-}
-
-.waiting-notice .notice-actions {
-  margin-top: 10px;
-}
-
-.waiting-state {
-  font-weight: 650;
 }
 
 @media print {

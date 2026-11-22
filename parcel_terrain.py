@@ -277,8 +277,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     zb = bdot.burn(z, wc, 1.0)
     t1 = time.time()
 
-    filled = terrain.priority_flood(zb)
-    rec, acc = terrain.d8_flow(filled, cell)
+    filled, rec, acc = terrain.surface_flow(zb, cell)
     t2 = time.time()
     dep = np.where(np.isnan(z), 0, filled - np.nan_to_num(zb, nan=filled.min()))
     dep[(dep < 0.02) | wc] = 0                            # ignore epsilon noise and burnt ditches
