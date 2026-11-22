@@ -248,6 +248,21 @@ def inflow_points(area_m2, rec, pmask, x0, ytop, cell, n=3, min_ha=0.3, min_sep=
     return picks
 
 
+class PredominantlyWater(ValueError):
+    """Most of the selected parcel is mapped as surface water."""
+
+
+def check_surface_water(geom, features):
+    water = [f["geom"] for f in features if f["kind"] == "water" and f["geom"].intersects(geom)]
+    if water and geom.area > 0:
+        covered = unary_union(water).intersection(geom).area / geom.area
+        if covered > 0.5:
+            raise PredominantlyWater(
+                f"Według BDOT10k wody powierzchniowe zajmują ok. {covered:.0%} "
+                "wybranego obszaru. Wybierz pole uprawne, aby przygotować raport dla uprawy."
+            )
+
+
 def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdot: bool = False,
             wind=None, geom=None, terrain_mode="native", county_prefixes=None, own_geometries=None) -> dict:
     """Run the whole terrain analysis without writing files.
@@ -277,6 +292,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     if os.environ.get(bdot.PREPARED_ENV) or os.environ.get(bdot.PACKS_ENV):
         counties = counties[:1]  # National prepared sources already cover the whole window.
     feats = [] if no_bdot else [f for county in counties for f in bdot.load(county, window)]
+    check_surface_water(geom, feats)
     excl_geom = bdot.exclusion(feats)
     excl = bdot.rasterize([excl_geom], x0, ytop, cell, z.shape)
     wcs = bdot.watercourses(feats)

@@ -14,6 +14,15 @@ import parcel_report
 import parcel_terrain
 
 
+class WaterCoverageTests(TestCase):
+    def test_rejects_a_lake_but_keeps_fields_with_ponds_or_ditches(self):
+        parcel = box(0, 0, 100, 100)
+        water = {"kind": "water", "geom": box(0, 0, 35, 100)}
+        parcel_terrain.check_surface_water(parcel, [water, water, {"kind": "ditch", "geom": parcel}])
+        with self.assertRaisesRegex(parcel_terrain.PredominantlyWater, "95%"):
+            parcel_terrain.check_surface_water(parcel, [water, {"kind": "water", "geom": box(35, 0, 95, 100)}])
+
+
 class TerrainProgressTests(TestCase):
     def test_available_terrain_is_written_before_weather_finishes(self):
         self._assert_terrain_progress("native")
