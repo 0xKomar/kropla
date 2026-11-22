@@ -27,7 +27,8 @@ def test_crops_have_polish_labels(client: TestClient) -> None:
     assert response.status_code == 200
     crops = {c["code"]: c["label"] for c in response.json()}
     assert crops["winter_wheat"] == "Pszenica ozima"
-    assert len(crops) == 7
+    assert len(crops) == 10
+    assert crops["oats"] == "Owies"
 
 
 def test_report_uses_runner_and_builds(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -39,7 +40,10 @@ def test_report_uses_runner_and_builds(client: TestClient, monkeypatch: pytest.M
         calls.append((parcel_id, day, crop, terrain_mode))
         raw = raw_report()
         raw["timing_s"] = {
+            "startup": 0.2,
+            "total": 5.8,
             "terrain": 4.5,
+            "pond_relations": 0.09,
             "bdot_prepare": 0.12,
             "regional_swi": -1,
             "terrain_detail": {"dem": 3.4, "flow": 0.8},
@@ -55,7 +59,8 @@ def test_report_uses_runner_and_builds(client: TestClient, monkeypatch: pytest.M
     assert body["parcel"]["id"] == "260305_5.0022.271/2"
     assert body["compute_seconds"] == 6.3
     assert response.headers["Server-Timing"] == (
-        "report;dur=6300.0, terrain;dur=4500.0, bdot;dur=120.0, nmt;dur=3400.0, flow;dur=800.0"
+        "report;dur=6300.0, startup;dur=200.0, model;dur=5800.0, terrain;dur=4500.0, "
+        "pond_relations;dur=90.0, bdot;dur=120.0, nmt;dur=3400.0, flow;dur=800.0"
     )
     assert calls == [("260305_5.0022.271/2", date.today(), "winter_wheat", "native")]
 
@@ -85,6 +90,58 @@ def test_overview_report_keeps_water_and_omits_unreliable_local_advice(
     assert terrain and all(
         src["used_for"] == "pogląd ukształtowania terenu w siatce 5 m" for src in terrain
     )
+
+
+def test_combined_report_passes_all_ids_and_exposes_them(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first, second = "260305_5.0022.271/2", "260305_5.0022.272"
+    calls: list[tuple[str, str, tuple[str, ...]]] = []
+
+    def fake(
+        parcel_id: str, day: date, crop: str, terrain_mode: str, members: tuple[str, ...]
+    ) -> tuple[dict[str, Any], float]:
+        calls.append((parcel_id, terrain_mode, members))
+        raw = raw_report()
+        raw["parcel"]["parcel_ids"] = list(members)
+        return raw, 1.0
+
+    monkeypatch.setattr(analysis_runner, "run_report", fake)
+    response = client.get(
+        "/api/report",
+        params=[("parcel_id", "combined"), ("parcel_ids", second), ("parcel_ids", first)],
+    )
+    assert response.status_code == 200, response.text
+    assert calls == [(first, "native", (first, second))]
+    assert response.json()["parcel"]["parcel_ids"] == [first, second]
+    assert any("połączony obszar" in item for item in response.json()["limitations"])
+
+
+@pytest.mark.parametrize(
+    "members",
+    [
+        ["260305_5.0022.271/2"],
+        ["260305_5.0022.271/2", "260305_5.0022.271/2"],
+        [],
+        ["260305_5.0022.271/2", "niepoprawny"],
+        ["260305_5.0022.271/2", *[f"260305_5.0022.{i}" for i in range(10)]],
+    ],
+)
+def test_combined_report_rejects_invalid_selections(client: TestClient, members: list[str]) -> None:
+    response = client.get(
+        "/api/report",
+        params=[("parcel_id", "combined"), *[("parcel_ids", x) for x in members]],
+    )
+    assert response.status_code == 422
+
+
+def test_report_rejects_group_parameters_with_single_parcel_id(client: TestClient) -> None:
+    first, second = "260305_5.0022.271/2", "260305_5.0022.272"
+    response = client.get(
+        "/api/report",
+        params=[("parcel_id", first), ("parcel_ids", first), ("parcel_ids", second)],
+    )
+    assert response.status_code == 422
 
 
 @pytest.mark.parametrize(
@@ -147,6 +204,7 @@ def test_parcel_search_by_id_and_name(client: TestClient, monkeypatch: pytest.Mo
 
 
 def test_parcel_at_not_found_and_down(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(uldk, "_egib_point", lambda *args, **kwargs: None)
     monkeypatch.setattr(uldk, "_fetch", lambda params: ["-1 brak wyników"])
     response = client.get("/api/parcels/at", params={"lon": 20.0, "lat": 50.0})
     assert response.status_code == 404
@@ -155,7 +213,6 @@ def test_parcel_at_not_found_and_down(client: TestClient, monkeypatch: pytest.Mo
         raise uldk.UldkError("timeout")
 
     monkeypatch.setattr(uldk, "_fetch", down)
-    monkeypatch.setattr(uldk, "_egib_point", lambda *_: None)
     response = client.get("/api/parcels/at", params={"lon": 20.0, "lat": 50.0})
     assert response.status_code == 502
     assert "GUGiK" in response.json()["detail"]
@@ -210,6 +267,52 @@ def test_exact_parcel_lookup_survives_uldks_outage(
     assert body["commune"] == parcel.commune and body["county"] == ""
     assert requests == ["GetParcelByXY" if by_point else "GetParcelById", "WFS"]
     assert deadlines[1] - deadlines[0] == pytest.approx(4.0)
+
+
+@pytest.mark.parametrize("by_point", [True, False])
+@pytest.mark.parametrize("valid", [True, False])
+def test_lpis_after_cadastral_no_match(
+    monkeypatch: pytest.MonkeyPatch, by_point: bool, valid: bool
+) -> None:
+    parcel = uldk._parse_row(ROW)
+    # Web Mercator coordinates around (20 E, 50 N).
+    ring = [
+        [2226389, 6446275],
+        [2226545, 6446275],
+        [2226545, 6446430],
+        [2226389, 6446430],
+        [2226389, 6446275],
+    ]
+    if by_point and not valid:
+        ring = [[x + 500, y] for x, y in ring]
+    feature = {
+        "geometry": {"type": "Polygon", "coordinates": [ring]},
+        "properties": {"id_dz_ref": parcel.id if valid else "260305_5.0022.272"},
+    }
+
+    def fetch(
+        params: Mapping[str, str], *, deadline: float, endpoint: str = uldk_transport.URL
+    ) -> str:
+        if endpoint == uldk_transport.URL:
+            return "-1 brak wyników"
+        if endpoint == uldk_transport.EGIB_WFS_URL:
+            return '{"type":"FeatureCollection","features":[]}'
+        assert endpoint == uldk_transport.LPIS_WFS_URL
+        assert params["TYPENAMES"] == "lpis_public:dzialki_referencyjne"
+        return json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [feature],
+                "crs": {"properties": {"name": "urn:ogc:def:crs:EPSG::3857"}},
+            }
+        )
+
+    monkeypatch.setattr(uldk_transport, "fetch", fetch)
+    found = uldk.at_point(20.0006, 50.0004) if by_point else uldk.by_id(parcel.id)
+    if valid:
+        assert found and found.id == parcel.id and found.source_url == uldk_transport.LPIS_WFS_URL
+    else:
+        assert found is None
 
 
 @pytest.mark.parametrize("failure", ["missing", "wrong ID", "bad CRS", "truncated", "hole"])
@@ -299,41 +402,14 @@ def test_runner_cache(monkeypatch: pytest.MonkeyPatch) -> None:
     analysis_runner.clear_cache()
 
 
-def test_pending_report_returns_terrain_with_no_recommendations(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    raw = raw_report(water={"status": "unavailable", "reason": "processing", "seasons": []})
-    monkeypatch.setattr(
-        analysis_runner,
-        "run_report",
-        lambda *_: analysis_runner.PendingAnalysis(raw, 30.0),
-    )
-
-    response = client.get("/api/report", params={"parcel_id": "260305_5.0022.271/2"})
-
-    assert response.status_code == 202
-    assert response.headers["Retry-After"] == "3"
-    pending = response.json()
-    assert pending["status"] == "processing"
-    assert pending["retry_after_seconds"] == 3
-    report = pending["partial_report"]
-    assert report["water"]["assessment_unavailable_reason"] == (
-        "Bilans wody jeszcze się liczy. Pokazujemy dostępne dane o terenie."
-    )
-    assert report["actions"] == []
-    assert any(layer["id"] == "parcel" for layer in report["layers"])
-    assert any(layer["id"] == "flow" for layer in report["layers"])
-    assert report["findings"]
-
-
 def test_pending_without_a_completed_stage_and_timeout_are_typed(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(
-        analysis_runner, "run_report", lambda *_: analysis_runner.PendingAnalysis(None, 30.0)
-    )
+    monkeypatch.setattr(analysis_runner, "run_report", lambda *_: analysis_runner.PendingAnalysis())
     pending = client.get("/api/report", params={"parcel_id": "260305_5.0022.271/2"})
     assert pending.status_code == 202
+    assert pending.headers["Retry-After"] == "3"
+    assert pending.json()["retry_after_seconds"] == 3
     assert pending.json()["partial_report"] is None
 
     def timeout(*_: object) -> None:

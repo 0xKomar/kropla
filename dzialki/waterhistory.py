@@ -23,7 +23,9 @@ Each season is also run with the low and high root-zone capacity of the soil ban
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import date
+from time import perf_counter
 
 import numpy as np
 import pandas as pd
@@ -37,10 +39,12 @@ from .swapweather import daylength_h, sat_vp_kpa
 # the IUNG soil-moisture probes and GUS regional yields; code review 2026-11-21, P0 #4/#5). The live
 # report keeps its own Polish labels only.
 # stages = (start, end of initial, end of development, end of mid-season, harvest).
-CROP_GROUP = {"winter_wheat": "winter_cereal", "winter_rapeseed": "winter_rapeseed",
+CROP_GROUP = {"winter_wheat": "winter_cereal", "winter_rye": "winter_cereal",
+              "winter_triticale": "winter_cereal", "oats": "spring_cereal", "winter_rapeseed": "winter_rapeseed",
               "spring_barley": "spring_cereal", "maize": "maize", "potato": "potato",
               "sugar_beet": "sugar_beet", "grassland": "grass"}
-CROP_LABEL = {"winter_wheat": "pszenica ozima", "winter_rapeseed": "rzepak ozimy",
+CROP_LABEL = {"winter_wheat": "pszenica ozima", "winter_rye": "żyto ozime",
+              "winter_triticale": "pszenżyto ozime", "oats": "owies", "winter_rapeseed": "rzepak ozimy",
               "spring_barley": "jęczmień jary", "maize": "kukurydza", "potato": "ziemniak",
               "sugar_beet": "burak cukrowy", "grassland": "łąka / pastwisko"}
 CROPS: dict[str, dict] = {
@@ -224,20 +228,122 @@ def _runs(w: pd.DataFrame, et0: pd.Series, valid: pd.Series, crop: str, cap: dic
                     taws, np.full(M, c["p"]), None, None, sorted(set(w.index.year)), record=True,
                     taw_top=np.minimum(tops, taws), top_share=np.full(M, float(dr.top_uptake_share(root))),
                     tmean=tmean, d0_share=d0)
-    return {"etc": kc[0] * e0.to_numpy(float), "eta": r["eta_daily"], "ks": r["ks_daily"], "dr": r["dr_daily"],
+    return {"P": P, "e0": e0.to_numpy(float), "tmean": tmean,
+            "etc": kc[0] * e0.to_numpy(float), "eta": r["eta_daily"], "ks": r["ks_daily"], "dr": r["dr_daily"],
             "dr_top": r["dr_top_daily"], "swe": r["swe_daily"], "taw": taws, "taw_top": np.minimum(tops, taws),
             "season": season[0]}
 
 
-def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n: int = 10,
+# What-if runs reported with the history (used by the money estimates in report_economics.py). They use
+# the same engine, soil and continuous weather as the history; "band" repeats the current crop's runs with
+# the low / high root-zone capacity of the soil band, so the money ranges include the soil uncertainty.
+ORGANIC_MATTER_ADD_MM = 10.0  # catch crops / manure: +10 mm in the top layer (IUNG range 2-15 mm)
+SHELTER_ET0_SCALE = 0.95      # tree rows on the windward edges: -5 % ET0 in their lee (parcel_plan.py)
+IRRIGATION = {"dose_mm": 25.0, "min_interval_d": 5, "refill_frac": 0.3, "stop_before_end_d": 21,
+              "skip_if_rain_mm": 5.0}   # hose reel, as farm_economics.py
+
+
+def _scenarios(w, P, e0, tmean, valid, crop, awc_mm, layers, awc_source, full_years, limit) -> dict:
+    groups = list(dr.CROPS)
+    kc_all, season_all = dr.kc_matrix(groups, w.index)
+    runs, keys = [], []          # (group index, taw, taw_top, kc scale)
+
+    def cap_of(k, band="mid", soil=None, add=0.0):
+        cc = CROPS[k]
+        root = cc["zr"] * 100
+        top_cm = min(dr.TOP_CM, root)
+        if soil is not None:                       # explicit layers (reference soil)
+            return dr.taw_mm(soil, root), dr.taw_mm(soil, top_cm)
+        cp = root_zone_capacity(k, awc_mm, layers, awc_source)
+        taw = {"mid": cp["taw_mm"], "low": cp["taw_low_mm"], "high": cp["taw_high_mm"]}[band]
+        if layers:
+            top = {"mid": dr.taw_mm(layers, top_cm), "low": dr.taw_mm(layers, top_cm, fc_h=160),
+                   "high": dr.taw_mm(layers, top_cm) * TAW_HIGH_SCALE}[band]
+        else:
+            top = taw * top_cm / root
+        return taw + add, min(top + add, taw + add)
+
+    def add_run(key, k, band="mid", soil=None, add=0.0, scale=1.0):
+        taw, top = cap_of(k, band, soil, add)
+        runs.append((groups.index(CROPS[k]["group"]), taw, top, scale, CROPS[k]["p"], CROPS[k]["zr"] * 100, k))
+        keys.append(key)
+
+    for k in CROPS:
+        add_run(("crops", k), k)
+    for k in {crop, "winter_wheat"}:
+        add_run(("reference_soil", k), k, soil=dr.REFERENCE_SOIL)
+    for band in ("mid", "low", "high"):
+        if band != "mid":
+            add_run(("band", band, "crop"), crop, band)
+        add_run(("band", band, "organic_matter"), crop, band, add=ORGANIC_MATTER_ADD_MM)
+        add_run(("band", band, "shelter"), crop, band, scale=SHELTER_ET0_SCALE)
+    irr_keys = [("band", b, "irrigation") for b in ("mid", "low", "high")]
+
+    def simulate(rows, irrigation=None):
+        g = np.array([r[0] for r in rows])
+        kc = kc_all[g] * np.array([r[3] for r in rows])[:, None]
+        return dr.simulate(P, e0, w.index.year.to_numpy(), kc, season_all[g], np.array([r[1] for r in rows]),
+                           np.array([r[4] for r in rows]), None, None, full_years,
+                           taw_top=np.array([r[2] for r in rows]),
+                           top_share=dr.top_uptake_share(np.array([r[5] for r in rows])), tmean=tmean,
+                           irrigation=irrigation)
+
+    res = simulate(runs)
+    irr_rows = [None] * 3
+    for i, b in enumerate(("mid", "low", "high")):
+        taw, top = cap_of(crop, b)
+        irr_rows[i] = (groups.index(CROPS[crop]["group"]), taw, top, 1.0, CROPS[crop]["p"], CROPS[crop]["zr"] * 100, crop)
+    res_irr = simulate(irr_rows, IRRIGATION)
+
+    def table(r, i, k, irrigated=False):
+        cc = CROPS[k]
+        out = {}
+        for j, y in enumerate(full_years):
+            start, end = pd.Timestamp(y, *cc["stages"][0]), pd.Timestamp(y, *cc["stages"][-1])
+            if end > limit or not _complete_days(valid, pd.Timestamp(y - 1, 11, 1), end):
+                continue
+            etc_s, eta_s = float(r["etc"][i, j]), float(r["eta"][i, j])
+            out[str(y)] = {"x": round(1 - eta_s / etc_s, 4) if etc_s else 0.0, "deficit_mm": round(etc_s - eta_s, 1),
+                           **({"irrigation_mm": round(float(r["irr"][i, j]), 1)} if irrigated else {})}
+        return out
+
+    sc = {"model": "dzialki.drought two-layer bucket, continuous", "organic_matter_add_mm": ORGANIC_MATTER_ADD_MM,
+          "shelter_et0_scale": SHELTER_ET0_SCALE, "reference_soil_layers": [list(x) for x in dr.REFERENCE_SOIL],
+          "crops": {}, "reference_soil": {}, "band": {b: {} for b in ("low", "high")}}
+    for i, key in enumerate(keys):
+        k = runs[i][6]
+        t = table(res, i, k)
+        if key[0] in ("crops", "reference_soil"):
+            sc[key[0]][key[1]] = t
+        elif key[1] == "mid":
+            sc[key[2]] = t
+        else:
+            sc["band"][key[1]][key[2]] = t
+    for i, b in enumerate(("mid", "low", "high")):
+        t = table(res_irr, i, crop, irrigated=True)
+        if b == "mid":
+            sc["irrigation"] = t
+        else:
+            sc["band"][b]["irrigation"] = t
+    for b in ("low", "high"):
+        sc["band"][b].setdefault("crop", sc["crops"][crop])
+    return sc
+
+
+def history(lat: float, lon: float, crop: str, analysis: date,
+            awc_mm: float | dict | Callable[[], float | dict], n: int = 10,
             layers=None, awc_source: str = "default") -> dict:
+    """awc_mm: plant-available water per 1 m, or the soil_info() dict (awc_mm, soil_layers,
+    awc_source), or a callable returning either (the soil query then runs while IMGW loads)."""
     c = CROPS[crop]
     years = season_years(crop, analysis, n)
+    started = perf_counter()
     w, used = imgw.weighted_daily(lat, lon, list(range(years[0] - 1, analysis.year + 1)), analysis)
+    imgw_daily_s = round(perf_counter() - started, 2)
     w = w.loc[:pd.Timestamp(analysis)].copy() if w is not None else None
     if w is None or w.empty:
         return {
-            "status": "unavailable", "reason": "no IMGW data", "crop": crop,
+            "status": "unavailable", "reason": "no IMGW data", "crop": crop, "imgw_daily_s": imgw_daily_s,
             "seasons": [], "omitted_season_years": years, "current": None,
         }
     # a continuous run needs every calendar day: missing dates become missing values
@@ -246,6 +352,11 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
     et0, measured = daily_et0(w, lat, alt)
     measured = measured.reindex(w.index).fillna(False)
     valid = np.isfinite(w.precip) & (w.precip >= 0) & np.isfinite(et0)
+    awc_mm = awc_mm() if callable(awc_mm) else awc_mm
+    if isinstance(awc_mm, dict):
+        layers = awc_mm.get("soil_layers") or layers
+        awc_source = awc_mm.get("awc_source", awc_source)
+        awc_mm = float(awc_mm["awc_mm"])
     cap = root_zone_capacity(crop, awc_mm, layers, awc_source)
     taw, taw_lo, taw_hi = cap["taw_mm"], cap["taw_low_mm"], cap["taw_high_mm"]
     data_until = w.index.max().date()
@@ -289,6 +400,7 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
     if not raw_rows:
         return {
             "status": "unavailable", "reason": "insufficient daily weather data", "crop": crop,
+            "imgw_daily_s": imgw_daily_s,
             "seasons": [], "omitted_season_years": omitted_years, "current": None,
             "stations": used, "data_until": str(data_until),
         }
@@ -348,7 +460,17 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
             "balance_30d_normal_mm": round(float(np.mean(clim)), 1) if clim else None,
             "data_lag_days": (pd.Timestamp(analysis) - a_ts).days,
         }
-    return {"status": "available", "crop": crop, "crop_label": c["label"],
+    full_years = [r["year"] for r in seasons if not r["partial"]]
+    scenarios = None
+    if full_years:
+        try:
+            scenarios = _scenarios(w, R["P"], R["e0"], R["tmean"], valid, crop, awc_mm, layers, awc_source,
+                                   full_years, min(pd.Timestamp(analysis), pd.Timestamp(data_until)))
+        except Exception:  # what-if runs are extras: the history stays valid without them
+            scenarios = None
+
+    return {"status": "available", "crop": crop, "crop_label": c["label"], "imgw_daily_s": imgw_daily_s,
+            "scenarios": scenarios,
             "season_stages": [f"{d:02d}-{m:02d}" for m, d in c["stages"]],
             "kc": list(c["kc"]), "root_depth_m": c["zr"], "p": c["p"], "model_crop": c["group"],
             "taw_mm": round(taw, 0), "taw_range_mm": [round(taw_lo, 0), round(taw_hi, 0)],

@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+    "/api/contractors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Contractors
+         * @description Free public advisors and nearby firms for one report action. Always 200 for a known
+         *     parcel: `status` says whether the search ran. Loaded on demand, separate from the report.
+         */
+        get: operations["getContractors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/crops": {
         parameters: {
             query?: never;
@@ -53,6 +74,68 @@ export interface paths {
          * @description Return the archived terrain example for the single supported demonstration parcel.
          */
         get: operations["getDemoReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/funding/eligibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Eligibility
+         * @description Start the 'Czy się kwalifikuję?' check for one call; poll `getEligibilityCheck`.
+         *     `status` is `running`, `completed` (cached answer), `failed` or `disabled`.
+         */
+        post: operations["startEligibilityCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/funding/eligibility/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Eligibility
+         * @description State of an eligibility check. Poll about every 3 s while `status` is `running`.
+         */
+        get: operations["getEligibilityCheck"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/funding/local": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Local Funding
+         * @description Subsidy calls ('nabory') found on the web for the parcel's gmina, powiat and region.
+         *     Always 200 for a known parcel: `status` says whether the search ran.
+         */
+        get: operations["getLocalFunding"];
         put?: never;
         post?: never;
         delete?: never;
@@ -117,6 +200,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pola/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chat With Pola */
+        post: operations["chatWithPola"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/report": {
         parameters: {
             query?: never;
@@ -143,6 +243,7 @@ export interface components {
          * @description A concrete thing to do, ranked by benefit for the farmer.
          */
         Action: {
+            backwater?: components["schemas"]["Backwater"] | null;
             /**
              * Benefit
              * @description Plain effect, e.g. 'zatrzyma ok. 520 m³ wody po ulewie'
@@ -153,6 +254,8 @@ export interface components {
              * @enum {string}
              */
             effort: "low" | "medium" | "high";
+            /** Funding */
+            funding?: components["schemas"]["Funding"][];
             /**
              * Id
              * @description Short map label, e.g. P1, Z2, W
@@ -185,10 +288,104 @@ export interface components {
             where: string;
             why: components["schemas"]["Explanation"];
         };
+        /**
+         * Advisor
+         * @description A free public adviser or office. `helps_with` is fixed text from code, not from the page.
+         */
+        Advisor: {
+            /** Distance Km */
+            distance_km?: number | null;
+            /**
+             * Email
+             * @description Written on the source page
+             */
+            email?: string | null;
+            /** Helps With */
+            helps_with: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "odr" | "wody_polskie" | "spolka_wodna" | "gmina";
+            /** Name */
+            name: string;
+            /**
+             * Phone
+             * @description Written on the source page
+             */
+            phone?: string | null;
+            /**
+             * Quote
+             * @description Verbatim fragment of the source page (checked in code)
+             */
+            quote?: string | null;
+            /** Source Domain */
+            source_domain?: string | null;
+            /** Town */
+            town?: string | null;
+            /**
+             * Url
+             * @description Source page with the contact details
+             */
+            url?: string | null;
+            /**
+             * Verified
+             * @description True when found on an official page that names the parcel's area; false for the static fallback (a general office link)
+             * @default false
+             */
+            verified: boolean;
+            /**
+             * Website
+             * @description Office site (http or https)
+             */
+            website?: string | null;
+        };
         /** ApiError */
         ApiError: {
             /** Detail */
             detail: string;
+        };
+        /**
+         * Backwater
+         * @description Where the water held by a weir reaches, and the procedure that follows from it.
+         *
+         *     `none`: the backwater stays on the farmer's land, no permit or notification (Prawo wodne
+         *     art. 395 pkt 11); `consent`: it reaches other parcels, whose owners must agree in writing
+         *     first; `permit`: natural watercourse, a water-law permit is needed.
+         */
+        Backwater: {
+            /** Height M */
+            height_m: number;
+            /** Length M */
+            length_m: number;
+            line?: components["schemas"]["Geometry"] | null;
+            /** Natural Watercourse */
+            natural_watercourse: boolean;
+            /** Neighbours */
+            neighbours?: components["schemas"]["BackwaterParcel"][];
+            /** Own M */
+            own_m: number;
+            /**
+             * Procedure
+             * @enum {string}
+             */
+            procedure: "none" | "consent" | "permit";
+            /**
+             * Unattributed M
+             * @description Backwater on parcels we could not identify
+             */
+            unattributed_m: number;
+            /** Watercourse Name */
+            watercourse_name?: string | null;
+        };
+        /** BackwaterParcel */
+        BackwaterParcel: {
+            /** Length M */
+            length_m: number;
+            /** Number */
+            number: string;
+            /** Parcel Id */
+            parcel_id: string;
         };
         /** Crop */
         Crop: {
@@ -196,9 +393,47 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
+            code: "winter_wheat" | "winter_rapeseed" | "winter_rye" | "winter_triticale" | "spring_barley" | "oats" | "maize" | "potato" | "sugar_beet" | "grassland";
             /** Label */
             label: string;
+        };
+        /** CropOption */
+        CropOption: {
+            /**
+             * Crop
+             * @enum {string}
+             */
+            crop: "winter_wheat" | "winter_rapeseed" | "winter_rye" | "winter_triticale" | "spring_barley" | "oats" | "maize" | "potato" | "sugar_beet" | "grassland";
+            /** Current */
+            current: boolean;
+            /** Label */
+            label: string;
+            /** Margin Zl Ha High */
+            margin_zl_ha_high?: number | null;
+            /**
+             * Margin Zl Ha Low
+             * @description Yield response x price range
+             */
+            margin_zl_ha_low?: number | null;
+            /** Margin Zl Ha Mean */
+            margin_zl_ha_mean: number;
+            /** Margin Zl Ha Worst */
+            margin_zl_ha_worst: number;
+        };
+        /** DeficitCause */
+        DeficitCause: {
+            /**
+             * Factor
+             * @enum {string}
+             */
+            factor: "weather" | "soil" | "crop";
+            /** Label */
+            label: string;
+            /**
+             * Mm
+             * @description Share of the dry-year deficit in mm; negative = helps
+             */
+            mm: number;
         };
         /** DemoParcel */
         DemoParcel: {
@@ -327,6 +562,229 @@ export interface components {
             status: "unavailable";
         };
         /**
+         * Economics
+         * @description Money view of the parcel: past seasons, causes in mm, options and crops ranked.
+         */
+        Economics: {
+            /** Causes */
+            causes?: components["schemas"]["DeficitCause"][];
+            /** Crop Options */
+            crop_options?: components["schemas"]["CropOption"][];
+            /** Dry Deficit Mm */
+            dry_deficit_mm?: number | null;
+            /**
+             * Loss Years
+             * @default 0
+             */
+            loss_years: number;
+            /** Margin Zl Ha High */
+            margin_zl_ha_high?: number | null;
+            /**
+             * Margin Zl Ha Low
+             * @description Lowest mean margin over yield response x price x soil water
+             */
+            margin_zl_ha_low?: number | null;
+            /** Margin Zl Ha Mean */
+            margin_zl_ha_mean?: number | null;
+            /** Margin Zl Ha Worst */
+            margin_zl_ha_worst?: number | null;
+            /** Measures */
+            measures?: components["schemas"]["MeasureMoney"][];
+            /**
+             * N Years
+             * @default 0
+             */
+            n_years: number;
+            /** Price High Zl Dt */
+            price_high_zl_dt?: number | null;
+            /** Price Low Zl Dt */
+            price_low_zl_dt?: number | null;
+            /** Price Zl Dt */
+            price_zl_dt?: number | null;
+            /** Reason */
+            reason?: string | null;
+            /** Seasons */
+            seasons?: components["schemas"]["SeasonMoney"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Typical Yield Dt Ha */
+            typical_yield_dt_ha?: number | null;
+            why?: components["schemas"]["Explanation"] | null;
+            /** Worst Year */
+            worst_year?: number | null;
+            /** Yield Dt Ha Mean */
+            yield_dt_ha_mean?: number | null;
+        };
+        /**
+         * EligibilityCheck
+         * @description Result of `GET /funding/eligibility/{run_id}`; poll while `status` is `running`.
+         */
+        EligibilityCheck: {
+            /**
+             * Analysis Date
+             * Format: date
+             */
+            analysis_date: string;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Cost Usd */
+            cost_usd: number | null;
+            /** Criteria */
+            criteria: components["schemas"]["EligibilityCriterion"][];
+            /**
+             * Dropped
+             * @description Agent answers removed because the quote did not verify
+             */
+            dropped: number;
+            /**
+             * Historical
+             * @description Judged as of a past analysis date; otherwise the deadline follows today
+             * @default false
+             */
+            historical: boolean;
+            /** Note */
+            note: string | null;
+            /**
+             * Open From
+             * @description First day of applications (verified quote)
+             */
+            open_from: string | null;
+            /**
+             * Open To
+             * @description Last day of applications (verified quote)
+             */
+            open_to: string | null;
+            /** Run Id */
+            run_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "completed" | "failed" | "disabled";
+            /** Summary */
+            summary: string | null;
+            /** Target Title */
+            target_title: string;
+            /** Target Url */
+            target_url: string;
+        };
+        /**
+         * EligibilityCriterion
+         * @description One condition of the call.
+         *
+         *     `status`: `met` / `not_met` (a verified quote says so), `unknown` (no verified answer),
+         *     `needs_farmer` (only the farmer can confirm it, see `farmer_question`). `evidence` is a quote
+         *     found word for word in the page at `source_url` (untrusted web text, show as plain text).
+         */
+        EligibilityCriterion: {
+            /**
+             * Detail
+             * @description Plain Polish explanation from code
+             */
+            detail?: string | null;
+            /** Evidence */
+            evidence: string | null;
+            /** Farmer Question */
+            farmer_question: string | null;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Source Url */
+            source_url: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "met" | "not_met" | "unknown" | "needs_farmer";
+            /** Verified */
+            verified: boolean;
+        };
+        /**
+         * EligibilityFacts
+         * @description Optional facts copied from the report; gmina and voivodeship come from the parcel lookup.
+         */
+        EligibilityFacts: {
+            /**
+             * Action Kind
+             * @description Report action the subsidy would pay for
+             */
+            action_kind?: ("pond" | "weir" | "windbreak" | "depression" | "soil" | "drainage") | null;
+            /** Area Ha */
+            area_ha?: number | null;
+            /** Crop */
+            crop?: string | null;
+            /**
+             * Natura2000
+             * @description Parcel lies in a Natura 2000 site
+             */
+            natura2000?: boolean | null;
+            /** Pond Area M2 */
+            pond_area_m2?: number | null;
+            /** Windbreak Length M */
+            windbreak_length_m?: number | null;
+        };
+        /** EligibilityRequest */
+        EligibilityRequest: {
+            /**
+             * Date
+             * @description Data analizy (RRRR-MM-DD); dla daty z przeszłości oceniamy stan z dnia
+             */
+            date?: string | null;
+            facts?: components["schemas"]["EligibilityFacts"] | null;
+            /** Parcel Id */
+            parcel_id: string;
+            target: components["schemas"]["EligibilityTarget"];
+        };
+        /** EligibilityStart */
+        EligibilityStart: {
+            /** Criteria Preview */
+            criteria_preview: components["schemas"]["EligibilityCriterion"][];
+            /** Note */
+            note: string | null;
+            /** Run Id */
+            run_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "completed" | "failed" | "disabled";
+        };
+        /**
+         * EligibilityTarget
+         * @description The call or programme to check: a local call from 'Nabory w twojej okolicy' or an entry of
+         *     the static catalogue ('Dopłaty').
+         */
+        EligibilityTarget: {
+            /** Institution */
+            institution?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "local_call" | "catalogue";
+            /** Program */
+            program?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Topic
+             * @description Topic of a local call
+             */
+            topic?: ("studnia" | "retencja" | "deszczowka" | "spolka_wodna" | "melioracja" | "zadrzewienia" | "nawadnianie" | "inne") | null;
+            /**
+             * Url
+             * @description Call page (http or https)
+             */
+            url: string;
+        };
+        /**
          * Explanation
          * @description 'Skąd to wiemy?': shown collapsed under every conclusion.
          */
@@ -395,6 +853,117 @@ export interface components {
             tone: "good" | "info" | "warning" | "alert";
             why: components["schemas"]["Explanation"];
         };
+        /**
+         * Firm
+         * @description A firm whose own site says it offers the service. Text comes from that site.
+         */
+        Firm: {
+            /** Area Served */
+            area_served: string | null;
+            /**
+             * Distance Km
+             * @description From the parcel to the firm's town, rounded
+             */
+            distance_km: number | null;
+            /**
+             * Email
+             * @description Written on the firm's own page
+             */
+            email?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Nip
+             * @description Tax id written on the page (checksum ok)
+             */
+            nip?: string | null;
+            /**
+             * Phone
+             * @description Written on the firm's own page
+             */
+            phone?: string | null;
+            /**
+             * Quote
+             * @description Verbatim fragment proving the service (checked in code)
+             */
+            quote: string;
+            /** Services */
+            services: string[];
+            /** Source Domain */
+            source_domain: string;
+            /** Town */
+            town: string | null;
+            /**
+             * Url
+             * @description Page the quote comes from
+             */
+            url: string;
+            /**
+             * Website
+             * @description Firm's own site (http or https)
+             */
+            website: string;
+        };
+        /**
+         * Funding
+         * @description A subsidy or cost-sharing rule that may pay for an action ('Dopłaty').
+         *
+         *     `status`: `likely` when the parcel data we have fits the known conditions, `check` when it
+         *     depends on things we cannot see (ownership, farm size, membership in a water company),
+         *     `unavailable` when no instrument covers the action (said honestly).
+         */
+        Funding: {
+            /**
+             * Applicant
+             * @description Who files the application
+             */
+            applicant: string | null;
+            /**
+             * As Of
+             * @description Date the subsidy facts were checked, e.g. '2026-11-21'
+             */
+            as_of: string;
+            /** Cap */
+            cap: string | null;
+            /** Conditions */
+            conditions?: string[];
+            /**
+             * Estimate Note
+             * @description How the estimate was computed, assumptions
+             */
+            estimate_note: string | null;
+            /**
+             * Estimate Period
+             * @description What `estimate_pln` covers: 'total' for the whole programme period (e.g. planting plus 5 years of premium), 'per_year' for a yearly payment
+             */
+            estimate_period?: ("total" | "per_year") | null;
+            /** Estimate Pln */
+            estimate_pln: number | null;
+            /**
+             * Program
+             * @description Instrument code, e.g. 'PS WPR I.10.4'
+             */
+            program: string;
+            /** Rate */
+            rate: string | null;
+            /**
+             * Reason
+             * @description Why this status, in plain Polish
+             */
+            reason: string;
+            /** Source Url */
+            source_url: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "likely" | "check" | "unavailable";
+            /**
+             * Title
+             * @description Farmer wording of the subsidy
+             */
+            title: string;
+        };
         /** GeoJsonPoint */
         GeoJsonPoint: {
             coordinates: components["schemas"]["Position"];
@@ -458,6 +1027,97 @@ export interface components {
             weight?: number | null;
         };
         LinearRing: components["schemas"]["Position"][];
+        /**
+         * LocalCall
+         * @description A subsidy call ('nabór') found automatically on the web for the parcel's area.
+         *
+         *     Text fields come from web pages (untrusted, shown as plain text). `status` is computed in
+         *     code from `open_from` / `open_to` and the check date, never taken from the page. Dates,
+         *     `rate` and `cap` are kept only when the code found them in the page text Exa returned.
+         */
+        LocalCall: {
+            /** Cap */
+            cap: string | null;
+            /**
+             * Eligible
+             * @description Who can apply, as stated on the page
+             */
+            eligible: string | null;
+            /**
+             * Evidence
+             * @description Verbatim fragment of the source page (checked in code), up to ~300 chars
+             */
+            evidence?: string | null;
+            /** Institution */
+            institution: string | null;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "gmina" | "powiat" | "wojewodztwo" | "kraj";
+            /** Open From */
+            open_from: string | null;
+            /** Open To */
+            open_to: string | null;
+            /** Published */
+            published: string | null;
+            /** Rate */
+            rate: string | null;
+            /** Source Domain */
+            source_domain: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "upcoming" | "closed" | "unknown";
+            /** Title */
+            title: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "studnia" | "retencja" | "deszczowka" | "spolka_wodna" | "melioracja" | "zadrzewienia" | "nawadnianie" | "inne";
+            /**
+             * Url
+             * @description Source page (http or https)
+             */
+            url: string;
+            /**
+             * Verified
+             * @description True when the shown dates were found in the source page text
+             * @default false
+             */
+            verified: boolean;
+        };
+        /**
+         * LocalFunding
+         * @description 'Nabory w twojej okolicy': live search result for the parcel's gmina, powiat and region.
+         *
+         *     `status`: `ok` (search ran, `items` may be empty), `disabled` (no search key on this
+         *     server), `error` (search failed, `note` says so in Polish).
+         */
+        LocalFunding: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Commune */
+            commune: string;
+            /** County */
+            county: string;
+            /** Items */
+            items: components["schemas"]["LocalCall"][];
+            /** Note */
+            note: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "disabled" | "error";
+            /** Voivodeship */
+            voivodeship: string;
+        };
         Longitude: number;
         /** MapLayer */
         MapLayer: {
@@ -480,6 +1140,51 @@ export interface components {
             /** Visible */
             visible: boolean;
         };
+        /**
+         * MeasureMoney
+         * @description What one option would have earned on this parcel, season by season, after its costs.
+         */
+        MeasureMoney: {
+            /** Capex Zl Ha */
+            capex_zl_ha: number;
+            /**
+             * Gain High Zl Ha Year
+             * @description Highest of yield response x price x soil water
+             */
+            gain_high_zl_ha_year: number;
+            /**
+             * Gain Low Zl Ha Year
+             * @description Lowest of yield response x price x soil water
+             */
+            gain_low_zl_ha_year: number;
+            /**
+             * Gain Zl Ha Year
+             * @description Mean net gain per hectare and year (central)
+             */
+            gain_zl_ha_year: number;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "organic_matter" | "shelterbelt" | "irrigation";
+            /** N Years */
+            n_years: number;
+            /** Title */
+            title: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "pays" | "uncertain" | "loses";
+            /** Water M3 Ha Year */
+            water_m3_ha_year?: number | null;
+            /** Water M3 Ha Year High */
+            water_m3_ha_year_high?: number | null;
+            /** Water M3 Ha Year Low */
+            water_m3_ha_year_low?: number | null;
+            /** Years Positive */
+            years_positive: number;
+        };
         /** ModeledDepressions */
         ModeledDepressions: {
             area_m2: components["schemas"]["NonNegative"];
@@ -495,6 +1200,50 @@ export interface components {
         ModeledStormRunoffVolume: {
             rainfall_mm: components["schemas"]["StormDepth"];
             runoff_m3: components["schemas"]["NonNegative"];
+        };
+        /**
+         * NearbyContractors
+         * @description `status`: `ok` (search ran, lists may be empty), `disabled` (no search key: `advisors`
+         *     holds the static ODR link only), `error` (search failed, `note` says so in Polish).
+         */
+        NearbyContractors: {
+            /** Advisors */
+            advisors: components["schemas"]["Advisor"][];
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Commune */
+            commune: string;
+            /** County */
+            county: string;
+            /**
+             * Disclaimer
+             * @default Lista do porównania, nie rekomendacja. Poproś 2–3 firmy o wycenę.
+             */
+            disclaimer: string;
+            /** Firms */
+            firms: components["schemas"]["Firm"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pond" | "weir" | "drainage" | "windbreak";
+            /** Note */
+            note: string | null;
+            /**
+             * Service
+             * @description What firms were searched for, in Polish
+             */
+            service: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "disabled" | "error";
+            /** Voivodeship */
+            voivodeship: string;
         };
         NonNegative: number;
         /** ParameterError */
@@ -527,7 +1276,8 @@ export interface components {
              * Crop
              * @enum {string}
              */
-            crop: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
+            crop: "winter_wheat" | "winter_rapeseed" | "winter_rye" | "winter_triticale" | "spring_barley" | "oats" | "maize" | "potato" | "sugar_beet" | "grassland";
+            economics?: components["schemas"]["Economics"] | null;
             /** Findings */
             findings: components["schemas"]["Finding"][];
             /**
@@ -595,6 +1345,11 @@ export interface components {
              */
             number: string;
             /**
+             * Parcel Ids
+             * @description Member parcel IDs when the geometry represents a combined area
+             */
+            parcel_ids?: string[];
+            /**
              * Precinct
              * @description Obręb ewidencyjny
              */
@@ -629,6 +1384,152 @@ export interface components {
             parcel_id?: string | null;
             /** Reason */
             reason: string;
+        };
+        /** PolaChatRequest */
+        PolaChatRequest: {
+            /** Messages */
+            messages: components["schemas"]["PolaMessage"][];
+            parcel?: components["schemas"]["PolaParcelContext"] | null;
+            report?: components["schemas"]["PolaReportContext"] | null;
+        };
+        /** PolaChatResponse */
+        PolaChatResponse: {
+            /** Answer */
+            answer: string;
+            /** Checked On */
+            checked_on: string;
+            /** Citations */
+            citations: components["schemas"]["PolaCitation"][];
+        };
+        /** PolaCitation */
+        PolaCitation: {
+            /** End Index */
+            end_index: number;
+            /** Start Index */
+            start_index: number;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** PolaMessage */
+        PolaMessage: {
+            /** Content */
+            content: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+        };
+        /**
+         * PolaParcelContext
+         * @description A selected parcel before analysis; not an assessment of its conditions.
+         */
+        PolaParcelContext: {
+            /** Area Ha */
+            area_ha: number;
+            /**
+             * Commune
+             * @default
+             */
+            commune: string;
+            /**
+             * County
+             * @default
+             */
+            county: string;
+            /** Crop */
+            crop: string;
+            /** Number */
+            number: string;
+            /**
+             * Precinct
+             * @default
+             */
+            precinct: string;
+            /**
+             * Voivodeship
+             * @default
+             */
+            voivodeship: string;
+        };
+        /**
+         * PolaReportContext
+         * @description Only the report data needed to discuss funding; no geometry or parcel IDs.
+         */
+        PolaReportContext: {
+            /**
+             * Actions
+             * @default []
+             */
+            actions: string[];
+            /** Analysis Date */
+            analysis_date: string;
+            /** Area Ha */
+            area_ha: number;
+            /**
+             * Commune
+             * @default
+             */
+            commune: string;
+            /**
+             * County
+             * @default
+             */
+            county: string;
+            /** Crop */
+            crop: string;
+            /**
+             * Findings
+             * @default []
+             */
+            findings: string[];
+            /** Headline */
+            headline: string;
+            /**
+             * Is Demo
+             * @default false
+             */
+            is_demo: boolean;
+            /**
+             * Limitations
+             * @default []
+             */
+            limitations: string[];
+            /**
+             * Money
+             * @description Gross margin per season and what each option earns, in plain Polish
+             * @default []
+             */
+            money: string[];
+            /**
+             * Parcel Count
+             * @default 1
+             */
+            parcel_count: number;
+            /**
+             * Risks
+             * @default []
+             */
+            risks: string[];
+            /**
+             * Soil Summary
+             * @default
+             */
+            soil_summary: string;
+            /** Terrain Mode */
+            terrain_mode: string;
+            /**
+             * Voivodeship
+             * @default
+             */
+            voivodeship: string;
+            /**
+             * Water Summary
+             * @default
+             */
+            water_summary: string;
         };
         Position: [
             components["schemas"]["Longitude"],
@@ -807,6 +1708,23 @@ export interface components {
             title: string;
             why: components["schemas"]["Explanation"];
         };
+        /** SeasonMoney */
+        SeasonMoney: {
+            /**
+             * Loss Pct
+             * @description Yield the water shortage took, % of the potential
+             */
+            loss_pct: number;
+            /**
+             * Margin Zl Ha
+             * @description Gross margin with area payments, zł/ha
+             */
+            margin_zl_ha: number;
+            /** Year */
+            year: number;
+            /** Yield Dt Ha */
+            yield_dt_ha: number;
+        };
         /** SeasonWater */
         SeasonWater: {
             /**
@@ -940,7 +1858,8 @@ export interface components {
              * Crop
              * @enum {string}
              */
-            crop: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
+            crop: "winter_wheat" | "winter_rapeseed" | "winter_rye" | "winter_triticale" | "spring_barley" | "oats" | "maize" | "potato" | "sugar_beet" | "grassland";
+            current?: components["schemas"]["WaterNow"] | null;
             /** Dry Seasons */
             dry_seasons: number;
             /** Omitted Season Years */
@@ -959,6 +1878,37 @@ export interface components {
             summary: string;
             why: components["schemas"]["Explanation"];
         };
+        /**
+         * WaterNow
+         * @description Root-zone water on the analysis date, from the same daily balance as the seasons.
+         */
+        WaterNow: {
+            /** Balance 30D Mm */
+            balance_30d_mm: number;
+            /** Balance 30D Normal Mm */
+            balance_30d_normal_mm: number | null;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** In Season */
+            in_season: boolean;
+            /** Rain 30D Mm */
+            rain_30d_mm: number;
+            /**
+             * Soil Water Pct
+             * @description Plant-available water left in the root zone, % of its capacity
+             */
+            soil_water_pct: number;
+            /** Stress Now */
+            stress_now: boolean;
+            /**
+             * Stress Threshold Pct
+             * @description Below this level the crop closes its stomata (100 % - FAO-56 depletion p)
+             */
+            stress_threshold_pct: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -968,6 +1918,55 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getContractors: {
+        parameters: {
+            query: {
+                parcel_id: string;
+                /** @description Rodzaj działania z raportu */
+                kind: "pond" | "weir" | "drainage" | "windbreak";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NearbyContractors"];
+                };
+            };
+            /** @description Nie znaleziono działki. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Błędne parametry. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Źródło danych o działce nie odpowiada. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     listCrops: {
         parameters: {
             query?: never;
@@ -1064,6 +2063,144 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    startEligibilityCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EligibilityRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EligibilityStart"];
+                };
+            };
+            /** @description Nie znaleziono działki. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Błędne parametry. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Źródło danych o działce nie odpowiada. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getEligibilityCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EligibilityCheck"];
+                };
+            };
+            /** @description Nie znaleziono sprawdzenia. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLocalFunding: {
+        parameters: {
+            query: {
+                parcel_id: string;
+                /** @description Data analizy (RRRR-MM-DD). Dla daty z przeszłości szukamy tylko naborów ogłoszonych do tego dnia. */
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalFunding"];
+                };
+            };
+            /** @description Nie znaleziono działki. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Błędne parametry. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Źródło danych o działce nie odpowiada. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };
@@ -1219,13 +2356,48 @@ export interface operations {
             };
         };
     };
+    chatWithPola: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolaChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolaChatResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getParcelReport: {
         parameters: {
             query: {
+                /** @description TERYT albo 'combined' dla wielu działek */
                 parcel_id: string;
-                crop?: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
+                crop?: "winter_wheat" | "winter_rapeseed" | "winter_rye" | "winter_triticale" | "spring_barley" | "oats" | "maize" | "potato" | "sugar_beet" | "grassland";
                 date?: string | null;
                 terrain_mode?: "native" | "overview";
+                parcel_ids?: string[] | null;
             };
             header?: never;
             path?: never;

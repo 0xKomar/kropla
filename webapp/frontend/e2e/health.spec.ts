@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openWorkspaceView } from "./open-map";
 
 test("strona startowa pokazuje mapę i pole wyszukiwania", async ({ page }) => {
   const statusPromise = page.waitForResponse((response) =>
@@ -39,12 +40,28 @@ test("tryb pokazowy prowadzi od wyszukania działki do raportu", async ({
     .getByRole("button", { name: "Sprawdź wodę na tej działce" })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Działka 271/2 · Zakrzów" }),
+    page.getByRole("heading", { name: "Działka 271/2" }),
+  ).toBeVisible();
+  await openWorkspaceView(page, "actions");
+  await expect(
+    page.getByRole("heading", { name: "Działka 271/2", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: /Co warto zrobić/ }),
   ).toBeVisible();
-  await expect(page.locator(".leaflet-marker-icon")).toHaveCount(6);
+  await expect(page.locator(".leaflet-marker-icon")).toHaveCount(7);
+
+  const local = page.getByRole("region", { name: /Nabory w twojej okolicy/ });
+  // Open and announced calls first; past and undated ones behind a toggle.
+  await expect(local.getByRole("listitem")).toHaveCount(2);
+  await expect(local.locator(".local-chip").first()).toHaveText(
+    /^Otwarty do 11\.12\.2026/,
+  );
+  await local
+    .getByRole("button", { name: "Pokaż zakończone i bez terminu (2)" })
+    .click();
+  await expect(local.getByRole("listitem")).toHaveCount(4);
+  await expect(local.getByText(/to nie jest obietnica dotacji/)).toBeVisible();
 });
 
 test("raport demonstracyjny jest dostępny przez serwer frontendu", async ({

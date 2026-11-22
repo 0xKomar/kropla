@@ -106,6 +106,7 @@ def test_existing_http_seams_use_prepared_positive_and_fall_back_on_miss(
         return ["-1"]
 
     monkeypatch.setattr(uldk, "_fetch", live)
+    monkeypatch.setattr(uldk, "_egib_parcels", lambda *args, **kwargs: [])
     client = TestClient(app)
     search = client.get("/api/parcels/search", params={"q": "120101_1.0001.2"})
     point = client.get("/api/parcels/at", params={"lon": 21.1, "lat": 50.1})

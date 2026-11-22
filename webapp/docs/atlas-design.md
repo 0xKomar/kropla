@@ -21,7 +21,7 @@ Wstępnie wybrany kierunek interfejsu to **Atlas**, wariant `mapa-portal.html?pa
 - Granica działki ma czerwony obrys z jasnym halo. Turkus oznacza komórki spływu modelu D8 o obszarze dopływu od 1000 m². Żółty wyróżnia modelowane zagłębienia głębsze niż 0,10 m. Używaj także opisów i różnych znaków w legendzie. Maska spływu wskazuje położenie komórek. Kierunek przepływu wymaga osobnych danych.
 - Pasek statusu i narzędzie identyfikacji pokazują wysokość `H` odczytaną z rastra. Współrzędna `X` oznacza północ, a `Y` wschód. Dla tego przykładu źródłem wysokości jest NMT GUGiK z 9 maja 2023 r., 1 m. Data wykonania zdjęcia na ortofotomapie GUGiK jest nieustalona.
 - P1–P3 to modelowane miejsca do sprawdzenia w terenie, wszystkie poza działką. Opady 20, 35 i 50 mm są scenariuszami SCS-CN przy CN 78. Odpływ w mm opisuje warstwę wody dla działki. Odpływ w m³ opisuje objętość dla obszaru zasilającego punkt. Pojemność ewentualnego zbiornika wymaga odrębnej oceny.
-- Brak pomiarów do oceny bieżącego niedoboru, uprawy lub historii pokazuj jako „Brak danych”. Zachowaj polskie, proste opisy, atrybucję i adnotację „Prototyp konkursowy · HackNation 2026”. Używaj własnej identyfikacji.
+- Brak pomiarów do oceny bieżącego niedoboru, uprawy lub historii pokazuj jako „Brak danych”. Zachowaj polskie, proste opisy, atrybucję źródeł mapy. Używaj własnej identyfikacji.
 
 ## Paleta w aplikacji
 
@@ -34,4 +34,4 @@ W aplikacji startujemy od widoku Polski. Po wyszukaniu lub kliknięciu działki 
 
 Pasek mapy pokazuje obliczoną skalę, współrzędne kursora w WGS84 oraz rzeczywiste źródło podkładu. Przykładowe odczyty wysokości i wybór trzech scenariuszy w prototypie zależą od jego rastrów. Aplikacja pokazuje wartości scenariuszy i modelowane obserwacje tylko wtedy, gdy zwraca je raport dla wybranej działki.
 
-Po upływie 30 sekund serwer może zwrócić częściowy raport. Widoczna pozostaje działka oraz dostępne warstwy i obserwacje. Rolnik może wybrać „Czekaj na pełny raport” lub wrócić do działki. Gdy brakuje oceny wody, widoczne są przyczyna i obserwacje do sprawdzenia w terenie. Zalecenia wymagają wystarczającej oceny.
+Po 30 sekundach serwer może zwrócić status przetwarzania. Widoczna pozostaje granica działki i czas oczekiwania. Interfejs automatycznie pobiera ukończony raport. Rolnik może przerwać oczekiwanie i wrócić do działki. Gdy brakuje oceny wody, widoczne są przyczyna i obserwacje do sprawdzenia w terenie. Zalecenia wymagają wystarczającej oceny.

@@ -14,6 +14,7 @@ from dzialki.nmt_region import prepare_region
 def sheet(name, year, geometry=None):
     return {"godlo": name, "year": year, "geometry": (geometry or box(0, 0, 4, 4)).__geo_interface__,
             "char_przestrz": "1.00 m", "zrodlo_danych": "Skaning laserowy",
+            "uklad_xy": "PL-1992", "uklad_h": "PL-EVRF2007-NH",
             "url_do_pobrania": f"https://example.test/{name}-{year}.asc"}
 
 
@@ -87,8 +88,12 @@ class TestPreparedTerrain(unittest.TestCase):
                     with (patch.object(terrain, "find_sheets", return_value=[candidate]) as index,
                                   patch.object(terrain, "RAW", region / "fallback"),
                           patch.object(terrain.sources, "cached_get", return_value=ascii_grid(88))):
-                        grid, *_ = terrain.load_dem(bounds, 0)
-                        self.assertEqual(grid[0,-1], 88)
+                        if bounds[0] < 0:
+                            with self.assertRaises(terrain.NmtCoverageUnavailable):
+                                terrain.load_dem(bounds, 0)
+                        else:
+                            grid, *_ = terrain.load_dem(bounds, 0)
+                            self.assertEqual(grid[0, -1], 88)
                         index.assert_called_once_with(bounds)
                 with patch.object(terrain.sources, "cached_get", return_value=ascii_grid(-9999)):
                     terrain._read_sheet(candidate, raw=region)

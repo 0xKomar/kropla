@@ -9,6 +9,7 @@ import httpx
 
 URL = "https://uldk.gugik.gov.pl/"
 EGIB_WFS_URL = "https://mapy.geoportal.gov.pl/wss/service/PZGIK/EGIB/WFS/UslugaZbiorcza"
+LPIS_WFS_URL = "https://geoportal-w1.arimr.gov.pl/geoserver/lpis_public/dzialki_referencyjne/wfs"
 OUTAGE_NOTICE = "https://integracja01.gugik.gov.pl/resp/uldk.php"
 GUGIK_JUNK = b"0101000020E6100000000000000080564000000000008056400101"
 TIMEOUT_S = 10.0

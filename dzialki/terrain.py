@@ -8,6 +8,7 @@ Pipeline (numpy only, no GIS binaries):
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from functools import cache
 import hashlib
 import heapq
 import json
@@ -15,12 +16,14 @@ import math
 import os
 from pathlib import Path
 import tempfile
+from urllib.parse import urlsplit
+from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 
 import numpy as np
 from shapely.geometry import MultiPolygon, Polygon, box, shape
 
-from . import archive_cache, sources
+from . import _native_flow, archive_cache, sources
 
 NMT_INDEX = ("https://mapy.geoportal.gov.pl/wss/service/PZGIK/NumerycznyModelTerenuEVRF2007/"
              "WFS/Skorowidze")
@@ -33,11 +36,37 @@ D8D = np.array([1, 2 ** .5, 1, 2 ** .5, 1, 2 ** .5, 1, 2 ** .5])
 
 
 INDEX_YEARS = range(2026, 2017, -1)
+NATIVE_HEIGHT_DATUM = "PL-EVRF2007-NH"
+
+
+class NmtCoverageUnavailable(RuntimeError):
+    """Compatible native rasters leave the requested terrain window uncovered."""
+
+
+def _compatible_sheet(sheet):
+    try:
+        resolution = float(sheet["char_przestrz"].split()[0])
+    except (AttributeError, IndexError, KeyError, ValueError):
+        return False
+    return (
+        sheet.get("uklad_xy") == "PL-1992"
+        and sheet.get("uklad_h") == NATIVE_HEIGHT_DATUM
+        and resolution in (0.5, 1.0)
+    )
+
+
+def _archive_format(url):
+    path = urlsplit(url or "").path.lower()
+    return "xyz" if path.endswith(".xyz.zip") else "asc" if path.endswith(".asc") else None
+
+
 _NS = {"wfs": "http://www.opengis.net/wfs/2.0", "gml": "http://www.opengis.net/gml/3.2",
        "gugik": "http://www.gugik.gov.pl"}
 
 
 def _index_sheets(bounds, year, *, regional=False):
+    from .nmt_archive import transport_options
+
     x0, y0, x1, y1 = bounds
     params = {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature",
               "TYPENAMES": f"gugik:SkorowidzNMT{year}", "COUNT": 50,
@@ -49,7 +78,7 @@ def _index_sheets(bounds, year, *, regional=False):
         if start:
             params["STARTINDEX"] = start
         xml = sources.cached_get(NMT_INDEX, params, min_interval=0.3, retries=2,
-                                 timeout=(5, 15), backoff=1.0)
+                                 timeout=(5, 15), backoff=1.0, **transport_options("index"))
         root = ET.fromstring(xml)
         if root.tag != f"{{{_NS['wfs']}}}FeatureCollection":
             raise ValueError(f"Unexpected NMT index response for {year}")
@@ -57,7 +86,7 @@ def _index_sheets(bounds, year, *, regional=False):
         for node in features:
             fields = {el.tag.rsplit("}", 1)[-1]: el.text for el in node
                       if el.tag.startswith(f"{{{_NS['gugik']}}}") and not len(el)}
-            if not (fields.get("url_do_pobrania") or "").endswith(".asc"):
+            if _archive_format(fields.get("url_do_pobrania")) is None:
                 continue
             fields["year"] = year
             if regional:
@@ -103,7 +132,10 @@ def _index_footprint(node):
 
 def _sheet_rank(sheet):
     res = float(sheet["char_przestrz"].split()[0])
-    return (res, "laser" not in sheet["zrodlo_danych"].lower(), -sheet["year"])
+    return (
+        res, "laser" not in (sheet.get("zrodlo_danych") or "").lower(), -sheet["year"],
+        _archive_format(sheet.get("url_do_pobrania")) != "asc",
+    )
 
 
 def _rank_sheets(sheets):
@@ -114,6 +146,9 @@ def _rank_sheets(sheets):
 
 
 MAX_ARCHIVE_ALTERNATES = 2
+MAX_COVERAGE_ALTERNATES = 2
+MAX_XYZ_UNCOMPRESSED = 240 * 1024 ** 2
+MAX_XYZ_CELLS = 16_000_000
 
 
 class CorruptNmtArchive(ValueError):
@@ -127,9 +162,7 @@ class CorruptNmtArchive(ValueError):
 def _archive_choices(primary, sheets):
     """Keep only strictly older candidates for the same indexed native grid."""
     keys = ("godlo", "uklad_xy", "uklad_h")
-    if (primary.get("uklad_xy") != "PL-1992"
-            or primary.get("uklad_h") != "PL-EVRF2007-NH"
-            or "geometry" not in primary):
+    if not _compatible_sheet(primary) or "geometry" not in primary:
         return primary
     geometry = shape(primary["geometry"])
     resolution = _sheet_rank(primary)[0]
@@ -175,7 +208,8 @@ def _read_archive_choice(primary, *, raw=None, local_only=False):
     """Return the raster and the actual source used. Network errors do not select a prior vintage."""
     try:
         header, grid = _read_sheet(primary, raw=raw, local_only=local_only)
-        return {k: v for k, v in primary.items() if k != "archive_alternates"}, header, grid
+        return {k: v for k, v in primary.items()
+                if k not in {"archive_alternates", "coverage_alternates"}}, header, grid
     except CorruptNmtArchive as error:
         if error.header is None:
             raise
@@ -200,12 +234,31 @@ def _read_archive_choice(primary, *, raw=None, local_only=False):
         raise
 
 
+
+def _coverage_choices(primary, candidates):
+    """Use other verified vintages if the preferred sheet has real NoData."""
+    same_grid = [
+        candidate for candidate in candidates
+        if candidate["godlo"] == primary["godlo"]
+        and candidate["url_do_pobrania"] != primary["url_do_pobrania"]
+        and _compatible_sheet(candidate)
+        and _sheet_rank(candidate)[0] == _sheet_rank(primary)[0]
+    ]
+    # Prefer the cheapest compatible archive format when ranks otherwise agree.
+    alternates = {}
+    for candidate in sorted(same_grid, key=_sheet_rank):
+        alternates.setdefault(candidate["url_do_pobrania"], candidate)
+    return {**primary, "coverage_alternates": list(alternates.values())[:MAX_COVERAGE_ALTERNATES]}
+
 def find_sheets(bounds, years=INDEX_YEARS) -> list[dict]:
     """Best (finest, LiDAR-preferred, newest) NMT sheets intersecting bounds (EPSG:2180)."""
     with ThreadPoolExecutor(max_workers=4) as workers:
         year_groups = list(workers.map(lambda year: _index_sheets(bounds, year, regional=True), years))
-    sheets = [sheet for group in year_groups for sheet in group]
-    return [_archive_choices(primary, sheets) for primary in _rank_sheets(sheets)]
+    sheets = [sheet for group in year_groups for sheet in group if _compatible_sheet(sheet)]
+    return [
+        _coverage_choices(_archive_choices(primary, sheets), sheets)
+        for primary in _rank_sheets(sheets)
+    ]
 
 
 def _region_sheets(directory, bounds):
@@ -217,24 +270,49 @@ def _select_region_sheets(manifest, bounds):
     if manifest["version"] != 1 or not box(*manifest["bounds"]).covers(box(*bounds)):
         return []
     requested = box(*bounds)
-    return _rank_sheets(s for s in manifest["sheets"] if shape(s["geometry"]).intersects(requested))
+    return sorted(
+        (sheet for sheet in manifest["sheets"]
+         if _compatible_sheet(sheet) and shape(sheet["geometry"]).intersects(requested)),
+        key=_sheet_rank,
+    )
 
 
 def load_dem(bounds, buffer=300.0):
     """DEM window with the archive grid and provenance, optionally served by a prepared region."""
     x0, y0, x1, y1 = bounds[0] - buffer, bounds[1] - buffer, bounds[2] + buffer, bounds[3] + buffer
     area = (x0, y0, x1, y1)
+    @cache
+    def indexed_sources():
+        return find_sheets(area)
+
+    catalog_path = os.environ.get("KOWR_NMT_COG_CATALOG")
     manifest_path = os.environ.get("KOWR_NMT_COG_MANIFEST")
     cog_base = os.environ.get("KOWR_NMT_COG_BASE_URL")
-    if manifest_path and cog_base:
+    require_transfer = os.environ.get("KOWR_NMT_REQUIRE_TRANSFER") == "1"
+    if require_transfer and (
+        not cog_base or os.environ.get("KOWR_NMT_TRANSFER") not in {"cog", "gzip"}
+    ):
+        raise ValueError("A required NMT transfer needs a prepared origin and an explicit arm")
+    if cog_base:
         from . import nmt_cog
 
         try:
-            data = nmt_cog.load_window(area, Path(manifest_path), cog_base)
+            if catalog_path or not manifest_path:
+                from . import nmt_cog_catalog
+
+                data = nmt_cog_catalog.load_window(
+                    area, Path(catalog_path) if catalog_path else None, cog_base,
+                    edge_sources=indexed_sources if not os.environ.get("KOWR_NMT_REGION") else None,
+                )
+            else:
+                data = nmt_cog.load_window(area, Path(manifest_path), cog_base)
             if data is not None:
                 return data
         except (KeyError, TypeError, ValueError, OSError, nmt_cog.CogSourceError):
-            pass
+            if require_transfer:
+                raise
+        if require_transfer:
+            raise nmt_cog.CogSourceError("Required prepared NMT source left a coverage gap")
     region_path = os.environ.get("KOWR_NMT_REGION")
     if region_path:
         directory = Path(region_path)
@@ -246,30 +324,88 @@ def load_dem(bounds, buffer=300.0):
                     return data
         except (KeyError, TypeError, ValueError, OSError):
             pass
-    sheets = find_sheets(area)
+    sheets = indexed_sources()
     if not sheets:
-        raise RuntimeError("no NMT sheet found")
-    return _assemble_dem(area, sheets)
+        raise NmtCoverageUnavailable("No compatible PL-1992/EVRF2007 NMT archive covers the area")
+    from .nmt_coverage import archive_window_impossible
+
+    if archive_window_impossible(area, sheets):
+        raise NmtCoverageUnavailable("Compatible NMT archive extents cannot cover the analysis window")
+    result = _assemble_dem(area, sheets)
+    if not result[0].size or not np.isfinite(result[0]).all():
+        raise NmtCoverageUnavailable("Compatible NMT archives leave gaps in the analysis window")
+    return result
 
 
 def _assemble_dem(area, sheets, *, raw=None, local_only=False):
+    z, west, north, cell, used = _assemble_native(area, sheets, raw=raw, local_only=local_only)
+    return z, west, north, cell, _dem_meta(used)
+
+
+def _assemble_native(area, sheets, *, raw=None, local_only=False):
     x0, y0, x1, y1 = area
-    cell = max(1.0, min(float(s["char_przestrz"].split()[0]) for s in sheets))
-    nx, ny = int(round((x1 - x0) / cell)), int(round((y1 - y0) / cell))
+    if not sheets or not all(_compatible_sheet(sheet) for sheet in sheets):
+        raise NmtCoverageUnavailable("Native analysis requires compatible source grids at 1 m or finer")
+    cell = 1.0
+    nx, ny = int(round(x1 - x0)), int(round(y1 - y0))
     z = np.full((ny, nx), np.nan)
     used = []
+    loaded = []
     used_alternate = False
     with ThreadPoolExecutor(max_workers=4) as workers:
         grids = workers.map(lambda sheet: _read_archive_choice(
             sheet, raw=raw, local_only=local_only,
         ), sheets)
-        for sheet, hdr, arr in grids:
+        for primary, (sheet, hdr, arr) in zip(sheets, grids, strict=True):
+            if not math.isclose(hdr["cellsize"], _sheet_rank(sheet)[0], rel_tol=0, abs_tol=1e-6):
+                raise NmtCoverageUnavailable("Native NMT metadata and archive spacing disagree")
+            loaded.append((primary, hdr))
             used_alternate |= "archive_fallback" in sheet
             if _paste_sheet(z, hdr, arr, x0, y1, cell):
                 used.append(sheet)
+    if not np.isfinite(z).all():
+        # Try each sheet's best remaining source before opening lower-ranked
+        # archives. Their footprints can overlap the same NoData boundary.
+        for level in range(MAX_COVERAGE_ALTERNATES):
+            for primary, header in loaded:
+                alternatives = primary.get("coverage_alternates", [])
+                if level >= len(alternatives):
+                    continue
+                alternate = alternatives[level]
+                if not _has_footprint_gaps(z, alternate, x0, y1, cell):
+                    continue
+                try:
+                    hdr, arr = _read_sheet(
+                        alternate, raw=RAW if raw is None else raw, local_only=local_only,
+                    )
+                except (OSError, ValueError, RuntimeError):
+                    continue
+                if not _same_lattice(header, hdr, _sheet_rank(primary)[0]):
+                    continue
+                if _paste_sheet(z, hdr, arr, x0, y1, cell):
+                    used.append({**alternate, "archive_fallback": {
+                        "reason": "native_archive_nodata", "rejected_year": primary["year"],
+                        "rejected_url": primary["url_do_pobrania"],
+                        "detail": "Compatible archive contributed cells missing from the preferred grid",
+                    }})
+                if np.isfinite(z).all():
+                    break
+            if np.isfinite(z).all():
+                break
     if used_alternate and not np.isfinite(z).all():
         raise CorruptNmtArchive("The earlier native grid cannot cover the complete analysis window")
-    return z, x0, y1, cell, _dem_meta(used)
+    return z, x0, y1, cell, used
+
+
+def _has_footprint_gaps(window, sheet, x0, north, cell):
+    if "geometry" not in sheet:
+        return True
+    west, south, east, top = shape(sheet["geometry"]).bounds
+    left = max(0, math.floor((west - x0) / cell))
+    right = max(0, math.ceil((east - x0) / cell))
+    start = max(0, math.floor((north - top) / cell))
+    stop = max(0, math.ceil((north - south) / cell))
+    return bool(np.isnan(window[start:stop, left:right]).any())
 
 
 def _dem_meta(used):
@@ -356,11 +492,7 @@ def _read_sheet(s: dict, *, raw=None, local_only=False):
         return _prepare_sheet(s, path)
 
 
-def _prepare_sheet(s, path):
-    npy, hdr_path = path.with_suffix(".npy"), path.with_suffix(".hdr.json")
-    if not path.exists():
-        content = sources.cached_get(s["url_do_pobrania"], binary=True, timeout=300)
-        _replace_file(path, lambda fh: fh.write(content))
+def _parse_ascii(path):
     with path.open() as fh:
         first = fh.readline().split()
         if len(first) != 2 or first[0].lower() != "ncols":
@@ -385,11 +517,53 @@ def _prepare_sheet(s, path):
     if not np.isfinite(arr).all():
         raise CorruptNmtArchive(f"Non-finite cell values in NMT archive {path.name}", hdr)
     arr[arr == hdr["nodata_value"]] = np.nan
+    return hdr, arr
+
+
+
+def _parse_xyz(path, spacing):
+    with ZipFile(path) as archive:
+        members = [entry for entry in archive.infolist() if entry.filename.lower().endswith(".xyz")]
+        if len(members) != 1 or not 0 < members[0].file_size <= MAX_XYZ_UNCOMPRESSED:
+            raise ValueError("Expected one bounded NMT XYZ grid in the archive")
+        with archive.open(members[0]) as stream:
+            points = np.loadtxt(stream, dtype=np.float64, ndmin=2)
+    if not len(points) or points.shape[1] != 3 or not np.isfinite(points).all():
+        raise ValueError("Invalid points in native NMT XYZ grid")
+    x, y, z = points.T
+    west, south, north = x.min(), y.min(), y.max()
+    cols, rows = (x - west) / spacing, (north - y) / spacing
+    ci, ri = np.rint(cols).astype(np.int64), np.rint(rows).astype(np.int64)
+    if not (np.allclose(cols, ci, atol=1e-5, rtol=0) and np.allclose(rows, ri, atol=1e-5, rtol=0)):
+        raise ValueError("NMT XYZ coordinates are not on the declared native lattice")
+    width, height = int(ci.max()) + 1, int(ri.max()) + 1
+    if width * height > MAX_XYZ_CELLS:
+        raise ValueError("NMT XYZ grid exceeds the native sheet size limit")
+    indexes = ri * width + ci
+    if np.any(np.bincount(indexes) > 1):
+        raise ValueError("Duplicate cell in NMT XYZ grid")
+    grid = np.full((height, width), np.nan, dtype=np.float32)
+    grid.flat[indexes] = np.where(z == -9999, np.nan, z)
+    return {
+        "ncols": width, "nrows": height, "xllcenter": float(west),
+        "yllcenter": float(south), "cellsize": spacing, "nodata_value": -9999,
+    }, grid
+
+
+def _prepare_sheet(s, path):
+    npy, hdr_path = path.with_suffix(".npy"), path.with_suffix(".hdr.json")
+    if not path.exists():
+        from . import nmt_archive
+
+        nmt_archive.fetch_archive(s["url_do_pobrania"], path, _replace_file)
+    if _archive_format(s["url_do_pobrania"]) == "xyz":
+        hdr, arr = _parse_xyz(path, _sheet_rank(s)[0])
+    else:
+        hdr, arr = _parse_ascii(path)
     hdr["source_url"] = s["url_do_pobrania"]
     _replace_file(npy, lambda fh: np.save(fh, arr))
     _replace_file(hdr_path, lambda fh: fh.write(json.dumps(hdr).encode()))
     return hdr, arr
-
 
 def _replace_file(path, write):
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as fh:
@@ -452,6 +626,17 @@ def d8_flow(filled: np.ndarray, cell: float):
         if j >= 0:
             acc[j] += acc[i]
     return rec, acc.reshape(ny, nx)
+
+
+def surface_flow(z: np.ndarray, cell: float):
+    """Fill the terrain and compute D8 receivers and contributing cell counts."""
+    kernel = _native_flow.load_kernel()
+    if (kernel is not None and z.dtype in (np.float32, np.float64)
+            and 0 < z.size <= np.iinfo(np.int32).max and cell > 0):
+        return _native_flow.compute(kernel, z, cell, 1e-4)
+    filled = priority_flood(z)
+    receivers, accumulation = d8_flow(filled, cell)
+    return filled, receivers, accumulation
 
 
 def slope_deg(z: np.ndarray, cell: float) -> np.ndarray:

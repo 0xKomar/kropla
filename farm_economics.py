@@ -234,7 +234,7 @@ def parcel_case(row, w, unit, response, years, a=ec.A0, crop=None, ky_key=1, pri
         r = run(sc)
         y = ec.parcel_yields(xs(run(None)), xs(r), typical, x_reg, k_level, ky)
         return ec.Case(name, years, [round(float(v), 1) for v in y],
-                       [round(float(v)) for v in ec.margin(y, crop, price, a)],
+                       [round(float(v)) for v in ec.margin(y, crop, price, a, typical_yield=typical)],
                        extra_cost_zl=extra(r, y) if extra else [], water_m3=list(np.round(r["irr"][0] * 10 / a.efficiency)))
     return crop, ym, price, case
 

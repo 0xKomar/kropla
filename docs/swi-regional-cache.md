@@ -35,3 +35,22 @@ Contains modified Copernicus Land Monitoring Service information (2024). [Warunk
 Dla 18 lipca 2024 r. i pszenicy ozimej wykonano pierwsze zapytania do nowych procesów API z przygotowanymi danymi regionalnymi. Działki losowano z zamrożonych list w trzech obszarach. Dziewięć odpowiedzi HTTP 200 miało ważny odczyt SWI z 18 lipca i dziesięć sezonów bilansu. Czasy pełnych odpowiedzi wyniosły 3,627–10,741 s, z medianą 5,737 s. Lokalny odczyt SWI zajmował do 0,001 s w logu z dokładnością do trzech miejsc dziesiętnych.
 
 W pierwszej próbie z okolic Tulc trzy dodatkowe odpowiedzi zakończyły się HTTP 502 z powodu uszkodzonego arkusza NMT `N-33-131-C-c-2-3`. Nagłówek deklarował 2323 wiersze, a plik danych zawierał 2372. Te trzy wyniki pozostają nieudanymi próbami. Trzy poprawne odpowiedzi z sąsiedniego obszaru Poznania stanowią osobną próbę uzupełniającą. W oddzielnym pomiarze bez przygotowanych źródeł raport w Zakrzowie nadal trwał po 90 s i pomiar przerwano. Wynik poniżej 30 s dotyczy przygotowanych obszarów i ważnych danych.
+
+## Wersjonowane wydanie HTTP
+
+Aby udostępnić przygotowane obserwacje obok innych danych statycznych,
+uruchom `python prepare_swi_static.py /path/to/swi.sqlite3 /path/to/release/swi`.
+Publikuj cały katalog pod wersjonowanym adresem HTTPS. Aplikacja korzysta
+z `PARCELS_SWI_STATIC_URL`, gdy nie skonfigurowano lokalnego SQLite.
+Odczytuje manifest i najwyżej jeden pakiet okresu. Sprawdza rozmiar, SHA-256
+i ogranicznik rozpakowania. Pakiet zachowuje wszystkie obserwacje z okna
+siedmiu dni bez zmiany siatki i skali. Wartości, daty, rejestr komórek i
+warunki jakości są zgodne z lokalnym SQLite. Dla dat bez obserwacji w oknie
+raport podaje brak danych. Manifest wskazuje źródłową rewizję i ETag każdego
+dnia.
+
+Importer odczytuje czas z osi CF w pliku. W wersji 2.1.1 rozpakowuje wartość
+klasy stanu gruntu przed odrzuceniem obserwacji zamrożonych. Gdy katalog CDSE
+nie ma tego dnia lub wskazuje starszy przestrzennie przesunięty plik wersji 2,
+importer próbuje skorygowanej rewizji V2.1.1 z kopii FMI. Weryfikuje datę,
+siatkę i spójność obiektu. [Komunikat CLMS o rewizji 2.1.1](https://land.copernicus.eu/en/production-updates/fix-of-spatial-shift-in-soil-water-index-1-km-v2-product).

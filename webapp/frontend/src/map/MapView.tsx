@@ -61,6 +61,7 @@ interface MapViewProps {
   baseMap: BaseMapId;
   overlays: OverlayState;
   parcel: ParcelSummary | null;
+  parcels: ParcelSummary[];
   report: ParcelReport | null;
   visibleLayers: Record<string, boolean>;
   highlight: Geometry | null;
@@ -69,6 +70,8 @@ interface MapViewProps {
   panelOpen: boolean;
   overviewOpen: boolean;
   onCloseOverview: () => void;
+  /** Restarts Pola's guided tour ("Jak to działa?" in the status bar). */
+  onShowTour?: () => void;
   onMapClick: (lon: number, lat: number) => void;
   onActionClick: (actionId: string) => void;
   onZoomChange: (zoom: number) => void;
@@ -136,9 +139,6 @@ const POLAND: L.LatLngBoundsExpression = [
 ];
 
 const MOBILE_QUERY = "(max-width: 720px)";
-
-const toLeaflet = (geometry: Geometry) =>
-  L.geoJSON(geometry as unknown as GeoJsonInput);
 
 function boundsOf(geometries: Geometry[]): L.LatLngBounds | null {
   const extent = extentOf(geometries);
@@ -259,6 +259,7 @@ export function MapView({
   baseMap,
   overlays,
   parcel,
+  parcels,
   report,
   visibleLayers,
   highlight,
@@ -267,6 +268,7 @@ export function MapView({
   panelOpen,
   overviewOpen,
   onCloseOverview,
+  onShowTour,
   onMapClick,
   onActionClick,
   onZoomChange,
@@ -274,6 +276,10 @@ export function MapView({
   topographyStatus,
   onTopographyStatusChange,
 }: MapViewProps) {
+  const displayedParcels = useMemo(
+    () => (report && parcel ? [parcel] : parcels),
+    [report, parcel, parcels],
+  );
   const containerRef = useRef<HTMLDivElement>(null);
   const attributionHost = useRef<HTMLDivElement>(null);
   const statusBar = useRef<HTMLElement>(null);
@@ -427,7 +433,17 @@ export function MapView({
     callbacks.current.onZoomChange(map.getZoom());
     mapRef.current = map;
     setReadyMap(map);
+    // The dashboard embeds the map in a card and the full report shows it on the whole screen:
+    // Leaflet must learn about container size changes, not only window resizes.
+    let frame = 0;
+    const resize = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+    });
+    resize.observe(container);
     return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
       map.remove();
       mapRef.current = null;
     };
@@ -528,45 +544,50 @@ export function MapView({
   // Selected parcel outline.
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !parcel) return;
-    const halo = L.geoJSON(parcel.geometry as unknown as GeoJsonInput, {
-      pane: "parcel",
-      interactive: false,
-      style: { color: "var(--color-parcel-casing)", weight: 6, fill: false },
-    }).addTo(map);
-    const outline = L.geoJSON(parcel.geometry as unknown as GeoJsonInput, {
-      pane: "parcel",
-      interactive: false,
-      style: {
-        color: "var(--color-parcel-stroke)",
-        weight: 2.5,
-        fillColor: "var(--color-parcel-fill)",
-        fillOpacity: 1,
-      },
-    }).addTo(map);
-    outline.bindTooltip(escapeHtml(parcel.number), {
-      permanent: true,
-      direction: "center",
-      className: "parcel-label",
+    if (!map) return;
+    const layers = displayedParcels.flatMap((selected) => {
+      const halo = L.geoJSON(selected.geometry as unknown as GeoJsonInput, {
+        pane: "parcel",
+        interactive: false,
+        style: { color: "var(--color-parcel-casing)", weight: 6, fill: false },
+      }).addTo(map);
+      const outline = L.geoJSON(selected.geometry as unknown as GeoJsonInput, {
+        pane: "parcel",
+        interactive: false,
+        style: {
+          color: "var(--color-parcel-stroke)",
+          weight: 2.5,
+          fillColor: "var(--color-parcel-fill)",
+          fillOpacity: 1,
+        },
+      }).addTo(map);
+      outline.bindTooltip(escapeHtml(selected.number), {
+        permanent: true,
+        direction: "center",
+        className: "parcel-label",
+      });
+      return [halo, outline];
     });
     return () => {
-      halo.remove();
-      outline.remove();
+      layers.forEach((layer) => {
+        layer.remove();
+      });
     };
-  }, [parcel]);
+  }, [displayedParcels]);
 
   // Fly to a newly selected parcel (before the report exists).
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !parcel || report) return;
-    const bounds = toLeaflet(parcel.geometry).getBounds();
+    if (!map || !displayedParcels.length || report) return;
+    const bounds = boundsOf(displayedParcels.map((item) => item.geometry));
+    if (!bounds) return;
     map.flyToBounds(bounds, {
       ...fitPadding(panelOpenRef.current),
       maxZoom: 17,
       animate: !prefersReducedMotion(),
       duration: 0.8,
     });
-  }, [parcel, report]);
+  }, [displayedParcels, report]);
 
   // Fit to the parcel and all suggested places once the report arrives.
   useEffect(() => {
@@ -712,7 +733,7 @@ export function MapView({
       {desktop && overviewOpen && readyMap ? (
         <MapOverview
           mainMap={readyMap}
-          parcel={parcel}
+          parcels={displayedParcels}
           onClose={onCloseOverview}
         />
       ) : null}
@@ -729,10 +750,12 @@ export function MapView({
             </b>
           </span>
         ) : null}
-        <span className="status-credit">
-          <b>Prototyp konkursowy · HackNation 2026</b>
-          <span> · {baseSource}</span>
-        </span>
+        {onShowTour ? (
+          <button type="button" className="status-help" onClick={onShowTour}>
+            Jak to działa?
+          </button>
+        ) : null}
+        <span className="status-credit">{baseSource}</span>
         <div ref={attributionHost} className="map-attribution" />
       </footer>
     </>

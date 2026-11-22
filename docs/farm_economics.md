@@ -107,3 +107,20 @@ Figures: `data/economics/yield_response.png`, `parcels_Pniewy.png`, `parcels_Ska
 - **Irrigation is idealised.** Water is assumed to be available whenever the RAW rule asks for it. The well's yield, the water-law permit (above 5 m³/day on average) and a machine shared between fields are checked separately in `irrigation_plan.py`. Grants (ARiMR, KPO) are 0 by default (`grant_share`).
 - **Retention effects are screening scenarios from `drought_causes.py`**, not field-validated. Their costs carry [U] where no Polish source was found.
 - **Prices are today's**, but the risk is not. The 2015–2025 price range is in `economics.price_now`. NPV uses one price for all years, so price swings show up only through the break-even price.
+
+## 5. W raporcie webowym
+
+`dzialki/report_economics.py` liczy to samo dla jednej działki w czasie raportu, bez połączeń sieciowych (ok. 3 ms):
+
+- **Deficyt x w sezonie** pochodzi z bilansu `waterhistory.history` dla działki, czyli z 10 sezonów pogody IMGW i gleby działki. Ten sam bilans liczy też scenariusze:
+  - pozostałe uprawy;
+  - gleba wzorcowa (170 mm na 1 m);
+  - +10 mm zapasu wody (międzyplon i obornik);
+  - −5% ET0 (pas drzew);
+  - reguła deszczowni RAW.
+  Wszystko liczymy na tych samych pełnych sezonach wybranej uprawy.
+- **Ceny i typowe plony** pochodzą z `data/economics/market.json` (`prepare_market.py`, dane GUS z województwa, w razie braku dane krajowe). Dla ziemniaków, buraków i rzepaku, których odpowiedzi BDL nie ma w pamięci podręcznej, użyto wartości z §3 (świętokrzyskie / wielkopolskie). Ich przedział cen ±20% jest oznaczony jako szacunek.
+- **Deszczownia** jest liczona jako jedna maszyna na ok. 12 ha gospodarstwa, więc mała działka nie dźwiga całego zestawu.
+- **Przyczyny** to podział Shapleya niedoboru w najsuchszej 1/3 sezonów względem gleby wzorcowej i pszenicy ozimej: pogoda + gleba + uprawa = niedobór.
+- **Porównanie upraw** to różnica nadwyżek bezpośrednich. Nie uwzględnia sprzętu, przechowalni, rynku zbytu ani płodozmianu. Raport mówi o tym w „Skąd to wiemy?”.
+- **Zastawek nie wyceniamy w raporcie.** Ich efekt zależy od poziomu wód gruntowych, którego bilans działki nie liczy.

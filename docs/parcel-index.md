@@ -52,4 +52,23 @@ uv run --no-project --python 3.12 python webapp/dev.py --data-root /srv/parcels
 
 Po pobraniu można podać datę Last-Modified dostawcy przez `--source-modified`. Zapis publikuj jako wersję zapasową przed podmianą produkcyjną. Model zachowuje geometrię bieżącego zrzutu także dla analiz historycznych. Importer przelicza EPSG:2180 na EPSG:4326 i indeksuje poligony. Zrzuty, indeksy i regionalne partycje umieszczaj na wolumenie poza repozytorium.
 
+## Odczyt EGiB na komputerze zespołu ze statycznego adresu
+
+Po przygotowaniu krajowego indeksu można używać geometrii bez kopiowania wielogigabajtowego SQLite na każdy komputer. Eksporter zachowuje rekordy z indeksem ID na podstawie kodu TERYT i obrębu. Kafle geometrii mają 0,01° w EPSG:4326. Wyszukiwanie punktu pobiera jeden kafel, a wyszukiwanie ID pobiera niewielki indeks wskazujący kafel z właściwą geometrią. Wydanie przechowuje rozmiary i sumy SHA-256 manifestów oraz pakietów i adres źródłowego zbioru GUGiK.
+
+```sh
+cd webapp/backend
+uv run --locked python -m kowr_api.prepare_egib_packs \
+  --index /srv/parcels/egib.sqlite3 --edition egib-20261121-v1 \
+  --output /srv/static/edition-v1/egib --bbox 21.0 51.9 21.1 52.0
+```
+
+Powtórz `--bbox` dla kilku obszarów. Do eksportu wszystkich komórek źródła użyj `--all` oraz odpowiedniego limitu `--max-bytes`. Każdy eksport wymaga wolnego miejsca na wynik i pomocniczy indeks. Domyślnie eksport chroni 35 GiB wolnego miejsca. Serwer statyczny udostępnia katalog i pliki `.json.gz` bez przekierowań i ponownej kompresji.
+
+```sh
+export PARCELS_STATIC_DATA_URL=https://geodata.example.org/parcels/edition-v1
+```
+
+Aplikacja odczytuje katalog `egib/` pod tym adresem. Ustaw `PARCELS_EGIB_PACKS`, aby wskazać bezpośrednią ścieżkę lokalną lub wersjonowany adres HTTPS. Przy ustawionym `KOWR_PARCEL_INDEX` aplikacja używa istniejącej ścieżki indeksu SQLite. Brak pokrycia, sprzeczne ID, punkt graniczny i uszkodzony plik zachowują odczyt awaryjny ULDK lub WFS. Pokrycie wynika z opublikowanego zrzutu powiatowych WFS.
+
 Źródło: Główny Urząd Geodezji i Kartografii (GUGiK), [dane powiatowe EGiB](https://www.gov.pl/web/gugik/nowa-usluga-dane-powiatowe-dostepna-w-serwisie-wwwgeoportalgovpl) i [warunki ponownego wykorzystania GUGiK](https://www.gov.pl/web/gugik/ponowne-wykorzystanie-informacji-sektora-publicznego).

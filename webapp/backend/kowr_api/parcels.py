@@ -37,6 +37,8 @@ LOOKUP_ERRORS = {
 }
 HISTORY_YEARS = 10
 POLL_INTERVAL_S = 3
+MAX_COMBINED_PARCELS = 10
+COMBINED_REPORT_ID = "combined"
 
 
 def _summary(p: uldk.Parcel) -> ParcelSummary:
@@ -127,13 +129,31 @@ def earliest_date(today: date) -> date:
 )
 def get_report(
     response: Response,
-    parcel_id: Annotated[str, Query(min_length=3, max_length=80)],
+    parcel_id: Annotated[
+        str,
+        Query(min_length=3, max_length=80, description="TERYT albo 'combined' dla wielu działek"),
+    ],
     crop: CropCode = "winter_wheat",
     analysis_date: Annotated[date | None, Query(alias="date")] = None,
     terrain_mode: TerrainMode = "native",
+    parcel_ids: Annotated[list[str] | None, Query(max_length=MAX_COMBINED_PARCELS)] = None,
 ) -> ParcelReport | Response:
     parcel_id = parcel_id.strip()
-    if not uldk.TERYT_RE.fullmatch(parcel_id):
+    combined: tuple[str, ...] | None = None
+    if parcel_id == COMBINED_REPORT_ID:
+        ids = [item.strip() for item in (parcel_ids or [])]
+        if (
+            len(ids) < 2
+            or len(ids) != len(set(ids))
+            or any(len(item) > 80 or not uldk.TERYT_RE.fullmatch(item) for item in ids)
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="Wybierz od 2 do 10 różnych działek i podaj ich pełne identyfikatory.",
+            )
+        combined = tuple(sorted(ids))
+        parcel_id = combined[0]
+    elif parcel_ids is not None or not uldk.TERYT_RE.fullmatch(parcel_id):
         raise HTTPException(status_code=422, detail="Podaj pełny identyfikator działki.")
     today = date.today()
     day = analysis_date or today
@@ -146,21 +166,19 @@ def get_report(
             f"(od {earliest_date(today).isoformat()}).",
         )
     try:
-        result = analysis_runner.run_report(parcel_id, day, crop, terrain_mode)
+        result = (
+            analysis_runner.run_report(parcel_id, day, crop, terrain_mode, combined)
+            if combined is not None
+            else analysis_runner.run_report(parcel_id, day, crop, terrain_mode)
+        )
     except analysis_runner.AnalysisError as e:
         raise HTTPException(status_code=e.status, detail=e.detail) from e
     if isinstance(result, analysis_runner.PendingAnalysis):
-        partial = None
-        if result.partial is not None:
-            try:
-                partial = build_report(result.partial, result.elapsed_s)
-            except (TypeError, ValueError, KeyError):
-                log.exception("Partial terrain snapshot could not be read for %s", parcel_id)
         pending = ReportPending(
             status="processing",
-            message="Analiza trwa. Możesz obejrzeć dostępne dane albo poczekać na pełny raport.",
+            message="Analiza trwa.",
             retry_after_seconds=POLL_INTERVAL_S,
-            partial_report=partial,
+            partial_report=None,
         )
         return JSONResponse(
             pending.model_dump(mode="json"),
@@ -186,9 +204,20 @@ def _server_timing(raw: dict[str, object], elapsed_s: float) -> str:
         durations.update(
             (name, timing.get(key))
             for name, key in (
+                ("startup", "startup"),
+                ("model", "total"),
+                ("terrain_import", "terrain_import"),
                 ("terrain", "terrain"),
+                ("risk", "risk"),
+                ("layers", "layers"),
+                ("pond_relations", "pond_relations"),
+                ("weather_wait", "wait_water_soil_wind"),
                 ("bdot", "bdot_prepare"),
                 ("water", "water_including_soil_wait"),
+                ("soil_map", "soil_map"),
+                ("soilgrids", "soilgrids"),
+                ("imgw_daily", "imgw_daily"),
+                ("imgw_hourly", "wind"),
                 ("neighbours", "neighbours"),
                 ("swi", "regional_swi"),
             )

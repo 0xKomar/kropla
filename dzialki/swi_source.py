@@ -4,7 +4,7 @@ from __future__ import annotations
 import io
 import re
 import zlib
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from urllib.parse import urlsplit
 
 import h5py
@@ -121,7 +121,7 @@ def _asset_parts(day, url):
 
 def catalogue_asset(day: date) -> str:
     """Resolve the revision advertised by CDSE, then address its FMI NetCDF copy."""
-    major = 1 if day <= date(2025, 7, 12) else 2
+    major = 1 if day < date(2025, 7, 14) else 2
     collection = f"clms_swi_europe_1km_daily_v{major}_nc"
     response = requests.get(
         f"{STAC}/{collection}/items",
@@ -129,12 +129,21 @@ def catalogue_asset(day: date) -> str:
         timeout=SOURCE_TIMEOUT,
     )
     response.raise_for_status()
+    assets = []
     for item in response.json()["features"]:
         name = item["id"].removesuffix("_nc") + ".nc"
         if name.startswith(f"c_gls_SWI1km_{day:%Y%m%d}1200_"):
             url = f"{MIRROR}/{name}"
-            _asset_parts(day, url)
-            return url
+            _, version = _asset_parts(day, url)
+            revision = tuple(map(int, version.split(".")))
+            if revision[0] == major and (major == 1 or revision >= (2, 1, 1)):
+                assets.append((revision, url))
+    if assets:
+        return max(assets)[1]
+    if major == 2:
+        # The corrected archive starts on 14 July 2025. FMI also carries
+        # recent days before CDSE STAC indexes them; the reader verifies the asset.
+        return f"{MIRROR}/c_gls_SWI1km_{day:%Y%m%d}1200_CEURO_SCATSAR_V2.1.1.nc"
     raise SourceError(f"No source asset in official CLMS catalogue for {day}")
 
 
@@ -179,30 +188,69 @@ def _read_variable(dataset, cells, reader, full):
     return out
 
 
+
+def _attribute_text(value):
+    return value.decode("ascii") if isinstance(value, bytes) else str(value)
+
+
+def _observation_date(dataset):
+    try:
+        units = _attribute_text(dataset.attrs["units"])
+        calendar = _attribute_text(dataset.attrs.get("calendar", "standard"))
+        unit, separator, epoch = units.partition(" since ")
+        seconds = {"days": 86400, "hours": 3600, "minutes": 60, "seconds": 1}
+        if not separator or calendar not in {"standard", "gregorian", "proleptic_gregorian"}:
+            raise ValueError("Unsupported time coordinate")
+        origin = datetime.fromisoformat(epoch.strip().replace(" UTC", "+00:00"))
+        point = origin + timedelta(seconds=float(dataset[0]) * seconds[unit])
+        return (point.astimezone(UTC) if point.tzinfo is not None else point).date()
+    except (KeyError, ValueError, TypeError, OverflowError, IndexError) as error:
+        raise SourceError("Invalid CF time coordinate in CLMS NetCDF") from error
+
+
+def _decode_values(name, dataset, values):
+    attrs = dataset.attrs
+    fill = int(np.asarray(attrs["_FillValue"]).item())
+    scale = float(np.asarray(attrs.get("scale_factor", 1)).item())
+    if name == "SSF":
+        # V2.1.1 uses packed 2/4 for published classes 1/2. Unlike the
+        # continuous bands, the flag_values list names the decoded classes.
+        codes = set(attrs.get("flag_values", range(5))) - {fill}
+
+        def category(value):
+            decoded = value * scale
+            return int(decoded) if value != fill and decoded in codes else None
+
+        return {cell: category(value) for cell, value in values.items()}
+    minimum, maximum = np.asarray(attrs.get("valid_range", (0, 200))).tolist()
+    return {cell: value * scale if value != fill and minimum <= value <= maximum else None
+            for cell, value in values.items()}
+
+
 def fetch_cells(day, cells, url=None, full=False):
     """Download shared byte ranges once per daily file and per needed variable/chunk."""
     url = url or catalogue_asset(day)
     collection, version = _asset_parts(day, url)
     with RangeReader(url) as reader, h5py.File(reader, "r") as source:
-        timestep = date(1970, 1, 1) + timedelta(days=int(source["time"][0]))
+        timestep = _observation_date(source["time"])
         if day != timestep:
             raise SourceError("NetCDF time does not match the source filename")
-        for col, row in cells:
-            cell = grid_cell(col, row)
-            if not (np.isclose(source["lon"][col], cell["longitude"], rtol=0, atol=1e-6)
-                    and np.isclose(source["lat"][row], cell["latitude"], rtol=0, atol=1e-6)):
-                raise SourceError("Unexpected CLMS grid coordinates")
+        columns = sorted({col for col, _ in cells})
+        rows = sorted({row for _, row in cells})
+        longitudes = source["lon"][:]
+        latitudes = source["lat"][:]
+        if not (
+            longitudes.shape == (WIDTH,)
+            and latitudes.shape == (HEIGHT,)
+            and np.allclose(longitudes[columns], [grid_cell(col, 0)["longitude"] for col in columns], rtol=0, atol=1e-6)
+            and np.allclose(latitudes[rows], [grid_cell(0, row)["latitude"] for row in rows], rtol=0, atol=1e-6)
+        ):
+            raise SourceError("Unexpected CLMS grid coordinates")
         readings = []
         for name in VARIABLES:
             dataset = source[name]
             values = _read_variable(dataset, cells, reader, full)
-            scale = float(np.asarray(dataset.attrs.get("scale_factor", 1)).item())
-            fill = int(np.asarray(dataset.attrs["_FillValue"]).item())
-            max_valid = 4 if name == "SSF" else 200
-            readings.append({
-                cell: value * scale if value != fill and 0 <= value <= max_valid else None
-                for cell, value in values.items()
-            })
+            readings.append(_decode_values(name, dataset, values))
         return {
             "day": day.isoformat(), "collection": collection, "version": version,
             "source_url": url, "etag": reader.etag, "network_bytes": reader.bytes,

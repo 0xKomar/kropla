@@ -2,7 +2,7 @@
 
 :root {
   color-scheme: light;
-  --font: "IBM Plex Sans", system-ui, sans-serif;
+  --font: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
   --bg: var(--color-map-canvas);
   --panel-surface: var(--color-surface);
   --card: var(--color-surface);
@@ -42,12 +42,12 @@
   --rating-normal: var(--color-chart-normal);
   --rating-dry: var(--color-chart-dry);
   --rating-very-dry: var(--color-chart-very-dry);
-  --shadow: 0 3px 12px rgb(0 0 0 / 35%);
-  --shadow-small: 0 1px 4px rgb(0 0 0 / 35%);
-  --radius: 6px;
-  --radius-small: 4px;
+  --shadow: 0 12px 32px rgb(20 20 20 / 12%);
+  --shadow-small: 0 2px 8px rgb(20 20 20 / 10%);
+  --radius: 12px;
+  --radius-small: 8px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --panel-width: 380px;
+  --panel-width: 420px;
   --map-gap: 12px;
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -237,6 +237,300 @@ button {
 .panel-view:focus {
   outline: none;
   box-shadow: none;
+}
+
+.map-shell {
+  position: absolute;
+  inset: 0;
+}
+
+.pola-launcher {
+  position: absolute;
+  z-index: 1250;
+  right: calc(var(--safe-right) + 70px);
+  bottom: calc(var(--status-height) + 18px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 6px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-panel-header-text);
+  background: var(--color-panel-header-surface);
+  box-shadow: var(--shadow);
+  font-weight: 700;
+}
+
+.pola-launcher-avatar,
+.pola-avatar,
+.pola-intro-avatar {
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.pola-launcher-avatar {
+  width: 44px;
+  height: 44px;
+}
+.pola-avatar {
+  width: 46px;
+  height: 46px;
+}
+.pola-intro-avatar {
+  width: 34px;
+  height: 34px;
+}
+
+.pola-widget {
+  position: absolute;
+  z-index: 1400;
+  right: calc(var(--safe-right) + 70px);
+  bottom: calc(var(--status-height) + 18px);
+  display: flex;
+  flex-direction: column;
+  width: min(410px, calc(100vw - 92px));
+  height: min(680px, calc(100dvh - 110px));
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.pola-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  color: var(--color-panel-header-text);
+  background: var(--color-panel-header-surface);
+}
+.pola-header-copy {
+  flex: 1;
+  min-width: 0;
+}
+.pola-header-copy h2 {
+  font-size: 17px;
+  line-height: 1.2;
+}
+.pola-header-copy h2:focus {
+  outline: none;
+  box-shadow: none;
+}
+.pola-header-copy p {
+  margin-top: 3px;
+  font-size: 12px;
+  opacity: 0.78;
+}
+.pola-map-button,
+.pola-close {
+  border: 1px solid rgb(255 255 255 / 28%);
+  color: inherit;
+  background: transparent;
+}
+.pola-map-button {
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.pola-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.pola-scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 14px 24px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--card));
+}
+.pola-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.pola-intro > div,
+.pola-message-assistant {
+  padding: 11px 13px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px 14px 14px 14px;
+  background: var(--card);
+  line-height: 1.5;
+}
+.pola-intro p + p {
+  margin-top: 8px;
+}
+.pola-map-pick,
+.pola-suggestions button {
+  align-self: flex-start;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--hairline));
+  border-radius: 10px;
+  color: var(--accent-text);
+  text-align: left;
+  background: var(--card);
+}
+.pola-map-pick {
+  margin-left: 42px;
+}
+.pola-suggestions {
+  display: grid;
+  align-self: flex-start;
+  gap: 8px;
+}
+.pola-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pola-message {
+  max-width: 95%;
+}
+.pola-message-user {
+  align-self: flex-end;
+  padding: 10px 12px;
+  border-radius: 14px 4px 14px 14px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+}
+.pola-speaker {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pola-message-text {
+  margin: 4px 0 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pola-message-text a,
+.pola-sources a {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+.pola-sources {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.pola-sources span,
+.pola-privacy {
+  color: var(--muted);
+}
+.pola-sources a {
+  overflow-wrap: anywhere;
+}
+.pola-unverified,
+.pola-error {
+  margin: 8px 0 0;
+  color: var(--alert);
+  font-size: 12px;
+}
+.pola-pending {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pola-parcel {
+  display: grid;
+  gap: 4px;
+  padding: 13px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--hairline));
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 13px;
+}
+.pola-parcel-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.pola-parcel > strong {
+  font-size: 15px;
+}
+.pola-parcel > p {
+  margin-top: 5px;
+}
+.pola-analysis-controls {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pola-analysis-controls label {
+  font-weight: 700;
+}
+.pola-analysis-controls select {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--card);
+}
+.pola-composer {
+  padding: 12px 14px;
+  border-top: 1px solid var(--hairline);
+  background: var(--card);
+}
+.pola-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+.pola-form textarea {
+  min-width: 0;
+  min-height: 48px;
+  max-height: 120px;
+  padding: 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--card);
+  font: inherit;
+  resize: vertical;
+}
+.pola-form button {
+  align-self: end;
+}
+.pola-privacy {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+@media (max-width: 720px) {
+  .pola-widget {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .pola-header {
+    padding-top: calc(12px + var(--safe-top));
+  }
+  .pola-composer {
+    padding-bottom: calc(12px + var(--safe-bottom));
+  }
+  .pola-scroll {
+    padding: 22px 16px 24px;
+  }
+  .pola-launcher {
+    right: calc(var(--safe-right) + 62px);
+  }
+  .app[data-panel="open"] .pola-launcher {
+    bottom: calc(var(--status-height) + var(--pola-sheet-height) + 8px);
+  }
 }
 
 @keyframes view-in {
@@ -896,6 +1190,38 @@ button {
   color: var(--muted);
 }
 
+/*
+ * On a wide screen the badge sits next to the base map picker, clear of the report panel
+ * (the report header already says "dane przykładowe"). Between phone and wide layouts the
+ * open panel would cover it, so it gives way to that header.
+ */
+@media (min-width: 1000px) {
+  .demo-badge {
+    position: absolute;
+    top: 0;
+    left: calc(412px + 220px + 12px);
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    margin: 0;
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 999px) {
+  .app[data-panel="open"] .demo-badge {
+    display: none;
+  }
+}
+
+/* A phone report pulled up to full height reaches the badge row; its header says the same. */
+@media (max-width: 720px) {
+  .app[data-panel="open"]:has(.sheet[data-snap="full"]) .demo-badge {
+    display: none;
+  }
+}
+
 .spinner {
   flex: none;
   width: 18px;
@@ -1148,6 +1474,44 @@ button {
 .parcel-facts dd {
   font-size: 15px;
   font-weight: 600;
+}
+
+.parcel-selection {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.parcel-selection li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.parcel-selection small {
+  display: block;
+  color: var(--muted);
+}
+
+.parcel-add {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.parcel-add-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-small);
+  background: var(--fill);
+  font-size: 13px;
 }
 
 .options {
@@ -1550,6 +1914,645 @@ button {
 .chip-good {
   background: var(--good-bg);
   color: var(--good);
+}
+
+/* Funding ("Dofinansowanie") inside an action: status, money, conditions and source. */
+
+.funding-summary {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  background: var(--good-bg);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.funding-summary-count {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.funding-summary strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.funding-summary-hint {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* "Aktualny nabór w okolicy" inside an action's "Dofinansowanie". */
+.funding-local-call {
+  margin: 4px 0 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-small);
+  background: var(--info-bg);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.funding-local-call-label {
+  font-weight: 600;
+}
+
+.funding-local-call-link,
+.funding-hint-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.funding-local-call-date {
+  white-space: nowrap;
+}
+
+.funding {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--hairline);
+}
+
+.funding-heading {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.funding-list {
+  display: grid;
+  gap: 8px;
+}
+
+.funding-item {
+  --funding-tone: var(--hairline-strong);
+  position: relative;
+  padding: 10px 12px 2px 14px;
+  overflow: hidden;
+  border: 0.5px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.funding-item::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--funding-tone);
+}
+
+.funding-likely {
+  --funding-tone: var(--good);
+}
+
+.funding-check {
+  --funding-tone: var(--warning);
+}
+
+.funding-unavailable {
+  --funding-tone: var(--fill-strong);
+}
+
+.funding-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.funding-chip-likely {
+  background: var(--good-bg);
+  color: var(--good);
+}
+
+.funding-chip-check {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.funding-chip-unavailable {
+  background: var(--fill);
+  color: var(--muted);
+}
+
+.funding-program {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.funding-title {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.funding-estimate {
+  margin-top: 6px;
+}
+
+.funding-amount {
+  color: var(--good);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.funding-amount-label {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.funding-note {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.funding-empty {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.funding-reason {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.funding-terms {
+  margin-top: 8px;
+  padding: 2px 10px;
+  border-radius: var(--radius-small);
+  background: var(--fill);
+}
+
+.funding-term {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.funding-term + .funding-term {
+  border-top: 0.5px solid var(--hairline);
+}
+
+.funding-term dt {
+  color: var(--muted);
+}
+
+.funding-term dd {
+  font-weight: 500;
+}
+
+.funding-conditions .disclosure-button {
+  font-size: 13.5px;
+}
+
+.funding-condition-list {
+  display: grid;
+  gap: 4px;
+  padding-left: 18px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.35;
+  list-style: disc;
+}
+
+.funding-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 2px;
+  min-height: 36px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.funding-source a {
+  color: var(--accent-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* "Nabory w twojej okolicy": subsidy calls found on the web, loaded after the report. */
+
+.local-funding {
+  display: grid;
+  gap: 10px;
+}
+
+.local-funding-lead,
+.local-funding-empty {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.local-funding-muted,
+.local-funding-footer {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.local-skeleton {
+  display: grid;
+  gap: 8px;
+}
+
+.local-skeleton span {
+  display: block;
+  height: 64px;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--fill) 0%,
+    var(--fill-strong) 50%,
+    var(--fill) 100%
+  );
+  background-size: 200% 100%;
+  animation: local-shimmer 1.4s ease-in-out infinite;
+}
+
+.local-skeleton span + span {
+  height: 48px;
+  opacity: 0.7;
+}
+
+@keyframes local-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.local-call-list {
+  display: grid;
+  gap: 8px;
+}
+
+.local-call {
+  --funding-tone: var(--hairline-strong);
+  position: relative;
+  min-width: 0;
+  padding: 10px 12px 2px 14px;
+  overflow: hidden;
+  border: 0.5px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+.local-call::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--funding-tone);
+}
+
+.local-call-open {
+  --funding-tone: var(--good);
+}
+
+.local-call-upcoming {
+  --funding-tone: var(--info);
+}
+
+.local-call-closed,
+.local-call-unknown {
+  --funding-tone: var(--fill-strong);
+}
+
+.local-call-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.local-chip-open {
+  background: var(--good-bg);
+  color: var(--good);
+}
+
+.local-chip-upcoming {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.local-chip-closed,
+.local-chip-unknown {
+  background: var(--fill);
+  color: var(--muted);
+}
+
+.local-call-tags {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.local-level {
+  font-weight: 600;
+}
+
+.local-call-title {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.local-call-institution {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.local-call-closed .local-call-title {
+  color: var(--ink-2);
+}
+
+/* Verified deadline on a local call, and quotes from web pages (plain text). */
+
+.local-call-check {
+  margin-top: 6px;
+}
+
+.local-call-verified,
+.local-call-unverified {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.local-call-verified {
+  color: var(--good);
+  font-weight: 500;
+}
+
+.local-call-unverified {
+  color: var(--muted);
+}
+
+/* Money of a local call in one strong line, applicant below. */
+.local-call-money {
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.local-call-who {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* "Dotyczy: P1 – Zbiornik": jumps to the matching action. */
+.local-call-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 8px;
+}
+
+.local-call-actions-label {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.local-action-chip {
+  min-height: 28px;
+  border: 0;
+  background: var(--info-bg);
+  color: var(--accent-text);
+}
+
+.local-action-chip:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.local-rest-toggle {
+  justify-self: start;
+  min-height: 36px;
+  margin-left: -4px;
+  font-size: 13.5px;
+}
+
+.local-call:focus {
+  outline: none;
+}
+
+.local-call:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.source-quote .disclosure-button {
+  min-height: 32px;
+  font-size: 13px;
+}
+
+.quote {
+  margin: 2px 0 6px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--fill-strong);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.quote-source {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-style: normal;
+}
+
+.quote-source a {
+  color: var(--accent-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* "Sprawdź, czy moja działka spełnia warunki": checklist from the Exa agent. */
+
+.eligibility-start {
+  margin: -2px 0 4px;
+}
+
+.eligibility-start .link-button {
+  margin-left: -4px;
+  text-align: left;
+}
+
+/* Always inside a subsidy card: a divider instead of a nested card keeps the width on a phone. */
+.eligibility {
+  display: grid;
+  gap: 8px;
+  margin: 2px 0 10px;
+  padding: 10px 0 0;
+  border-top: 0.5px solid var(--hairline);
+}
+
+.eligibility-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.eligibility-progress .spinner {
+  width: 16px;
+  height: 16px;
+  border-color: var(--fill-strong);
+  border-top-color: var(--accent-text);
+}
+
+.eligibility-summary {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.eligibility-muted,
+.eligibility-footer {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.criteria-list {
+  display: grid;
+  gap: 8px;
+}
+
+.criterion {
+  --criterion-tone: var(--muted);
+  --criterion-bg: var(--fill);
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  align-items: start;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.criterion-met {
+  --criterion-tone: var(--good);
+  --criterion-bg: var(--good-bg);
+}
+
+.criterion-not_met {
+  --criterion-tone: var(--alert);
+  --criterion-bg: var(--alert-bg);
+}
+
+.criterion-needs_farmer {
+  --criterion-tone: var(--info);
+  --criterion-bg: var(--info-bg);
+}
+
+.criterion-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--criterion-bg);
+  color: var(--criterion-tone);
+}
+
+.criterion-pending .criterion-icon {
+  border: 1.5px dashed var(--fill-strong);
+  background: none;
+}
+
+.criteria-pending .criterion-label {
+  color: var(--muted);
+}
+
+.criterion-unknown-mark {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.criterion-body {
+  min-width: 0;
+}
+
+.criterion-status {
+  color: var(--criterion-tone);
+  font-weight: 600;
+}
+
+.criterion-label {
+  color: var(--ink-2);
+}
+
+.criterion-detail {
+  margin-top: 2px;
+  color: var(--ink-2);
+}
+
+.criterion-question {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-radius: var(--radius-small);
+  background: var(--info-bg);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Subsidy cards use the full card width instead of the pin indent: the panel is narrow. */
+.action-body .funding {
+  margin-left: -44px;
 }
 
 /* Pins (map markers and badges in the panel share one look) */
@@ -2010,6 +3013,208 @@ button {
     0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
+/* ------------------------------------------------------------------ guided tour */
+
+.status-help {
+  min-height: 24px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--color-status-strong-text);
+  font-size: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pola-tour-link {
+  min-height: 32px;
+  margin: 6px 0 -4px -4px;
+  text-align: left;
+  white-space: normal;
+}
+
+.tour {
+  position: fixed;
+  z-index: 3000;
+  inset: 0;
+}
+
+.tour-blocker {
+  position: absolute;
+  inset: 0;
+}
+
+.tour-dim,
+.tour-spotlight {
+  position: fixed;
+  pointer-events: none;
+}
+
+.tour-dim {
+  inset: 0;
+  background: rgb(0 0 0 / 55%);
+}
+
+.tour-spotlight {
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 3px var(--color-brand-accent),
+    0 0 0 200vmax rgb(0 0 0 / 55%);
+  transition:
+    top 0.25s var(--ease),
+    left 0.25s var(--ease),
+    width 0.25s var(--ease),
+    height 0.25s var(--ease);
+}
+
+.tour-card {
+  position: fixed;
+  display: grid;
+  gap: 10px;
+  width: min(360px, calc(100vw - 24px));
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transition: opacity 0.18s var(--ease);
+}
+
+.tour-card[data-ready="true"] {
+  opacity: 1;
+}
+
+.tour-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tour-avatar {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--fill);
+}
+
+.tour-guide {
+  flex: 1;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tour-guide b {
+  color: var(--ink);
+}
+
+.tour-top .text-button {
+  margin: -8px -4px -8px 0;
+}
+
+.tour-title {
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.tour-body {
+  line-height: 1.5;
+}
+
+.tour-problem {
+  padding: 8px 10px;
+  border-radius: var(--radius-small);
+  background: var(--alert-bg);
+  color: var(--alert);
+  font-size: 14px;
+}
+
+.tour-action {
+  justify-self: start;
+  white-space: normal;
+  text-align: left;
+}
+
+.tour-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.tour-offer {
+  position: absolute;
+  z-index: 1300;
+  right: calc(var(--safe-right) + 70px);
+  bottom: calc(var(--status-height) + 84px);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(330px, calc(100vw - 24px));
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  animation: view-in 0.24s var(--ease);
+}
+
+.tour-offer-title {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.tour-offer-copy p {
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.tour-offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (max-width: 720px) {
+  .tour-card[data-dock="bottom"],
+  .tour-card[data-dock="top"] {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-height: 50dvh;
+    overflow-y: auto;
+  }
+
+  .tour-card[data-dock="bottom"] {
+    bottom: 0;
+    padding-bottom: calc(16px + var(--safe-bottom));
+    border-radius: 16px 16px 0 0;
+  }
+
+  .tour-card[data-dock="top"] {
+    top: 0;
+    padding-top: calc(14px + var(--safe-top));
+    border-radius: 0 0 16px 16px;
+  }
+
+  .tour-nav .button {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .tour-offer {
+    position: fixed;
+    z-index: 1450;
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--safe-bottom) + 12px);
+    width: auto;
+  }
+}
+
 /* ------------------------------------------------------------------ motion */
 
 @media (prefers-reduced-motion: reduce) {
@@ -2074,7 +3279,9 @@ button {
     display: block;
   }
 
-  .regional-swi {
+  .regional-swi,
+  .local-call,
+  .criterion {
     break-inside: avoid;
   }
 
@@ -2110,6 +3317,10 @@ button {
   .disclosure-body[hidden],
   .action-body[hidden] {
     display: block !important;
+  }
+
+  .local-call-rest[hidden] {
+    display: grid !important;
   }
 
   .section {
@@ -2222,12 +3433,14 @@ button {
   }
 
   .source a,
+  .funding-source a,
   .why-sources,
   .fact dd {
     overflow-wrap: anywhere;
   }
 
-  .source a::after {
+  .source a::after,
+  .funding-source a::after {
     content: " – " attr(href);
     color: var(--muted);
     font-size: 8.5pt;
@@ -2275,7 +3488,6 @@ button {
   color: var(--color-tool-active-text);
 }
 
-.waiting-notice,
 .assessment-notice {
   margin-bottom: 12px;
   padding: 10px;
@@ -2284,14 +3496,6 @@ button {
   border-radius: var(--radius-small);
   background: var(--warning-bg);
   color: var(--warning);
-}
-
-.waiting-notice .notice-actions {
-  margin-top: 10px;
-}
-
-.waiting-state {
-  font-weight: 650;
 }
 
 @media print {
@@ -2372,5 +3576,187 @@ button {
   .app[data-panel="open"] .map-tools {
     top: calc(var(--safe-top) + var(--map-gap) + 116px);
     bottom: auto;
+  }
+}
+
+.break-even {
+  margin: 0.75rem 0;
+}
+.break-even summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.break-even label {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.6rem 0;
+}
+.break-even input {
+  font: inherit;
+  width: 10rem;
+  max-width: 100%;
+  padding: 0.4rem;
+}
+.break-even output {
+  display: block;
+  font-weight: 600;
+}
+
+.decision-step {
+  margin: 0 1rem 0.8rem;
+}
+
+.farm-decision {
+  margin: 0 0 1rem;
+  border-inline-start: 3px solid var(--color-text);
+  padding-inline-start: 1rem;
+}
+/* One line under the decision: subsidy total and open calls, each a jump to its section. */
+.funding-hint {
+  margin: -0.4rem 0 1rem;
+  padding-inline-start: calc(1rem + 3px);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.funding-hint-label {
+  color: var(--muted);
+}
+
+.farm-decision h3 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+.farm-decision p {
+  margin: 0.4rem 0;
+}
+
+/* "Kto to zrobi w okolicy" inside an expanded action card. */
+.contractors {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 0.5px solid var(--hairline);
+}
+
+.contractors-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 4px 0 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.contractors-body {
+  display: grid;
+  gap: 8px;
+  padding: 2px 0 8px;
+  animation: view-in 0.24s var(--ease);
+}
+
+.contractors-heading {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.contractors-disclaimer {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.contractors-muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.contractor-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contractor {
+  min-width: 0;
+  padding: 10px 12px 4px;
+  border: 0.5px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+.contractor > p {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.contractor .contractor-tag {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.contractor .contractor-name {
+  color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.contractor .contractor-help,
+.contractor .contractor-services {
+  color: var(--ink-2);
+}
+
+.contractor .contractor-where {
+  color: var(--muted);
+}
+
+.contractor-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.contractor-contact a,
+.contractor-source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--accent-text);
+}
+
+@media print {
+  .contractors-toggle {
+    min-height: 0;
+    color: var(--ink-2);
+  }
+
+  .contractors-toggle .chevron {
+    display: none;
+  }
+
+  .contractor {
+    break-inside: avoid;
   }
 }

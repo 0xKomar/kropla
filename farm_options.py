@@ -111,13 +111,13 @@ class Gmina:
         lo, *_ = rng = ec.ky_range(crop, self.resp)
         y = ec.parcel_yields(x if x_base is None else x_base, x, self.trend[crop],
                              ec.typical_x(crop, self.resp, self.woj), lo, rng[k])
-        return ec.margin(y, crop, self.price[crop])
+        return ec.margin(y, crop, self.price[crop], typical_yield=self.trend[crop])
 
 
 def low_price_margin(G, crop, m):
     """Margin at the low (10 %) price of 2015-2025: margin is linear in price for a given yield."""
-    c = ec.CROPS[crop]
-    y = (m - ec.A0.subsidy_zl_ha + c["direct_zl_ha"]) / (G.price[crop] - c["per_dt_zl"])
+    fixed, per_dt = ec.crop_costs(crop, G.trend[crop])     # same costs as G.margin
+    y = (m - ec.A0.subsidy_zl_ha + fixed) / (G.price[crop] - per_dt)
     return m - y * (G.price[crop] - G.price_low[crop])
 
 

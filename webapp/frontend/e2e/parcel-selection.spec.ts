@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { openMap, openWorkspaceView } from "./open-map";
 import type { ParcelReport, ReportPending } from "../src/api/types";
 
 const report = JSON.parse(
@@ -38,6 +39,10 @@ for (const viewport of [
     }) => {
       let lookups = 0;
       let analyses = 0;
+      let releaseReport = () => {};
+      const reportReady = new Promise<void>((resolve) => {
+        releaseReport = resolve;
+      });
       let releaseLookup = () => {};
       const delayedLookup = new Promise<void>((resolve) => {
         releaseLookup = resolve;
@@ -53,14 +58,16 @@ for (const viewport of [
         }
         return route.fulfill({ json: lookups === 1 ? first : next });
       });
-      await page.route("**/api/report?*", (route) => {
+      await page.route("**/api/report?*", async (route) => {
         analyses++;
         const query = new URL(route.request().url()).searchParams;
         expect(query.get("parcel_id")).toBe(first.id);
         expect(query.get("crop")).toBe("maize");
+        expect(query.get("terrain_mode")).toBe("native");
         expect(query.get("date")).toBe("2025-07-12");
         if (analyses === 1)
           return route.fulfill({ status: 202, json: partial });
+        await reportReady;
         return route.fulfill({
           json: {
             ...report,
@@ -71,6 +78,7 @@ for (const viewport of [
         });
       });
       await page.goto("/");
+      await openMap(page);
       const openLegend = () =>
         page.getByRole("button", { name: "Warstwy mapy" }).click();
       const pickOnMap = () =>
@@ -121,18 +129,19 @@ for (const viewport of [
       await parcel
         .getByRole("button", { name: "Sprawdź wodę na tej działce" })
         .click();
-      const wait = page.getByRole("button", { name: "Czekaj na pełny raport" });
+      const wait = page.getByRole("heading", { name: "Przygotowuję raport" });
       await expect(wait).toBeVisible();
       await openLegend();
       await expect(
         legend.getByRole("button", { name: "Pokaż postęp analizy" }),
       ).toBeVisible();
-      await layersCount(8 + partial.partial_report.layers.length);
+      await layersCount(8);
       await legend
         .getByRole("button", { name: "Pokaż postęp analizy" })
         .click();
-      await wait.click();
+      releaseReport();
       await expect(wait).toHaveCount(0);
+      await openWorkspaceView(page, "map");
       await openLegend();
       await expect(
         legend.getByRole("switch", { name: /^Działki sąsiadów/ }),
@@ -198,6 +207,7 @@ test("backend status recovers after an initial preview restart", async ({
     });
   });
   await page.goto("/");
+  await openMap(page);
   const banner = page.getByText("Serwer chwilowo nie odpowiada", {
     exact: false,
   });
@@ -224,6 +234,7 @@ test("a failed ID lookup clears the spinner and the same search can be retried",
     return route.fulfill({ json: first });
   });
   await page.goto("/");
+  await openMap(page);
   await page.getByRole("searchbox", { name: "Numer działki" }).fill(first.id);
   await page.getByRole("button", { name: "Szukaj działki" }).click();
   await expect(page.getByRole("alert")).toContainText(

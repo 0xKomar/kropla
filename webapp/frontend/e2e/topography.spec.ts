@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openMap, openWorkspaceView } from "./open-map";
 
 const image = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEElEQVR4nGPgr3j2nwEZAAAj/QJtwc46xgAAAABJRU5ErkJggg==",
@@ -13,12 +14,14 @@ for (const width of [1400, 390]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const tiles: URL[] = [];
     let unavailable = false;
+    const failedTiles: URL[] = [];
     await page.route(
       /^https:\/\/(?:tile\.openstreetmap\.org|mapy\.geoportal\.gov\.pl|integracja\.gugik\.gov\.pl)\//,
       async (route) => {
         const url = new URL(route.request().url());
         tiles.push(url);
         if (unavailable && url.pathname.includes("kompozycja_BDOT10k")) {
+          failedTiles.push(url);
           await route.abort();
           return;
         }
@@ -30,6 +33,7 @@ for (const width of [1400, 390]) {
       },
     );
     await page.goto("/?mock=1&delay=0");
+    await openMap(page);
     const button = page.getByRole("button", { name: "Warstwy mapy" });
     const legend = page.getByRole("dialog", { name: "Warstwy i legenda" });
     const label = (name: string) => legend.getByText(name, { exact: true });
@@ -77,8 +81,9 @@ for (const width of [1400, 390]) {
     await page
       .getByRole("button", { name: "Sprawdź wodę na tej działce" })
       .click();
+    await openWorkspaceView(page, "map");
     await expect(
-      page.getByRole("complementary", { name: "Raport" }),
+      page.getByRole("application", { name: /^Mapa/ }),
     ).toBeVisible();
     await button.click();
     await expect(label("Drogi")).toHaveCount(1);
@@ -86,8 +91,18 @@ for (const width of [1400, 390]) {
     await expect(label("Stawy i inne wody")).toHaveCount(1);
     await expect(label("Kolej")).toHaveCount(1);
 
+    const roads = legend.getByRole("switch", { name: /^Drogi/ });
+    if (!(await roads.isChecked())) await label("Drogi").click();
+    // Request a fresh WMS composition even if Chromium reused earlier road tiles.
     unavailable = true;
-    await label("Drogi").click();
+    await label("Budynki").click();
+    await expect
+      .poll(() =>
+        failedTiles.some((url) =>
+          url.searchParams.get("layers")?.includes("JDrG"),
+        ),
+      )
+      .toBe(true);
     await expect(label("Drogi").locator("..")).toContainText(
       "Widoczne dane z raportu",
     );

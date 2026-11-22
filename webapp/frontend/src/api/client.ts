@@ -1,9 +1,17 @@
 import createClient from "openapi-fetch";
 import type { paths } from "./schema";
 import type {
+  ContractorKind,
   Crop,
   CropCode,
+  EligibilityCheck,
+  EligibilityRequest,
+  EligibilityStart,
+  LocalFunding,
+  NearbyContractors,
   ParcelSummary,
+  PolaChatRequest,
+  PolaChatResponse,
   ReportResult,
   TerrainMode,
 } from "./types";
@@ -36,6 +44,7 @@ export class ApiRequestError extends Error {
 
 export interface ReportQuery {
   parcelId: string;
+  parcelIds?: string[];
   crop: CropCode;
   /** ISO date (YYYY-MM-DD); omitted means today. */
   date?: string;
@@ -52,6 +61,25 @@ export interface ApiService {
   ): Promise<ParcelSummary>;
   searchParcel(query: string, signal?: AbortSignal): Promise<ParcelSummary>;
   report(query: ReportQuery, signal?: AbortSignal): Promise<ReportResult>;
+  /** Live search for subsidy calls near the parcel; loaded after the report. */
+  localFunding(
+    parcelId: string,
+    signal?: AbortSignal,
+    analysisDate?: string,
+  ): Promise<LocalFunding>;
+  /** Starts the "Czy się kwalifikuję?" check of one call; poll `eligibility` for the result. */
+  startEligibility(
+    request: EligibilityRequest,
+    signal?: AbortSignal,
+  ): Promise<EligibilityStart>;
+  eligibility(runId: string, signal?: AbortSignal): Promise<EligibilityCheck>;
+  /** "Kto to zrobi w okolicy": advisors and nearby firms for one action, loaded on demand. */
+  contractors(
+    parcelId: string,
+    kind: ContractorKind,
+    signal?: AbortSignal,
+  ): Promise<NearbyContractors>;
+  chat(query: PolaChatRequest, signal?: AbortSignal): Promise<PolaChatResponse>;
 }
 
 function kindForStatus(status: number): ApiErrorKind {
@@ -75,7 +103,7 @@ function detailOf(error: unknown): string | undefined {
 async function unwrap<T>(
   call: Promise<{ data?: unknown; error?: unknown; response: Response }>,
   signal?: AbortSignal,
-  lookup = false,
+  showGatewayDetail = false,
 ): Promise<T> {
   let result: Awaited<typeof call>;
   try {
@@ -87,8 +115,8 @@ async function unwrap<T>(
   const { data, error, response } = result;
   if (data !== undefined && response.ok) return data as T;
   const showDetail =
-    [404, 422, 503, 504].includes(response.status) ||
-    (lookup && response.status === 502);
+    [404, 422, 429, 503, 504].includes(response.status) ||
+    (showGatewayDetail && response.status === 502);
   const detail = showDetail ? detailOf(error) : undefined;
   throw new ApiRequestError(kindForStatus(response.status), detail);
 }
@@ -123,20 +151,68 @@ export function createApiService(
         signal,
         true,
       ),
-    report: ({ parcelId, crop, date, terrainMode }, signal) =>
+    report: ({ parcelId, parcelIds, crop, date, terrainMode }, signal) =>
       unwrap<ReportResult>(
         client.GET("/api/report", {
           params: {
             query: {
-              parcel_id: parcelId,
+              parcel_id:
+                parcelIds && parcelIds.length > 1 ? "combined" : parcelId,
               crop,
               ...(date ? { date } : {}),
               ...(terrainMode ? { terrain_mode: terrainMode } : {}),
+              ...(parcelIds && parcelIds.length > 1
+                ? { parcel_ids: parcelIds }
+                : {}),
             },
           },
           signal: signal ?? null,
         }),
         signal,
+        true,
+      ),
+    localFunding: (parcelId, signal, analysisDate) =>
+      unwrap<LocalFunding>(
+        client.GET("/api/funding/local", {
+          params: {
+            query: {
+              parcel_id: parcelId,
+              ...(analysisDate ? { date: analysisDate } : {}),
+            },
+          },
+          signal: signal ?? null,
+        }),
+        signal,
+      ),
+    startEligibility: (request, signal) =>
+      unwrap<EligibilityStart>(
+        client.POST("/api/funding/eligibility", {
+          body: request,
+          signal: signal ?? null,
+        }),
+        signal,
+      ),
+    eligibility: (runId, signal) =>
+      unwrap<EligibilityCheck>(
+        client.GET("/api/funding/eligibility/{run_id}", {
+          params: { path: { run_id: runId } },
+          signal: signal ?? null,
+        }),
+        signal,
+      ),
+    contractors: (parcelId, kind, signal) =>
+      unwrap<NearbyContractors>(
+        client.GET("/api/contractors", {
+          params: { query: { parcel_id: parcelId, kind } },
+          signal: signal ?? null,
+        }),
+        signal,
+      ),
+    chat: (query, signal) =>
+      unwrap<PolaChatResponse>(
+        client.POST("/api/pola/chat", { body: query, signal: signal ?? null }),
+        signal,
+        true,
       ),
   };
 }

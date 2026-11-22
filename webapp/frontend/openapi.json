@@ -5,6 +5,16 @@
         "additionalProperties": false,
         "description": "A concrete thing to do, ranked by benefit for the farmer.",
         "properties": {
+          "backwater": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Backwater"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "benefit": {
             "description": "Plain effect, e.g. 'zatrzyma ok. 520 m³ wody po ulewie'",
             "title": "Benefit",
@@ -18,6 +28,13 @@
             ],
             "title": "Effort",
             "type": "string"
+          },
+          "funding": {
+            "items": {
+              "$ref": "#/components/schemas/Funding"
+            },
+            "title": "Funding",
+            "type": "array"
           },
           "id": {
             "description": "Short map label, e.g. P1, Z2, W",
@@ -114,6 +131,136 @@
         "title": "Action",
         "type": "object"
       },
+      "Advisor": {
+        "additionalProperties": false,
+        "description": "A free public adviser or office. `helps_with` is fixed text from code, not from the page.",
+        "properties": {
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written on the source page",
+            "title": "Email"
+          },
+          "helps_with": {
+            "title": "Helps With",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "odr",
+              "wody_polskie",
+              "spolka_wodna",
+              "gmina"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written on the source page",
+            "title": "Phone"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verbatim fragment of the source page (checked in code)",
+            "title": "Quote"
+          },
+          "source_domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Domain"
+          },
+          "town": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Town"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Source page with the contact details",
+            "title": "Url"
+          },
+          "verified": {
+            "default": false,
+            "description": "True when found on an official page that names the parcel's area; false for the static fallback (a general office link)",
+            "title": "Verified",
+            "type": "boolean"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Office site (http or https)",
+            "title": "Website"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "helps_with"
+        ],
+        "title": "Advisor",
+        "type": "object"
+      },
       "ApiError": {
         "additionalProperties": false,
         "properties": {
@@ -128,6 +275,109 @@
         "title": "ApiError",
         "type": "object"
       },
+      "Backwater": {
+        "additionalProperties": false,
+        "description": "Where the water held by a weir reaches, and the procedure that follows from it.\n\n`none`: the backwater stays on the farmer's land, no permit or notification (Prawo wodne\nart. 395 pkt 11); `consent`: it reaches other parcels, whose owners must agree in writing\nfirst; `permit`: natural watercourse, a water-law permit is needed.",
+        "properties": {
+          "height_m": {
+            "exclusiveMinimum": 0.0,
+            "title": "Height M",
+            "type": "number"
+          },
+          "length_m": {
+            "minimum": 0.0,
+            "title": "Length M",
+            "type": "number"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Geometry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "natural_watercourse": {
+            "title": "Natural Watercourse",
+            "type": "boolean"
+          },
+          "neighbours": {
+            "items": {
+              "$ref": "#/components/schemas/BackwaterParcel"
+            },
+            "title": "Neighbours",
+            "type": "array"
+          },
+          "own_m": {
+            "minimum": 0.0,
+            "title": "Own M",
+            "type": "number"
+          },
+          "procedure": {
+            "enum": [
+              "none",
+              "consent",
+              "permit"
+            ],
+            "title": "Procedure",
+            "type": "string"
+          },
+          "unattributed_m": {
+            "description": "Backwater on parcels we could not identify",
+            "minimum": 0.0,
+            "title": "Unattributed M",
+            "type": "number"
+          },
+          "watercourse_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watercourse Name"
+          }
+        },
+        "required": [
+          "height_m",
+          "length_m",
+          "own_m",
+          "unattributed_m",
+          "procedure",
+          "natural_watercourse"
+        ],
+        "title": "Backwater",
+        "type": "object"
+      },
+      "BackwaterParcel": {
+        "additionalProperties": false,
+        "properties": {
+          "length_m": {
+            "minimum": 0.0,
+            "title": "Length M",
+            "type": "number"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "parcel_id": {
+            "title": "Parcel Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parcel_id",
+          "number",
+          "length_m"
+        ],
+        "title": "BackwaterParcel",
+        "type": "object"
+      },
       "Crop": {
         "additionalProperties": false,
         "properties": {
@@ -135,7 +385,10 @@
             "enum": [
               "winter_wheat",
               "winter_rapeseed",
+              "winter_rye",
+              "winter_triticale",
               "spring_barley",
+              "oats",
               "maize",
               "potato",
               "sugar_beet",
@@ -154,6 +407,105 @@
           "label"
         ],
         "title": "Crop",
+        "type": "object"
+      },
+      "CropOption": {
+        "additionalProperties": false,
+        "properties": {
+          "crop": {
+            "enum": [
+              "winter_wheat",
+              "winter_rapeseed",
+              "winter_rye",
+              "winter_triticale",
+              "spring_barley",
+              "oats",
+              "maize",
+              "potato",
+              "sugar_beet",
+              "grassland"
+            ],
+            "title": "Crop",
+            "type": "string"
+          },
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "margin_zl_ha_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Zl Ha High"
+          },
+          "margin_zl_ha_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Yield response x price range",
+            "title": "Margin Zl Ha Low"
+          },
+          "margin_zl_ha_mean": {
+            "title": "Margin Zl Ha Mean",
+            "type": "number"
+          },
+          "margin_zl_ha_worst": {
+            "title": "Margin Zl Ha Worst",
+            "type": "number"
+          }
+        },
+        "required": [
+          "crop",
+          "label",
+          "margin_zl_ha_mean",
+          "margin_zl_ha_worst",
+          "current"
+        ],
+        "title": "CropOption",
+        "type": "object"
+      },
+      "DeficitCause": {
+        "additionalProperties": false,
+        "properties": {
+          "factor": {
+            "enum": [
+              "weather",
+              "soil",
+              "crop"
+            ],
+            "title": "Factor",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "mm": {
+            "description": "Share of the dry-year deficit in mm; negative = helps",
+            "title": "Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "factor",
+          "label",
+          "mm"
+        ],
+        "title": "DeficitCause",
         "type": "object"
       },
       "DemoParcel": {
@@ -447,6 +799,680 @@
         "title": "DemoWaterDeficitEvidence",
         "type": "object"
       },
+      "Economics": {
+        "additionalProperties": false,
+        "description": "Money view of the parcel: past seasons, causes in mm, options and crops ranked.",
+        "properties": {
+          "causes": {
+            "items": {
+              "$ref": "#/components/schemas/DeficitCause"
+            },
+            "title": "Causes",
+            "type": "array"
+          },
+          "crop_options": {
+            "items": {
+              "$ref": "#/components/schemas/CropOption"
+            },
+            "title": "Crop Options",
+            "type": "array"
+          },
+          "dry_deficit_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dry Deficit Mm"
+          },
+          "loss_years": {
+            "default": 0,
+            "title": "Loss Years",
+            "type": "integer"
+          },
+          "margin_zl_ha_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Zl Ha High"
+          },
+          "margin_zl_ha_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lowest mean margin over yield response x price x soil water",
+            "title": "Margin Zl Ha Low"
+          },
+          "margin_zl_ha_mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Zl Ha Mean"
+          },
+          "margin_zl_ha_worst": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Zl Ha Worst"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/MeasureMoney"
+            },
+            "title": "Measures",
+            "type": "array"
+          },
+          "n_years": {
+            "default": 0,
+            "title": "N Years",
+            "type": "integer"
+          },
+          "price_high_zl_dt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price High Zl Dt"
+          },
+          "price_low_zl_dt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Low Zl Dt"
+          },
+          "price_zl_dt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Zl Dt"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "seasons": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonMoney"
+            },
+            "title": "Seasons",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "typical_yield_dt_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typical Yield Dt Ha"
+          },
+          "why": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Explanation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "worst_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worst Year"
+          },
+          "yield_dt_ha_mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yield Dt Ha Mean"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "Economics",
+        "type": "object"
+      },
+      "EligibilityCheck": {
+        "additionalProperties": false,
+        "description": "Result of `GET /funding/eligibility/{run_id}`; poll while `status` is `running`.",
+        "properties": {
+          "analysis_date": {
+            "format": "date",
+            "title": "Analysis Date",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/EligibilityCriterion"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "dropped": {
+            "description": "Agent answers removed because the quote did not verify",
+            "title": "Dropped",
+            "type": "integer"
+          },
+          "historical": {
+            "default": false,
+            "description": "Judged as of a past analysis date; otherwise the deadline follows today",
+            "title": "Historical",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "open_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First day of applications (verified quote)",
+            "title": "Open From"
+          },
+          "open_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last day of applications (verified quote)",
+            "title": "Open To"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "completed",
+              "failed",
+              "disabled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "target_title": {
+            "title": "Target Title",
+            "type": "string"
+          },
+          "target_url": {
+            "title": "Target Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "status",
+          "target_title",
+          "target_url",
+          "analysis_date",
+          "criteria",
+          "open_from",
+          "open_to",
+          "summary",
+          "dropped",
+          "cost_usd",
+          "checked_at",
+          "note"
+        ],
+        "title": "EligibilityCheck",
+        "type": "object"
+      },
+      "EligibilityCriterion": {
+        "additionalProperties": false,
+        "description": "One condition of the call.\n\n`status`: `met` / `not_met` (a verified quote says so), `unknown` (no verified answer),\n`needs_farmer` (only the farmer can confirm it, see `farmer_question`). `evidence` is a quote\nfound word for word in the page at `source_url` (untrusted web text, show as plain text).",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Plain Polish explanation from code",
+            "title": "Detail"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "farmer_question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farmer Question"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "status": {
+            "enum": [
+              "met",
+              "not_met",
+              "unknown",
+              "needs_farmer"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "status",
+          "evidence",
+          "source_url",
+          "verified",
+          "farmer_question"
+        ],
+        "title": "EligibilityCriterion",
+        "type": "object"
+      },
+      "EligibilityFacts": {
+        "additionalProperties": false,
+        "description": "Optional facts copied from the report; gmina and voivodeship come from the parcel lookup.",
+        "properties": {
+          "action_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pond",
+                  "weir",
+                  "windbreak",
+                  "depression",
+                  "soil",
+                  "drainage"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Report action the subsidy would pay for",
+            "title": "Action Kind"
+          },
+          "area_ha": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Ha"
+          },
+          "crop": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crop"
+          },
+          "natura2000": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parcel lies in a Natura 2000 site",
+            "title": "Natura2000"
+          },
+          "pond_area_m2": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pond Area M2"
+          },
+          "windbreak_length_m": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Windbreak Length M"
+          }
+        },
+        "title": "EligibilityFacts",
+        "type": "object"
+      },
+      "EligibilityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Data analizy (RRRR-MM-DD); dla daty z przeszłości oceniamy stan z dnia",
+            "title": "Date"
+          },
+          "facts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EligibilityFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parcel_id": {
+            "maxLength": 80,
+            "minLength": 3,
+            "title": "Parcel Id",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/EligibilityTarget"
+          }
+        },
+        "required": [
+          "parcel_id",
+          "target"
+        ],
+        "title": "EligibilityRequest",
+        "type": "object"
+      },
+      "EligibilityStart": {
+        "additionalProperties": false,
+        "properties": {
+          "criteria_preview": {
+            "items": {
+              "$ref": "#/components/schemas/EligibilityCriterion"
+            },
+            "title": "Criteria Preview",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "completed",
+              "failed",
+              "disabled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "status",
+          "criteria_preview",
+          "note"
+        ],
+        "title": "EligibilityStart",
+        "type": "object"
+      },
+      "EligibilityTarget": {
+        "additionalProperties": false,
+        "description": "The call or programme to check: a local call from 'Nabory w twojej okolicy' or an entry of\nthe static catalogue ('Dopłaty').",
+        "properties": {
+          "institution": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution"
+          },
+          "kind": {
+            "enum": [
+              "local_call",
+              "catalogue"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "program": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "enum": [
+                  "studnia",
+                  "retencja",
+                  "deszczowka",
+                  "spolka_wodna",
+                  "melioracja",
+                  "zadrzewienia",
+                  "nawadnianie",
+                  "inne"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Topic of a local call",
+            "title": "Topic"
+          },
+          "url": {
+            "description": "Call page (http or https)",
+            "maxLength": 1000,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "url"
+        ],
+        "title": "EligibilityTarget",
+        "type": "object"
+      },
       "Explanation": {
         "additionalProperties": false,
         "description": "'Skąd to wiemy?': shown collapsed under every conclusion.",
@@ -613,6 +1639,260 @@
           "why"
         ],
         "title": "Finding",
+        "type": "object"
+      },
+      "Firm": {
+        "additionalProperties": false,
+        "description": "A firm whose own site says it offers the service. Text comes from that site.",
+        "properties": {
+          "area_served": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Served"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the parcel to the firm's town, rounded",
+            "title": "Distance Km"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written on the firm's own page",
+            "title": "Email"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tax id written on the page (checksum ok)",
+            "title": "Nip"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written on the firm's own page",
+            "title": "Phone"
+          },
+          "quote": {
+            "description": "Verbatim fragment proving the service (checked in code)",
+            "title": "Quote",
+            "type": "string"
+          },
+          "services": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Services",
+            "type": "array"
+          },
+          "source_domain": {
+            "title": "Source Domain",
+            "type": "string"
+          },
+          "town": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Town"
+          },
+          "url": {
+            "description": "Page the quote comes from",
+            "title": "Url",
+            "type": "string"
+          },
+          "website": {
+            "description": "Firm's own site (http or https)",
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "town",
+          "distance_km",
+          "services",
+          "area_served",
+          "website",
+          "url",
+          "source_domain",
+          "quote"
+        ],
+        "title": "Firm",
+        "type": "object"
+      },
+      "Funding": {
+        "additionalProperties": false,
+        "description": "A subsidy or cost-sharing rule that may pay for an action ('Dopłaty').\n\n`status`: `likely` when the parcel data we have fits the known conditions, `check` when it\ndepends on things we cannot see (ownership, farm size, membership in a water company),\n`unavailable` when no instrument covers the action (said honestly).",
+        "properties": {
+          "applicant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who files the application",
+            "title": "Applicant"
+          },
+          "as_of": {
+            "description": "Date the subsidy facts were checked, e.g. '2026-11-21'",
+            "title": "As Of",
+            "type": "string"
+          },
+          "cap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap"
+          },
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "estimate_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the estimate was computed, assumptions",
+            "title": "Estimate Note"
+          },
+          "estimate_period": {
+            "anyOf": [
+              {
+                "enum": [
+                  "total",
+                  "per_year"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What `estimate_pln` covers: 'total' for the whole programme period (e.g. planting plus 5 years of premium), 'per_year' for a yearly payment",
+            "title": "Estimate Period"
+          },
+          "estimate_pln": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate Pln"
+          },
+          "program": {
+            "description": "Instrument code, e.g. 'PS WPR I.10.4'",
+            "title": "Program",
+            "type": "string"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "reason": {
+            "description": "Why this status, in plain Polish",
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "likely",
+              "check",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "description": "Farmer wording of the subsidy",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "program",
+          "title",
+          "status",
+          "reason",
+          "rate",
+          "cap",
+          "estimate_pln",
+          "estimate_note",
+          "applicant",
+          "source_url",
+          "as_of"
+        ],
+        "title": "Funding",
         "type": "object"
       },
       "GeoJsonPoint": {
@@ -783,6 +2063,236 @@
         "minItems": 4,
         "type": "array"
       },
+      "LocalCall": {
+        "additionalProperties": false,
+        "description": "A subsidy call ('nabór') found automatically on the web for the parcel's area.\n\nText fields come from web pages (untrusted, shown as plain text). `status` is computed in\ncode from `open_from` / `open_to` and the check date, never taken from the page. Dates,\n`rate` and `cap` are kept only when the code found them in the page text Exa returned.",
+        "properties": {
+          "cap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap"
+          },
+          "eligible": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who can apply, as stated on the page",
+            "title": "Eligible"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verbatim fragment of the source page (checked in code), up to ~300 chars",
+            "title": "Evidence"
+          },
+          "institution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution"
+          },
+          "level": {
+            "enum": [
+              "gmina",
+              "powiat",
+              "wojewodztwo",
+              "kraj"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "open_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open From"
+          },
+          "open_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open To"
+          },
+          "published": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "source_domain": {
+            "title": "Source Domain",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "upcoming",
+              "closed",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "enum": [
+              "studnia",
+              "retencja",
+              "deszczowka",
+              "spolka_wodna",
+              "melioracja",
+              "zadrzewienia",
+              "nawadnianie",
+              "inne"
+            ],
+            "title": "Topic",
+            "type": "string"
+          },
+          "url": {
+            "description": "Source page (http or https)",
+            "title": "Url",
+            "type": "string"
+          },
+          "verified": {
+            "default": false,
+            "description": "True when the shown dates were found in the source page text",
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "institution",
+          "level",
+          "topic",
+          "status",
+          "open_from",
+          "open_to",
+          "rate",
+          "cap",
+          "eligible",
+          "url",
+          "published",
+          "source_domain"
+        ],
+        "title": "LocalCall",
+        "type": "object"
+      },
+      "LocalFunding": {
+        "additionalProperties": false,
+        "description": "'Nabory w twojej okolicy': live search result for the parcel's gmina, powiat and region.\n\n`status`: `ok` (search ran, `items` may be empty), `disabled` (no search key on this\nserver), `error` (search failed, `note` says so in Polish).",
+        "properties": {
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "commune": {
+            "title": "Commune",
+            "type": "string"
+          },
+          "county": {
+            "title": "County",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LocalCall"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "disabled",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "voivodeship": {
+            "title": "Voivodeship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checked_at",
+          "commune",
+          "county",
+          "voivodeship",
+          "items",
+          "note"
+        ],
+        "title": "LocalFunding",
+        "type": "object"
+      },
       "Longitude": {
         "maximum": 180.0,
         "minimum": -180.0,
@@ -835,6 +2345,110 @@
           "data"
         ],
         "title": "MapLayer",
+        "type": "object"
+      },
+      "MeasureMoney": {
+        "additionalProperties": false,
+        "description": "What one option would have earned on this parcel, season by season, after its costs.",
+        "properties": {
+          "capex_zl_ha": {
+            "minimum": 0.0,
+            "title": "Capex Zl Ha",
+            "type": "number"
+          },
+          "gain_high_zl_ha_year": {
+            "description": "Highest of yield response x price x soil water",
+            "title": "Gain High Zl Ha Year",
+            "type": "number"
+          },
+          "gain_low_zl_ha_year": {
+            "description": "Lowest of yield response x price x soil water",
+            "title": "Gain Low Zl Ha Year",
+            "type": "number"
+          },
+          "gain_zl_ha_year": {
+            "description": "Mean net gain per hectare and year (central)",
+            "title": "Gain Zl Ha Year",
+            "type": "number"
+          },
+          "id": {
+            "enum": [
+              "organic_matter",
+              "shelterbelt",
+              "irrigation"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "n_years": {
+            "minimum": 1.0,
+            "title": "N Years",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "pays",
+              "uncertain",
+              "loses"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          },
+          "water_m3_ha_year": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water M3 Ha Year"
+          },
+          "water_m3_ha_year_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water M3 Ha Year High"
+          },
+          "water_m3_ha_year_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water M3 Ha Year Low"
+          },
+          "years_positive": {
+            "minimum": 0.0,
+            "title": "Years Positive",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "gain_zl_ha_year",
+          "gain_low_zl_ha_year",
+          "gain_high_zl_ha_year",
+          "years_positive",
+          "n_years",
+          "capex_zl_ha",
+          "verdict"
+        ],
+        "title": "MeasureMoney",
         "type": "object"
       },
       "ModeledDepressions": {
@@ -890,6 +2504,97 @@
           "runoff_m3"
         ],
         "title": "ModeledStormRunoffVolume",
+        "type": "object"
+      },
+      "NearbyContractors": {
+        "additionalProperties": false,
+        "description": "`status`: `ok` (search ran, lists may be empty), `disabled` (no search key: `advisors`\nholds the static ODR link only), `error` (search failed, `note` says so in Polish).",
+        "properties": {
+          "advisors": {
+            "items": {
+              "$ref": "#/components/schemas/Advisor"
+            },
+            "title": "Advisors",
+            "type": "array"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "commune": {
+            "title": "Commune",
+            "type": "string"
+          },
+          "county": {
+            "title": "County",
+            "type": "string"
+          },
+          "disclaimer": {
+            "default": "Lista do porównania, nie rekomendacja. Poproś 2–3 firmy o wycenę.",
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "firms": {
+            "items": {
+              "$ref": "#/components/schemas/Firm"
+            },
+            "title": "Firms",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "pond",
+              "weir",
+              "drainage",
+              "windbreak"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "service": {
+            "description": "What firms were searched for, in Polish",
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "disabled",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "voivodeship": {
+            "title": "Voivodeship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "kind",
+          "service",
+          "commune",
+          "county",
+          "voivodeship",
+          "advisors",
+          "firms",
+          "checked_at",
+          "note"
+        ],
+        "title": "NearbyContractors",
         "type": "object"
       },
       "NonNegative": {
@@ -968,7 +2673,10 @@
             "enum": [
               "winter_wheat",
               "winter_rapeseed",
+              "winter_rye",
+              "winter_triticale",
               "spring_barley",
+              "oats",
               "maize",
               "potato",
               "sugar_beet",
@@ -976,6 +2684,16 @@
             ],
             "title": "Crop",
             "type": "string"
+          },
+          "economics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Economics"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "findings": {
             "items": {
@@ -1135,6 +2853,14 @@
             "title": "Number",
             "type": "string"
           },
+          "parcel_ids": {
+            "description": "Member parcel IDs when the geometry represents a combined area",
+            "items": {
+              "type": "string"
+            },
+            "title": "Parcel Ids",
+            "type": "array"
+          },
           "precinct": {
             "description": "Obręb ewidencyjny",
             "title": "Precinct",
@@ -1225,6 +2951,307 @@
           "reason"
         ],
         "title": "Partner",
+        "type": "object"
+      },
+      "PolaChatRequest": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/PolaMessage"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Messages",
+            "type": "array"
+          },
+          "parcel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolaParcelContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolaReportContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "messages"
+        ],
+        "title": "PolaChatRequest",
+        "type": "object"
+      },
+      "PolaChatResponse": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "checked_on": {
+            "title": "Checked On",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/PolaCitation"
+            },
+            "title": "Citations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answer",
+          "citations",
+          "checked_on"
+        ],
+        "title": "PolaChatResponse",
+        "type": "object"
+      },
+      "PolaCitation": {
+        "properties": {
+          "end_index": {
+            "title": "End Index",
+            "type": "integer"
+          },
+          "start_index": {
+            "title": "Start Index",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_index",
+          "end_index",
+          "title",
+          "url"
+        ],
+        "title": "PolaCitation",
+        "type": "object"
+      },
+      "PolaMessage": {
+        "properties": {
+          "content": {
+            "maxLength": 6000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "PolaMessage",
+        "type": "object"
+      },
+      "PolaParcelContext": {
+        "description": "A selected parcel before analysis; not an assessment of its conditions.",
+        "properties": {
+          "area_ha": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Area Ha",
+            "type": "number"
+          },
+          "commune": {
+            "default": "",
+            "maxLength": 150,
+            "title": "Commune",
+            "type": "string"
+          },
+          "county": {
+            "default": "",
+            "maxLength": 150,
+            "title": "County",
+            "type": "string"
+          },
+          "crop": {
+            "maxLength": 80,
+            "title": "Crop",
+            "type": "string"
+          },
+          "number": {
+            "maxLength": 100,
+            "title": "Number",
+            "type": "string"
+          },
+          "precinct": {
+            "default": "",
+            "maxLength": 150,
+            "title": "Precinct",
+            "type": "string"
+          },
+          "voivodeship": {
+            "default": "",
+            "maxLength": 150,
+            "title": "Voivodeship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "area_ha",
+          "crop"
+        ],
+        "title": "PolaParcelContext",
+        "type": "object"
+      },
+      "PolaReportContext": {
+        "description": "Only the report data needed to discuss funding; no geometry or parcel IDs.",
+        "properties": {
+          "actions": {
+            "default": [],
+            "items": {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Actions",
+            "type": "array"
+          },
+          "analysis_date": {
+            "maxLength": 32,
+            "title": "Analysis Date",
+            "type": "string"
+          },
+          "area_ha": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Area Ha",
+            "type": "number"
+          },
+          "commune": {
+            "default": "",
+            "maxLength": 150,
+            "title": "Commune",
+            "type": "string"
+          },
+          "county": {
+            "default": "",
+            "maxLength": 150,
+            "title": "County",
+            "type": "string"
+          },
+          "crop": {
+            "maxLength": 80,
+            "title": "Crop",
+            "type": "string"
+          },
+          "findings": {
+            "default": [],
+            "items": {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Findings",
+            "type": "array"
+          },
+          "headline": {
+            "maxLength": 1200,
+            "title": "Headline",
+            "type": "string"
+          },
+          "is_demo": {
+            "default": false,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "limitations": {
+            "default": [],
+            "items": {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            "maxItems": 15,
+            "title": "Limitations",
+            "type": "array"
+          },
+          "money": {
+            "default": [],
+            "description": "Gross margin per season and what each option earns, in plain Polish",
+            "items": {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Money",
+            "type": "array"
+          },
+          "parcel_count": {
+            "default": 1,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Parcel Count",
+            "type": "integer"
+          },
+          "risks": {
+            "default": [],
+            "items": {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Risks",
+            "type": "array"
+          },
+          "soil_summary": {
+            "default": "",
+            "maxLength": 1200,
+            "title": "Soil Summary",
+            "type": "string"
+          },
+          "terrain_mode": {
+            "maxLength": 32,
+            "title": "Terrain Mode",
+            "type": "string"
+          },
+          "voivodeship": {
+            "default": "",
+            "maxLength": 150,
+            "title": "Voivodeship",
+            "type": "string"
+          },
+          "water_summary": {
+            "default": "",
+            "maxLength": 1200,
+            "title": "Water Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "area_ha",
+          "crop",
+          "analysis_date",
+          "terrain_mode",
+          "headline"
+        ],
+        "title": "PolaReportContext",
         "type": "object"
       },
       "Position": {
@@ -1678,6 +3705,37 @@
         "title": "Risk",
         "type": "object"
       },
+      "SeasonMoney": {
+        "additionalProperties": false,
+        "properties": {
+          "loss_pct": {
+            "description": "Yield the water shortage took, % of the potential",
+            "title": "Loss Pct",
+            "type": "number"
+          },
+          "margin_zl_ha": {
+            "description": "Gross margin with area payments, zł/ha",
+            "title": "Margin Zl Ha",
+            "type": "number"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          },
+          "yield_dt_ha": {
+            "title": "Yield Dt Ha",
+            "type": "number"
+          }
+        },
+        "required": [
+          "year",
+          "yield_dt_ha",
+          "margin_zl_ha",
+          "loss_pct"
+        ],
+        "title": "SeasonMoney",
+        "type": "object"
+      },
       "SeasonWater": {
         "additionalProperties": false,
         "properties": {
@@ -2021,7 +4079,10 @@
             "enum": [
               "winter_wheat",
               "winter_rapeseed",
+              "winter_rye",
+              "winter_triticale",
               "spring_barley",
+              "oats",
               "maize",
               "potato",
               "sugar_beet",
@@ -2029,6 +4090,16 @@
             ],
             "title": "Crop",
             "type": "string"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WaterNow"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "dry_seasons": {
             "title": "Dry Seasons",
@@ -2093,6 +4164,70 @@
         ],
         "title": "WaterHistory",
         "type": "object"
+      },
+      "WaterNow": {
+        "additionalProperties": false,
+        "description": "Root-zone water on the analysis date, from the same daily balance as the seasons.",
+        "properties": {
+          "balance_30d_mm": {
+            "title": "Balance 30D Mm",
+            "type": "number"
+          },
+          "balance_30d_normal_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance 30D Normal Mm"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "in_season": {
+            "title": "In Season",
+            "type": "boolean"
+          },
+          "rain_30d_mm": {
+            "title": "Rain 30D Mm",
+            "type": "number"
+          },
+          "soil_water_pct": {
+            "description": "Plant-available water left in the root zone, % of its capacity",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Soil Water Pct",
+            "type": "number"
+          },
+          "stress_now": {
+            "title": "Stress Now",
+            "type": "boolean"
+          },
+          "stress_threshold_pct": {
+            "description": "Below this level the crop closes its stomata (100 % - FAO-56 depletion p)",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Stress Threshold Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "in_season",
+          "soil_water_pct",
+          "stress_threshold_pct",
+          "stress_now",
+          "rain_30d_mm",
+          "balance_30d_mm",
+          "balance_30d_normal_mm"
+        ],
+        "title": "WaterNow",
+        "type": "object"
       }
     }
   },
@@ -2102,6 +4237,81 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/contractors": {
+      "get": {
+        "description": "Free public advisors and nearby firms for one report action. Always 200 for a known\nparcel: `status` says whether the search ran. Loaded on demand, separate from the report.",
+        "operationId": "getContractors",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "parcel_id",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 3,
+              "title": "Parcel Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Rodzaj działania z raportu",
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "description": "Rodzaj działania z raportu",
+              "enum": [
+                "pond",
+                "weir",
+                "drainage",
+                "windbreak"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyContractors"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Nie znaleziono działki."
+          },
+          "422": {
+            "description": "Błędne parametry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Źródło danych o działce nie odpowiada."
+          }
+        },
+        "summary": "Get Contractors",
+        "tags": [
+          "contractors"
+        ]
+      }
+    },
     "/api/crops": {
       "get": {
         "operationId": "listCrops",
@@ -2232,6 +4442,192 @@
         "summary": "Get Demo Report",
         "tags": [
           "demo"
+        ]
+      }
+    },
+    "/api/funding/eligibility": {
+      "post": {
+        "description": "Start the 'Czy się kwalifikuję?' check for one call; poll `getEligibilityCheck`.\n`status` is `running`, `completed` (cached answer), `failed` or `disabled`.",
+        "operationId": "startEligibilityCheck",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EligibilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EligibilityStart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Nie znaleziono działki."
+          },
+          "422": {
+            "description": "Błędne parametry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Źródło danych o działce nie odpowiada."
+          }
+        },
+        "summary": "Post Eligibility",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/funding/eligibility/{run_id}": {
+      "get": {
+        "description": "State of an eligibility check. Poll about every 3 s while `status` is `running`.",
+        "operationId": "getEligibilityCheck",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{24}$",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EligibilityCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Nie znaleziono sprawdzenia."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Eligibility",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/funding/local": {
+      "get": {
+        "description": "Subsidy calls ('nabory') found on the web for the parcel's gmina, powiat and region.\nAlways 200 for a known parcel: `status` says whether the search ran.",
+        "operationId": "getLocalFunding",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "parcel_id",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 3,
+              "title": "Parcel Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Data analizy (RRRR-MM-DD). Dla daty z przeszłości szukamy tylko naborów ogłoszonych do tego dnia.",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Data analizy (RRRR-MM-DD). Dla daty z przeszłości szukamy tylko naborów ogłoszonych do tego dnia.",
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalFunding"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Nie znaleziono działki."
+          },
+          "422": {
+            "description": "Błędne parametry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Źródło danych o działce nie odpowiada."
+          }
+        },
+        "summary": "Get Local Funding",
+        "tags": [
+          "funding"
         ]
       }
     },
@@ -2419,15 +4815,58 @@
         ]
       }
     },
+    "/api/pola/chat": {
+      "post": {
+        "operationId": "chatWithPola",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolaChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolaChatResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Chat With Pola",
+        "tags": [
+          "pola"
+        ]
+      }
+    },
     "/api/report": {
       "get": {
         "operationId": "getParcelReport",
         "parameters": [
           {
+            "description": "TERYT albo 'combined' dla wielu działek",
             "in": "query",
             "name": "parcel_id",
             "required": true,
             "schema": {
+              "description": "TERYT albo 'combined' dla wielu działek",
               "maxLength": 80,
               "minLength": 3,
               "title": "Parcel Id",
@@ -2443,7 +4882,10 @@
               "enum": [
                 "winter_wheat",
                 "winter_rapeseed",
+                "winter_rye",
+                "winter_triticale",
                 "spring_barley",
+                "oats",
                 "maize",
                 "potato",
                 "sugar_beet",
@@ -2482,6 +4924,26 @@
               ],
               "title": "Terrain Mode",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parcel_ids",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Parcel Ids"
             }
           }
         ],

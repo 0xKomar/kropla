@@ -1,0 +1,11 @@
+.git
+**/.venv
+**/__pycache__
+**/node_modules
+**/.env
+**/.env.*
+webapp/frontend/dist
+data/raw
+data/cache
+
+dzialki/_terrain_flow.so

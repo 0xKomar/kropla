@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openMap, openWorkspaceView } from "./open-map";
 
 for (const viewport of [
   { width: 1500, height: 810 },
@@ -9,6 +10,7 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("/?mock=1&delay=0");
+    await openMap(page);
 
     await page
       .getByRole("searchbox", { name: "Numer działki" })
@@ -72,17 +74,20 @@ for (const viewport of [
     await parcel
       .getByRole("button", { name: "Sprawdź wodę na tej działce" })
       .click();
-    const report = page.getByRole("complementary", { name: "Raport" });
-    const sources = report.getByRole("button", { name: "Skąd są dane" });
+    const sources = page.getByText("Źródła i ograniczenia", { exact: true });
     await sources.click();
-    await expect(sources).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      page.getByRole("heading", { name: "Ograniczenia" }),
+    ).toBeVisible();
+    await openWorkspaceView(page, "map");
+    await expect(page.locator(".ws")).toHaveCount(0);
     await layersButton.click();
-    await expect(report).toHaveCount(0);
+
     await expect(legend).toBeVisible();
     await expect(cadastre).not.toBeChecked();
     await page.keyboard.press("Escape");
     await expect(layersButton).toBeFocused();
-    await expect(sources).toHaveAttribute("aria-expanded", "true");
+    await expect(sources).toHaveCount(0);
     await expect(boundary).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -98,9 +103,11 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
     // The report legend test does not require upstream tile or font traffic.
     await page.route("https://**/*", (route) => route.abort());
     await page.goto("/?mock=1&delay=0");
+    await openMap(page);
     await page
       .getByRole("searchbox", { name: "Numer działki" })
       .fill("260305_5.0022.271/2");
@@ -108,8 +115,9 @@ for (const viewport of [
     await page
       .getByRole("button", { name: "Sprawdź wodę na tej działce" })
       .click();
+    await openWorkspaceView(page, "map");
     await expect(
-      page.getByRole("complementary", { name: "Raport" }),
+      page.getByRole("application", { name: /^Mapa/ }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Warstwy mapy" }).click();
 

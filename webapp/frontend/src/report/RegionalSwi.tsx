@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { ParcelReport } from "../api/types";
-import { formatDate, formatNumber } from "../lib/format";
+import { cropFallbackLabels, formatDate, formatNumber } from "../lib/format";
 
 type Swi = NonNullable<ParcelReport["regional_swi"]>;
 type AvailableSwi = Extract<Swi, { status: "available" }>;
@@ -21,7 +21,7 @@ const bands = [
   { value: "swi020", quality: "qflag020", name: "Dłuższy okres (T20)" },
 ] as const;
 
-function describeChange(swi: AvailableSwi): string {
+function trend(swi: AvailableSwi) {
   for (const band of [...bands].reverse()) {
     const last = swi[band.value];
     if (last === null) continue;
@@ -37,13 +37,56 @@ function describeChange(swi: AvailableSwi): string {
       change === 0
         ? "bez zmiany"
         : `${change > 0 ? "+" : ""}${formatNumber(change, 1)} pkt`;
-    return `${formatDate(earlier.observed_date)} – ${formatDate(swi.observed_date)}: ${value}. ${band.name}.`;
+    return {
+      change,
+      text: `${formatDate(earlier.observed_date)} – ${formatDate(swi.observed_date)}: ${value}. ${band.name}.`,
+    };
   }
-  return "Do porównania zmian potrzebne są dwa odczyty tego samego wskaźnika.";
+  return null;
 }
 
-export function RegionalSwi({ swi }: { swi: Swi }) {
+function cropContext(report: ParcelReport, change?: number) {
+  const crop = cropFallbackLabels[report.crop];
+  const now = report.water.current;
+  if (
+    !now ||
+    now.date !== report.analysis_date ||
+    report.water.status !== "available"
+  )
+    return `${crop}: brakuje bilansu uprawy na wybrany dzień. Sam odczyt regionalny nie określa dostępności wody dla korzeni.`;
+  if (!now.in_season)
+    return `${crop}: data wypada poza modelowanym okresem wegetacji. SWI opisuje wilgotność otoczenia pola.`;
+  const status = now.stress_now
+    ? "model wskazuje stres wodny"
+    : "model nie wskazuje stresu wodnego";
+  const context =
+    change === undefined
+      ? "Brakuje porównywalnych odczytów do oceny zmian w okolicy."
+      : change < 0
+        ? "W okolicy wilgotność spadała."
+        : change > 0
+          ? "W okolicy wilgotność rosła."
+          : "Wilgotność w okolicy pozostała bez zmian.";
+  let implication = "";
+  if (change !== undefined && now.stress_now) {
+    if (change < 0)
+      implication =
+        " Spadek SWI jest zgodny z sygnałem niedoboru dla tej uprawy.";
+    if (change > 0)
+      implication =
+        " Wzrost SWI w okolicy nie przesądza jeszcze o poprawie w strefie korzeni na działce.";
+  } else if (change !== undefined && change < 0) {
+    implication =
+      " Pomimo spadku SWI bilans uprawy pozostaje powyżej progu stresu lub na jego granicy.";
+  }
+  return `${crop}: ${status} przy ${formatNumber(now.soil_water_pct)}% wody dostępnej w strefie korzeni (próg dla uprawy: ${formatNumber(now.stress_threshold_pct)}%). ${context}${implication}`;
+}
+
+export function RegionalSwi({ report }: { report: ParcelReport }) {
   const titleId = useId();
+  const swi = report.regional_swi;
+  if (!swi) return null;
+  const comparison = swi.status === "available" ? trend(swi) : null;
 
   return (
     <section className="regional-swi" aria-labelledby={titleId}>
@@ -74,7 +117,8 @@ export function RegionalSwi({ swi }: { swi: Swi }) {
               );
             })}
           </dl>
-          <p className="card-text">{describeChange(swi)}</p>
+          <p className="card-text">{cropContext(report, comparison?.change)}</p>
+          {comparison && <p className="card-text">{comparison.text}</p>}
           <p className="card-text">
             Bilans działki i zalecenia wynikają osobno z modelu opartego na
             danych pogodowych i glebowych oraz analizie terenu.

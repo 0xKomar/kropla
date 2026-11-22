@@ -7,11 +7,13 @@ import math
 import os
 import sqlite3
 import zlib
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
+
+from . import parcel_static
 
 if TYPE_CHECKING:
     from .uldk import Parcel, Ring
@@ -53,7 +55,7 @@ def _source_row(payload: str | bytes) -> str:
     return zlib.decompress(payload).decode("utf-8") if isinstance(payload, bytes) else payload
 
 
-def by_id(parcel_id: str) -> Parcel | None:
+def _by_local_id(parcel_id: str) -> Parcel | None:
     """Return a positive local ID match. Absence is left to the online provider."""
     from .uldk import UldkError, _parse_row
 
@@ -69,6 +71,25 @@ def by_id(parcel_id: str) -> Parcel | None:
                 if parcel.id == parcel_id:
                     return _with_source(db, parcel)
     except (sqlite3.Error, UldkError, ValueError, TypeError, zlib.error):
+        return None
+    return None
+
+
+def by_id(parcel_id: str) -> Parcel | None:
+    from .uldk import UldkError, _parse_row
+
+    local = _by_local_id(parcel_id)
+    if local is not None or os.environ.get(ENV):
+        return local
+    base = parcel_static.source()
+    if not base or parcel_static.id_key(parcel_id) is None:
+        return None
+    try:
+        edition = parcel_static.Edition(base)
+        row = edition.id_row(parcel_id)
+        if row is not None:
+            return replace(_parse_row(row), source_url=edition.catalog["source"])
+    except parcel_static.ERRORS + (UldkError,):
         return None
     return None
 
@@ -104,7 +125,7 @@ def _parcel_position(parcel: Parcel, lon: float, lat: float) -> int:
     return 0
 
 
-def at_point(lon: float, lat: float) -> Parcel | None:
+def _at_local_point(lon: float, lat: float) -> Parcel | None:
     """Match an unambiguous interior point. The source resolves edges/overlaps."""
     from .uldk import UldkError, _parse_row
 
@@ -124,16 +145,43 @@ def at_point(lon: float, lat: float) -> Parcel | None:
             rows = db.execute(query, (lon, lon, lat, lat, MAX_POINT_CANDIDATES + 1)).fetchall()
             if len(rows) > MAX_POINT_CANDIDATES:
                 return None
-            found = None
-            for row in rows:
-                parcel = _parse_row(_source_row(row[0]))
-                position = _parcel_position(parcel, lon, lat)
-                if position == 2:
-                    return None
-                if position == 1:
-                    if found is not None and found != parcel:
-                        return None
-                    found = parcel
+            found = _find_point((_parse_row(_source_row(row[0])) for row in rows), lon, lat)
             return _with_source(db, found) if found is not None else None
     except (sqlite3.Error, UldkError, ValueError, TypeError, zlib.error):
         return None
+
+
+def _find_point(parcels: Iterable[Parcel], lon: float, lat: float) -> Parcel | None:
+    found = None
+    for parcel in parcels:
+        position = _parcel_position(parcel, lon, lat)
+        if position == 2:
+            return None
+        if position == 1:
+            if found is not None and found != parcel:
+                return None
+            found = parcel
+    return found
+
+
+def at_point(lon: float, lat: float) -> Parcel | None:
+    from .uldk import UldkError, _parse_row
+
+    local = _at_local_point(lon, lat)
+    if local is not None or os.environ.get(ENV):
+        return local
+    base = parcel_static.source()
+    if not base or not (math.isfinite(lon) and math.isfinite(lat)):
+        return None
+    lon, lat = round(lon, 7), round(lat, 7)
+    try:
+        edition = parcel_static.Edition(base)
+        rows = edition.point_rows(lon, lat)
+        if len(rows) > MAX_POINT_CANDIDATES:
+            return None
+        found = _find_point((_parse_row(row) for row in rows), lon, lat)
+        if found is not None:
+            return replace(found, source_url=edition.catalog["source"])
+    except parcel_static.ERRORS + (UldkError,):
+        return None
+    return None

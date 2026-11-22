@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
 from pathlib import Path
 
@@ -21,7 +22,7 @@ from pyproj import Transformer
 from shapely import wkt
 from shapely.errors import ShapelyError
 from shapely.geometry import LineString, Point, Polygon, box
-from shapely.ops import unary_union
+from shapely.ops import substring, unary_union
 
 from dzialki import bdot, imgw, nmt_overview, sources, terrain, webmap
 
@@ -51,9 +52,12 @@ def raster_mask(geom, x0, ytop, cell, shape):
     X, Y = np.meshgrid(xs, ys)
     m = np.zeros(shape, bool)
     polys = getattr(geom, "geoms", [geom])
+    points = np.c_[X.ravel(), Y.ravel()]
     for p in polys:
-        m |= MPath(np.asarray(p.exterior.coords)).contains_points(
-            np.c_[X.ravel(), Y.ravel()]).reshape(shape)
+        mask = MPath(np.asarray(p.exterior.coords)).contains_points(points).reshape(shape)
+        for hole in p.interiors:
+            mask &= ~MPath(np.asarray(hole.coords)).contains_points(points).reshape(shape)
+        m |= mask
     return m, X, Y
 
 
@@ -139,17 +143,27 @@ def pick_weirs(ditches, zone_geom, acc, zmin, x0, ytop, cell, n=4, min_sep=100.0
                     at(zmin, *ln.interpolate(min(d + 50, ln.length)).coords[0])
                 span = min(d, 50) + min(ln.length - d, 50)
                 s = abs(za - zb) / span if span > 0 and not np.isnan(za + zb) else np.nan
-                pts.append((float(at(acc, p.x, p.y)), p.x, p.y, s, f))
+                pts.append((float(at(acc, p.x, p.y)), p.x, p.y, s, f, ln, d, za, zb))
     picks = []
-    for a, x, y, s, f in sorted(pts, key=lambda t: -t[0] if not np.isnan(t[0]) else 0):
+    for a, x, y, s, f, ln, d, za, zb in sorted(pts, key=lambda t: -t[0] if not np.isnan(t[0]) else 0):
         if all(np.hypot(x - q["x"], y - q["y"]) > min_sep for q in picks):
             s_eff = max(s if not np.isnan(s) else 0.005, 0.001)
             L = min(WEIR_H / s_eff, 800.0)
             area = DITCH_B * WEIR_H + DITCH_M * WEIR_H ** 2
+            # the backwater runs up the ditch: towards the higher bed (or the smaller upslope area)
+            if not np.isnan(za + zb) and za != zb:
+                up_is_start = za > zb
+            else:
+                aa = at(acc, *ln.interpolate(max(d - 50, 0)).coords[0])
+                ab = at(acc, *ln.interpolate(min(d + 50, ln.length)).coords[0])
+                up_is_start = bool(aa < ab) if not np.isnan(aa + ab) else True
+            seg = substring(ln, max(d - L, 0.0), d) if up_is_start else substring(ln, d, min(d + L, ln.length))
             picks.append({"x": round(x, 1), "y": round(y, 1), "contributing_area_ha": round(a / 1e4, 2),
                           "bed_slope_pct": round(s_eff * 100, 2), "backwater_m": round(L),
                           "storage_m3": round(0.5 * area * L), "watercourse": f["label"],
-                          "name": f["name"]})
+                          "name": f["name"],
+                          "backwater_xy": [[round(cx, 1), round(cy, 1)] for cx, cy in seg.coords]
+                          if seg.geom_type == "LineString" and seg.length > 0 else []})
         if len(picks) == n:
             break
     return picks
@@ -211,7 +225,7 @@ def windbreak(geom, prev_deg):
     u = np.array([np.sin(th), np.cos(th)])        # unit vector pointing upwind
     perp = np.array([u[1], -u[0]])
     c = np.array(geom.centroid.coords[0])
-    pts = np.asarray(geom.exterior.coords if hasattr(geom, "exterior") else geom.geoms[0].exterior.coords)
+    pts = np.concatenate([np.asarray(part.exterior.coords) for part in getattr(geom, "geoms", [geom])])
     base = c + u * (((pts - c) @ u).max() + 5)
     half = max(np.ptp((pts - c) @ perp) / 2 + 20, 60)
     wb = np.array([base - perp * half, base + perp * half])
@@ -244,8 +258,33 @@ def inflow_points(area_m2, rec, pmask, x0, ytop, cell, n=3, min_ha=0.3, min_sep=
     return picks
 
 
+class PredominantlyNonAgricultural(ValueError):
+    """Mapped non-agricultural cover occupies most of the selection."""
+
+
+def check_land_cover(geom, features):
+    labels = {"water": "wody powierzchniowe", "builtup": "zabudowa",
+              "building": "zabudowa", "forest": "teren leśny lub zadrzewiony"}
+    parts = []
+    covers = set()
+    for feature in features:
+        label = labels.get(feature["kind"])
+        if label and feature["geom"].intersects(geom):
+            part = feature["geom"].intersection(geom)
+            if part.area > 0:
+                parts.append(part)
+                covers.add(label)
+    if parts and geom.area > 0:
+        covered = unary_union(parts).area / geom.area
+        if covered > 0.5:
+            raise PredominantlyNonAgricultural(
+                f"Według BDOT10k ok. {covered:.0%} wybranego obszaru to "
+                f"{', '.join(sorted(covers))}. Wybierz pole uprawne, aby przygotować raport."
+            )
+
+
 def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdot: bool = False,
-            wind=None, geom=None, terrain_mode="native") -> dict:
+            wind=None, geom=None, terrain_mode="native", county_prefixes=None, own_geometries=None) -> dict:
     """Run the whole terrain analysis without writing files.
 
     Returns {"stats": JSON-ready numbers (what the CLI writes to <parcel>.json), and the
@@ -269,7 +308,11 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     t_dem = time.time()
 
     # --- BDOT10k: exclusion zone + watercourses burnt into the DEM -----------------
-    feats = [] if no_bdot else bdot.load(parcel_id[:4], window)
+    counties = county_prefixes or [parcel_id[:4]]
+    if os.environ.get(bdot.PREPARED_ENV) or os.environ.get(bdot.PACKS_ENV):
+        counties = counties[:1]  # National prepared sources already cover the whole window.
+    feats = [] if no_bdot else [f for county in counties for f in bdot.load(county, window)]
+    check_land_cover(geom, feats)
     excl_geom = bdot.exclusion(feats)
     excl = bdot.rasterize([excl_geom], x0, ytop, cell, z.shape)
     wcs = bdot.watercourses(feats)
@@ -277,8 +320,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     zb = bdot.burn(z, wc, 1.0)
     t1 = time.time()
 
-    filled = terrain.priority_flood(zb)
-    rec, acc = terrain.d8_flow(filled, cell)
+    filled, rec, acc = terrain.surface_flow(zb, cell)
     t2 = time.time()
     dep = np.where(np.isnan(z), 0, filled - np.nan_to_num(zb, nan=filled.min()))
     dep[(dep < 0.02) | wc] = 0                            # ignore epsilon noise and burnt ditches
@@ -320,9 +362,13 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
         runoff = {f"{p}mm": round(terrain.scs_runoff_mm(p, CN) / 1000 * ca_ha * 1e4, 1) for p in STORMS}
         bas = pond_basin(z, rec, i, cell, excl)
         inside = bool(geom.contains(p))
-        candidate_parcel = parcel_id if inside else None
+        candidate_parcel = (
+            next((pid for pid, own in own_geometries if own.covers(p)), None)
+            if inside and own_geometries else (parcel_id if inside else None)
+        )
         hit = hits.get((x, y))
-        if hit and hit[0] != parcel_id:
+        own_ids = {pid for pid, _ in own_geometries} if own_geometries else {parcel_id}
+        if hit and hit[0] not in own_ids:
             candidate_parcel = hit[0]
             neighbours.setdefault(hit[0], hit[1])
         ponds.append({

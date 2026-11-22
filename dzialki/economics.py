@@ -33,38 +33,78 @@ from . import sources
 
 RESPONSE_FILE = Path(__file__).resolve().parent.parent / "data/economics/yield_response.json"
 
-# crop key -> GUS price variable, drought-model group, waterhistory crop, Polish label,
-# direct costs (zł/ha, without subsidies), costs that scale with the harvested amount (zł/dt),
-# budget yield (dt/ha) and source.
-WODR = "WODR Poznań, kalkulacje rolnicze, październik 2025"
-PODR = "PODR Lubań, kalkulacje 2025 (wariant intensywny) + maszyny/usługi z budżetu pszenicy WODR 2025"
+# crop key -> GUS price variable, drought-model group, waterhistory crop, Polish label, budget yield
+# (dt/ha) and the cost of growing the crop.
+#
+# COSTS = FULL COST OF GROWING THE CROP (PODR Lubań, "Kalkulacje rolnicze 2025", 2 June 2025): seed,
+# fertilisers, crop protection, every field operation priced as a contracted service (machine with
+# depreciation, fuel and operator: ploughing, sowing / planting, ridging, spraying, harvesting),
+# transport, sorting, own manure, agricultural tax and general farm costs ("koszty ogólnogospodarcze").
+# Not included: land rent, buildings and the farmer's own management time. PODR gives the total as
+# "koszt produkcji 1 dt" x yield for 2-3 intensity levels; costs at other yields are interpolated
+# between the levels (clamped at the ends). Costs that scale with the harvested amount at a given
+# intensity (handling_zl_dt: potato sorting + transport, beet harvest + haulage, maize drying) are
+# split off, so a weather-driven yield change moves only them.
+# Excluded PODR levels with sheet errors: grain maize "intensywna" (Belem 24 kg/ha = 6948 zł) and
+# winter rapeseed "intensywna" (yield 4.5 dt/ha). Grain maize drying is not in PODR: 25 zł/dt (WODR
+# Poznań 2025). Earlier versions used WODR / PODR DIRECT costs only (gross margin), which made root
+# crops look 5-10x better than cereals.
+PODR2025 = "PODR Lubań, Kalkulacje rolnicze 2025 (pełne koszty uprawy: materiały + usługi + koszty ogólne)"
+COST_LEVELS = {                 # (yield dt/ha, total cost zł/ha) per PODR intensity level
+    "wheat": [(60, 5922.6), (80, 7621.6)],
+    "rye": [(35, 4138.4), (55, 5011.6)],
+    "triticale": [(41, 5154.9), (60, 5778.6)],
+    "barley": [(40, 5010.4), (55, 5880.6)],
+    "oats": [(35, 4653.3), (45, 4828.1)],
+    "maize_grain": [(70, 5896.8)],
+    "potatoes": [(250, 19310.0), (350, 23236.5), (450, 26824.5)],
+    "sugar_beet": [(600, 10938.0), (750, 12847.5)],
+    "rapeseed": [(30, 6117.3)],
+}
+HANDLING_ZL_DT = {"potatoes": 20.0,     # PODR: sorting 15.4 + transport 3.3-4.4 zł/dt
+                  "sugar_beet": 6.2,    # PODR: harvest + haulage 6.0-6.4 zł/dt
+                  "maize_grain": 25.0}  # WODR 2025 drying (not in PODR): added on top of the PODR total
+HANDLING_IN_TOTAL = {"potatoes": True, "sugar_beet": True, "maize_grain": False}
+
+
+def crop_costs(crop: str, typical_yield: float | None = None) -> tuple[float, float]:
+    """(per-hectare costs zł/ha, per-dt costs zł/dt) of growing `crop` at the intensity of a typical
+    yield (default: the crop's budget yield)."""
+    lv = COST_LEVELS[crop]
+    y0 = float(typical_yield if typical_yield else CROPS[crop]["budget_dt_ha"])
+    total = float(np.interp(y0, [a for a, _ in lv], [b for _, b in lv]))
+    h = HANDLING_ZL_DT.get(crop, 0.0)
+    if HANDLING_IN_TOTAL.get(crop, False):
+        y_c = min(max(y0, lv[0][0]), lv[-1][0])
+        total -= h * y_c
+    return total, h
+
 CROPS: dict[str, dict] = {
     "wheat": dict(price_var=4859, group="winter_cereal", wh="winter_wheat", label="pszenica ozima",
-                  direct_zl_ha=4417, per_dt_zl=0.6, budget_dt_ha=60, budget=WODR),
+                  budget_dt_ha=60, budget=PODR2025),
     "rye": dict(price_var=4860, group="winter_cereal", wh="winter_wheat", label="żyto",
-                direct_zl_ha=3963, per_dt_zl=0.6, budget_dt_ha=55, budget=PODR),
+                budget_dt_ha=55, budget=PODR2025),
     "triticale": dict(price_var=4863, group="winter_cereal", wh="winter_wheat", label="pszenżyto ozime",
-                      direct_zl_ha=4299, per_dt_zl=0.6, budget_dt_ha=60, budget=PODR),
+                      budget_dt_ha=60, budget=PODR2025),
     "barley": dict(price_var=4861, group="spring_cereal", wh="spring_barley", label="jęczmień jary",
-                   direct_zl_ha=4076, per_dt_zl=0.6, budget_dt_ha=55, budget=PODR),
+                   budget_dt_ha=55, budget=PODR2025),
     "oats": dict(price_var=4862, group="spring_cereal", wh="spring_barley", label="owies",
-                 direct_zl_ha=3031, per_dt_zl=1.0, budget_dt_ha=35, budget=WODR),
+                 budget_dt_ha=35, budget=PODR2025),
     "maize_grain": dict(price_var=284047, group="maize", wh="maize", label="kukurydza na ziarno",
-                        direct_zl_ha=7035, per_dt_zl=25.4, budget_dt_ha=85,
-                        budget=WODR + " (suszenie 25 zł/dt)"),
-    # per dt: transport, sorting, storage losses (WODR: transport+sorting 1.4 zł/dt; storage and handling
-    # of a stored crop ~6-10 zł/dt [U]) -> 8 zł/dt
+                        budget_dt_ha=85, budget=PODR2025 + " + suszenie 25 zł/dt (WODR Poznań 2025)"),
     "potatoes": dict(price_var=4864, group="potato", wh="potato", label="ziemniaki",
-                     direct_zl_ha=15391, per_dt_zl=8.0, budget_dt_ha=300, budget=WODR + " (ziemniaki jadalne)"),
+                     budget_dt_ha=300, budget=PODR2025),
     "sugar_beet": dict(price_var=4867, group="sugar_beet", wh="sugar_beet", label="buraki cukrowe",
-                       direct_zl_ha=8164, per_dt_zl=0.9, budget_dt_ha=510, budget=WODR),
+                       budget_dt_ha=510, budget=PODR2025),
     "rapeseed": dict(price_var=4868, group="winter_rapeseed", wh="winter_rapeseed", label="rzepak ozimy",
-                     direct_zl_ha=5967, per_dt_zl=0.8, budget_dt_ha=40, budget=WODR),
+                     budget_dt_ha=40, budget=PODR2025),
 }
+for _k, _c in CROPS.items():   # per-ha and per-dt costs at the budget yield (used where no typical yield)
+    _c["direct_zl_ha"], _c["per_dt_zl"] = crop_costs(_k)
 YIELD_VAR = {"wheat": 4332, "rye": 4338, "triticale": 4356, "barley": 4344, "oats": 4350,
              "maize_grain": 47752, "potatoes": 4368, "sugar_beet": 4374, "rapeseed": 4380}
 # declared-crop codes (dzialki/crops.py, waterhistory) -> economics crop
-FROM_CODE = {"winter_wheat": "wheat", "wheat": "wheat", "spring_wheat": "wheat", "rye": "rye",
+FROM_CODE = {"winter_wheat": "wheat", "wheat": "wheat", "spring_wheat": "wheat", "rye": "rye", "winter_rye": "rye",
              "winter_triticale": "triticale", "triticale": "triticale", "spring_triticale": "triticale",
              "spring_barley": "barley", "barley": "barley", "winter_barley": "barley", "oats": "oats",
              "mixed_cereals": "oats", "maize_grain": "maize_grain", "maize": "maize_grain",
@@ -178,8 +218,12 @@ def price_now(crop: str, unit: str | None, a: Assumptions = A0) -> dict:
     vals = [s[y] for y in ys]
     last = nominal[max(nominal)]
     med = float(np.median(vals))
-    return {"zl_dt": round(min(last, med), 2), "latest_zl_dt": round(last, 2), "real_median_zl_dt": round(med, 2),
-            "low": round(float(np.percentile(vals, 10)), 2), "high": round(float(np.percentile(vals, 90)), 2),
+    prudent = min(last, med)
+    # the range must contain the prudent price: when today's price is below the 10-year 10th percentile,
+    # a "low" price above it would not be a low bound
+    return {"zl_dt": round(prudent, 2), "latest_zl_dt": round(last, 2), "real_median_zl_dt": round(med, 2),
+            "low": round(min(float(np.percentile(vals, 10)), prudent), 2),
+            "high": round(max(float(np.percentile(vals, 90)), prudent), 2),
             "years": f"{ys[0]}-{ys[-1]}", "basis": "min(latest, real 10-year median); range real 10-90 %",
             "source": f"GUS BDL var {CROPS[crop]['price_var']}"}
 
@@ -223,11 +267,14 @@ def parcel_yields(x_base: np.ndarray, x: np.ndarray, typical: float, x_region: f
     return np.clip(level + ym * ky * (x_base - x), 0, max(ym, float(np.max(level, initial=0))))
 
 
-def margin(y_dt: np.ndarray, crop: str, price: float, a: "Assumptions | None" = None) -> np.ndarray:
-    """Gross margin with area payments ('nadwyżka bezpośrednia z dopłatami', as in ODR budgets):
-    before fixed costs, land and own labour."""
-    c = CROPS[crop]
-    return y_dt * (price - c["per_dt_zl"]) - c["direct_zl_ha"] + (a or A0).subsidy_zl_ha
+def margin(y_dt: np.ndarray, crop: str, price: float, a: "Assumptions | None" = None,
+           typical_yield: float | None = None) -> np.ndarray:
+    """Income per hectare after the FULL cost of growing the crop (PODR 2025: materials, field work
+    priced as contracted services, handling, tax, general costs), with area payments; before land rent
+    and the farmer's own management time. typical_yield sets the intensity level of the costs."""
+    fixed, per_dt = crop_costs(crop, typical_yield) if typical_yield else (
+        CROPS[crop]["direct_zl_ha"], CROPS[crop]["per_dt_zl"])
+    return y_dt * (price - per_dt) - fixed + (a or A0).subsidy_zl_ha
 
 
 def potential_yield(crop: str, typical_yield: float, x_typical: float, ky: float) -> float:

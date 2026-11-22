@@ -52,7 +52,10 @@ TerrainMode = Literal["native", "overview"]
 CropCode = Literal[
     "winter_wheat",
     "winter_rapeseed",
+    "winter_rye",
+    "winter_triticale",
     "spring_barley",
+    "oats",
     "maize",
     "potato",
     "sugar_beet",
@@ -88,6 +91,10 @@ Position = tuple[float, float]
 
 class ParcelSummary(ApiModel):
     id: str = Field(description="TERYT parcel id, e.g. 260305_5.0022.271/2")
+    parcel_ids: list[str] = Field(
+        default_factory=list,
+        description="Member parcel IDs when the geometry represents a combined area",
+    )
     number: str = Field(description="Parcel number within the precinct, e.g. 271/2")
     precinct: str = Field(description="Obręb ewidencyjny")
     commune: str = Field(description="Gmina")
@@ -114,6 +121,63 @@ class Finding(ApiModel):
 
 ActionKind = Literal["pond", "weir", "windbreak", "depression", "soil", "drainage"]
 
+FundingStatus = Literal["likely", "check", "unavailable"]
+EstimatePeriod = Literal["total", "per_year"]
+
+
+class Funding(ApiModel):
+    """A subsidy or cost-sharing rule that may pay for an action ('Dopłaty').
+
+    `status`: `likely` when the parcel data we have fits the known conditions, `check` when it
+    depends on things we cannot see (ownership, farm size, membership in a water company),
+    `unavailable` when no instrument covers the action (said honestly).
+    """
+
+    program: str = Field(description="Instrument code, e.g. 'PS WPR I.10.4'")
+    title: str = Field(description="Farmer wording of the subsidy")
+    status: FundingStatus
+    reason: str = Field(description="Why this status, in plain Polish")
+    rate: str | None
+    cap: str | None
+    estimate_pln: Annotated[float, Field(ge=0)] | None
+    estimate_note: str | None = Field(description="How the estimate was computed, assumptions")
+    estimate_period: EstimatePeriod | None = Field(
+        default=None,
+        description="What `estimate_pln` covers: 'total' for the whole programme period "
+        "(e.g. planting plus 5 years of premium), 'per_year' for a yearly payment",
+    )
+    applicant: str | None = Field(description="Who files the application")
+    conditions: list[str] = Field(default_factory=list)
+    source_url: str
+    as_of: str = Field(description="Date the subsidy facts were checked, e.g. '2026-11-21'")
+
+
+class BackwaterParcel(ApiModel):
+    parcel_id: str
+    number: str
+    length_m: float = Field(ge=0)
+
+
+WeirProcedure = Literal["none", "consent", "permit"]
+
+
+class Backwater(ApiModel):
+    """Where the water held by a weir reaches, and the procedure that follows from it.
+
+    `none`: the backwater stays on the farmer's land, no permit or notification (Prawo wodne
+    art. 395 pkt 11); `consent`: it reaches other parcels, whose owners must agree in writing
+    first; `permit`: natural watercourse, a water-law permit is needed."""
+
+    height_m: float = Field(gt=0)
+    length_m: float = Field(ge=0)
+    own_m: float = Field(ge=0)
+    neighbours: list[BackwaterParcel] = Field(default_factory=list)
+    unattributed_m: float = Field(ge=0, description="Backwater on parcels we could not identify")
+    procedure: WeirProcedure
+    natural_watercourse: bool
+    watercourse_name: str | None = None
+    line: Geometry | None = None
+
 
 class Action(ApiModel):
     """A concrete thing to do, ranked by benefit for the farmer."""
@@ -126,12 +190,14 @@ class Action(ApiModel):
     benefit: str = Field(description="Plain effect, e.g. 'zatrzyma ok. 520 m³ wody po ulewie'")
     effort: Level
     permits: list[str] = Field(default_factory=list)
+    funding: list[Funding] = Field(default_factory=list)
     location: Geometry | None = None
     in_own_parcel: bool
     on_parcel_id: str | None = None
     partner_ids: list[str] = Field(default_factory=list)
     why: Explanation
     layer_ids: list[str] = Field(default_factory=list)
+    backwater: Backwater | None = None
 
 
 PartnerKind = Literal["neighbour", "road_manager", "forest", "railway", "water_authority", "kowr"]
@@ -188,6 +254,23 @@ class SoilInfo(ApiModel):
     plain: str
 
 
+class WaterNow(ApiModel):
+    """Root-zone water on the analysis date, from the same daily balance as the seasons."""
+
+    date: date
+    in_season: bool
+    soil_water_pct: Annotated[float, Field(ge=0, le=100)] = Field(
+        description="Plant-available water left in the root zone, % of its capacity"
+    )
+    stress_threshold_pct: Annotated[float, Field(ge=0, le=100)] = Field(
+        description="Below this level the crop closes its stomata (100 % - FAO-56 depletion p)"
+    )
+    stress_now: bool
+    rain_30d_mm: float
+    balance_30d_mm: float
+    balance_30d_normal_mm: float | None
+
+
 class WaterHistory(ApiModel):
     """Last 10 growing seasons for the chosen crop (meteo + soil)."""
 
@@ -201,6 +284,86 @@ class WaterHistory(ApiModel):
     why: Explanation
     omitted_season_years: list[int] = Field(default_factory=list)
     assessment_unavailable_reason: str | None = None
+    current: WaterNow | None = None
+
+
+# --------------------------------------------------------------------------- money
+
+
+class SeasonMoney(ApiModel):
+    year: int
+    yield_dt_ha: float
+    margin_zl_ha: float = Field(description="Gross margin with area payments, zł/ha")
+    loss_pct: float = Field(description="Yield the water shortage took, % of the potential")
+
+
+MeasureId = Literal["organic_matter", "shelterbelt", "irrigation"]
+Verdict = Literal["pays", "uncertain", "loses"]
+
+
+class MeasureMoney(ApiModel):
+    """What one option would have earned on this parcel, season by season, after its costs."""
+
+    id: MeasureId
+    title: str
+    gain_zl_ha_year: float = Field(description="Mean net gain per hectare and year (central)")
+    gain_low_zl_ha_year: float = Field(description="Lowest of yield response x price x soil water")
+    gain_high_zl_ha_year: float = Field(
+        description="Highest of yield response x price x soil water"
+    )
+    years_positive: int = Field(ge=0)
+    n_years: int = Field(ge=1)
+    capex_zl_ha: float = Field(ge=0)
+    water_m3_ha_year: float | None = None
+    water_m3_ha_year_low: float | None = None
+    water_m3_ha_year_high: float | None = None
+    verdict: Verdict
+
+
+class CropOption(ApiModel):
+    crop: CropCode
+    label: str
+    margin_zl_ha_mean: float
+    margin_zl_ha_low: float | None = Field(default=None, description="Yield response x price range")
+    margin_zl_ha_high: float | None = None
+    margin_zl_ha_worst: float
+    current: bool
+
+
+DeficitFactor = Literal["weather", "soil", "crop"]
+
+
+class DeficitCause(ApiModel):
+    factor: DeficitFactor
+    label: str
+    mm: float = Field(description="Share of the dry-year deficit in mm; negative = helps")
+
+
+class Economics(ApiModel):
+    """Money view of the parcel: past seasons, causes in mm, options and crops ranked."""
+
+    status: Literal["available", "unavailable"]
+    reason: str | None = None
+    price_zl_dt: float | None = None
+    typical_yield_dt_ha: float | None = None
+    seasons: list[SeasonMoney] = Field(default_factory=list)
+    margin_zl_ha_mean: float | None = None
+    margin_zl_ha_low: float | None = Field(
+        default=None, description="Lowest mean margin over yield response x price x soil water"
+    )
+    margin_zl_ha_high: float | None = None
+    price_low_zl_dt: float | None = None
+    price_high_zl_dt: float | None = None
+    margin_zl_ha_worst: float | None = None
+    worst_year: int | None = None
+    yield_dt_ha_mean: float | None = None
+    loss_years: int = 0
+    n_years: int = 0
+    dry_deficit_mm: float | None = None
+    causes: list[DeficitCause] = Field(default_factory=list)
+    measures: list[MeasureMoney] = Field(default_factory=list)
+    crop_options: list[CropOption] = Field(default_factory=list)
+    why: Explanation | None = None
 
 
 SwiValue = Annotated[float, Field(ge=0, le=100)]
@@ -323,6 +486,7 @@ class ParcelReport(ApiModel):
     compute_seconds: float
     regional_swi: RegionalSwi | None = None
     terrain_mode: TerrainMode = "native"
+    economics: Economics | None = None
 
 
 class ReportPending(ApiModel):
@@ -330,6 +494,69 @@ class ReportPending(ApiModel):
     message: str
     retry_after_seconds: int = Field(gt=0)
     partial_report: ParcelReport | None
+
+
+# --------------------------------------------------------------------------- local calls
+
+LocalCallStatus = Literal["open", "upcoming", "closed", "unknown"]
+LocalCallLevel = Literal["gmina", "powiat", "wojewodztwo", "kraj"]
+LocalCallTopic = Literal[
+    "studnia",
+    "retencja",
+    "deszczowka",
+    "spolka_wodna",
+    "melioracja",
+    "zadrzewienia",
+    "nawadnianie",
+    "inne",
+]
+
+
+class LocalCall(ApiModel):
+    """A subsidy call ('nabór') found automatically on the web for the parcel's area.
+
+    Text fields come from web pages (untrusted, shown as plain text). `status` is computed in
+    code from `open_from` / `open_to` and the check date, never taken from the page. Dates,
+    `rate` and `cap` are kept only when the code found them in the page text Exa returned.
+    """
+
+    title: str
+    institution: str | None
+    level: LocalCallLevel
+    topic: LocalCallTopic
+    status: LocalCallStatus
+    open_from: date | None
+    open_to: date | None
+    rate: str | None
+    cap: str | None
+    eligible: str | None = Field(description="Who can apply, as stated on the page")
+    url: str = Field(description="Source page (http or https)")
+    published: date | None
+    source_domain: str
+    evidence: str | None = Field(
+        default=None,
+        description="Verbatim fragment of the source page (checked in code), up to ~300 chars",
+    )
+    verified: bool = Field(
+        default=False,
+        description="True when the shown dates were found in the source page text",
+    )
+
+
+class LocalFunding(ApiModel):
+    """'Nabory w twojej okolicy': live search result for the parcel's gmina, powiat and region.
+
+    `status`: `ok` (search ran, `items` may be empty), `disabled` (no search key on this
+    server), `error` (search failed, `note` says so in Polish).
+    """
+
+    status: Literal["ok", "disabled", "error"]
+    checked_at: datetime
+    commune: str
+    county: str
+    voivodeship: str
+    items: list[LocalCall]
+    note: str | None
 
 
 class ApiError(ApiModel):
