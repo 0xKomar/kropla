@@ -233,7 +233,10 @@ export function PrintMap({ report, visibleLayers, priorityId }: PrintMapProps) {
             {scaleMeters} m
           </text>
         </g>
-        <g className="print-north" transform={`translate(${WIDTH - 24} ${HEIGHT + 16})`}>
+        <g
+          className="print-north"
+          transform={`translate(${WIDTH - 24} ${HEIGHT + 16})`}
+        >
           <path d="M0,-12 L6,6 L0,2 L-6,6 Z" fill="var(--color-text)" />
           <text y={18} textAnchor="middle">
             N
