@@ -126,3 +126,33 @@ def test_report_build_rejects_missing_year_but_allows_individual_station_gaps():
     assert report_build_status(records, years) == 1
     records.append({"kind": "daily", "year": 2025, "status": "prepared"})
     assert report_build_status(records, years) == 0
+
+
+def test_current_months_are_shared_across_stations_only_within_one_report(monkeypatch):
+    from collections import Counter
+
+    day = date.today().replace(month=2, day=15)
+    codes = [210, 230, 250]
+    calls = Counter()
+    monkeypatch.setattr(imgw, "nearest", lambda *args: list(zip(codes, (10., 20., 30.))))
+    monkeypatch.setattr(imgw, "_prepared", lambda *_: None)
+    monkeypatch.setattr(imgw, "_station_year", lambda *_: None)
+
+    def monthly(year, month):
+        calls[month] += 1
+        if month == 2:
+            return None
+        return pd.DataFrame(
+            {"code": codes, "precip": [2., 3., 4.]},
+            index=pd.DatetimeIndex([date(year, month, 1)] * 3),
+        )
+
+    monkeypatch.setattr(imgw, "_month_all", monthly)
+    for report_number in (1, 2):
+        observations, stations = imgw.weighted_daily(50., 20., [day.year], day)
+        assert [station["code"] for station in stations] == codes
+        assert observations.precip.iloc[0] == (
+            (2 / 100 + 3 / 400 + 4 / 900) / (1 / 100 + 1 / 400 + 1 / 900)
+        )
+        # Confirmed observations are reused; a transient miss allows another station to retry.
+        assert calls == {1: report_number, 2: 3 * report_number}
