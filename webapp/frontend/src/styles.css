@@ -2914,3 +2914,30 @@ button {
     bottom: auto;
   }
 }
+
+.break-even {
+  margin: 0.75rem 0;
+}
+.break-even summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.break-even label {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.6rem 0;
+}
+.break-even input {
+  font: inherit;
+  width: 10rem;
+  max-width: 100%;
+  padding: 0.4rem;
+}
+.break-even output {
+  display: block;
+  font-weight: 600;
+}
+
+.decision-step {
+  margin: 0 1rem 0.8rem;
+}

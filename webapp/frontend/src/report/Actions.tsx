@@ -1,6 +1,7 @@
 import type { Action, Partner, Source } from "../api/types";
 import { effortDots, effortLabels } from "../lib/format";
 import { ChevronIcon, MapPinIcon } from "../ui/icons";
+import { BreakEven } from "./BreakEven";
 import { FundingList, FundingSummary } from "./FundingList";
 import { Why } from "./Why";
 
@@ -12,6 +13,18 @@ interface ActionsProps {
   onExpand: (id: string | null) => void;
   onShow: (action: Action) => void;
 }
+
+const firstStep: Record<Action["kind"], string> = {
+  pond: "Po większym deszczu sprawdź na mapie i w terenie, czy woda zbiera się we wskazanym miejscu. Przed decyzją poproś o wycenę wykopu i utrzymania.",
+  weir: "Obejrzyj wskazany odcinek rowu z jego zarządcą i ustal, które pola objęłoby spiętrzenie.",
+  windbreak:
+    "Zmierz na mapie proponowany pas. Do kosztu sadzenia i pielęgnacji dolicz powierzchnię wyłączoną z uprawy.",
+  depression:
+    "Po deszczu sprawdź zasięg zastoiska. Porównaj plon z tego fragmentu pola z kosztem jego uprawy.",
+  soil: "Zacznij od fragmentu pola. Zapisz koszt zabiegu i porównaj plon z podobnym fragmentem uprawianym jak dotąd.",
+  drainage:
+    "Po opadzie sprawdź na polu przebieg odpływu. Przed pracami ustal z zarządcą, dokąd trafi woda.",
+};
 
 function EffortMeter({ effort }: { effort: Action["effort"] }) {
   const filled = effortDots[effort];
@@ -38,9 +51,8 @@ export function Actions({
   const sorted = [...actions].sort((a, b) => a.priority - b.priority);
   return (
     <>
-      <FundingSummary actions={sorted} />
       <ol className="card-list">
-        {sorted.map((action) => {
+        {sorted.map((action, index) => {
           const open = action.id === expandedId;
           const permits = action.permits ?? [];
           // Short permit names read well as chips; full sentences need a list.
@@ -68,16 +80,22 @@ export function Actions({
                 <span className="action-summary">
                   <span className="card-title">{action.title}</span>
                   <span className="action-benefit">{action.benefit}</span>
+                  <EffortMeter effort={action.effort} />
                 </span>
                 <ChevronIcon className="chevron" size={16} />
               </button>
+              {index === 0 && (
+                <p className="decision-step">
+                  <strong>Pierwszy krok. </strong>
+                  {firstStep[action.kind]}
+                </p>
+              )}
               <div id={bodyId} className="action-body" hidden={!open}>
                 <p className="action-where">
                   <MapPinIcon size={15} />
                   <span>{action.where}</span>
                 </p>
                 <div className="action-meta">
-                  <EffortMeter effort={action.effort} />
                   {permits.length === 0 ? (
                     <span className="chip chip-good">Bez pozwoleń</span>
                   ) : shortPermits ? (
@@ -100,6 +118,7 @@ export function Actions({
                     Porozmawiaj z: {people.join(", ")}
                   </p>
                 ) : null}
+                <BreakEven />
                 <FundingList
                   funding={action.funding ?? []}
                   actionId={action.id}
@@ -122,6 +141,7 @@ export function Actions({
           );
         })}
       </ol>
+      <FundingSummary actions={sorted} />
     </>
   );
 }
