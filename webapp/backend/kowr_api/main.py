@@ -3,6 +3,7 @@ from typing import Literal
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from kowr_api.contractors import router as contractors_router
 from kowr_api.demo import router as demo_router
 from kowr_api.funding_eligibility import router as eligibility_router
 from kowr_api.funding_search import router as funding_router
@@ -14,6 +15,7 @@ app.include_router(demo_router, prefix="/api")
 app.include_router(parcels_router, prefix="/api")
 app.include_router(funding_router, prefix="/api")
 app.include_router(eligibility_router, prefix="/api")
+app.include_router(contractors_router, prefix="/api")
 app.include_router(pola_router, prefix="/api")
 
 

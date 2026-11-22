@@ -121,6 +121,136 @@
         "title": "Action",
         "type": "object"
       },
+      "Advisor": {
+        "additionalProperties": false,
+        "description": "A free public adviser or office. `helps_with` is fixed text from code, not from the page.",
+        "properties": {
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written on the source page",
+            "title": "Email"
+          },
+          "helps_with": {
+            "title": "Helps With",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "odr",
+              "wody_polskie",
+              "spolka_wodna",
+              "gmina"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written on the source page",
+            "title": "Phone"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verbatim fragment of the source page (checked in code)",
+            "title": "Quote"
+          },
+          "source_domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Domain"
+          },
+          "town": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Town"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Source page with the contact details",
+            "title": "Url"
+          },
+          "verified": {
+            "default": false,
+            "description": "True when found on an official page that names the parcel's area; false for the static fallback (a general office link)",
+            "title": "Verified",
+            "type": "boolean"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Office site (http or https)",
+            "title": "Website"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "helps_with"
+        ],
+        "title": "Advisor",
+        "type": "object"
+      },
       "ApiError": {
         "additionalProperties": false,
         "properties": {
@@ -1096,6 +1226,125 @@
         "title": "Finding",
         "type": "object"
       },
+      "Firm": {
+        "additionalProperties": false,
+        "description": "A firm whose own site says it offers the service. Text comes from that site.",
+        "properties": {
+          "area_served": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Served"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the parcel to the firm's town, rounded",
+            "title": "Distance Km"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written on the firm's own page",
+            "title": "Email"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tax id written on the page (checksum ok)",
+            "title": "Nip"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written on the firm's own page",
+            "title": "Phone"
+          },
+          "quote": {
+            "description": "Verbatim fragment proving the service (checked in code)",
+            "title": "Quote",
+            "type": "string"
+          },
+          "services": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Services",
+            "type": "array"
+          },
+          "source_domain": {
+            "title": "Source Domain",
+            "type": "string"
+          },
+          "town": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Town"
+          },
+          "url": {
+            "description": "Page the quote comes from",
+            "title": "Url",
+            "type": "string"
+          },
+          "website": {
+            "description": "Firm's own site (http or https)",
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "town",
+          "distance_km",
+          "services",
+          "area_served",
+          "website",
+          "url",
+          "source_domain",
+          "quote"
+        ],
+        "title": "Firm",
+        "type": "object"
+      },
       "Funding": {
         "additionalProperties": false,
         "description": "A subsidy or cost-sharing rule that may pay for an action ('Dopłaty').\n\n`status`: `likely` when the parcel data we have fits the known conditions, `check` when it\ndepends on things we cannot see (ownership, farm size, membership in a water company),\n`unavailable` when no instrument covers the action (said honestly).",
@@ -1736,6 +1985,97 @@
           "runoff_m3"
         ],
         "title": "ModeledStormRunoffVolume",
+        "type": "object"
+      },
+      "NearbyContractors": {
+        "additionalProperties": false,
+        "description": "`status`: `ok` (search ran, lists may be empty), `disabled` (no search key: `advisors`\nholds the static ODR link only), `error` (search failed, `note` says so in Polish).",
+        "properties": {
+          "advisors": {
+            "items": {
+              "$ref": "#/components/schemas/Advisor"
+            },
+            "title": "Advisors",
+            "type": "array"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "commune": {
+            "title": "Commune",
+            "type": "string"
+          },
+          "county": {
+            "title": "County",
+            "type": "string"
+          },
+          "disclaimer": {
+            "default": "Lista do porównania, nie rekomendacja. Poproś 2–3 firmy o wycenę.",
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "firms": {
+            "items": {
+              "$ref": "#/components/schemas/Firm"
+            },
+            "title": "Firms",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "pond",
+              "weir",
+              "drainage",
+              "windbreak"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "service": {
+            "description": "What firms were searched for, in Polish",
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "disabled",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "voivodeship": {
+            "title": "Voivodeship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "kind",
+          "service",
+          "commune",
+          "county",
+          "voivodeship",
+          "advisors",
+          "firms",
+          "checked_at",
+          "note"
+        ],
+        "title": "NearbyContractors",
         "type": "object"
       },
       "NonNegative": {
@@ -3246,6 +3586,81 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/contractors": {
+      "get": {
+        "description": "Free public advisors and nearby firms for one report action. Always 200 for a known\nparcel: `status` says whether the search ran. Loaded on demand, separate from the report.",
+        "operationId": "getContractors",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "parcel_id",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 3,
+              "title": "Parcel Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Rodzaj działania z raportu",
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "description": "Rodzaj działania z raportu",
+              "enum": [
+                "pond",
+                "weir",
+                "drainage",
+                "windbreak"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyContractors"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Nie znaleziono działki."
+          },
+          "422": {
+            "description": "Błędne parametry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Źródło danych o działce nie odpowiada."
+          }
+        },
+        "summary": "Get Contractors",
+        "tags": [
+          "contractors"
+        ]
+      }
+    },
     "/api/crops": {
       "get": {
         "operationId": "listCrops",

@@ -3284,3 +3284,132 @@ button {
 .farm-decision p {
   margin: 0.4rem 0;
 }
+
+/* "Kto to zrobi w okolicy" inside an expanded action card. */
+.contractors {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 0.5px solid var(--hairline);
+}
+
+.contractors-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 4px 0 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.contractors-body {
+  display: grid;
+  gap: 8px;
+  padding: 2px 0 8px;
+  animation: view-in 0.24s var(--ease);
+}
+
+.contractors-heading {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.contractors-disclaimer {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.contractors-muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.contractor-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contractor {
+  min-width: 0;
+  padding: 10px 12px 4px;
+  border: 0.5px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+.contractor > p {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.contractor .contractor-tag {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.contractor .contractor-name {
+  color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.contractor .contractor-help,
+.contractor .contractor-services {
+  color: var(--ink-2);
+}
+
+.contractor .contractor-where {
+  color: var(--muted);
+}
+
+.contractor-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.contractor-contact a,
+.contractor-source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--accent-text);
+}
+
+@media print {
+  .contractors-toggle {
+    min-height: 0;
+    color: var(--ink-2);
+  }
+
+  .contractors-toggle .chevron {
+    display: none;
+  }
+
+  .contractor {
+    break-inside: avoid;
+  }
+}
