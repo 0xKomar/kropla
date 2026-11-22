@@ -925,6 +925,218 @@
         "minItems": 4,
         "type": "array"
       },
+      "LocalCall": {
+        "additionalProperties": false,
+        "description": "A subsidy call ('nabór') found automatically on the web for the parcel's area.\n\nText fields come from web pages (untrusted, shown as plain text). `status` is computed in\ncode from `open_from` / `open_to` and the check date, never taken from the page.",
+        "properties": {
+          "cap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap"
+          },
+          "eligible": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who can apply, as stated on the page",
+            "title": "Eligible"
+          },
+          "institution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution"
+          },
+          "level": {
+            "enum": [
+              "gmina",
+              "powiat",
+              "wojewodztwo",
+              "kraj"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "open_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open From"
+          },
+          "open_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open To"
+          },
+          "published": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "source_domain": {
+            "title": "Source Domain",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "upcoming",
+              "closed",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "enum": [
+              "studnia",
+              "retencja",
+              "deszczowka",
+              "spolka_wodna",
+              "melioracja",
+              "zadrzewienia",
+              "nawadnianie",
+              "inne"
+            ],
+            "title": "Topic",
+            "type": "string"
+          },
+          "url": {
+            "description": "Source page (http or https)",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "institution",
+          "level",
+          "topic",
+          "status",
+          "open_from",
+          "open_to",
+          "rate",
+          "cap",
+          "eligible",
+          "url",
+          "published",
+          "source_domain"
+        ],
+        "title": "LocalCall",
+        "type": "object"
+      },
+      "LocalFunding": {
+        "additionalProperties": false,
+        "description": "'Nabory w twojej okolicy': live search result for the parcel's gmina, powiat and region.\n\n`status`: `ok` (search ran, `items` may be empty), `disabled` (no search key on this\nserver), `error` (search failed, `note` says so in Polish).",
+        "properties": {
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "commune": {
+            "title": "Commune",
+            "type": "string"
+          },
+          "county": {
+            "title": "County",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LocalCall"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "disabled",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "voivodeship": {
+            "title": "Voivodeship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checked_at",
+          "commune",
+          "county",
+          "voivodeship",
+          "items",
+          "note"
+        ],
+        "title": "LocalFunding",
+        "type": "object"
+      },
       "Longitude": {
         "maximum": 180.0,
         "minimum": -180.0,
@@ -2374,6 +2586,64 @@
         "summary": "Get Demo Report",
         "tags": [
           "demo"
+        ]
+      }
+    },
+    "/api/funding/local": {
+      "get": {
+        "description": "Subsidy calls ('nabory') found on the web for the parcel's gmina, powiat and region.\nAlways 200 for a known parcel: `status` says whether the search ran.",
+        "operationId": "getLocalFunding",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "parcel_id",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 3,
+              "title": "Parcel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalFunding"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Nie znaleziono działki."
+          },
+          "422": {
+            "description": "Błędne parametry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Źródło danych o działce nie odpowiada."
+          }
+        },
+        "summary": "Get Local Funding",
+        "tags": [
+          "funding"
         ]
       }
     },

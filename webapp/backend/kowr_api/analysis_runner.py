@@ -94,6 +94,14 @@ def _resolve_parcel(parcel_id: str) -> uldk.Parcel:
     return parcel
 
 
+def resolve_parcel(parcel_id: str) -> uldk.Parcel:
+    """Parcel for an id: the recent selection when known, otherwise an official lookup.
+
+    Raises `AnalysisError` with 404 for unknown parcels and 502-504 when the lookup fails.
+    """
+    return _resolve_parcel(parcel_id)
+
+
 def _run(
     parcel_id: str, analysis_date: date, crop: str, parcel_path: Path, terrain_mode: TerrainMode
 ) -> Result:

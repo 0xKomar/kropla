@@ -12,6 +12,7 @@ import {
   DropIcon,
   ExclamationIcon,
   InfoIcon,
+  MapPinIcon,
   PersonIcon,
   PlusIcon,
   PrintIcon,
@@ -20,6 +21,13 @@ import {
 } from "../ui/icons";
 import { Actions } from "./Actions";
 import { Findings } from "./Findings";
+import {
+  actionableCallCount,
+  hasLocalFundingSection,
+  LocalFunding,
+  localFundingOpensByDefault,
+  type LocalFundingState,
+} from "./LocalFunding";
 import { Partners } from "./Partners";
 import { PrintMap } from "./PrintMap";
 import { RegionalSwi } from "./RegionalSwi";
@@ -31,6 +39,7 @@ import { WaterSection } from "./WaterSection";
 export type SectionId =
   | "findings"
   | "actions"
+  | "local"
   | "partners"
   | "risks"
   | "water"
@@ -39,6 +48,7 @@ export type SectionId =
 const defaultOpen: Record<SectionId, boolean> = {
   findings: true,
   actions: true,
+  local: true,
   partners: false,
   risks: true,
   water: true,
@@ -53,6 +63,8 @@ export interface ReportPanelProps {
   /** Changes when a map pin asks the panel to scroll to its action. */
   scrollRequest: number;
   isDemo: boolean;
+  /** "Nabory w twojej okolicy", loaded separately after the report; absent hides it. */
+  localFunding?: LocalFundingState | null;
   onExpandAction: (id: string | null) => void;
   onShowAction: (action: Action) => void;
   onShowFinding: (finding: Finding) => void;
@@ -68,6 +80,7 @@ export function ReportPanel({
   expandedActionId,
   scrollRequest,
   isDemo,
+  localFunding,
   onExpandAction,
   onShowAction,
   onShowFinding,
@@ -76,6 +89,19 @@ export function ReportPanel({
   onNewParcel,
 }: ReportPanelProps) {
   const [open, setOpen] = useState(defaultOpen);
+  // The local calls arrive after the report: until the farmer toggles the section, it follows
+  // what was found (collapsed when every call is already over).
+  const [localToggled, setLocalToggled] = useState<{
+    parcelId: string;
+    open: boolean;
+  } | null>(null);
+  const localOpen =
+    localToggled?.parcelId === report.parcel.id
+      ? localToggled.open
+      : localFunding
+        ? localFundingOpensByDefault(localFunding)
+        : defaultOpen.local;
+  const localCount = localFunding ? actionableCallCount(localFunding) : 0;
   const rootRef = useRef<HTMLElement>(null);
   const toggle = (id: SectionId) => (value: boolean) =>
     setOpen((current) => ({ ...current, [id]: value }));
@@ -206,6 +232,21 @@ export function ReportPanel({
             onExpand={onExpandAction}
             onShow={onShowAction}
           />
+        </Section>
+      ) : null}
+
+      {hasLocalFundingSection(localFunding) ? (
+        <Section
+          id="local"
+          title="Nabory w twojej okolicy"
+          icon={<MapPinIcon size={16} />}
+          {...(localCount > 0 ? { count: localCount } : {})}
+          open={localOpen}
+          onToggle={(value: boolean) =>
+            setLocalToggled({ parcelId: report.parcel.id, open: value })
+          }
+        >
+          <LocalFunding state={localFunding} commune={parcel.commune} />
         </Section>
       ) : null}
 

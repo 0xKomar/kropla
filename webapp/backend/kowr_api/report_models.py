@@ -363,6 +363,60 @@ class ReportPending(ApiModel):
     partial_report: ParcelReport | None
 
 
+# --------------------------------------------------------------------------- local calls
+
+LocalCallStatus = Literal["open", "upcoming", "closed", "unknown"]
+LocalCallLevel = Literal["gmina", "powiat", "wojewodztwo", "kraj"]
+LocalCallTopic = Literal[
+    "studnia",
+    "retencja",
+    "deszczowka",
+    "spolka_wodna",
+    "melioracja",
+    "zadrzewienia",
+    "nawadnianie",
+    "inne",
+]
+
+
+class LocalCall(ApiModel):
+    """A subsidy call ('nabór') found automatically on the web for the parcel's area.
+
+    Text fields come from web pages (untrusted, shown as plain text). `status` is computed in
+    code from `open_from` / `open_to` and the check date, never taken from the page.
+    """
+
+    title: str
+    institution: str | None
+    level: LocalCallLevel
+    topic: LocalCallTopic
+    status: LocalCallStatus
+    open_from: date | None
+    open_to: date | None
+    rate: str | None
+    cap: str | None
+    eligible: str | None = Field(description="Who can apply, as stated on the page")
+    url: str = Field(description="Source page (http or https)")
+    published: date | None
+    source_domain: str
+
+
+class LocalFunding(ApiModel):
+    """'Nabory w twojej okolicy': live search result for the parcel's gmina, powiat and region.
+
+    `status`: `ok` (search ran, `items` may be empty), `disabled` (no search key on this
+    server), `error` (search failed, `note` says so in Polish).
+    """
+
+    status: Literal["ok", "disabled", "error"]
+    checked_at: datetime
+    commune: str
+    county: str
+    voivodeship: str
+    items: list[LocalCall]
+    note: str | None
+
+
 class ApiError(ApiModel):
     detail: str
 

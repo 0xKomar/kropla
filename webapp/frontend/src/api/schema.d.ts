@@ -61,6 +61,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/funding/local": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Local Funding
+         * @description Subsidy calls ('nabory') found on the web for the parcel's gmina, powiat and region.
+         *     Always 200 for a known parcel: `status` says whether the search ran.
+         */
+        get: operations["getLocalFunding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -520,6 +541,85 @@ export interface components {
             weight?: number | null;
         };
         LinearRing: components["schemas"]["Position"][];
+        /**
+         * LocalCall
+         * @description A subsidy call ('nabór') found automatically on the web for the parcel's area.
+         *
+         *     Text fields come from web pages (untrusted, shown as plain text). `status` is computed in
+         *     code from `open_from` / `open_to` and the check date, never taken from the page.
+         */
+        LocalCall: {
+            /** Cap */
+            cap: string | null;
+            /**
+             * Eligible
+             * @description Who can apply, as stated on the page
+             */
+            eligible: string | null;
+            /** Institution */
+            institution: string | null;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "gmina" | "powiat" | "wojewodztwo" | "kraj";
+            /** Open From */
+            open_from: string | null;
+            /** Open To */
+            open_to: string | null;
+            /** Published */
+            published: string | null;
+            /** Rate */
+            rate: string | null;
+            /** Source Domain */
+            source_domain: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "upcoming" | "closed" | "unknown";
+            /** Title */
+            title: string;
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "studnia" | "retencja" | "deszczowka" | "spolka_wodna" | "melioracja" | "zadrzewienia" | "nawadnianie" | "inne";
+            /**
+             * Url
+             * @description Source page (http or https)
+             */
+            url: string;
+        };
+        /**
+         * LocalFunding
+         * @description 'Nabory w twojej okolicy': live search result for the parcel's gmina, powiat and region.
+         *
+         *     `status`: `ok` (search ran, `items` may be empty), `disabled` (no search key on this
+         *     server), `error` (search failed, `note` says so in Polish).
+         */
+        LocalFunding: {
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Commune */
+            commune: string;
+            /** County */
+            county: string;
+            /** Items */
+            items: components["schemas"]["LocalCall"][];
+            /** Note */
+            note: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "disabled" | "error";
+            /** Voivodeship */
+            voivodeship: string;
+        };
         Longitude: number;
         /** MapLayer */
         MapLayer: {
@@ -1126,6 +1226,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLocalFunding: {
+        parameters: {
+            query: {
+                parcel_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalFunding"];
+                };
+            };
+            /** @description Nie znaleziono działki. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Błędne parametry. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Źródło danych o działce nie odpowiada. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
         };

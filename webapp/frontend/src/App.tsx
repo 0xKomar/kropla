@@ -37,6 +37,7 @@ import type { TopographyId } from "./map/topography";
 import { ErrorNotice } from "./panel/Notices";
 import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
+import { useLocalFunding } from "./report/LocalFunding";
 import { ReportPanel } from "./report/ReportPanel";
 import { BaseMapPicker } from "./ui/BaseMapPicker";
 import { LayersIcon, MapPinIcon } from "./ui/icons";
@@ -115,6 +116,11 @@ export function App() {
   const [dateOptionsOpen, setDateOptionsOpen] = useState(false);
   const [parcel, setParcel] = useState<ParcelSummary | null>(null);
   const [report, setReport] = useState<ParcelReport | null>(null);
+  // Loaded only once a report is on screen, so it never delays the report itself.
+  const localFunding = useLocalFunding(
+    api.localFunding,
+    report?.parcel.id ?? null,
+  );
   const [lookupPending, setLookupPending] = useState(false);
   const [searchError, setSearchError] = useState<{
     message: string;
@@ -474,6 +480,7 @@ export function App() {
 
   const reportPanel = report ? (
     <ReportPanel
+      localFunding={localFunding}
       report={report}
       crops={crops}
       visibleLayers={visibleLayers}

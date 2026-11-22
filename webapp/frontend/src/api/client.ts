@@ -3,6 +3,7 @@ import type { paths } from "./schema";
 import type {
   Crop,
   CropCode,
+  LocalFunding,
   ParcelSummary,
   ReportResult,
   TerrainMode,
@@ -52,6 +53,8 @@ export interface ApiService {
   ): Promise<ParcelSummary>;
   searchParcel(query: string, signal?: AbortSignal): Promise<ParcelSummary>;
   report(query: ReportQuery, signal?: AbortSignal): Promise<ReportResult>;
+  /** Live search for subsidy calls near the parcel; loaded after the report. */
+  localFunding(parcelId: string, signal?: AbortSignal): Promise<LocalFunding>;
 }
 
 function kindForStatus(status: number): ApiErrorKind {
@@ -134,6 +137,14 @@ export function createApiService(
               ...(terrainMode ? { terrain_mode: terrainMode } : {}),
             },
           },
+          signal: signal ?? null,
+        }),
+        signal,
+      ),
+    localFunding: (parcelId, signal) =>
+      unwrap<LocalFunding>(
+        client.GET("/api/funding/local", {
+          params: { query: { parcel_id: parcelId } },
           signal: signal ?? null,
         }),
         signal,
