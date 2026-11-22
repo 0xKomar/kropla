@@ -57,15 +57,47 @@ describe("ReportPanel", () => {
       screen
         .getByRole("button", { name: new RegExp(name) })
         .getAttribute("aria-expanded");
-    expect(expanded("Najważniejsze")).toBe("true");
-    expect(expanded("Co warto zrobić")).toBe("true");
+    expect(expanded("Obserwacje z modelu")).toBe("false");
+    expect(expanded("Co warto zrobić")).toBe("false");
     expect(expanded("Historia wody na działce")).toBe("false");
     expect(expanded("Z kim się dogadać")).toBe("false");
     expect(expanded("Skąd są dane")).toBe("false");
   });
 
+  it("offers a field check when weather is missing and keeps investment details hidden", () => {
+    const baseRisk = zakrzowReport.risks[0];
+    if (!baseRisk) throw new Error("Missing risk fixture");
+    const wet = {
+      ...baseRisk,
+      kind: "waterlogging" as const,
+      level: "high" as const,
+      share_of_parcel_pct: 15,
+      layer_ids: ["depressions"],
+    };
+    const props = renderReport({
+      report: {
+        ...zakrzowReport,
+        parcel: { ...zakrzowReport.parcel, area_ha: 19.9 },
+        risks: [wet],
+        water: {
+          ...zakrzowReport.water,
+          assessment_unavailable_reason: "Brak bieżącej pogody.",
+        },
+      },
+    });
+    expect(
+      screen.getByRole("heading", { name: /Na ok. 3,0 ha może stać woda/ }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /próg zwrotu/ })).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Zobacz miejsce na mapie" }),
+    );
+    expect(props.onToggleRisk).toHaveBeenCalledWith(wet, true);
+  });
+
   it("lists actions by priority and reports pin clicks on the map link", () => {
     const props = renderReport();
+    fireEvent.click(screen.getByRole("button", { name: /Co warto zrobić/ }));
     const heads = screen
       .getAllByRole("button", { expanded: true })
       .concat(screen.getAllByRole("button", { expanded: false }));
@@ -102,6 +134,7 @@ describe("ReportPanel", () => {
 
   it("shows funding inside the expanded action and a summary above the list", () => {
     renderReport({ expandedActionId: "W" });
+    fireEvent.click(screen.getByRole("button", { name: /Co warto zrobić/ }));
     const w = document.getElementById("action-W");
     if (!w) throw new Error("W is missing");
     const funding = within(w).getByRole("region", { name: "Dofinansowanie" });
@@ -115,6 +148,9 @@ describe("ReportPanel", () => {
 
   it("explains a finding on demand with facts and resolved source names", () => {
     renderReport();
+    fireEvent.click(
+      screen.getByRole("button", { name: /Obserwacje z modelu/ }),
+    );
     const finding = screen
       .getByRole("heading", {
         name: "Jest dobre miejsce na zbiornik – u sąsiada",

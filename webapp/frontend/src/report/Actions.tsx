@@ -14,18 +14,6 @@ interface ActionsProps {
   onShow: (action: Action) => void;
 }
 
-const firstStep: Record<Action["kind"], string> = {
-  pond: "Po większym deszczu sprawdź na mapie i w terenie, czy woda zbiera się we wskazanym miejscu. Przed decyzją poproś o wycenę wykopu i utrzymania.",
-  weir: "Obejrzyj wskazany odcinek rowu z jego zarządcą i ustal, które pola objęłoby spiętrzenie.",
-  windbreak:
-    "Zmierz na mapie proponowany pas. Do kosztu sadzenia i pielęgnacji dolicz powierzchnię wyłączoną z uprawy.",
-  depression:
-    "Po deszczu sprawdź zasięg zastoiska. Porównaj plon z tego fragmentu pola z kosztem jego uprawy.",
-  soil: "Zacznij od fragmentu pola. Zapisz koszt zabiegu i porównaj plon z podobnym fragmentem uprawianym jak dotąd.",
-  drainage:
-    "Po opadzie sprawdź na polu przebieg odpływu. Przed pracami ustal z zarządcą, dokąd trafi woda.",
-};
-
 function EffortMeter({ effort }: { effort: Action["effort"] }) {
   const filled = effortDots[effort];
   return (
@@ -52,7 +40,7 @@ export function Actions({
   return (
     <>
       <ol className="card-list">
-        {sorted.map((action, index) => {
+        {sorted.map((action) => {
           const open = action.id === expandedId;
           const permits = action.permits ?? [];
           // Short permit names read well as chips; full sentences need a list.
@@ -84,12 +72,6 @@ export function Actions({
                 </span>
                 <ChevronIcon className="chevron" size={16} />
               </button>
-              {index === 0 && (
-                <p className="decision-step">
-                  <strong>Pierwszy krok. </strong>
-                  {firstStep[action.kind]}
-                </p>
-              )}
               <div id={bodyId} className="action-body" hidden={!open}>
                 <p className="action-where">
                   <MapPinIcon size={15} />
