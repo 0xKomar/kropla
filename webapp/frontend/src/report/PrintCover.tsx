@@ -34,7 +34,7 @@ export function PrintCover({
       <header className="field-mast">
         <strong>
           <DropIcon size={22} />
-          Woda na polu
+          Kropla
         </strong>
         <span>Raport wodny{isDemo && " · dane przykładowe"}</span>
       </header>

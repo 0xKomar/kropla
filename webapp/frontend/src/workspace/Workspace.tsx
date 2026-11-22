@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import type {
   Action,
   Crop,
   CropCode,
   ParcelReport,
-  Partner,
+  Finding,
+  Risk,
 } from "../api/types";
 import polaAvatar from "../assets/pola.png";
 import {
@@ -29,10 +30,13 @@ import {
   toggleStep,
   togglePlanned,
 } from "../lib/plan";
+import { Why } from "../report/Why";
 import { fieldDecision } from "../report/fieldDecision";
 import { RegionalSwi } from "../report/RegionalSwi";
-import { WaterChart } from "../report/WaterChart";
-import { Actions } from "../report/Actions";
+import { WaterSection } from "../report/WaterSection";
+import { Findings } from "../report/Findings";
+import { Risks } from "../report/Risks";
+import { SourcesSection } from "../report/SourcesSection";
 import {
   CausesCard,
   CropsCard,
@@ -42,12 +46,6 @@ import {
   TopPick,
   WaterGauge,
 } from "../report/Dashboard";
-import {
-  hasLocalFundingSection,
-  LocalFunding,
-  type LocalFundingState,
-} from "../report/LocalFunding";
-import { Partners } from "../report/Partners";
 import {
   CheckIcon,
   DropIcon,
@@ -62,7 +60,7 @@ export type Page = "pulpit" | "dzialania" | "mapa";
 export const pageLabels: Record<Page, string> = {
   pulpit: "Pulpit",
   dzialania: "Działania i wnioski",
-  mapa: "Mapa i raport",
+  mapa: "Mapa",
 };
 
 export interface WorkspaceProps {
@@ -73,7 +71,9 @@ export interface WorkspaceProps {
   polaOpen: boolean;
   polaAnswer: string | null;
   plan: ParcelPlan;
-  localFunding: LocalFundingState | null;
+  actionResources?: ReactNode;
+  onShowFinding: (finding: Finding) => void;
+  onToggleRisk: (risk: Risk, show: boolean) => void;
   visibleLayers: Record<string, boolean>;
   onPage: (page: Page) => void;
   onCropChange: (crop: CropCode) => void;
@@ -85,7 +85,6 @@ export interface WorkspaceProps {
   onAddParcel: () => void;
   onPrint: () => void;
   onShowAction: (action: Action) => void;
-  onShowPartner: (partner: Partner) => void;
   onLayerToggle: (id: string, visible: boolean) => void;
   /** Where the embedded map must sit (desktop Pulpit), in viewport pixels. */
   onMapSlot: (rect: DOMRect | null) => void;
@@ -148,7 +147,7 @@ function WorkspaceHeader({
       <div className="ws-parcel">
         <h1 className="ws-parcel-title">
           {multiple
-            ? `Wspólny obszar · ${parcel.parcel_ids?.length} działek`
+            ? `Wspólny obszar · ${parcel.parcel_ids?.length} ${(parcel.parcel_ids?.length ?? 0) < 5 ? "działki" : "działek"}`
             : `Działka ${parcel.number}`}
         </h1>
         <span className="ws-parcel-meta">
@@ -221,17 +220,17 @@ function WorkspaceHeader({
           <PlusIcon size={16} />
           <span>Dodaj działkę</span>
         </button>
+        <button
+          type="button"
+          className="ws-icon-button"
+          aria-label="Drukuj raport"
+          title="Drukuj raport"
+          onClick={onPrint}
+        >
+          <PrintIcon size={18} />
+        </button>
         {!isMobile ? (
           <>
-            <button
-              type="button"
-              className="ws-icon-button"
-              aria-label="Drukuj raport"
-              title="Drukuj raport"
-              onClick={onPrint}
-            >
-              <PrintIcon size={18} />
-            </button>
             <button
               type="button"
               className="ws-icon-button"
@@ -307,6 +306,14 @@ function PulpitPage(props: WorkspaceProps) {
         </section>
       ) : null}
       <div className="ws-side">
+        {report.terrain_mode === "overview" && (
+          <p className="k-card">
+            Podgląd terenu 5 m. Lokalizacje inwestycji wymagają pełnej analizy.
+          </p>
+        )}
+        {(report.parcel.parcel_ids?.length ?? 0) > 1 && (
+          <p>Działki: {report.parcel.parcel_ids?.join(", ")}</p>
+        )}
         <AgentCard {...props} />
         {now && now.date === report.analysis_date ? (
           <WaterGauge now={now} />
@@ -335,10 +342,16 @@ function PulpitPage(props: WorkspaceProps) {
               ? `Sezony suche lub bardzo suche: ${dry.length} z ${complete.length} zakończonych sezonów.`
               : "Brak pełnych sezonów do porównania."}
           </p>
-          {seasons.length > 0 && (
+          {(seasons.length > 0 ||
+            report.water.soil ||
+            report.water.stations.length > 0) && (
             <details>
-              <summary>Wyniki rok po roku</summary>
-              <WaterChart seasons={seasons} />
+              <summary>
+                {seasons.length
+                  ? "Wyniki rok po roku"
+                  : "Gleba i dane pogodowe"}
+              </summary>
+              <WaterSection water={report.water} sources={report.sources} />
             </details>
           )}
           {!!report.water.omitted_season_years?.length && (
@@ -361,9 +374,40 @@ function PulpitPage(props: WorkspaceProps) {
             <CausesCard money={money} />
             <StatTiles money={money} />
             <IncomeCard money={money} />
+            {money.why && (
+              <details className="k-card">
+                <summary>Założenia ekonomiczne</summary>
+                <Why why={money.why} sources={report.sources} />
+              </details>
+            )}
           </>
         ) : null}
         <ActionsSummary {...props} />
+        {report.findings.length > 0 && (
+          <details className="k-card">
+            <summary>Obserwacje z modelu</summary>
+            <Findings
+              findings={report.findings}
+              sources={report.sources}
+              onShow={props.onShowFinding}
+            />
+          </details>
+        )}
+        {report.risks.length > 0 && (
+          <details className="k-card">
+            <summary>Miejsca narażone</summary>
+            <Risks
+              risks={report.risks}
+              sources={report.sources}
+              visibleLayers={props.visibleLayers}
+              onToggle={props.onToggleRisk}
+            />
+          </details>
+        )}
+        <details className="k-card">
+          <summary>Źródła i ograniczenia</summary>
+          <SourcesSection report={report} />
+        </details>
         {isMobile ? (
           <button
             type="button"
@@ -371,7 +415,7 @@ function PulpitPage(props: WorkspaceProps) {
             onClick={() => props.onPage("mapa")}
           >
             <MapPinIcon size={18} />
-            Mapa i pełny raport
+            Otwórz mapę
           </button>
         ) : null}
       </div>
@@ -538,12 +582,11 @@ function ActionsSummary({ report, plan, onPage }: WorkspaceProps) {
 /* ------------------------------------------------------- Działania i wnioski */
 
 function DzialaniaPage(props: WorkspaceProps) {
-  const { report, plan, localFunding, onPlanChange, onCropChange } = props;
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const { report, onCropChange } = props;
   const money =
     report.economics?.status === "available" ? report.economics : null;
   const weirs = report.actions.filter((a) => a.kind === "weir" && a.backwater);
-  const sorted = [...report.actions].sort((a, b) => a.priority - b.priority);
+
   return (
     <div className="ws-page">
       <h2 className="ws-page-title">Działania i wnioski</h2>
@@ -566,59 +609,7 @@ function DzialaniaPage(props: WorkspaceProps) {
           </div>
         </section>
       ) : null}
-      {sorted.length ? (
-        <section aria-labelledby="ws-all-title" className="ws-block">
-          <h3 className="ws-block-title" id="ws-all-title">
-            Wszystkie działania
-          </h3>
-          <ul className="ws-action-list">
-            {sorted.map((a) => (
-              <li key={a.id} className="ws-action">
-                <div className="ws-action-bar">
-                  <button
-                    type="button"
-                    className="ws-plan-toggle"
-                    aria-pressed={Boolean(plan[a.id])}
-                    onClick={() => onPlanChange(togglePlanned(plan, a.id))}
-                  >
-                    {plan[a.id] ? (
-                      <CheckIcon size={14} />
-                    ) : (
-                      <PlusIcon size={14} />
-                    )}
-                    {plan[a.id] ? "W planie" : "Dodaj do planu"}
-                  </button>
-                </div>
-                <Actions
-                  actions={[a]}
-                  partners={report.partners}
-                  sources={report.sources}
-                  expandedId={expanded}
-                  onExpand={setExpanded}
-                  onShow={props.onShowAction}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      {hasLocalFundingSection(localFunding) ? (
-        <section className="ws-block" aria-label="Nabory w okolicy">
-          <LocalFunding state={localFunding} commune={report.parcel.commune} />
-        </section>
-      ) : null}
-      {report.partners.length ? (
-        <section aria-labelledby="ws-partners-title" className="ws-block">
-          <h3 className="ws-block-title" id="ws-partners-title">
-            Z kim się dogadać
-          </h3>
-          <Partners
-            partners={report.partners}
-            actions={report.actions}
-            onShow={props.onShowPartner}
-          />
-        </section>
-      ) : null}
+      {props.actionResources}
     </div>
   );
 }

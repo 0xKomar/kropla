@@ -105,7 +105,7 @@ test("?tour=1 walks the whole tour on the example parcel", async ({ page }) => {
 
   await expectStep(page, "Najważniejsze na początek", "7/12");
   await expect(
-    page.getByRole("heading", { name: "Działka 271/2 · Zakrzów" }),
+    page.getByRole("heading", { name: "Działka 271/2", exact: true }),
   ).toBeVisible();
   await page.keyboard.press("ArrowRight");
 
@@ -136,7 +136,7 @@ test("?tour=1 walks the whole tour on the example parcel", async ({ page }) => {
   ).toBe("1");
   // The demo report stays on screen for the farmer.
   await expect(
-    page.getByRole("heading", { name: "Działka 271/2 · Zakrzów" }),
+    page.getByRole("heading", { name: "Działka 271/2", exact: true }),
   ).toBeVisible();
 });
 

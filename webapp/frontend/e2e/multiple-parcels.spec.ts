@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { openMap, openFullReport } from "./open-map";
+import { openMap } from "./open-map";
 import type { ParcelReport } from "../src/api/types";
 
 const report = JSON.parse(
@@ -80,7 +80,7 @@ for (const viewport of [
       await page
         .getByRole("button", { name: "Sprawdź wodę na całym obszarze" })
         .click();
-      await openFullReport(page);
+
       await expect(
         page.getByRole("heading", { name: "Wspólny obszar · 2 działki" }),
       ).toBeVisible();

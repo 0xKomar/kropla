@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openFullReport } from "./open-map";
+import { openWorkspaceView } from "./open-map";
 
 test("strona startowa pokazuje mapę i pole wyszukiwania", async ({ page }) => {
   const statusPromise = page.waitForResponse((response) =>
@@ -42,9 +42,9 @@ test("tryb pokazowy prowadzi od wyszukania działki do raportu", async ({
   await expect(
     page.getByRole("heading", { name: "Działka 271/2" }),
   ).toBeVisible();
-  await openFullReport(page);
+  await openWorkspaceView(page, "actions");
   await expect(
-    page.getByRole("heading", { name: "Działka 271/2 · Zakrzów" }),
+    page.getByRole("heading", { name: "Działka 271/2", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: /Co warto zrobić/ }),

@@ -142,8 +142,8 @@ export function buildTourSteps(controls: TourControls): TourStep[] {
       when: (ctx) => ctx.hasReport || ctx.loading,
       title: "Najważniejsze na początek",
       body: "Na górze raportu jest główny wniosek i jedno działanie, od którego warto zacząć.",
-      targets: () => [".report .headline", ".report .farm-decision"],
-      before: controls.showReport,
+      targets: () => [".ws-agent"],
+      before: () => controls.showPage("pulpit"),
       placement: "right",
       waiting: (ctx) =>
         ctx.loading && !ctx.hasReport
@@ -204,8 +204,8 @@ export function buildTourSteps(controls: TourControls): TourStep[] {
       when: (ctx) => ctx.hasReport,
       title: "Wydruk i PDF",
       body: "Raport możesz wydrukować albo zapisać jako PDF, np. dla doradcy rolnego albo do wniosku.",
-      targets: () => [".report-actions .button"],
-      before: controls.showReport,
+      targets: () => ['[aria-label="Drukuj raport"]'],
+      before: () => controls.showPage("pulpit"),
       placement: "right",
     },
   ];

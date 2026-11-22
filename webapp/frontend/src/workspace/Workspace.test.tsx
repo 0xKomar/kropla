@@ -28,7 +28,8 @@ function renderWorkspace(overrides: Partial<WorkspaceProps> = {}) {
     polaOpen: false,
     polaAnswer: null,
     plan: {},
-    localFunding: null,
+    onShowFinding: vi.fn(),
+    onToggleRisk: vi.fn(),
     visibleLayers: {},
     onPage: vi.fn(),
     onCropChange: vi.fn(),
@@ -39,7 +40,6 @@ function renderWorkspace(overrides: Partial<WorkspaceProps> = {}) {
     onAddParcel: vi.fn(),
     onPrint: vi.fn(),
     onShowAction: vi.fn(),
-    onShowPartner: vi.fn(),
     onLayerToggle: vi.fn(),
     onMapSlot: vi.fn(),
     ...overrides,
@@ -99,6 +99,38 @@ describe("Workspace", () => {
     expect(screen.getByText(/Pominięte sezony: 2025/)).toBeTruthy();
   });
 
+  it("keeps the model evidence, accessible water table and map links on the dashboard", () => {
+    const props = renderWorkspace();
+    fireEvent.click(screen.getByText("Wyniki rok po roku"));
+    expect(
+      within(
+        screen.getByRole("table", { name: "Woda w kolejnych sezonach" }),
+      ).getAllByRole("row"),
+    ).toHaveLength(11);
+    fireEvent.click(screen.getByText("Obserwacje z modelu"));
+    const finding = screen
+      .getByRole("heading", {
+        name: "Jest dobre miejsce na zbiornik – u sąsiada",
+      })
+      .closest("li");
+    if (!finding) throw new Error("Missing field observation");
+    fireEvent.click(
+      within(finding).getByRole("button", { name: "Skąd to wiemy?" }),
+    );
+    expect(within(finding).getByText("520 m³")).toBeTruthy();
+    fireEvent.click(screen.getByText("Miejsca narażone"));
+    const risk = screen
+      .getByRole("heading", { name: "Wysuszający wiatr" })
+      .closest("li");
+    if (!risk) throw new Error("Missing mapped risk");
+    fireEvent.click(
+      within(risk).getByRole("button", { name: "Pokaż na mapie" }),
+    );
+    expect(props.onToggleRisk).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "wind" }),
+      true,
+    );
+  });
   it("the actions page shows the weir procedure and adds steps to the plan", () => {
     const props = renderWorkspace({ page: "dzialania" });
     const z2 = screen

@@ -627,9 +627,20 @@
   display: none;
 }
 
+.app[data-embed="on"] .map-status {
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-content: center;
+}
+
+.app[data-embed="on"] .map-status > :is(span:first-child, .status-help) {
+  white-space: nowrap;
+}
+
 /* Pola docked on the right of every page once a report is ready */
 @media (min-width: 721px) {
-  .app[data-report="on"][data-pola="open"] :is(.map-tools, .ws-float-nav) {
+  .app[data-report="on"][data-pola="open"]:not([data-embed="on"])
+    :is(.map-tools, .ws-float-nav) {
     right: calc(var(--pola-dock-width) + 12px);
   }
   .app[data-report="on"] .pola-widget {
@@ -794,5 +805,28 @@
     width: 40px;
     padding: 0;
     justify-content: center;
+  }
+}
+
+.ws-resources .section {
+  background: var(--k-surface);
+  padding: 0 18px;
+  border: 1px solid var(--k-border);
+  border-radius: 16px;
+  margin: 12px 0;
+}
+.ws-resources .ws-plan-toggle {
+  margin: 0 14px 10px;
+}
+.ws-side > details > summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+@media (max-width: 480px) {
+  .ws-header {
+    flex-wrap: wrap;
+  }
+  .ws-header .ws-select {
+    max-width: 120px;
   }
 }

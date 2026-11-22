@@ -404,17 +404,12 @@ describe("ReportPanel with local funding", () => {
       <ReportPanel
         report={zakrzowReport}
         crops={mockCrops}
-        visibleLayers={{}}
         expandedActionId={null}
         scrollRequest={0}
-        isDemo
         {...(localFunding !== undefined ? { localFunding } : {})}
         onExpandAction={vi.fn()}
         onShowAction={vi.fn()}
-        onShowFinding={vi.fn()}
         onShowPartner={vi.fn()}
-        onToggleRisk={vi.fn()}
-        onNewParcel={vi.fn()}
       />,
     );
   }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Action, Partner, Source } from "../api/types";
 import { effortDots, effortLabels } from "../lib/format";
 import { ChevronIcon, MapPinIcon } from "../ui/icons";
@@ -13,6 +14,7 @@ interface ActionsProps {
   sources: Source[];
   expandedId: string | null;
   onExpand: (id: string | null) => void;
+  planControl?: ((action: Action) => ReactNode) | undefined;
   onShow: (action: Action) => void;
 }
 
@@ -37,6 +39,7 @@ export function Actions({
   expandedId,
   onExpand,
   onShow,
+  planControl,
 }: ActionsProps) {
   const sorted = [...actions].sort((a, b) => a.priority - b.priority);
   return (
@@ -74,6 +77,7 @@ export function Actions({
                 </span>
                 <ChevronIcon className="chevron" size={16} />
               </button>
+              {planControl?.(action)}
               <div id={bodyId} className="action-body" hidden={!open}>
                 <p className="action-where">
                   <MapPinIcon size={15} />

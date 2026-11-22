@@ -31,6 +31,23 @@ test("desktop: Pulpit with the map in a card, actions page, weir papers and dock
   await expect(
     page.getByRole("heading", { name: "Woda w glebie" }),
   ).toBeVisible();
+  const checkMapControls = async () => {
+    const shell = page.locator(".map-shell");
+    await expect
+      .poll(() =>
+        shell.evaluate((el) => {
+          const tools = el.querySelector(".map-tools")?.getBoundingClientRect();
+          const footer = el
+            .querySelector(".map-status")
+            ?.getBoundingClientRect();
+          if (!tools || !footer) return false;
+          const gap = el.getBoundingClientRect().right - tools.right;
+          return gap >= 0 && gap <= 24 && tools.bottom <= footer.top;
+        }),
+      )
+      .toBe(true);
+  };
+  await checkMapControls();
   // no big table on the Pulpit
   await expect(
     page.getByRole("heading", { name: "Zastawki na rowach" }),
@@ -75,10 +92,9 @@ test("desktop: Pulpit with the map in a card, actions page, weir papers and dock
     page.getByRole("button", { name: "Mój plan · 1/4" }),
   ).toBeVisible();
 
-  await nav.getByRole("button", { name: "Mapa i raport" }).click();
-  await expect(
-    page.getByRole("complementary", { name: "Raport" }),
-  ).toBeVisible();
+  await checkMapControls();
+  await nav.getByRole("button", { name: "Mapa" }).click();
+  await expect(page.getByRole("application", { name: /^Mapa/ })).toBeVisible();
   await page
     .getByRole("navigation", { name: "Widoki" })
     .getByRole("button", { name: "Pulpit" })
@@ -102,10 +118,33 @@ test("phone: the tab bar switches between real views", async ({ page }) => {
     page.getByRole("heading", { name: "Zastawka Z2" }),
   ).toBeVisible();
   await tabs.getByRole("button", { name: "Mapa", exact: true }).click();
-  await expect(
-    page.getByRole("complementary", { name: "Raport" }),
-  ).toBeVisible();
+  await expect(page.getByRole("application", { name: /^Mapa/ })).toBeVisible();
   await expect(page.locator(".ws")).toHaveCount(0);
   await tabs.getByRole("button", { name: "Pola" }).click();
   await expect(page.getByRole("dialog", { name: "Pola" })).toBeVisible();
+});
+
+test("printing from the dashboard keeps the view and prints one parcel cover", async ({
+  page,
+}) => {
+  await analyse(page);
+  await page.evaluate(() => {
+    window.print = () => window.dispatchEvent(new Event("beforeprint"));
+  });
+  await page.getByRole("button", { name: "Drukuj raport" }).click();
+  await page.emulateMedia({ media: "print" });
+  const paper = page.getByRole("article", { name: "Raport do wydruku" });
+  await expect(
+    paper.getByRole("heading", { name: "Działka 271/2 · Zakrzów" }),
+  ).toBeVisible();
+  const economics = paper.locator(".paper-economics");
+  await expect(economics).toHaveCSS("break-inside", "avoid-page");
+  await expect(
+    economics.getByRole("row", { name: /Deszczownia/ }),
+  ).toBeVisible();
+  await expect(paper.locator(".print-map")).toHaveCount(1);
+  await expect(page.locator(".ws")).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  await expect(page.getByRole("main", { name: "Pulpit" })).toBeVisible();
 });
