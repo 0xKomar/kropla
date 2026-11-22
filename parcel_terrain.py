@@ -22,7 +22,7 @@ from pyproj import Transformer
 from shapely import wkt
 from shapely.errors import ShapelyError
 from shapely.geometry import LineString, Point, Polygon, box
-from shapely.ops import unary_union
+from shapely.ops import substring, unary_union
 
 from dzialki import bdot, imgw, nmt_overview, sources, terrain, webmap
 
@@ -143,17 +143,27 @@ def pick_weirs(ditches, zone_geom, acc, zmin, x0, ytop, cell, n=4, min_sep=100.0
                     at(zmin, *ln.interpolate(min(d + 50, ln.length)).coords[0])
                 span = min(d, 50) + min(ln.length - d, 50)
                 s = abs(za - zb) / span if span > 0 and not np.isnan(za + zb) else np.nan
-                pts.append((float(at(acc, p.x, p.y)), p.x, p.y, s, f))
+                pts.append((float(at(acc, p.x, p.y)), p.x, p.y, s, f, ln, d, za, zb))
     picks = []
-    for a, x, y, s, f in sorted(pts, key=lambda t: -t[0] if not np.isnan(t[0]) else 0):
+    for a, x, y, s, f, ln, d, za, zb in sorted(pts, key=lambda t: -t[0] if not np.isnan(t[0]) else 0):
         if all(np.hypot(x - q["x"], y - q["y"]) > min_sep for q in picks):
             s_eff = max(s if not np.isnan(s) else 0.005, 0.001)
             L = min(WEIR_H / s_eff, 800.0)
             area = DITCH_B * WEIR_H + DITCH_M * WEIR_H ** 2
+            # the backwater runs up the ditch: towards the higher bed (or the smaller upslope area)
+            if not np.isnan(za + zb) and za != zb:
+                up_is_start = za > zb
+            else:
+                aa = at(acc, *ln.interpolate(max(d - 50, 0)).coords[0])
+                ab = at(acc, *ln.interpolate(min(d + 50, ln.length)).coords[0])
+                up_is_start = bool(aa < ab) if not np.isnan(aa + ab) else True
+            seg = substring(ln, max(d - L, 0.0), d) if up_is_start else substring(ln, d, min(d + L, ln.length))
             picks.append({"x": round(x, 1), "y": round(y, 1), "contributing_area_ha": round(a / 1e4, 2),
                           "bed_slope_pct": round(s_eff * 100, 2), "backwater_m": round(L),
                           "storage_m3": round(0.5 * area * L), "watercourse": f["label"],
-                          "name": f["name"]})
+                          "name": f["name"],
+                          "backwater_xy": [[round(cx, 1), round(cy, 1)] for cx, cy in seg.coords]
+                          if seg.geom_type == "LineString" and seg.length > 0 else []})
         if len(picks) == n:
             break
     return picks

@@ -588,6 +588,74 @@ export const zakrzowReport: ParcelReport = {
         source_ids: ["nmt", "bdot10k"],
       },
       layer_ids: ["stream"],
+      backwater: {
+        height_m: 0.6,
+        length_m: 31,
+        own_m: 0,
+        neighbours: [
+          { parcel_id: "260305_5.0022.194/1", number: "194/1", length_m: 31 },
+        ],
+        unattributed_m: 0,
+        procedure: "permit",
+        natural_watercourse: true,
+        line: {
+          type: "LineString",
+          coordinates: [
+            [20.385136, 50.298917],
+            [20.38492, 50.29911],
+          ],
+        },
+      },
+    },
+    {
+      id: "Z2",
+      kind: "weir",
+      funding: [],
+      priority: 7,
+      title: "Zastawka na rowie",
+      where: "na rowie melioracyjnym 6 m od twojej działki",
+      benefit:
+        "zatrzyma ok. 20 m³ wody w rowie zamiast odpływu (2 beczkowozy po 10 m³) i podniesie wodę w glebie przy brzegu",
+      effort: "low",
+      permits: [
+        "Spiętrzona woda sięga działek 273: przed pracami potrzebna jest pisemna zgoda ich właścicieli (Prawo wodne, art. 395 pkt 11). Bez zgody – pozwolenie wodnoprawne.",
+        "Przebudowa rowu pod zastawkę: powiadomienie Wód Polskich przed robotami (art. 395a).",
+        "Rów w systemie spółki wodnej: uzgodnij zastawkę ze spółką wodną.",
+      ],
+      location: { type: "Point", coordinates: [20.38821, 50.29938] },
+      in_own_parcel: false,
+      on_parcel_id: null,
+      partner_ids: ["water-authority"],
+      why: {
+        summary:
+          "Zastawka o wysokości 0,6 m cofa wodę w górę rowu na ok. 12 m.",
+        facts: [
+          { label: "Spadek dna", value: "5%" },
+          { label: "Długość cofki", value: "12 m" },
+        ],
+        method:
+          "Rowy z BDOT10k; spadek dna z modelu terenu. Zasięg cofki przecięty z granicami działek ewidencyjnych.",
+        source_ids: ["nmt", "bdot10k"],
+      },
+      layer_ids: ["weirs"],
+      backwater: {
+        height_m: 0.6,
+        length_m: 12,
+        own_m: 6,
+        neighbours: [
+          { parcel_id: "260305_5.0022.273", number: "273", length_m: 6 },
+        ],
+        unattributed_m: 0,
+        procedure: "consent",
+        natural_watercourse: false,
+        line: {
+          type: "LineString",
+          coordinates: [
+            [20.38821, 50.29938],
+            [20.38832, 50.29945],
+          ],
+        },
+      },
     },
   ],
   partners: [

@@ -56,21 +56,31 @@ Wspólny, opcjonalny katalog danych można wskazać przez `--data-root /srv/parc
 
 Interfejs i domyślne wywołanie API korzystają z dokładnego NMT w siatce 1 m, także przy analizie lokalizacji zbiorników. Klienci API mogą jawnie zamówić podgląd 5 m przez `terrain_mode=overview`. Obraz Docker zawiera skompilowane obliczenia przepływu. Lokalnie można je zbudować z katalogu głównego poleceniem `c++ -std=c++17 -O3 -fPIC -shared dzialki/terrain_flow.cpp -o dzialki/_terrain_flow.so`. Przy braku biblioteki działa implementacja Python.
 
-## Pulpit rolnika, „Moje pola” i widok na telefonie
+## Pulpit rolnika, działania i wnioski, „Moje pola”
 
-Raport zaczyna się od pulpitu w systemie Kropla:
-- najlepszy krok w złotówkach;
-- woda w glebie na dzień analizy i próg stresu uprawy;
-- dochód z hektara w kolejnych sezonach;
-- przyczyny niedoboru w suchym roku w mm (pogoda, gleba, uprawa);
-- działania z zyskiem w zł/ha rocznie i liczbą sezonów na plus;
-- porównanie upraw na tej samej działce.
+Gotowy raport otwiera się w układzie Kropla z trzema widokami:
 
-Przycisk **Przelicz** przy innej uprawie uruchamia raport dla niej. Liczby pochodzą z pola `economics` raportu (`dzialki/report_economics.py`, metoda w [docs/farm_economics.md](../docs/farm_economics.md#5-w-raporcie-webowym)).
+- **Pulpit:** mapa działki w karcie z przełącznikami warstw, a obok krótkie podsumowanie:
+  - karta Poli z etapem planu (Analiza → Wybór działań → Formalności → Wykonanie) i następnym krokiem;
+  - woda w glebie i najlepszy krok w złotówkach;
+  - przyczyny niedoboru w mm i dochód z hektara w kolejnych sezonach;
+  - trzy pierwsze działania.
+- **Działania i wnioski:**
+  - plan z listą kroków, zapisywany w przeglądarce dla każdej działki;
+  - opłacalność działań i porównanie upraw (**Przelicz** uruchamia raport dla innej uprawy);
+  - zastawki na rowach: dokąd sięga spiętrzona woda i czyje działki obejmuje, procedura z Prawa wodnego (art. 395 pkt 11 i 15, art. 395a), gotowe powiadomienie do Wód Polskich i wzory zgód sąsiadów do pobrania;
+  - wszystkie działania z dofinansowaniem, nabory w okolicy i partnerzy.
+- **Mapa i raport:** dotychczasowy pełny raport z legendą, źródłami i wydrukiem.
 
-Rolnik może zapisać działkę w **Moich polach** razem z nazwą i uprawą, która na niej rośnie. Lista jest pod ikoną liścia na pasku narzędzi. Jedno dotknięcie uruchamia raport dla zapisanej uprawy. Lista jest przechowywana tylko w przeglądarce (`localStorage`) i nie trafia na serwer.
+Asystentka **Pola** jest panelem dokowanym z prawej strony na każdym widoku. Otwiera ją przycisk w nagłówku. Na pulpicie widać jej ostatnią odpowiedź i etap planu. Na telefonie widoki są pod dolnym paskiem zakładek: **Pulpit**, **Mapa**, **Działania** i **Pola**.
 
-Na telefonie raport ma dolny pasek zakładek: **Pulpit**, **Mapa**, **Działania** i **Pola**.
+**Wiele działek:** przycisk **Dodaj działkę** w nagłówku raportu dokłada kolejną działkę do analizy, łącznie do 10. W **Moich polach** można zaznaczyć kilka zapisanych pól i wybrać **Przeanalizuj razem**. Takie działki liczymy jako jeden obszar z jedną uprawą.
+
+Rolnik może zapisać działkę w **Moich polach** razem z nazwą i uprawą, która na niej rośnie. Lista jest pod ikoną liścia na pasku narzędzi i jest przechowywana tylko w przeglądarce (`localStorage`).
+
+Liczby finansowe pochodzą z pola `economics` raportu (`dzialki/report_economics.py`, metoda w [docs/farm_economics.md](../docs/farm_economics.md#5-w-raporcie-webowym)).
+
+Gdy dane pogodowe IMGW nie obejmują jeszcze wybranego dnia (publikowane są z opóźnieniem), raport opiera ocenę i zalecenia na 10 pełnych sezonach. Brakujący stan „na dziś” podaje w ograniczeniach.
 
 Ceny skupu i typowe plony GUS są zamrożone w `data/economics/market.json` przez `prepare_market.py`. Skrypt domyślnie czyta tylko lokalną pamięć podręczną, bo API BDL blokuje zbyt częste zapytania.
 

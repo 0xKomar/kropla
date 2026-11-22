@@ -5,6 +5,16 @@
         "additionalProperties": false,
         "description": "A concrete thing to do, ranked by benefit for the farmer.",
         "properties": {
+          "backwater": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Backwater"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "benefit": {
             "description": "Plain effect, e.g. 'zatrzyma ok. 520 m³ wody po ulewie'",
             "title": "Benefit",
@@ -133,6 +143,109 @@
           "detail"
         ],
         "title": "ApiError",
+        "type": "object"
+      },
+      "Backwater": {
+        "additionalProperties": false,
+        "description": "Where the water held by a weir reaches, and the procedure that follows from it.\n\n`none`: the backwater stays on the farmer's land, no permit or notification (Prawo wodne\nart. 395 pkt 11); `consent`: it reaches other parcels, whose owners must agree in writing\nfirst; `permit`: natural watercourse, a water-law permit is needed.",
+        "properties": {
+          "height_m": {
+            "exclusiveMinimum": 0.0,
+            "title": "Height M",
+            "type": "number"
+          },
+          "length_m": {
+            "minimum": 0.0,
+            "title": "Length M",
+            "type": "number"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Geometry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "natural_watercourse": {
+            "title": "Natural Watercourse",
+            "type": "boolean"
+          },
+          "neighbours": {
+            "items": {
+              "$ref": "#/components/schemas/BackwaterParcel"
+            },
+            "title": "Neighbours",
+            "type": "array"
+          },
+          "own_m": {
+            "minimum": 0.0,
+            "title": "Own M",
+            "type": "number"
+          },
+          "procedure": {
+            "enum": [
+              "none",
+              "consent",
+              "permit"
+            ],
+            "title": "Procedure",
+            "type": "string"
+          },
+          "unattributed_m": {
+            "description": "Backwater on parcels we could not identify",
+            "minimum": 0.0,
+            "title": "Unattributed M",
+            "type": "number"
+          },
+          "watercourse_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watercourse Name"
+          }
+        },
+        "required": [
+          "height_m",
+          "length_m",
+          "own_m",
+          "unattributed_m",
+          "procedure",
+          "natural_watercourse"
+        ],
+        "title": "Backwater",
+        "type": "object"
+      },
+      "BackwaterParcel": {
+        "additionalProperties": false,
+        "properties": {
+          "length_m": {
+            "minimum": 0.0,
+            "title": "Length M",
+            "type": "number"
+          },
+          "number": {
+            "title": "Number",
+            "type": "string"
+          },
+          "parcel_id": {
+            "title": "Parcel Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parcel_id",
+          "number",
+          "length_m"
+        ],
+        "title": "BackwaterParcel",
         "type": "object"
       },
       "Crop": {

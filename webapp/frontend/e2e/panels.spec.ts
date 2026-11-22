@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openMap } from "./open-map";
+import { openMap, openFullReport } from "./open-map";
 
 for (const viewport of [
   { width: 1500, height: 810 },
@@ -74,6 +74,7 @@ for (const viewport of [
     await parcel
       .getByRole("button", { name: "Sprawdź wodę na tej działce" })
       .click();
+    await openFullReport(page);
     const report = page.getByRole("complementary", { name: "Raport" });
     const sources = report.getByRole("button", { name: "Skąd są dane" });
     await sources.click();
@@ -111,6 +112,7 @@ for (const viewport of [
     await page
       .getByRole("button", { name: "Sprawdź wodę na tej działce" })
       .click();
+    await openFullReport(page);
     await expect(
       page.getByRole("complementary", { name: "Raport" }),
     ).toBeVisible();

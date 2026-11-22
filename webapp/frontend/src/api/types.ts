@@ -3,6 +3,8 @@ import type { components } from "./schema";
 type Schemas = components["schemas"];
 
 export type Action = Schemas["Action"];
+export type Backwater = Schemas["Backwater"];
+export type BackwaterParcel = Schemas["BackwaterParcel"];
 export type Crop = Schemas["Crop"];
 export type CropOption = Schemas["CropOption"];
 export type DeficitCause = Schemas["DeficitCause"];

@@ -181,6 +181,7 @@ export interface components {
          * @description A concrete thing to do, ranked by benefit for the farmer.
          */
         Action: {
+            backwater?: components["schemas"]["Backwater"] | null;
             /**
              * Benefit
              * @description Plain effect, e.g. 'zatrzyma ok. 520 m³ wody po ulewie'
@@ -229,6 +230,48 @@ export interface components {
         ApiError: {
             /** Detail */
             detail: string;
+        };
+        /**
+         * Backwater
+         * @description Where the water held by a weir reaches, and the procedure that follows from it.
+         *
+         *     `none`: the backwater stays on the farmer's land, no permit or notification (Prawo wodne
+         *     art. 395 pkt 11); `consent`: it reaches other parcels, whose owners must agree in writing
+         *     first; `permit`: natural watercourse, a water-law permit is needed.
+         */
+        Backwater: {
+            /** Height M */
+            height_m: number;
+            /** Length M */
+            length_m: number;
+            line?: components["schemas"]["Geometry"] | null;
+            /** Natural Watercourse */
+            natural_watercourse: boolean;
+            /** Neighbours */
+            neighbours?: components["schemas"]["BackwaterParcel"][];
+            /** Own M */
+            own_m: number;
+            /**
+             * Procedure
+             * @enum {string}
+             */
+            procedure: "none" | "consent" | "permit";
+            /**
+             * Unattributed M
+             * @description Backwater on parcels we could not identify
+             */
+            unattributed_m: number;
+            /** Watercourse Name */
+            watercourse_name?: string | null;
+        };
+        /** BackwaterParcel */
+        BackwaterParcel: {
+            /** Length M */
+            length_m: number;
+            /** Number */
+            number: string;
+            /** Parcel Id */
+            parcel_id: string;
         };
         /** Crop */
         Crop: {

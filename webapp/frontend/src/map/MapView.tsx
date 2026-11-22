@@ -430,7 +430,17 @@ export function MapView({
     callbacks.current.onZoomChange(map.getZoom());
     mapRef.current = map;
     setReadyMap(map);
+    // The dashboard embeds the map in a card and the full report shows it on the whole screen:
+    // Leaflet must learn about container size changes, not only window resizes.
+    let frame = 0;
+    const resize = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+    });
+    resize.observe(container);
     return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
       map.remove();
       mapRef.current = null;
     };

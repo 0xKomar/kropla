@@ -588,3 +588,21 @@
   border-radius: 999px;
   object-fit: cover;
 }
+
+.my-field-pick {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--k-lime-600);
+}
+
+.my-fields-together {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.my-fields-together:disabled {
+  background: var(--k-ghost);
+  color: var(--k-ink-muted);
+  cursor: default;
+}

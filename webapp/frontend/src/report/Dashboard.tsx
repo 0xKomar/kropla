@@ -46,7 +46,7 @@ export function Dashboard({
   );
 }
 
-function bestMeasure(money: Economics): MeasureMoney | null {
+export function bestMeasure(money: Economics): MeasureMoney | null {
   const paying = (money.measures ?? []).filter(
     (m) => m.verdict !== "loses" && m.gain_zl_ha_year > 0,
   );
@@ -55,7 +55,13 @@ function bestMeasure(money: Economics): MeasureMoney | null {
   );
 }
 
-function TopPick({ money, onOpen }: { money: Economics; onOpen: () => void }) {
+export function TopPick({
+  money,
+  onOpen,
+}: {
+  money: Economics;
+  onOpen: () => void;
+}) {
   const best = bestMeasure(money);
   const betterCrop = (money.crop_options ?? []).find((o) => !o.current);
   const current = (money.crop_options ?? []).find((o) => o.current);
@@ -120,7 +126,7 @@ function waterBadge(now: WaterNow): { label: string; tone: string } {
   return { label: "Dobrze", tone: "good" };
 }
 
-function WaterGauge({ now }: { now: WaterNow }) {
+export function WaterGauge({ now }: { now: WaterNow }) {
   const value = Math.round(now.soil_water_pct);
   const filled = Math.round((value / 100) * GAUGE_SEGMENTS);
   const badge = waterBadge(now);
@@ -182,7 +188,7 @@ function WaterGauge({ now }: { now: WaterNow }) {
   );
 }
 
-function IncomeCard({ money }: { money: Economics }) {
+export function IncomeCard({ money }: { money: Economics }) {
   const seasons = money.seasons ?? [];
   if (seasons.length === 0 || money.margin_zl_ha_mean == null) return null;
   const values = seasons.map((s) => s.margin_zl_ha);
@@ -235,7 +241,7 @@ function IncomeCard({ money }: { money: Economics }) {
   );
 }
 
-function CausesCard({ money }: { money: Economics }) {
+export function CausesCard({ money }: { money: Economics }) {
   const causes = money.causes ?? [];
   if (causes.length === 0 || money.dry_deficit_mm == null) return null;
   const scale = Math.max(...causes.map((c) => Math.abs(c.mm)), 1);
@@ -278,7 +284,7 @@ function CausesCard({ money }: { money: Economics }) {
   );
 }
 
-function StatTiles({ money }: { money: Economics }) {
+export function StatTiles({ money }: { money: Economics }) {
   if (!money.n_years) return null;
   const worst = (money.seasons ?? []).find((s) => s.year === money.worst_year);
   return (
@@ -311,7 +317,7 @@ function StatTiles({ money }: { money: Economics }) {
   );
 }
 
-function MeasuresCard({ money }: { money: Economics }) {
+export function MeasuresCard({ money }: { money: Economics }) {
   const measures = money.measures ?? [];
   if (measures.length === 0) return null;
   return (
@@ -362,7 +368,7 @@ function MeasuresCard({ money }: { money: Economics }) {
   );
 }
 
-function CropsCard({
+export function CropsCard({
   money,
   onChangeCrop,
 }: {

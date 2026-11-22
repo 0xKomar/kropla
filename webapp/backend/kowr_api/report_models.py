@@ -152,6 +152,33 @@ class Funding(ApiModel):
     as_of: str = Field(description="Date the subsidy facts were checked, e.g. '2026-11-21'")
 
 
+class BackwaterParcel(ApiModel):
+    parcel_id: str
+    number: str
+    length_m: float = Field(ge=0)
+
+
+WeirProcedure = Literal["none", "consent", "permit"]
+
+
+class Backwater(ApiModel):
+    """Where the water held by a weir reaches, and the procedure that follows from it.
+
+    `none`: the backwater stays on the farmer's land, no permit or notification (Prawo wodne
+    art. 395 pkt 11); `consent`: it reaches other parcels, whose owners must agree in writing
+    first; `permit`: natural watercourse, a water-law permit is needed."""
+
+    height_m: float = Field(gt=0)
+    length_m: float = Field(ge=0)
+    own_m: float = Field(ge=0)
+    neighbours: list[BackwaterParcel] = Field(default_factory=list)
+    unattributed_m: float = Field(ge=0, description="Backwater on parcels we could not identify")
+    procedure: WeirProcedure
+    natural_watercourse: bool
+    watercourse_name: str | None = None
+    line: Geometry | None = None
+
+
 class Action(ApiModel):
     """A concrete thing to do, ranked by benefit for the farmer."""
 
@@ -170,6 +197,7 @@ class Action(ApiModel):
     partner_ids: list[str] = Field(default_factory=list)
     why: Explanation
     layer_ids: list[str] = Field(default_factory=list)
+    backwater: Backwater | None = None
 
 
 PartnerKind = Literal["neighbour", "road_manager", "forest", "railway", "water_authority", "kowr"]

@@ -163,6 +163,7 @@ export function PolaChat({
   onCropChange,
   onAnalyze,
   onChat,
+  onLatestAnswer,
 }: {
   open: boolean;
   mobile: boolean;
@@ -180,9 +181,17 @@ export function PolaChat({
   onCropChange: (crop: CropCode) => void;
   onAnalyze: () => void;
   onChat: ApiService["chat"];
+  /** Called with Pola's newest answer, for the dashboard's agent summary. */
+  onLatestAnswer?: (text: string) => void;
 }) {
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<ChatEntry[]>([]);
+  const latestAnswer = useRef(onLatestAnswer);
+  latestAnswer.current = onLatestAnswer;
+  useEffect(() => {
+    const last = [...messages].reverse().find((m) => m.role === "assistant");
+    if (last) latestAnswer.current?.(last.content);
+  }, [messages]);
   const [pending, setPending] = useState<"parcel" | "chat" | null>(null);
   const [error, setError] = useState("");
   const controller = useRef<AbortController | null>(null);

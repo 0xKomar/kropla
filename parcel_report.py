@@ -235,6 +235,52 @@ def depression_parts(geom, min_m2: float = 30.0, max_n: int = 250):
     return [(g.simplify(1.0), {"area_m2": round(g.area)}) for g in parts]
 
 
+BACKWATER_SAMPLE_M = 25.0
+BACKWATER_MAX_LOOKUPS = 8
+
+
+def weir_backwater(w: dict, geom, own_ids: set[str], ex) -> dict | None:
+    """Who the water held by a weir reaches: metres of the backwater (the ditch reach upstream of the
+    weir that fills to the weir crest) on the farmer's land and on each neighbouring parcel. This is
+    what decides the procedure: no permit when the backwater stays on own land or its owners agree in
+    writing (Prawo wodne art. 395 pkt 11)."""
+    xy = w.get("backwater_xy") or []
+    if len(xy) < 2:
+        return None
+    line = LineString(xy)
+    own_m = line.intersection(geom).length
+    outside = line.difference(geom)
+    parts = [g for g in getattr(outside, "geoms", [outside]) if g.length > 1.0]
+    points = []
+    for part in parts:
+        n = max(1, int(part.length // BACKWATER_SAMPLE_M))
+        points += [part.interpolate((k + 0.5) * part.length / n) for k in range(n)]
+    if len(points) > BACKWATER_MAX_LOOKUPS:
+        step = len(points) / BACKWATER_MAX_LOOKUPS
+        points = [points[int(k * step)] for k in range(BACKWATER_MAX_LOOKUPS)]
+    hits = list(ex.map(lambda p: parcel_terrain_neighbour(p.x, p.y), points)) if points else []
+    found: dict[str, object] = {}
+    for hit in hits:
+        if hit and hit[0] not in own_ids:
+            found.setdefault(hit[0], hit[1])
+    neighbours = []
+    attributed = 0.0
+    for pid, pg in found.items():
+        length = outside.intersection(pg).length
+        if length >= 1.0:
+            attributed += length
+            neighbours.append({"id": pid, "number": number_of(pid), "length_m": round(length)})
+    neighbours.sort(key=lambda n: -n["length_m"])
+    return {"length_m": round(line.length), "own_m": round(own_m), "neighbours": neighbours,
+            "unattributed_m": round(max(0.0, outside.length - attributed)),
+            "line": [wgs_pt(x, y) for x, y in xy]}
+
+
+def parcel_terrain_neighbour(x: float, y: float):
+    import parcel_terrain
+    return parcel_terrain.neighbouring_parcel_at(x, y)
+
+
 def build_layers(r: dict, zones: dict, neighbours: dict, inflow: list[dict]) -> dict:
     view = r["view"]
     clip = lambda g: g.intersection(view) if g is not None else None   # noqa: E731
@@ -583,7 +629,16 @@ def run(
             "lonlat": wgs_pt(p["x"], p["y"]),
             "on_parcel_number": number_of(p["on_parcel"]) if p["on_parcel"] else None,
         })
+    t = time.perf_counter()
     weirs = [{**w, "lonlat": wgs_pt(w["x"], w["y"])} for w in st["weir_candidates"]]
+    own_ids = set(info.get("parcel_ids", [info["id"]]))
+    for w in weirs:
+        w["backwater"] = _safe(weir_backwater, w, geom, own_ids, ex)
+    timing["weir_backwater"] = round(time.perf_counter() - t, 2)
+    if weirs and not overview:
+        lines = [(LineString(w["backwater_xy"]), {"id": w["id"]}) for w in weirs if len(w.get("backwater_xy", [])) > 1]
+        if lines:
+            layers["weir_backwater"] = fc(lines)
     for p in inflow:
         p["lonlat"] = wgs_pt(p["x"], p["y"])
     today = date.today()

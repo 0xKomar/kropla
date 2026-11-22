@@ -332,3 +332,43 @@ def test_water_now_and_ditch_weir_follow_water_law() -> None:
     weir = next(a for a in report.actions if a.id == "Z1")
     assert any("art. 395 pkt 11" in p for p in weir.permits)
     assert not any("Zgłoszenie wodnoprawne" in p for p in weir.permits)
+
+
+def test_missing_state_today_keeps_the_ten_season_advice() -> None:
+    raw = raw_report()
+    raw["water"]["current"] = None
+    raw["water"]["data_until"] = "2026-10-31"
+    report = build_report(raw, 1.0)
+    assert report.water.assessment_unavailable_reason is None
+    assert report.water.current is None
+    assert report.actions
+    assert not any(f.id == "now" for f in report.findings)
+    assert any("kończą się 31 października 2026" in item for item in report.limitations)
+
+
+def test_weir_backwater_on_neighbour_land_needs_written_consent() -> None:
+    raw = raw_report()
+    weir = raw["weirs"][0]
+    weir["watercourse"] = "rów melioracyjny"
+    weir["backwater"] = {
+        "length_m": 120,
+        "own_m": 70,
+        "neighbours": [{"id": "260305_5.0022.194/1", "number": "194/1", "length_m": 50}],
+        "unattributed_m": 0,
+        "line": [[20.38, 50.29], [20.381, 50.291]],
+    }
+    report = build_report(raw, 1.0)
+    action = next(a for a in report.actions if a.id == weir["id"])
+    assert action.backwater is not None
+    assert action.backwater.procedure == "consent"
+    assert action.backwater.neighbours[0].number == "194/1"
+    assert "194/1" in action.permits[0] and "art. 395 pkt 11" in action.permits[0]
+    owner = [p for p in report.partners if p.parcel_id == "260305_5.0022.194/1"]
+    assert owner and weir["id"] in owner[0].action_ids
+
+    weir["backwater"]["neighbours"] = []
+    weir["backwater"]["own_m"] = 120
+    alone = build_report(raw, 1.0)
+    own = next(a for a in alone.actions if a.id == weir["id"])
+    assert own.backwater is not None and own.backwater.procedure == "none"
+    assert "bez pozwolenia" in own.permits[0]

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { openMap } from "./open-map";
+import { openMap, openFullReport } from "./open-map";
 import type { ParcelReport, ReportPending } from "../src/api/types";
 const zakrzowReport = JSON.parse(
   readFileSync(
@@ -123,6 +123,7 @@ test("a mobile user automatically receives the complete native report after two 
     320,
   );
 
+  await openFullReport(page);
   await expect(
     page.getByRole("button", { name: /Co warto zrobić/ }),
   ).toBeVisible();

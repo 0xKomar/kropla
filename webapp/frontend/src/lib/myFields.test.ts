@@ -29,3 +29,39 @@ describe("my fields", () => {
     expect(loadFields()).toEqual([]);
   });
 });
+
+describe("analysing several fields together", () => {
+  it("offers a joint analysis once two fields are ticked", async () => {
+    const { render, screen, fireEvent, cleanup } = await import(
+      "@testing-library/react"
+    );
+    const { createElement } = await import("react");
+    const { MyFields } = await import("../panel/MyFields");
+    let fields = saveField([], zakrzowParcel, "potato", "Pole A");
+    fields = saveField(
+      fields,
+      { ...zakrzowParcel, id: "y", number: "8" },
+      "oats",
+      "Pole B",
+    );
+    const opened: string[][] = [];
+    render(
+      createElement(MyFields, {
+        fields,
+        crops: [],
+        onOpen: () => undefined,
+        onOpenMany: (chosen) => opened.push(chosen.map((f) => f.id)),
+        onRemove: () => undefined,
+      }),
+    );
+    const together = screen.getByRole("button", { name: /razem/ });
+    expect((together as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("checkbox", { name: /Pole A/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Pole B/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Przeanalizuj razem (2)" }),
+    );
+    expect(opened).toEqual([["y", zakrzowParcel.id]]);
+    cleanup();
+  });
+});

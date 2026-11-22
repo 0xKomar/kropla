@@ -15,6 +15,8 @@ from pydantic import ValidationError
 from kowr_api import funding
 from kowr_api.report_models import (
     Action,
+    Backwater,
+    BackwaterParcel,
     Crop,
     CropCode,
     CropOption,
@@ -642,6 +644,35 @@ def pond_actions(ctx: Ctx) -> list[ActionDraft]:
     return out
 
 
+def weir_backwater(w: Raw, natural: bool, height_m: float) -> Backwater | None:
+    b = w.get("backwater")
+    if not isinstance(b, dict):
+        return None
+    neighbours = [
+        BackwaterParcel(
+            parcel_id=str(n["id"]),
+            number=str(n.get("number") or n["id"]),
+            length_m=f(n, "length_m"),
+        )
+        for n in b.get("neighbours", [])
+        if n.get("id")
+    ]
+    unattributed = f(b, "unattributed_m")
+    procedure = "permit" if natural else "consent" if neighbours or unattributed >= 5 else "none"
+    lines = geometry({"type": "LineString", "coordinates": b.get("line") or []})
+    return Backwater(
+        height_m=height_m,
+        length_m=f(b, "length_m"),
+        own_m=f(b, "own_m"),
+        neighbours=neighbours,
+        unattributed_m=unattributed,
+        procedure=procedure,
+        natural_watercourse=natural,
+        watercourse_name=str(w["name"]) if w.get("name") else None,
+        line=lines[0] if lines else None,
+    )
+
+
 def weir_actions(ctx: Ctx) -> list[ActionDraft]:
     out: list[ActionDraft] = []
     weir_h = f(ctx.raw, "weir_height_m", default=0.6)
@@ -677,9 +708,36 @@ def weir_actions(ctx: Ctx) -> list[ActionDraft]:
             ]
         )
         partner = water_partner(ctx, "stream" if natural else "ditch", [wid])
+        backwater = weir_backwater(w, natural, weir_h)
+        partner_ids = [partner]
+        if backwater is not None and backwater.procedure == "consent":
+            names = ", ".join(n.number for n in backwater.neighbours) or "sąsiednich"
+            permits = [
+                f"Spiętrzona woda sięga działek {names}: przed pracami potrzebna jest pisemna "
+                "zgoda ich właścicieli (Prawo wodne, art. 395 pkt 11). Bez zgody – pozwolenie "
+                "wodnoprawne.",
+                *permits[1:],
+            ]
+            for n in backwater.neighbours:
+                partner_ids.append(
+                    neighbour_partner(
+                        ctx,
+                        n.parcel_id,
+                        f"Zastawka {wid} spiętrzy wodę w rowie na ok. {metres(n.length_m)} na jego "
+                        "działce – potrzebna jest jego pisemna zgoda.",
+                        wid,
+                    )
+                )
+        elif backwater is not None and backwater.procedure == "none":
+            permits = [
+                "Spiętrzona woda zostaje na Twoim gruncie: bez pozwolenia i bez zgłoszenia "
+                "(Prawo wodne, art. 395 pkt 11).",
+                *permits[1:],
+            ]
         draft = {
             "id": wid,
             "kind": "weir",
+            "backwater": backwater,
             "title": "Piętrzenie wody na cieku" if natural else "Zastawka na rowie",
             "where": where,
             "benefit": (
@@ -692,7 +750,7 @@ def weir_actions(ctx: Ctx) -> list[ActionDraft]:
             "location": point(w.get("lonlat")),
             "in_own_parcel": bool(w.get("in_parcel")),
             "on_parcel_id": None,
-            "partner_ids": [partner],
+            "partner_ids": list(dict.fromkeys(partner_ids)),
             "why": explain(
                 f"Zastawka o wysokości {num(weir_h, 1)} m cofa wodę w górę "
                 f"{'cieku' if natural else 'rowu'} na ok. {num(nice(f(w, 'backwater_m')))} m.",
@@ -710,7 +768,7 @@ def weir_actions(ctx: Ctx) -> list[ActionDraft]:
                 f"× połowa długości cofki przy piętrzeniu {num(weir_h, 1)} m.",
                 ctx.src("bdot10k", "nmt"),
             ),
-            "layer_ids": ["weirs", "watercourses"],
+            "layer_ids": ["weirs", "weir_backwater", "watercourses"],
         }
         out.append((storage, draft))
     best = sorted(out, key=lambda t: -t[0])[:2]
@@ -963,18 +1021,35 @@ def drainage_action(ctx: Ctx, have_weir: bool) -> ActionDraft | None:
 
 def assessment_unavailable_reason(ctx: Ctx) -> str | None:
     water = ctx.water
-    current = water.get("current") or {}
     if water.get("reason") == "processing":
         return "Bilans wody jeszcze się liczy. Pokazujemy dostępne dane o terenie."
     if water.get("status") != "available" or not ctx.seasons:
         return "Brakuje danych pogodowych potrzebnych do oceny niedoboru wody."
     if water.get("omitted_season_years"):
         return "Brakuje danych pogodowych do obliczenia części sezonów."
-    if (
-        current.get("date") != ctx.analysis_date.isoformat()
-        or current.get("soil_water_pct") is None
-    ):
-        return "Brakuje pełnych danych do oceny niedoboru wody dla wybranej daty."
+    # The ten whole seasons carry the assessment. A missing or older state on the analysis date
+    # (IMGW publishes with a delay; the winter balance restarts on 1 November) only removes the
+    # 'now' conclusion and is named in the limitations.
+    return None
+
+
+def water_now_limitation(ctx: Ctx) -> str | None:
+    current = g(ctx.water, "current", default=None) or {}
+    until = ctx.water.get("data_until")
+    if current.get("date") == ctx.analysis_date.isoformat():
+        return None
+    if current.get("date"):
+        day = date_pl(date.fromisoformat(str(current["date"])))
+        return (
+            f"Stan wody w glebie podajemy na {day}: dane pogodowe IMGW nie obejmują jeszcze "
+            "wybranego dnia."
+        )
+    if until:
+        day = date_pl(date.fromisoformat(str(until)))
+        return (
+            f"Dane pogodowe IMGW kończą się {day}, więc nie oceniamy wody w glebie na wybrany "
+            "dzień. Ocena i zalecenia opierają się na 10 pełnych sezonach."
+        )
     return None
 
 
@@ -1603,6 +1678,13 @@ LAYERS: dict[str, LayerDef] = {
         True,
         LayerStyle(kind="point", color="#00838f"),
     ),
+    "weir_backwater": (
+        "Zasięg spiętrzenia",
+        "Odcinek rowu, w którym zastawka zatrzyma wodę. Decyduje, czyja zgoda jest potrzebna.",
+        "retention",
+        True,
+        LayerStyle(kind="line", color="#0a84ff", weight=6.0),
+    ),
     "risk_erosion": (
         "Ryzyko erozji",
         "Tu ulewa może wymywać ziemię z pola.",
@@ -1743,7 +1825,7 @@ def build_layers(ctx: Ctx) -> list[MapLayer]:
         if lid in ("windbreak", "shelter") and (not measured_wind or not can_recommend):
             continue
         data = collection(raw_layers.get(lid))
-        if lid in ("ponds", "weirs"):  # show only the sites the report recommends
+        if lid in ("ponds", "weirs", "weir_backwater"):  # only the sites the report recommends
             data = FeatureCollection(
                 features=[ft for ft in data.features if ft.properties.get("id") in ctx.kept]
             )
@@ -1842,6 +1924,9 @@ def build_limitations(ctx: Ctx, actions: list[Action] | None = None) -> list[str
     money = funding_limitation(actions or [])
     if money:
         out.append(money)
+    lag = water_now_limitation(ctx) if ctx.water.get("status") == "available" else None
+    if lag:
+        out.append(lag)
     if ctx.overview:
         out[0] = (
             "Podgląd terenu ma siatkę 5 m. Źródło nie podaje daty pomiaru ani natywnej "
