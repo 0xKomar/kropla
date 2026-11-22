@@ -89,6 +89,16 @@ describe("API service", () => {
     });
   });
 
+  it("displays the terrain coverage reason returned by the report endpoint", async () => {
+    const message = "Brakuje zgodnego NMT o rozdzielczości 1 m.";
+    const api = createApiService(baseUrl, async () =>
+      Response.json({ detail: message }, { status: 502 }),
+    );
+    await expect(
+      api.report({ parcelId: "142308_2.0005.1459", crop: "winter_wheat" }),
+    ).rejects.toMatchObject({ message });
+  });
+
   it("reports a network failure", async () => {
     const request = vi.fn<typeof fetch>(() =>
       Promise.reject(new TypeError("Failed to fetch")),
