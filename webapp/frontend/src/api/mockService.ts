@@ -1,4 +1,4 @@
-import type { ApiService } from "./client";
+import { type ApiService, createApiService } from "./client";
 
 function wait(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -37,6 +37,9 @@ export function createMockService(reportDelayMs = 6000): ApiService {
         crop,
         analysis_date: date ?? zakrzowReport.analysis_date,
       };
+    },
+    chat(query, signal) {
+      return createApiService(window.location.origin).chat(query, signal);
     },
   };
 }

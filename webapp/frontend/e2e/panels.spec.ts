@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openMap } from "./open-map";
 
 for (const viewport of [
   { width: 1500, height: 810 },
@@ -9,6 +10,7 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("/?mock=1&delay=0");
+    await openMap(page);
 
     await page
       .getByRole("searchbox", { name: "Numer działki" })
@@ -101,6 +103,7 @@ for (const viewport of [
     // The report legend test does not require upstream tile or font traffic.
     await page.route("https://**/*", (route) => route.abort());
     await page.goto("/?mock=1&delay=0");
+    await openMap(page);
     await page
       .getByRole("searchbox", { name: "Numer działki" })
       .fill("260305_5.0022.271/2");

@@ -88,6 +88,10 @@ Position = tuple[float, float]
 
 class ParcelSummary(ApiModel):
     id: str = Field(description="TERYT parcel id, e.g. 260305_5.0022.271/2")
+    parcel_ids: list[str] = Field(
+        default_factory=list,
+        description="Member parcel IDs when the geometry represents a combined area",
+    )
     number: str = Field(description="Parcel number within the precinct, e.g. 271/2")
     precinct: str = Field(description="Obręb ewidencyjny")
     commune: str = Field(description="Gmina")

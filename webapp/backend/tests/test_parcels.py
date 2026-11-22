@@ -91,6 +91,58 @@ def test_overview_report_keeps_water_and_omits_unreliable_local_advice(
     )
 
 
+def test_combined_report_passes_all_ids_and_exposes_them(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first, second = "260305_5.0022.271/2", "260305_5.0022.272"
+    calls: list[tuple[str, str, tuple[str, ...]]] = []
+
+    def fake(
+        parcel_id: str, day: date, crop: str, terrain_mode: str, members: tuple[str, ...]
+    ) -> tuple[dict[str, Any], float]:
+        calls.append((parcel_id, terrain_mode, members))
+        raw = raw_report()
+        raw["parcel"]["parcel_ids"] = list(members)
+        return raw, 1.0
+
+    monkeypatch.setattr(analysis_runner, "run_report", fake)
+    response = client.get(
+        "/api/report",
+        params=[("parcel_id", "combined"), ("parcel_ids", second), ("parcel_ids", first)],
+    )
+    assert response.status_code == 200, response.text
+    assert calls == [(first, "overview", (first, second))]
+    assert response.json()["parcel"]["parcel_ids"] == [first, second]
+    assert any("połączony obszar" in item for item in response.json()["limitations"])
+
+
+@pytest.mark.parametrize(
+    "members",
+    [
+        ["260305_5.0022.271/2"],
+        ["260305_5.0022.271/2", "260305_5.0022.271/2"],
+        [],
+        ["260305_5.0022.271/2", "niepoprawny"],
+        ["260305_5.0022.271/2", *[f"260305_5.0022.{i}" for i in range(10)]],
+    ],
+)
+def test_combined_report_rejects_invalid_selections(client: TestClient, members: list[str]) -> None:
+    response = client.get(
+        "/api/report",
+        params=[("parcel_id", "combined"), *[("parcel_ids", x) for x in members]],
+    )
+    assert response.status_code == 422
+
+
+def test_report_rejects_group_parameters_with_single_parcel_id(client: TestClient) -> None:
+    first, second = "260305_5.0022.271/2", "260305_5.0022.272"
+    response = client.get(
+        "/api/report",
+        params=[("parcel_id", first), ("parcel_ids", first), ("parcel_ids", second)],
+    )
+    assert response.status_code == 422
+
+
 @pytest.mark.parametrize(
     ("day", "fragment"),
     [

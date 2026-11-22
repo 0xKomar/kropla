@@ -239,6 +239,300 @@ button {
   box-shadow: none;
 }
 
+.map-shell {
+  position: absolute;
+  inset: 0;
+}
+
+.pola-launcher {
+  position: absolute;
+  z-index: 1250;
+  right: calc(var(--safe-right) + 70px);
+  bottom: calc(var(--status-height) + 18px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 6px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--color-panel-header-text);
+  background: var(--color-panel-header-surface);
+  box-shadow: var(--shadow);
+  font-weight: 700;
+}
+
+.pola-launcher-avatar,
+.pola-avatar,
+.pola-intro-avatar {
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.pola-launcher-avatar {
+  width: 44px;
+  height: 44px;
+}
+.pola-avatar {
+  width: 46px;
+  height: 46px;
+}
+.pola-intro-avatar {
+  width: 34px;
+  height: 34px;
+}
+
+.pola-widget {
+  position: absolute;
+  z-index: 1400;
+  right: calc(var(--safe-right) + 70px);
+  bottom: calc(var(--status-height) + 18px);
+  display: flex;
+  flex-direction: column;
+  width: min(410px, calc(100vw - 92px));
+  height: min(680px, calc(100dvh - 110px));
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.pola-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  color: var(--color-panel-header-text);
+  background: var(--color-panel-header-surface);
+}
+.pola-header-copy {
+  flex: 1;
+  min-width: 0;
+}
+.pola-header-copy h2 {
+  font-size: 17px;
+  line-height: 1.2;
+}
+.pola-header-copy h2:focus {
+  outline: none;
+  box-shadow: none;
+}
+.pola-header-copy p {
+  margin-top: 3px;
+  font-size: 12px;
+  opacity: 0.78;
+}
+.pola-map-button,
+.pola-close {
+  border: 1px solid rgb(255 255 255 / 28%);
+  color: inherit;
+  background: transparent;
+}
+.pola-map-button {
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.pola-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.pola-scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 14px 24px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--card));
+}
+.pola-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.pola-intro > div,
+.pola-message-assistant {
+  padding: 11px 13px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px 14px 14px 14px;
+  background: var(--card);
+  line-height: 1.5;
+}
+.pola-intro p + p {
+  margin-top: 8px;
+}
+.pola-map-pick,
+.pola-suggestions button {
+  align-self: flex-start;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--hairline));
+  border-radius: 10px;
+  color: var(--accent-text);
+  text-align: left;
+  background: var(--card);
+}
+.pola-map-pick {
+  margin-left: 42px;
+}
+.pola-suggestions {
+  display: grid;
+  align-self: flex-start;
+  gap: 8px;
+}
+.pola-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pola-message {
+  max-width: 95%;
+}
+.pola-message-user {
+  align-self: flex-end;
+  padding: 10px 12px;
+  border-radius: 14px 4px 14px 14px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+}
+.pola-speaker {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pola-message-text {
+  margin: 4px 0 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pola-message-text a,
+.pola-sources a {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+.pola-sources {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.pola-sources span,
+.pola-privacy {
+  color: var(--muted);
+}
+.pola-sources a {
+  overflow-wrap: anywhere;
+}
+.pola-unverified,
+.pola-error {
+  margin: 8px 0 0;
+  color: var(--alert);
+  font-size: 12px;
+}
+.pola-pending {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pola-parcel {
+  display: grid;
+  gap: 4px;
+  padding: 13px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--hairline));
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 13px;
+}
+.pola-parcel-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.pola-parcel > strong {
+  font-size: 15px;
+}
+.pola-parcel > p {
+  margin-top: 5px;
+}
+.pola-analysis-controls {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pola-analysis-controls label {
+  font-weight: 700;
+}
+.pola-analysis-controls select {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--card);
+}
+.pola-composer {
+  padding: 12px 14px;
+  border-top: 1px solid var(--hairline);
+  background: var(--card);
+}
+.pola-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+.pola-form textarea {
+  min-width: 0;
+  min-height: 48px;
+  max-height: 120px;
+  padding: 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--card);
+  font: inherit;
+  resize: vertical;
+}
+.pola-form button {
+  align-self: end;
+}
+.pola-privacy {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+@media (max-width: 720px) {
+  .pola-widget {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .pola-header {
+    padding-top: calc(12px + var(--safe-top));
+  }
+  .pola-composer {
+    padding-bottom: calc(12px + var(--safe-bottom));
+  }
+  .pola-scroll {
+    padding: 22px 16px 24px;
+  }
+  .pola-launcher {
+    right: calc(var(--safe-right) + 62px);
+  }
+  .app[data-panel="open"] .pola-launcher {
+    bottom: calc(var(--status-height) + var(--pola-sheet-height) + 8px);
+  }
+}
+
 @keyframes view-in {
   from {
     opacity: 0;
@@ -1148,6 +1442,44 @@ button {
 .parcel-facts dd {
   font-size: 15px;
   font-weight: 600;
+}
+
+.parcel-selection {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.parcel-selection li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.parcel-selection small {
+  display: block;
+  color: var(--muted);
+}
+
+.parcel-add {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.parcel-add-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-small);
+  background: var(--fill);
+  font-size: 13px;
 }
 
 .options {

@@ -104,6 +104,8 @@ export function ReportPanel({
   }, [scrollRequest, expandedActionId]);
 
   const { parcel } = report;
+  const memberIds = parcel.parcel_ids ?? [];
+  const multiple = memberIds.length > 1;
   const district = [
     parcel.commune && `gm. ${parcel.commune}`,
     parcel.county && `pow. ${parcel.county}`,
@@ -113,7 +115,9 @@ export function ReportPanel({
   const assessmentReason =
     report.water.assessment_unavailable_reason ??
     (report.water.status === "unavailable"
-      ? "Brakuje danych do oceny wody na tej działce."
+      ? multiple
+        ? "Brakuje danych do oceny wody na wybranym obszarze."
+        : "Brakuje danych do oceny wody na tej działce."
       : null);
   const cropLabel =
     crops.find((crop) => crop.code === report.crop)?.label ??
@@ -127,8 +131,9 @@ export function ReportPanel({
           {isDemo ? " · dane przykładowe" : ""}
         </p>
         <h2 id="report-title" className="report-title">
-          Działka {parcel.number}
-          {parcel.precinct ? ` · ${parcel.precinct}` : ""}
+          {multiple
+            ? `Wspólny obszar · ${memberIds.length} ${memberIds.length <= 4 ? "działki" : "działek"}`
+            : `Działka ${parcel.number}${parcel.precinct ? ` · ${parcel.precinct}` : ""}`}
         </h2>
         <p className="report-meta">
           {district ? `${district} · ` : ""}
@@ -137,8 +142,10 @@ export function ReportPanel({
         <p className="report-meta">
           {cropLabel} · stan na {formatDate(report.analysis_date)}
         </p>
-        <p className="report-id print-only">
-          Identyfikator działki: {parcel.id}
+        <p className={multiple ? "report-meta" : "report-id print-only"}>
+          {multiple
+            ? `Działki: ${memberIds.join(", ")}`
+            : `Identyfikator działki: ${parcel.id}`}
         </p>
         <div className="report-actions no-print">
           <button

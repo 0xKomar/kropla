@@ -1780,6 +1780,13 @@ def build_limitations(ctx: Ctx) -> list[str]:
             "od ewidencji gruntów i budynków. Przed wyborem miejsca na zbiornik sprawdź granice "
             "działki w EGiB."
         )
+    if len(ctx.parcel.get("parcel_ids", [])) > 1:
+        out.append(
+            "Analiza obejmuje połączony obszar wskazanych działek i jedną wybraną uprawę. "
+            "Wspólna ocena pogody i gleby może nie pokazywać różnic między działkami."
+        )
+        if not ctx.overview and g(ctx.parcel, "geometry", "type") == "MultiPolygon":
+            out.append("Dla oddzielonych działek nie wyznaczono jednego pasa zadrzewień.")
     if ctx.raw.get("neighbour_cadastre_incomplete") and not ctx.overview:
         out.append(
             "Nie udało się ustalić wszystkich działek sąsiednich przy punktach analizy. "
@@ -1888,6 +1895,7 @@ def build_report(raw: Raw, compute_seconds: float) -> ParcelReport:
     centroid = p.get("centroid") or [0.0, 0.0]
     parcel = ParcelSummary(
         id=str(p.get("id")),
+        parcel_ids=[str(item) for item in p.get("parcel_ids", [])],
         number=str(p.get("number", "")),
         precinct=str(p.get("precinct", "")),
         commune=str(p.get("commune", "")),

@@ -117,6 +117,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pola/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chat With Pola */
+        post: operations["chatWithPola"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/report": {
         parameters: {
             query?: never;
@@ -595,6 +612,11 @@ export interface components {
              */
             number: string;
             /**
+             * Parcel Ids
+             * @description Member parcel IDs when the geometry represents a combined area
+             */
+            parcel_ids?: string[];
+            /**
              * Precinct
              * @description Obręb ewidencyjny
              */
@@ -629,6 +651,146 @@ export interface components {
             parcel_id?: string | null;
             /** Reason */
             reason: string;
+        };
+        /** PolaChatRequest */
+        PolaChatRequest: {
+            /** Messages */
+            messages: components["schemas"]["PolaMessage"][];
+            parcel?: components["schemas"]["PolaParcelContext"] | null;
+            report?: components["schemas"]["PolaReportContext"] | null;
+        };
+        /** PolaChatResponse */
+        PolaChatResponse: {
+            /** Answer */
+            answer: string;
+            /** Checked On */
+            checked_on: string;
+            /** Citations */
+            citations: components["schemas"]["PolaCitation"][];
+        };
+        /** PolaCitation */
+        PolaCitation: {
+            /** End Index */
+            end_index: number;
+            /** Start Index */
+            start_index: number;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** PolaMessage */
+        PolaMessage: {
+            /** Content */
+            content: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+        };
+        /**
+         * PolaParcelContext
+         * @description A selected parcel before analysis; not an assessment of its conditions.
+         */
+        PolaParcelContext: {
+            /** Area Ha */
+            area_ha: number;
+            /**
+             * Commune
+             * @default
+             */
+            commune: string;
+            /**
+             * County
+             * @default
+             */
+            county: string;
+            /** Crop */
+            crop: string;
+            /** Number */
+            number: string;
+            /**
+             * Precinct
+             * @default
+             */
+            precinct: string;
+            /**
+             * Voivodeship
+             * @default
+             */
+            voivodeship: string;
+        };
+        /**
+         * PolaReportContext
+         * @description Only the report data needed to discuss funding; no geometry or parcel IDs.
+         */
+        PolaReportContext: {
+            /**
+             * Actions
+             * @default []
+             */
+            actions: string[];
+            /** Analysis Date */
+            analysis_date: string;
+            /** Area Ha */
+            area_ha: number;
+            /**
+             * Commune
+             * @default
+             */
+            commune: string;
+            /**
+             * County
+             * @default
+             */
+            county: string;
+            /** Crop */
+            crop: string;
+            /**
+             * Findings
+             * @default []
+             */
+            findings: string[];
+            /** Headline */
+            headline: string;
+            /**
+             * Is Demo
+             * @default false
+             */
+            is_demo: boolean;
+            /**
+             * Limitations
+             * @default []
+             */
+            limitations: string[];
+            /**
+             * Parcel Count
+             * @default 1
+             */
+            parcel_count: number;
+            /**
+             * Risks
+             * @default []
+             */
+            risks: string[];
+            /**
+             * Soil Summary
+             * @default
+             */
+            soil_summary: string;
+            /** Terrain Mode */
+            terrain_mode: string;
+            /**
+             * Voivodeship
+             * @default
+             */
+            voivodeship: string;
+            /**
+             * Water Summary
+             * @default
+             */
+            water_summary: string;
         };
         Position: [
             components["schemas"]["Longitude"],
@@ -1219,13 +1381,48 @@ export interface operations {
             };
         };
     };
+    chatWithPola: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolaChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolaChatResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getParcelReport: {
         parameters: {
             query: {
+                /** @description TERYT albo 'combined' dla wielu działek */
                 parcel_id: string;
                 crop?: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
                 date?: string | null;
                 terrain_mode?: "native" | "overview";
+                parcel_ids?: string[] | null;
             };
             header?: never;
             path?: never;

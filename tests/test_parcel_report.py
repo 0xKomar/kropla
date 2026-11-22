@@ -8,8 +8,10 @@ from unittest.mock import patch
 
 import numpy as np
 from shapely.geometry import MultiPolygon, Polygon, box, mapping
+from shapely.ops import unary_union
 
 import parcel_report
+import parcel_terrain
 
 
 class TerrainProgressTests(TestCase):
@@ -187,3 +189,96 @@ def test_pond_drainage_keeps_the_original_step_limit_and_rounding():
         "rec": rec, "pmask": mask, "x0": 0, "ytop": 0, "cell": 1,
     }, [pond])
     assert pond["parcel_share_draining_here_pct"] == round(100 * (7 / 2000), 1)
+
+
+class CombinedAreaTests(TestCase):
+    @staticmethod
+    def member(parcel_id, geometry):
+        return {
+            "id": parcel_id, "number": parcel_id.rsplit(".", 1)[-1],
+            "precinct": "Test", "commune": "Test", "county": "Test",
+            "voivodeship": "Test", "polygons": [mapping(geometry)["coordinates"]],
+        }
+
+    def test_overlapping_parcels_are_unioned_without_double_counting(self):
+        first = box(20.0, 50.0, 20.001, 50.001)
+        second = box(20.0005, 50.0, 20.0015, 50.001)
+        members = [self.member("260305_5.0022.1", first), self.member("260305_5.0022.2", second)]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "combined.json"
+            path.write_text(json.dumps({**members[0], "members": members}), encoding="utf-8")
+            selected = parcel_report.selected_parcel_info(members[0]["id"], path)
+        recovered = parcel_report.webmap._wgs(selected["geom"])
+        expected = unary_union([first, second])
+        self.assertLess(recovered.symmetric_difference(expected).area, expected.area * 1e-5)
+        self.assertLess(recovered.area, first.area + second.area)
+        self.assertEqual(selected["parcel_ids"], [member["id"] for member in members])
+
+    def test_distant_parcels_are_rejected_before_terrain_loading(self):
+        members = [
+            self.member("260305_5.0022.1", box(20.0, 50.0, 20.001, 50.001)),
+            self.member("260305_5.0022.2", box(21.0, 51.0, 21.001, 51.001)),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "combined.json"
+            path.write_text(json.dumps({**members[0], "members": members}), encoding="utf-8")
+            with self.assertRaisesRegex(parcel_report.CombinedAreaError, "zbyt duży"):
+                parcel_report.selected_parcel_info(members[0]["id"], path)
+
+    def test_terrain_mask_excludes_polygon_holes(self):
+        shape = Polygon(box(0, 0, 4, 4).exterior, [box(1, 1, 3, 3).exterior])
+        mask, _, _ = parcel_terrain.raster_mask(shape, 0, 4, 1, (4, 4))
+        self.assertEqual(int(mask.sum()), 12)
+        self.assertFalse(mask[1:3, 1:3].any())
+
+    def test_combined_selection_is_analyzed_as_one_area(self):
+        first = box(700800, 587200, 700810, 587210)
+        second = box(700810, 587200, 700820, 587210)
+        geom = unary_union([first, second])
+        members = [
+            self.member("200702_2.0006.118", parcel_report.webmap._wgs(first)),
+            self.member("200702_2.0006.119", parcel_report.webmap._wgs(second)),
+        ]
+        stats = {
+            "parcel_id": members[0]["id"], "elev_min_max_m": [121.0, 125.0],
+            "mean_slope_deg": 1.5, "inflow_from_upslope_ha": 0.0,
+            "total_area_leaving_parcel_ha": 0.0, "closed_depressions_in_parcel": {},
+            "storm_runoff_mm_CN78": {"35mm": 4.6}, "search_radius_m": 150,
+            "inflow_points": [], "pond_candidates": [], "weir_candidates": [],
+            "bdot10k": {"excluded_share_of_search_zone": 0.0}, "timing_s": {},
+        }
+        terrain = {
+            "stats": stats, "geom": geom, "view": geom, "search": geom.buffer(150),
+            "grid": {
+                "x0": 700805, "ytop": 587205, "cell": 1,
+                "rec": np.full((2, 2), -1), "pmask": np.full((2, 2), True),
+                "area_m2": np.ones((2, 2)), "wc": np.full((2, 2), False),
+            },
+            "neighbours": {}, "feats": [], "flow": [], "depressions": None, "basins": [],
+            "exclusion": None, "windbreak": None, "shelter": None, "dem_meta": {},
+        }
+        zones = {key: {"geom": None, "share_pct": 0.0}
+                 for key in ("erosion", "waterlogging", "drying")}
+        with tempfile.TemporaryDirectory() as directory:
+            selection = Path(directory) / "parcels.json"
+            selection.write_text(json.dumps({**members[0], "members": members}), encoding="utf-8")
+            with (
+                patch("parcel_report.parcel_info", side_effect=AssertionError("duplicate lookup")),
+                patch("parcel_report.soil_info", return_value={"awc_mm": 120.0}),
+                patch("parcel_report.imgw.wind_rose", return_value=(None, None, [], [])),
+                patch("parcel_report.bdot.prepare"),
+                patch("parcel_terrain.analyze", return_value=terrain) as analyze,
+                patch("parcel_report.risk.zones", return_value=zones),
+                patch("parcel_report.waterhistory.history", return_value={"status": "unavailable", "seasons": []}),
+                patch("dzialki.swi_region.latest", return_value=None),
+            ):
+                status, result = parcel_report.run(
+                    members[0]["id"], date(2024, 6, 15), "maize", 150, 300,
+                    selected_parcel=selection,
+                )
+        self.assertEqual(status, 0)
+        self.assertEqual(analyze.call_count, 1)
+        self.assertAlmostEqual(analyze.call_args.kwargs["geom"].area, geom.area, places=3)
+        self.assertEqual(analyze.call_args.kwargs["county_prefixes"], ["2007"])
+        self.assertEqual(result["parcel"]["parcel_ids"], [member["id"] for member in members])
+        self.assertAlmostEqual(result["parcel"]["area_ha"], 0.02, places=4)

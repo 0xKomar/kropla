@@ -2,10 +2,12 @@ import { useId } from "react";
 import type { Crop, CropCode, ParcelSummary, TerrainMode } from "../api/types";
 import { formatHectares, isoDay, minAnalysisDay } from "../lib/format";
 import { Disclosure } from "../ui/controls";
-import { BackIcon, CloseIcon, DropIcon } from "../ui/icons";
+import { BackIcon, CloseIcon, DropIcon, PlusIcon } from "../ui/icons";
 
 interface ParcelCardProps {
   parcel: ParcelSummary;
+  parcels: ParcelSummary[];
+  addingParcel: boolean;
   crops: Crop[];
   crop: CropCode;
   date: string;
@@ -17,11 +19,16 @@ interface ParcelCardProps {
   onDateChange: (date: string) => void;
   onSubmit: () => void;
   onClose: () => void;
+  onAddParcel: () => void;
+  onCancelAdd: () => void;
+  onRemoveParcel: (id: string) => void;
   onBackToReport?: (() => void) | undefined;
 }
 
 export function ParcelCard({
   parcel,
+  parcels,
+  addingParcel,
   crops,
   crop,
   date,
@@ -33,6 +40,9 @@ export function ParcelCard({
   onDateChange,
   onSubmit,
   onClose,
+  onAddParcel,
+  onCancelAdd,
+  onRemoveParcel,
   onBackToReport,
 }: ParcelCardProps) {
   const cropId = useId();
@@ -44,6 +54,8 @@ export function ParcelCard({
   const place = [parcel.precinct, parcel.commune && `gm. ${parcel.commune}`]
     .filter(Boolean)
     .join(" · ");
+  const multiple = parcels.length > 1;
+  const totalArea = parcels.reduce((sum, item) => sum + item.area_ha, 0);
 
   return (
     <form
@@ -65,7 +77,9 @@ export function ParcelCard({
             Wróć do raportu
           </button>
         ) : (
-          <span className="eyebrow">Wybrana działka</span>
+          <span className="eyebrow">
+            {multiple ? "Wybrane działki" : "Wybrana działka"}
+          </span>
         )}
         <button
           type="button"
@@ -77,21 +91,69 @@ export function ParcelCard({
         </button>
       </div>
       <h2 id="parcel-title" className="parcel-title">
-        Działka {parcel.number}
+        {multiple
+          ? `Wybrane działki (${parcels.length})`
+          : `Działka ${parcel.number}`}
       </h2>
-      {place ? <p className="parcel-place">{place}</p> : null}
+      {!multiple && place ? <p className="parcel-place">{place}</p> : null}
       <dl className="parcel-facts">
         <div>
-          <dt>Powierzchnia</dt>
-          <dd>{formatHectares(parcel.area_ha)}</dd>
+          <dt>{multiple ? "Suma powierzchni" : "Powierzchnia"}</dt>
+          <dd>{formatHectares(multiple ? totalArea : parcel.area_ha)}</dd>
         </div>
-        {parcel.county ? (
+        {!multiple && parcel.county ? (
           <div>
             <dt>Powiat</dt>
             <dd>{parcel.county}</dd>
           </div>
         ) : null}
       </dl>
+
+      {multiple ? (
+        <ul className="parcel-selection" aria-label="Wybrane działki">
+          {parcels.map((item) => (
+            <li key={item.id}>
+              <span>
+                <strong>Działka {item.number}</strong>
+                <small>
+                  {[item.precinct, item.commune, item.id]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </small>
+              </span>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={`Usuń działkę ${item.number}, ${item.id}`}
+                onClick={() => onRemoveParcel(item.id)}
+              >
+                <CloseIcon size={16} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {addingParcel ? (
+        <div className="parcel-add-hint" role="status">
+          <span>Wpisz numer kolejnej działki lub kliknij ją na mapie.</span>
+          <button type="button" className="text-button" onClick={onCancelAdd}>
+            Anuluj
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="button button-secondary parcel-add"
+          onClick={onAddParcel}
+          disabled={parcels.length >= 10}
+        >
+          <PlusIcon size={16} />
+          {parcels.length >= 10
+            ? "Maksymalnie 10 działek"
+            : "Dodaj kolejną działkę"}
+        </button>
+      )}
 
       <label className="field" htmlFor={cropId}>
         <span className="field-label">Co tu rośnie?</span>
@@ -107,6 +169,11 @@ export function ParcelCard({
             </option>
           ))}
         </select>
+        {multiple ? (
+          <span className="field-hint">
+            Wybierz jedną uprawę dla całego obszaru.
+          </span>
+        ) : null}
       </label>
 
       <label className="field">
@@ -150,9 +217,11 @@ export function ParcelCard({
 
       <button type="submit" className="button button-primary button-block">
         <DropIcon size={18} />
-        Sprawdź wodę na tej działce
+        {multiple
+          ? "Sprawdź wodę na całym obszarze"
+          : "Sprawdź wodę na tej działce"}
       </button>
-      <p className="parcel-id">Nr TERYT: {parcel.id}</p>
+      {!multiple ? <p className="parcel-id">Nr TERYT: {parcel.id}</p> : null}
     </form>
   );
 }
