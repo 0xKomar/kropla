@@ -35,9 +35,26 @@ export function formatNumber(value: number, decimals = 0): string {
  * four-digit sums are grouped too, matching the backend wording ("ok. 3 800 zł").
  */
 export function formatPln(value: number): string {
-  const digits = String(Math.round(Math.abs(value)));
-  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  const grouped = groupDigits(String(Math.round(Math.abs(value))));
   return `${value < 0 ? "-" : ""}${grouped}\u00a0zł`;
+}
+
+/** "6000" -> "6 000" with non-breaking spaces. */
+function groupDigits(digits: string): string {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+}
+
+/**
+ * Złoty amounts inside free text from the web ("do 6000 zł", "6 000,00 PLN") written the
+ * same way as formatPln: grouped thousands and no line break before the unit. Only numbers
+ * right before a currency are touched, so years ("na 2027 r.") and percentages stay as they are.
+ */
+export function formatMoneyText(text: string): string {
+  return text.replace(
+    /(?<![\d.,])(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)([.,]\d{1,2})?\s*(złotych|zł|PLN)(?![\p{L}])/gu,
+    (_match, amount: string, fraction: string | undefined, unit: string) =>
+      `${groupDigits(amount.replace(/\D/g, ""))}${fraction ?? ""}\u00a0${unit}`,
+  );
 }
 
 export function formatHectares(areaHa: number): string {
@@ -109,6 +126,58 @@ export function localCallStatusLabel(
     default:
       return "Termin nieznany";
   }
+}
+
+/** Whole days from one ISO date to another (negative when `to` is earlier). */
+export function daysBetween(fromIso: string, toIso: string): number | null {
+  const day = (iso: string) => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+    return match
+      ? Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+      : null;
+  };
+  const from = day(fromIso);
+  const to = day(toIso);
+  if (from === null || to === null) return null;
+  return Math.round((to - from) / 86_400_000);
+}
+
+/**
+ * Time left on an open call ("zostało 19 dni") or until an announced one starts ("za 51 dni"),
+ * counted from the report's analysis date. Null when the date is missing or already past.
+ */
+export function localCallTimeLeft(
+  call: Pick<LocalCall, "status" | "open_from" | "open_to">,
+  analysisDate: string,
+): string | null {
+  if (call.status === "open" && call.open_to) {
+    const days = daysBetween(analysisDate, call.open_to);
+    if (days === null || days < 0) return null;
+    if (days === 0) return "ostatni dzień";
+    if (days === 1) return "został 1 dzień";
+    return `${pluralize(days, "został", "zostały", "zostało")} ${days} dni`;
+  }
+  if (call.status === "upcoming" && call.open_from) {
+    const days = daysBetween(analysisDate, call.open_from);
+    if (days === null || days <= 0) return null;
+    if (days === 1) return "od jutra";
+    return `za ${days} dni`;
+  }
+  return null;
+}
+
+/** Status chip text with the time left when the analysis date is known. */
+export function localCallDeadlineLabel(
+  call: Pick<LocalCall, "status" | "open_from" | "open_to">,
+  analysisDate?: string,
+  referenceYear?: number,
+): string {
+  const year =
+    referenceYear ??
+    (analysisDate ? Number(analysisDate.slice(0, 4)) || undefined : undefined);
+  const status = localCallStatusLabel(call, year);
+  const left = analysisDate ? localCallTimeLeft(call, analysisDate) : null;
+  return left ? `${status} · ${left}` : status;
 }
 
 export const localCallLevelLabels: Record<LocalCallLevel, string> = {

@@ -2,7 +2,9 @@ import type { Action, Partner, Source } from "../api/types";
 import { effortDots, effortLabels } from "../lib/format";
 import { ChevronIcon, MapPinIcon } from "../ui/icons";
 import { BreakEven } from "./BreakEven";
+import { actionFacts } from "./Eligibility";
 import { FundingList, FundingSummary } from "./FundingList";
+import { NearbyContractors } from "./NearbyContractors";
 import { Why } from "./Why";
 
 interface ActionsProps {
@@ -104,7 +106,9 @@ export function Actions({
                 <FundingList
                   funding={action.funding ?? []}
                   actionId={action.id}
+                  eligibilityFacts={actionFacts(action)}
                 />
+                <NearbyContractors kind={action.kind} />
                 <div className="card-footer">
                   <Why why={action.why} sources={sources} />
                   {action.location || (action.layer_ids ?? []).length > 0 ? (

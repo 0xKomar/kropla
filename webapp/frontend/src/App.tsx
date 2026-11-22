@@ -38,9 +38,17 @@ import type { TopographyId } from "./map/topography";
 import { ErrorNotice } from "./panel/Notices";
 import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
-import { useLocalFunding } from "./report/LocalFunding";
+import { hasLocalFundingSection, useLocalFunding } from "./report/LocalFunding";
+import { ContractorsContext } from "./report/NearbyContractors";
 import { ReportPanel } from "./report/ReportPanel";
 import { PolaChat } from "./report/PolaChat";
+import { Tour, TourOffer } from "./tour/Tour";
+import { initialTourMode, markTourSeen, readTourSeen } from "./tour/tourState";
+import {
+  buildTourSteps,
+  EXAMPLE_PARCEL_QUERY,
+  type TourControls,
+} from "./tour/tourSteps";
 import { BaseMapPicker } from "./ui/BaseMapPicker";
 import { LayersIcon, MapPinIcon, OverviewMapIcon } from "./ui/icons";
 import { LayersPanel } from "./ui/LayersPanel";
@@ -139,12 +147,28 @@ export function App() {
   const [selectedParcels, setSelectedParcels] = useState<ParcelSummary[]>([]);
   const [addingParcel, setAddingParcel] = useState(false);
   const [report, setReport] = useState<ParcelReport | null>(null);
+  const reportRef = useRef(report);
+  reportRef.current = report;
   // Loaded only once a report is on screen, so it never delays the report itself.
   const localFunding = useLocalFunding(
     api.localFunding,
     // A combined area has the id "combined"; its first parcel names the gmina.
     report?.parcel.parcel_ids?.[0] ?? report?.parcel.id ?? null,
     report?.analysis_date,
+  );
+  const eligibility = useMemo(
+    () => ({ start: api.startEligibility, poll: api.eligibility }),
+    [api],
+  );
+  // "Kto to zrobi w okolicy" loads per action, only when the farmer opens it.
+  const contractorsParcelId =
+    report?.parcel.parcel_ids?.[0] ?? report?.parcel.id ?? null;
+  const contractors = useMemo(
+    () =>
+      contractorsParcelId
+        ? { load: api.contractors, parcelId: contractorsParcelId }
+        : null,
+    [api, contractorsParcelId],
   );
   const [lookupPending, setLookupPending] = useState(false);
   const [searchError, setSearchError] = useState<{
@@ -180,6 +204,16 @@ export function App() {
   const [expandedActionId, setExpandedActionId] = useState<string | null>(null);
   const [scrollRequest, setScrollRequest] = useState(0);
   const [snap, setSnap] = useState<SheetSnap>("half");
+  const [tourStart] = useState(() =>
+    initialTourMode({
+      search: window.location.search,
+      webdriver: navigator.webdriver === true,
+      seen: readTourSeen(),
+    }),
+  );
+  const [tourOpen, setTourOpen] = useState(tourStart === "start");
+  const [tourOffer, setTourOffer] = useState(tourStart === "offer");
+  const [tourRun, setTourRun] = useState(0);
 
   useEffect(() => {
     if (view.name !== "intro" && !panelCollapsed) {
@@ -548,22 +582,25 @@ export function App() {
       : 46;
 
   const reportPanel = report ? (
-    <ReportPanel
-      localFunding={localFunding}
-      key={`${report.parcel.id}:${report.parcel.parcel_ids?.join(",") ?? ""}:${report.crop}:${report.analysis_date}`}
-      report={report}
-      crops={crops}
-      visibleLayers={visibleLayers}
-      expandedActionId={expandedActionId}
-      scrollRequest={scrollRequest}
-      isDemo={isDemo}
-      onExpandAction={setExpandedActionId}
-      onShowAction={showAction}
-      onShowFinding={showFinding}
-      onShowPartner={showPartner}
-      onToggleRisk={toggleRisk}
-      onNewParcel={closePanel}
-    />
+    <ContractorsContext.Provider value={contractors}>
+      <ReportPanel
+        localFunding={localFunding}
+        eligibility={eligibility}
+        key={`${report.parcel.id}:${report.parcel.parcel_ids?.join(",") ?? ""}:${report.crop}:${report.analysis_date}`}
+        report={report}
+        crops={crops}
+        visibleLayers={visibleLayers}
+        expandedActionId={expandedActionId}
+        scrollRequest={scrollRequest}
+        isDemo={isDemo}
+        onExpandAction={setExpandedActionId}
+        onShowAction={showAction}
+        onShowFinding={showFinding}
+        onShowPartner={showPartner}
+        onToggleRisk={toggleRisk}
+        onNewParcel={closePanel}
+      />
+    </ContractorsContext.Provider>
   ) : null;
 
   const panel = (() => {
@@ -636,6 +673,51 @@ export function App() {
     }
   })();
 
+  const startTour = () => {
+    markTourSeen();
+    setTourOffer(false);
+    setTourRun((run) => run + 1);
+    setTourOpen(true);
+  };
+
+  const tourControls: TourControls = {
+    showPola: (open) => {
+      returnToPola.current = false;
+      setPolaOpen(open);
+    },
+    showParcelForm: () => {
+      setPolaOpen(false);
+      setLayersOpen(false);
+      setPanelCollapsed(false);
+      setSnap("half");
+      setView((current) =>
+        current.name === "report" ? { name: "parcel" } : current,
+      );
+    },
+    showReport: () => {
+      setPolaOpen(false);
+      setLayersOpen(false);
+      setPanelCollapsed(false);
+      if (isMobile) setSnap("full");
+      setView((current) =>
+        current.name === "parcel" && reportRef.current
+          ? { name: "report" }
+          : current,
+      );
+    },
+    loadExample: () => handleSearch(EXAMPLE_PARCEL_QUERY),
+    runAnalysis: () => {
+      const target = selectedParcels[0] ?? parcel;
+      if (target)
+        runReport({
+          parcel: target,
+          parcels: selectedParcels,
+          crop,
+          day: date,
+        });
+    },
+  };
+
   return (
     <div
       className="app"
@@ -674,6 +756,7 @@ export function App() {
           onCadastreStatusChange={setCadastreStatus}
           topographyStatus={topographyStatus}
           onTopographyStatusChange={handleTopographyStatus}
+          onShowTour={startTour}
         />
 
         <header className="topbar no-print">
@@ -862,7 +945,43 @@ export function App() {
             });
         }}
         onChat={api.chat}
+        onShowTour={startTour}
       />
+      {tourOffer && !tourOpen ? (
+        <TourOffer
+          onAccept={startTour}
+          onDismiss={() => {
+            markTourSeen();
+            setTourOffer(false);
+          }}
+        />
+      ) : null}
+      {tourOpen ? (
+        <Tour
+          key={tourRun}
+          steps={buildTourSteps(tourControls)}
+          context={{
+            mobile: isMobile,
+            hasParcel: parcel !== null,
+            loading: view.name === "loading",
+            hasReport: report !== null,
+            hasActions:
+              report !== null &&
+              report.actions.length > 0 &&
+              !report.water.assessment_unavailable_reason &&
+              report.water.status !== "unavailable",
+            hasLocalFunding: hasLocalFundingSection(localFunding),
+          }}
+          problem={
+            searchError?.message ??
+            (view.name === "error" ? view.message : null)
+          }
+          onClose={() => {
+            markTourSeen();
+            setTourOpen(false);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

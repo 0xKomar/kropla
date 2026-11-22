@@ -27,6 +27,7 @@ export const skalbmierzLocalFunding: LocalFunding = {
       url: "https://www.wfos.com.pl/",
       published: "2026-09-03",
       source_domain: "wfos.com.pl",
+      verified: false,
     },
     {
       title:
@@ -43,6 +44,7 @@ export const skalbmierzLocalFunding: LocalFunding = {
       url: "https://www.gov.pl/web/arimr",
       published: "2026-05-29",
       source_domain: "gov.pl",
+      verified: true,
     },
     {
       title: "Przykład: dotacja celowa dla spółek wodnych na 2027 r.",
@@ -58,6 +60,7 @@ export const skalbmierzLocalFunding: LocalFunding = {
       url: "https://www.gov.pl/web/uw-swietokrzyski",
       published: "2026-11-14",
       source_domain: "gov.pl",
+      verified: true,
     },
     {
       title: "Przykład: dotacja do budowy studni głębinowej w gospodarstwie",
@@ -73,6 +76,7 @@ export const skalbmierzLocalFunding: LocalFunding = {
       url: "https://www.skalbmierz.pl/",
       published: "2026-10-28",
       source_domain: "skalbmierz.pl",
+      verified: true,
     },
   ],
 };
