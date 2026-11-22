@@ -47,6 +47,9 @@ class TerrainProgressTests(TestCase):
         }
         zones = {key: {"geom": None, "share_pct": 0.0}
                  for key in ("erosion", "waterlogging", "drying")}
+        natura = {"checked": True, "in_site": True,
+                  "sites": [{"code": "PLB260001", "name": "Dolina Nidy", "kind": "OSO"}],
+                  "source": parcel_report.natura2000.SOURCE, "error": None}
 
         with tempfile.TemporaryDirectory() as directory:
             progress = Path(directory) / "terrain.json"
@@ -70,6 +73,7 @@ class TerrainProgressTests(TestCase):
                 patch("parcel_report.soil_info", return_value={"awc_mm": 120.0}),
                 patch("parcel_report.imgw.wind_rose", return_value=(None, None, [], [])),
                 patch("parcel_report.bdot.prepare"),
+                patch("parcel_report.natura2000.check", return_value=natura),
                 patch("parcel_terrain.analyze", return_value=terrain) as analyze,
                 patch("parcel_terrain.sources.parcel_at", side_effect=ValueError("bad ULDK record")),
                 patch("parcel_report.risk.zones", return_value=zones),
@@ -90,6 +94,8 @@ class TerrainProgressTests(TestCase):
         self.assertEqual(partial["layers"]["parcel"], final["layers"]["parcel"])
         self.assertEqual(final["water"]["status"], "available")
         self.assertIsNone(final["windbreak"])
+        self.assertEqual(final["natura2000"], natura)
+        self.assertIn("natura2000", {value["id"] for value in final["sources"]})
         if mode == "native":
             self.assertTrue(partial["neighbour_cadastre_incomplete"])
             self.assertTrue(final["neighbour_cadastre_incomplete"])

@@ -137,6 +137,10 @@ class WeatherEvidenceTests(TestCase):
             patch("parcel_report.bdot.prepare"),
             patch("parcel_report.waterhistory.history", return_value={}),
             patch("parcel_report.imgw.wind_rose", side_effect=wind),
+            patch(
+                "parcel_report.natura2000.check",
+                return_value=parcel_report.natura2000.unchecked("test"),
+            ),
             patch("parcel_terrain.analyze", side_effect=LookupError("terrain fixture only")),
         ):
             status, _ = parcel_report.run(info["id"], date(2022, 6, 15), "maize", 150, 300)

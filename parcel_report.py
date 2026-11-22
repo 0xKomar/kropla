@@ -28,7 +28,7 @@ from pyproj.enums import TransformDirection
 from shapely import transform, wkt
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, mapping
 
-from dzialki import bdot, imgw, model, nmt_overview, risk, sources, waterhistory, webmap
+from dzialki import bdot, imgw, model, natura2000, nmt_overview, risk, sources, waterhistory, webmap
 
 ULDK_INFO = "teryt,voivodeship,county,commune,region,parcel,geom_wkt"
 
@@ -317,6 +317,13 @@ def sources_used(info, r, soil, water, bdot_version, today, *, overview=False) -
     return out
 
 
+def natura_source(natura: dict) -> list[dict]:
+    if not natura.get("checked"):
+        return []
+    return [{"id": "natura2000", "name": "Obszary Natura 2000 (OSO i SOO)", "provider": "GDOŚ",
+             "url": natura2000.URL, "data_date": "", "used_for": "obszary Natura 2000"}]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("parcel_id")
@@ -387,6 +394,7 @@ def run(
     f_wind = ex.submit(timed, "wind", imgw.wind_rose, lat, lon, wind_years)
     f_soil = ex.submit(timed, "soil", soil_info, geom, lon, lat)
     ex.submit(timed, "bdot_prepare", bdot.prepare, info["id"][:4])
+    f_natura = ex.submit(timed, "natura2000", natura2000.check, geom)
 
     def water_job():
         t = time.perf_counter()
@@ -519,6 +527,7 @@ def run(
     t = time.perf_counter()
     water, soil = f_water.result(), f_soil.result() or {}
     rose, mean_u, stations, observed_years = f_wind.result() or (None, None, [], [])
+    natura = f_natura.result() or natura2000.unchecked("natura2000 check failed")
     timing["wait_water_soil_wind"] = round(time.perf_counter() - t, 2)
     ex.shutdown(wait=False)
     if rose is not None:
@@ -554,7 +563,9 @@ def run(
     result.update(
         generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
         soil=soil, water=water,
-        sources=sources_used(info, r, soil, water, max(versions) if versions else None, today, overview=overview),
+        sources=sources_used(info, r, soil, water, max(versions) if versions else None, today, overview=overview)
+        + natura_source(natura),
+        natura2000=natura,
         timing_s={**timing, "terrain_detail": st["timing_s"]},
     )
     return 0, result

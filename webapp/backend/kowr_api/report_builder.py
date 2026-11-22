@@ -12,6 +12,7 @@ from typing import Any, cast
 
 from pydantic import ValidationError
 
+from kowr_api import funding
 from kowr_api.report_models import (
     Action,
     Crop,
@@ -598,6 +599,7 @@ def pond_actions(ctx: Ctx) -> list[ActionDraft]:
             "benefit": benefit,
             "effort": "high" if area_m2 > 1000 else "medium",
             "permits": permits,
+            "funding": funding.pond_funding(own, None if own else on_number),
             "location": point(p.get("lonlat")),
             "in_own_parcel": own,
             "on_parcel_id": on_parcel or None,
@@ -663,6 +665,7 @@ def weir_actions(ctx: Ctx) -> list[ActionDraft]:
             ),
             "effort": "medium" if natural else "low",
             "permits": permits,
+            "funding": funding.weir_funding(natural, ctx.raw.get("natura2000")),
             "location": point(w.get("lonlat")),
             "in_own_parcel": bool(w.get("in_parcel")),
             "on_parcel_id": None,
@@ -719,10 +722,12 @@ def windbreak_action(ctx: Ctx) -> ActionDraft | None:
             f"{wind_words(deg)}; za pasem drzew gleba i rośliny tracą mniej wody"
         ),
         "effort": "medium",
-        "permits": [
-            "Na własnym gruncie bez pozwolenia.",
-            "Możliwe dofinansowanie zadrzewień śródpolnych (np. ARiMR) – sprawdź aktualne nabory.",
-        ],
+        "permits": ["Na własnym gruncie bez pozwolenia."],
+        "funding": funding.windbreak_funding(
+            f(wb, "length_m"),
+            g(ctx.risk, "slope_parcel_deg", "mean"),
+            ctx.crop,
+        ),
         "location": Geometry(type="LineString", coordinates=line),
         "in_own_parcel": True,
         "on_parcel_id": None,
@@ -767,6 +772,7 @@ def depression_action(ctx: Ctx) -> ActionDraft | None:
         ),
         "effort": "low",
         "permits": [],
+        "funding": funding.depression_funding(ctx.crop),
         "location": None,
         "in_own_parcel": True,
         "on_parcel_id": None,
@@ -820,6 +826,7 @@ def soil_actions(ctx: Ctx) -> list[ActionDraft]:
                     ),
                     "effort": "low",
                     "permits": [],
+                    "funding": funding.soil_funding("S1", ctx.crop, ctx.area_ha),
                     "location": None,
                     "in_own_parcel": True,
                     "on_parcel_id": None,
@@ -908,6 +915,7 @@ def drainage_action(ctx: Ctx, have_weir: bool) -> ActionDraft | None:
                 "Zgłoszenie wodnoprawne do Wód Polskich.",
                 "Uzgodnienie ze spółką wodną lub Wodami Polskimi.",
             ],
+            "funding": funding.drainage_funding(ctx.raw.get("natura2000")),
             "location": None,
             "in_own_parcel": False,
             "on_parcel_id": None,
@@ -1754,7 +1762,27 @@ def build_sources(ctx: Ctx) -> list[Source]:
     return out
 
 
-def build_limitations(ctx: Ctx) -> list[str]:
+def funding_limitation(actions: list[Action]) -> str | None:
+    items = [item for a in actions for item in a.funding]
+    if not items:
+        return None
+    total = funding.total_estimate(items)
+    # Same sum as the frontend summary (estimates are already rounded to 10 zł): no nice().
+    lead = (
+        f"Szacunek możliwego dofinansowania zaleceń: ok. {num(total)} zł łącznie (tylko pozycje "
+        "„prawdopodobnie kwalifikuje się”, bez kwot rocznych). "
+        if total > 0
+        else ""
+    )
+    return (
+        f"{lead}Dofinansowanie podajemy według stanu na "
+        f"{date_pl(date.fromisoformat(funding.AS_OF))}: to orientacja, nie obietnica. "
+        "Zasady i terminy naborów się zmieniają, a o przyznaniu pieniędzy decyduje ARiMR "
+        "lub inna instytucja po ocenie wniosku."
+    )
+
+
+def build_limitations(ctx: Ctx, actions: list[Action] | None = None) -> list[str]:
     out = [
         "To wstępna ocena z modelu, nie projekt: przed budową zbiornika lub zastawki potrzebne są "
         "oględziny w terenie i projekt wykonany przez specjalistę.",
@@ -1763,6 +1791,9 @@ def build_limitations(ctx: Ctx) -> list[str]:
         "Przepisy (Prawo wodne, Prawo budowlane) podajemy orientacyjnie; wymagania potwierdź "
         "w Wodach Polskich i w starostwie.",
     ]
+    money = funding_limitation(actions or [])
+    if money:
+        out.append(money)
     if ctx.overview:
         out[0] = (
             "Podgląd terenu ma siatkę 5 m. Źródło nie podaje daty pomiaru ani natywnej "
@@ -1897,7 +1928,7 @@ def build_report(raw: Raw, compute_seconds: float) -> ParcelReport:
         risks=risks,
         layers=build_layers(ctx),
         sources=build_sources(ctx),
-        limitations=build_limitations(ctx),
+        limitations=build_limitations(ctx, actions),
         compute_seconds=round(compute_seconds, 1),
         regional_swi=build_regional_swi(raw.get("regional_swi"), ctx.analysis_date),
         terrain_mode="overview" if ctx.overview else "native",

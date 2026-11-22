@@ -14,6 +14,8 @@
 | [Modele i walidacja](modele-i-walidacja.md) | bilans FAO-56, SWAP+WOFOST, teren i strefy ryzyka; co działa, a co nie (uczciwie) |
 | [Research](research.md) | przegląd wszystkich raportów badawczych z najważniejszymi wnioskami |
 | [Nawadnianie na sprzęcie rolnika](nawadnianie/README.md) | projekt modułu: kiedy, ile i gdzie lać, katalog sprzętu w PL, wydolność, prawo wodne |
+| [Dotacje i przepisy: woda, rowy, zadrzewienia](dotacje-woda.md) | I.10.4, I.10.16, zadrzewienia, spółki wodne, ekoschematy; kto utrzymuje rowy, progi zgłoszeń stawów i studni; skala (ilu rolników) |
+| [Skąd brać dane: woda, rowy, studnie, dotacje](zrodla-danych-woda.md) | endpointy WMS/WFS/API (GDOŚ, ISOK, PIG CBDH, GIOŚ, IUNG, Copernicus SWF), dane na wniosek, wykaz beneficjentów WPR, repozytoria GitHub |
 | [Decyzje i otwarte sprawy](decyzje-i-otwarte-sprawy.md) | podjęte decyzje z uzasadnieniem, otwarte issues, ryzyka |
 | [Słownik](slownik.md) | skróty i pojęcia: TAW, RAW, KBW, TWI, NMT, GSA, ULDK, PPW... |
 

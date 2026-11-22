@@ -87,6 +87,19 @@ describe("ReportPanel", () => {
     );
   });
 
+  it("shows funding inside the expanded action and a summary above the list", () => {
+    renderReport({ expandedActionId: "W" });
+    const w = document.getElementById("action-W");
+    if (!w) throw new Error("W is missing");
+    const funding = within(w).getByRole("region", { name: "Dofinansowanie" });
+    expect(
+      within(funding).getByText("Prawdopodobnie kwalifikuje się"),
+    ).toBeTruthy();
+    expect(document.querySelector(".funding-summary")?.textContent).toMatch(
+      /^1 działanie prawdopodobnie z dofinansowaniem/,
+    );
+  });
+
   it("explains a finding on demand with facts and resolved source names", () => {
     renderReport();
     const finding = screen

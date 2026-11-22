@@ -3,6 +3,7 @@ import {
   formatDate,
   formatHectares,
   formatNumber,
+  formatPln,
   isTerytId,
   minAnalysisDay,
   pluralize,
@@ -17,6 +18,14 @@ describe("format helpers", () => {
     expect(formatNumber(12045).replace(/\s/g, " ")).toBe("12 045");
     expect(formatHectares(0.992)).toBe("0,99 ha");
     expect(formatHectares(22.04)).toBe("22,0 ha");
+  });
+
+  it("formats złoty amounts with grouped thousands", () => {
+    const plain = (text: string) => text.replace(/\u00a0/g, " ");
+    expect(plain(formatPln(3500))).toBe("3 500 zł");
+    expect(plain(formatPln(429.6))).toBe("430 zł");
+    expect(plain(formatPln(1_000_000))).toBe("1 000 000 zł");
+    expect(plain(formatPln(-1200))).toBe("-1 200 zł");
   });
 
   it("formats ISO dates without timezone drift", () => {
