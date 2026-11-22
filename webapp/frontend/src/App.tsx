@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   useCallback,
   useEffect,
   useId,
@@ -39,6 +40,7 @@ import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
 import { useLocalFunding } from "./report/LocalFunding";
 import { ReportPanel } from "./report/ReportPanel";
+import { PolaChat } from "./report/PolaChat";
 import { BaseMapPicker } from "./ui/BaseMapPicker";
 import { LayersIcon, MapPinIcon } from "./ui/icons";
 import { LayersPanel } from "./ui/LayersPanel";
@@ -55,6 +57,7 @@ type View =
 
 interface ReportRequest {
   parcel: ParcelSummary;
+  parcels: ParcelSummary[];
   crop: CropCode;
   day: string;
 }
@@ -63,6 +66,10 @@ const DEFAULT_CROP: CropCode = "winter_wheat";
 /** Give up on a report after this long and offer a retry. */
 const REPORT_TIMEOUT_MS = 45_000;
 const LOOKUP_TIMEOUT_MS = 12_000;
+
+function areaLabel(count: number): string {
+  return `Wspólny obszar · ${count} ${count <= 4 ? "działki" : "działek"}`;
+}
 
 function errorMessage(error: unknown, fallback: string): string {
   if (error instanceof ApiRequestError) return error.message;
@@ -100,6 +107,20 @@ export function App() {
   const mapHandle = useRef<MapHandle>(null);
   const requestRef = useRef<AbortController | null>(null);
   const lookupRef = useRef<AbortController | null>(null);
+  const returnToPola = useRef(false);
+  const [isMobile, setIsMobile] = useState(
+    () => window.matchMedia("(max-width: 720px)").matches,
+  );
+  const [polaOpen, setPolaOpen] = useState(
+    () => window.matchMedia("(max-width: 720px)").matches,
+  );
+
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 720px)");
+    const update = () => setIsMobile(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   const [view, setView] = useState<View>({ name: "intro" });
   const [overviewOpen, setOverviewOpen] = useState(true);
@@ -115,11 +136,14 @@ export function App() {
   const [date, setDate] = useState(() => isoDay(new Date()));
   const [dateOptionsOpen, setDateOptionsOpen] = useState(false);
   const [parcel, setParcel] = useState<ParcelSummary | null>(null);
+  const [selectedParcels, setSelectedParcels] = useState<ParcelSummary[]>([]);
+  const [addingParcel, setAddingParcel] = useState(false);
   const [report, setReport] = useState<ParcelReport | null>(null);
   // Loaded only once a report is on screen, so it never delays the report itself.
   const localFunding = useLocalFunding(
     api.localFunding,
-    report?.parcel.id ?? null,
+    // A combined area has the id "combined"; its first parcel names the gmina.
+    report?.parcel.parcel_ids?.[0] ?? report?.parcel.id ?? null,
     report?.analysis_date,
   );
   const [lookupPending, setLookupPending] = useState(false);
@@ -205,8 +229,19 @@ export function App() {
   };
 
   const selectParcel = useCallback(
-    (found: ParcelSummary) => {
-      const sameParcel = parcel?.id === found.id;
+    (found: ParcelSummary, replace = false) => {
+      const adding = addingParcel && !replace;
+      if (adding && selectedParcels.some((item) => item.id === found.id)) {
+        setSearchError({ message: "Ta działka jest już dodana." });
+        return;
+      }
+      const next = adding ? [...selectedParcels, found] : [found];
+      if (next.length > 10) {
+        setSearchError({ message: "Możesz wybrać maksymalnie 10 działek." });
+        return;
+      }
+      const sameParcel =
+        !adding && selectedParcels.length === 1 && parcel?.id === found.id;
       if (!sameParcel) {
         requestRef.current?.abort();
         requestRef.current = null;
@@ -219,12 +254,18 @@ export function App() {
         setView({ name: "parcel" });
         setSnap("half");
       }
-      setParcel(found);
+      setSelectedParcels(next);
+      setParcel(next[0] ?? found);
+      setAddingParcel(false);
       setSearchError(null);
       setPanelCollapsed(false);
       setLayersOpen(false);
+      if (returnToPola.current) {
+        returnToPola.current = false;
+        setPolaOpen(true);
+      }
     },
-    [parcel?.id],
+    [addingParcel, parcel?.id, selectedParcels],
   );
 
   const lookUp = (
@@ -328,6 +369,9 @@ export function App() {
         const result = await api.report(
           {
             parcelId: target.id,
+            ...(request.parcels.length > 1
+              ? { parcelIds: request.parcels.map((item) => item.id) }
+              : {}),
             crop: cropCode,
             date: day,
             terrainMode: "native",
@@ -376,12 +420,31 @@ export function App() {
     lookupRef.current = null;
     setLookupPending(false);
     setParcel(null);
+    setSelectedParcels([]);
+    setAddingParcel(false);
     setReport(null);
     setHighlight(null);
     setVisibleLayers({});
     setView({ name: "intro" });
     mapHandle.current?.focusMap();
   }, []);
+
+  const removeSelectedParcel = (id: string) => {
+    lookupRef.current?.abort();
+    lookupRef.current = null;
+    setLookupPending(false);
+    const remaining = selectedParcels.filter((item) => item.id !== id);
+    if (!remaining.length) {
+      closePanel();
+      return;
+    }
+    setSelectedParcels(remaining);
+    setParcel(remaining[0] ?? null);
+    setAddingParcel(false);
+    setSearchError(null);
+    setReport(null);
+    setVisibleLayers({});
+  };
 
   useEffect(() => {
     if (layersOpen || panelCollapsed || view.name === "intro") return;
@@ -478,10 +541,16 @@ export function App() {
   const showReport = view.name === "report" && report !== null;
   const panelOpen = view.name !== "intro" && !panelCollapsed;
   const sheetOpen = panelOpen || layersOpen;
+  const mobileSheetHeight = layersOpen
+    ? 54
+    : view.name === "report"
+      ? { peek: 24, half: 44, full: 78 }[snap]
+      : 46;
 
   const reportPanel = report ? (
     <ReportPanel
       localFunding={localFunding}
+      key={`${report.parcel.id}:${report.parcel.parcel_ids?.join(",") ?? ""}:${report.crop}:${report.analysis_date}`}
       report={report}
       crops={crops}
       visibleLayers={visibleLayers}
@@ -505,6 +574,8 @@ export function App() {
         return parcel ? (
           <ParcelCard
             parcel={parcel}
+            parcels={selectedParcels}
+            addingParcel={addingParcel}
             crops={crops}
             crop={crop}
             date={date}
@@ -512,8 +583,22 @@ export function App() {
             onDateOptionsChange={setDateOptionsOpen}
             onCropChange={setCrop}
             onDateChange={setDate}
-            onSubmit={() => runReport({ parcel, crop, day: date })}
+            onSubmit={() =>
+              runReport({
+                parcel,
+                parcels: selectedParcels,
+                crop,
+                day: date,
+              })
+            }
             onClose={closePanel}
+            onAddParcel={() => {
+              setAddingParcel(true);
+              setSearchError(null);
+              setSnap("peek");
+            }}
+            onCancelAdd={() => setAddingParcel(false)}
+            onRemoveParcel={removeSelectedParcel}
             onBackToReport={
               report
                 ? () => {
@@ -528,9 +613,11 @@ export function App() {
         return (
           <ProgressSteps
             parcelLabel={
-              parcel
-                ? `Działka ${parcel.number} · ${parcel.precinct}`
-                : "Działka"
+              selectedParcels.length > 1
+                ? areaLabel(selectedParcels.length)
+                : parcel
+                  ? `Działka ${parcel.number} · ${parcel.precinct}`
+                  : "Działka"
             }
             startedAt={view.startedAt}
             onCancel={cancel}
@@ -554,173 +641,228 @@ export function App() {
       className="app"
       data-view={view.name}
       data-panel={sheetOpen ? "open" : "closed"}
+      style={
+        { "--pola-sheet-height": `${mobileSheetHeight}dvh` } as CSSProperties
+      }
     >
       <h1 className="visually-hidden">Woda na polu</h1>
-      <MapView
-        ref={mapHandle}
-        baseMap={baseMap}
-        overlays={overlays}
-        parcel={parcel}
-        report={showReport ? report : null}
-        visibleLayers={visibleLayers}
-        highlight={highlight}
-        focus={focus}
-        selectedActionId={showReport ? expandedActionId : null}
-        panelOpen={sheetOpen}
-        overviewOpen={overviewOpen}
-        onCloseOverview={() => {
-          setOverviewOpen(false);
-          overviewButton.current?.focus();
-        }}
-        onMapClick={handleMapClick}
-        onActionClick={handlePinClick}
-        onZoomChange={setZoom}
-        onCadastreStatusChange={setCadastreStatus}
-        topographyStatus={topographyStatus}
-        onTopographyStatusChange={handleTopographyStatus}
-      />
-
-      <header className="topbar no-print">
-        <SearchBar
-          pending={lookupPending}
-          error={sheetOpen ? null : (searchError?.message ?? null)}
-          onRetry={searchError?.retry}
-          onSearch={handleSearch}
-          onClearError={() => setSearchError(null)}
-        />
-        {apiDown ? (
-          <p className="status-banner" role="status">
-            Serwer chwilowo nie odpowiada – raport może się nie wczytać.
-          </p>
-        ) : null}
-        {isDemo ? (
-          <p className="demo-badge">Tryb pokazowy: dane przykładowe</p>
-        ) : null}
-      </header>
-
-      <BaseMapPicker value={baseMap} onChange={setBaseMap} />
-
-      <nav className="tool-rail no-print" aria-label="Narzędzia mapy">
-        <button
-          type="button"
-          ref={layersButton}
-          className="tool-button layers-button"
-          aria-label="Warstwy mapy"
-          aria-expanded={layersOpen}
-          aria-controls={layersOpen ? layersPanelId : undefined}
-          title="Warstwy mapy"
-          onClick={() => {
-            if (layersOpen) closeLayers();
-            else setLayersOpen(true);
+      <div
+        className="map-shell"
+        aria-hidden={polaOpen && isMobile ? true : undefined}
+        inert={polaOpen && isMobile ? true : undefined}
+      >
+        <MapView
+          ref={mapHandle}
+          baseMap={baseMap}
+          overlays={overlays}
+          parcel={parcel}
+          parcels={selectedParcels}
+          report={showReport ? report : null}
+          visibleLayers={visibleLayers}
+          highlight={highlight}
+          focus={focus}
+          selectedActionId={showReport ? expandedActionId : null}
+          panelOpen={sheetOpen}
+          overviewOpen={overviewOpen}
+          onCloseOverview={() => {
+            setOverviewOpen(false);
+            overviewButton.current?.focus();
           }}
-        >
-          <LayersIcon />
-        </button>
-        <button
-          type="button"
-          ref={overviewButton}
-          className="tool-button desktop-tool"
-          aria-label="Mapa przeglądowa"
-          aria-pressed={overviewOpen}
-          title="Mapa przeglądowa"
-          onClick={() => setOverviewOpen((open) => !open)}
-        >
-          <LayersIcon />
-        </button>
-        {view.name !== "intro" ? (
+          onMapClick={handleMapClick}
+          onActionClick={handlePinClick}
+          onZoomChange={setZoom}
+          onCadastreStatusChange={setCadastreStatus}
+          topographyStatus={topographyStatus}
+          onTopographyStatusChange={handleTopographyStatus}
+        />
+
+        <header className="topbar no-print">
+          <SearchBar
+            pending={lookupPending}
+            error={sheetOpen ? null : (searchError?.message ?? null)}
+            onRetry={searchError?.retry}
+            onSearch={handleSearch}
+            onClearError={() => setSearchError(null)}
+          />
+          {apiDown ? (
+            <p className="status-banner" role="status">
+              Serwer chwilowo nie odpowiada – raport może się nie wczytać.
+            </p>
+          ) : null}
+          {isDemo ? (
+            <p className="demo-badge">Tryb pokazowy: dane przykładowe</p>
+          ) : null}
+        </header>
+
+        <BaseMapPicker value={baseMap} onChange={setBaseMap} />
+
+        <nav className="tool-rail no-print" aria-label="Narzędzia mapy">
           <button
             type="button"
-            ref={panelButton}
-            className="tool-button"
-            aria-label={showReport ? "Panel raportu" : "Panel działki"}
-            aria-expanded={panelOpen && !layersOpen}
-            title={showReport ? "Panel raportu" : "Panel działki"}
+            ref={layersButton}
+            className="tool-button layers-button"
+            aria-label="Warstwy mapy"
+            aria-expanded={layersOpen}
+            aria-controls={layersOpen ? layersPanelId : undefined}
+            title="Warstwy mapy"
             onClick={() => {
-              if (layersOpen) {
-                setLayersOpen(false);
-                setPanelCollapsed(false);
-              } else {
-                setPanelCollapsed((collapsed) => !collapsed);
-              }
+              if (layersOpen) closeLayers();
+              else setLayersOpen(true);
             }}
           >
-            <MapPinIcon />
+            <LayersIcon />
           </button>
-        ) : null}
-      </nav>
+          <button
+            type="button"
+            ref={overviewButton}
+            className="tool-button desktop-tool"
+            aria-label="Mapa przeglądowa"
+            aria-pressed={overviewOpen}
+            title="Mapa przeglądowa"
+            onClick={() => setOverviewOpen((open) => !open)}
+          >
+            <LayersIcon />
+          </button>
+          {view.name !== "intro" ? (
+            <button
+              type="button"
+              ref={panelButton}
+              className="tool-button"
+              aria-label={showReport ? "Panel raportu" : "Panel działki"}
+              aria-expanded={panelOpen && !layersOpen}
+              title={showReport ? "Panel raportu" : "Panel działki"}
+              onClick={() => {
+                if (layersOpen) {
+                  setLayersOpen(false);
+                  setPanelCollapsed(false);
+                } else {
+                  setPanelCollapsed((collapsed) => !collapsed);
+                }
+              }}
+            >
+              <MapPinIcon />
+            </button>
+          ) : null}
+        </nav>
 
-      {sheetOpen ? (
-        <Sheet
-          snap={snap}
-          onSnapChange={setSnap}
-          label={
-            layersOpen
-              ? "Warstwy mapy"
-              : showReport
-                ? "Raport"
-                : "Panel działki"
-          }
-          kind={layersOpen ? "layers" : "work"}
-          notice={
-            searchError ? (
-              <LookupNotice
-                message={searchError.message}
-                retry={searchError.retry}
-                dismiss={() => setSearchError(null)}
-              />
-            ) : null
-          }
-        >
-          {panel && panelOpen ? (
-            <div className="sheet-pane" hidden={layersOpen}>
-              <div
-                ref={panelView}
-                className="panel-view"
-                tabIndex={-1}
-                key={view.name}
-                aria-live={view.name === "loading" ? "polite" : undefined}
-              >
-                {panel}
+        {sheetOpen ? (
+          <Sheet
+            snap={snap}
+            onSnapChange={setSnap}
+            label={
+              layersOpen
+                ? "Warstwy mapy"
+                : showReport
+                  ? "Raport"
+                  : "Panel działki"
+            }
+            kind={layersOpen ? "layers" : "work"}
+            notice={
+              searchError ? (
+                <LookupNotice
+                  message={searchError.message}
+                  retry={searchError.retry}
+                  dismiss={() => setSearchError(null)}
+                />
+              ) : null
+            }
+          >
+            {panel && panelOpen ? (
+              <div className="sheet-pane" hidden={layersOpen}>
+                <div
+                  ref={panelView}
+                  className="panel-view"
+                  tabIndex={-1}
+                  key={view.name}
+                  aria-live={view.name === "loading" ? "polite" : undefined}
+                >
+                  {panel}
+                </div>
               </div>
-            </div>
-          ) : null}
-          {layersOpen ? (
-            <LayersPanel
-              panelId={layersPanelId}
-              onClose={closeLayers}
-              overlays={overlays}
-              onOverlaysChange={setOverlays}
-              layers={showReport ? mapLayersOf(report) : []}
-              visibleLayers={visibleLayers}
-              onLayerToggle={(id, visible) => showLayers([id], visible)}
-              zoom={zoom}
-              cadastreStatus={cadastreStatus}
-              parcelNumber={parcel?.number}
-              analysis={
-                view.name === "parcel"
-                  ? "settings"
-                  : view.name === "loading"
-                    ? "working"
-                    : view.name === "error"
-                      ? "error"
-                      : null
-              }
-              onOpenAnalysis={openAnalysisPanel}
-              topographyStatus={topographyStatus}
-            />
-          ) : null}
-        </Sheet>
-      ) : null}
+            ) : null}
+            {layersOpen ? (
+              <LayersPanel
+                panelId={layersPanelId}
+                onClose={closeLayers}
+                overlays={overlays}
+                onOverlaysChange={setOverlays}
+                layers={showReport ? mapLayersOf(report) : []}
+                visibleLayers={visibleLayers}
+                onLayerToggle={(id, visible) => showLayers([id], visible)}
+                zoom={zoom}
+                cadastreStatus={cadastreStatus}
+                parcelNumber={parcel?.number}
+                analysis={
+                  view.name === "parcel"
+                    ? "settings"
+                    : view.name === "loading"
+                      ? "working"
+                      : view.name === "error"
+                        ? "error"
+                        : null
+                }
+                onOpenAnalysis={openAnalysisPanel}
+                topographyStatus={topographyStatus}
+              />
+            ) : null}
+          </Sheet>
+        ) : null}
 
-      <div className="map-tools no-print">
-        <MapControls
-          onZoomIn={() => mapHandle.current?.zoomIn()}
-          onZoomOut={() => mapHandle.current?.zoomOut()}
-          onLocate={() => mapHandle.current?.locate() ?? Promise.resolve()}
-          onReset={() => mapHandle.current?.resetView()}
-          parcelSelected={parcel !== null}
-        />
+        <div className="map-tools no-print">
+          <MapControls
+            onZoomIn={() => mapHandle.current?.zoomIn()}
+            onZoomOut={() => mapHandle.current?.zoomOut()}
+            onLocate={() => mapHandle.current?.locate() ?? Promise.resolve()}
+            onReset={() => mapHandle.current?.resetView()}
+            parcelSelected={parcel !== null}
+          />
+        </div>
       </div>
+      <PolaChat
+        open={polaOpen}
+        mobile={isMobile}
+        report={view.name === "report" ? report : null}
+        parcel={parcel}
+        crops={crops}
+        crop={crop}
+        analysisStatus={
+          view.name === "loading"
+            ? "running"
+            : view.name === "error"
+              ? "error"
+              : view.name === "report" && report
+                ? "complete"
+                : "idle"
+        }
+        analysisError={view.name === "error" ? view.message : null}
+        isDemo={isDemo}
+        onOpen={() => setPolaOpen(true)}
+        onClose={() => {
+          returnToPola.current = false;
+          setPolaOpen(false);
+        }}
+        onPickOnMap={() => {
+          returnToPola.current = true;
+          setPolaOpen(false);
+        }}
+        onFindParcel={async (query, signal) => {
+          const found = await api.searchParcel(query, signal);
+          if (!signal.aborted) selectParcel(found, true);
+          return found;
+        }}
+        onCropChange={setCrop}
+        onAnalyze={() => {
+          const target = selectedParcels[0] ?? parcel;
+          if (target)
+            runReport({
+              parcel: target,
+              parcels: selectedParcels,
+              crop,
+              day: date,
+            });
+        }}
+        onChat={api.chat}
+      />
     </div>
   );
 }

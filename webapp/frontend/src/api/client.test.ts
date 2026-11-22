@@ -49,6 +49,19 @@ describe("API service", () => {
     expect(url.searchParams.get("date")).toBe("2024-06-01");
   });
 
+  it("sends every selected parcel as one combined report request", async () => {
+    const request = vi.fn<typeof fetch>(() =>
+      Promise.resolve(Response.json({})),
+    );
+    const api = createApiService(baseUrl, request);
+    const ids = ["260305_5.0022.271/2", "260305_5.0022.272"];
+    await api.report({ parcelId: ids[0] ?? "", parcelIds: ids, crop: "maize" });
+    const sent = request.mock.calls[0]?.[0] as Request;
+    const params = new URL(sent.url).searchParams;
+    expect(params.get("parcel_id")).toBe("combined");
+    expect(params.getAll("parcel_ids")).toEqual(ids);
+  });
+
   it("turns a 404 into a friendly not-found error", async () => {
     const request = vi.fn<typeof fetch>(() =>
       Promise.resolve(

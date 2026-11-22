@@ -20,6 +20,7 @@ import {
   LeafIcon,
 } from "../ui/icons";
 import { Actions } from "./Actions";
+import { FarmDecision } from "./FarmDecision";
 import { Findings } from "./Findings";
 import {
   actionableCallCount,
@@ -46,12 +47,12 @@ export type SectionId =
   | "sources";
 
 const defaultOpen: Record<SectionId, boolean> = {
-  findings: true,
-  actions: true,
-  local: true,
+  findings: false,
+  actions: false,
+  local: false,
   partners: false,
-  risks: true,
-  water: true,
+  risks: false,
+  water: false,
   sources: false,
 };
 
@@ -128,6 +129,8 @@ export function ReportPanel({
   }, [scrollRequest, expandedActionId]);
 
   const { parcel } = report;
+  const memberIds = parcel.parcel_ids ?? [];
+  const multiple = memberIds.length > 1;
   const district = [
     parcel.commune && `gm. ${parcel.commune}`,
     parcel.county && `pow. ${parcel.county}`,
@@ -137,7 +140,9 @@ export function ReportPanel({
   const assessmentReason =
     report.water.assessment_unavailable_reason ??
     (report.water.status === "unavailable"
-      ? "Brakuje danych do oceny wody na tej działce."
+      ? multiple
+        ? "Brakuje danych do oceny wody na wybranym obszarze."
+        : "Brakuje danych do oceny wody na tej działce."
       : null);
   const cropLabel =
     crops.find((crop) => crop.code === report.crop)?.label ??
@@ -151,8 +156,9 @@ export function ReportPanel({
           {isDemo ? " · dane przykładowe" : ""}
         </p>
         <h2 id="report-title" className="report-title">
-          Działka {parcel.number}
-          {parcel.precinct ? ` · ${parcel.precinct}` : ""}
+          {multiple
+            ? `Wspólny obszar · ${memberIds.length} ${memberIds.length <= 4 ? "działki" : "działek"}`
+            : `Działka ${parcel.number}${parcel.precinct ? ` · ${parcel.precinct}` : ""}`}
         </h2>
         <p className="report-meta">
           {district ? `${district} · ` : ""}
@@ -161,8 +167,10 @@ export function ReportPanel({
         <p className="report-meta">
           {cropLabel} · stan na {formatDate(report.analysis_date)}
         </p>
-        <p className="report-id print-only">
-          Identyfikator działki: {parcel.id}
+        <p className={multiple ? "report-meta" : "report-id print-only"}>
+          {multiple
+            ? `Działki: ${memberIds.join(", ")}`
+            : `Identyfikator działki: ${parcel.id}`}
         </p>
         <div className="report-actions no-print">
           <button
@@ -195,25 +203,24 @@ export function ReportPanel({
         <p className="assessment-notice">{assessmentReason}</p>
       ) : null}
 
-      <PrintMap report={report} visibleLayers={visibleLayers} />
+      <FarmDecision
+        report={report}
+        reason={assessmentReason}
+        onAction={(action) => {
+          toggle("actions")(true);
+          onExpandAction(action.id);
+          requestAnimationFrame(() =>
+            rootRef.current
+              ?.querySelector<HTMLButtonElement>(
+                `#action-${CSS.escape(action.id)} .action-head`,
+              )
+              ?.focus(),
+          );
+        }}
+        onRisk={(risk) => onToggleRisk(risk, true)}
+      />
 
-      <Section
-        id="findings"
-        title={
-          assessmentReason
-            ? "Obserwacje do sprawdzenia w terenie"
-            : "Najważniejsze"
-        }
-        icon={<InfoIcon size={16} />}
-        open={open.findings}
-        onToggle={toggle("findings")}
-      >
-        <Findings
-          findings={report.findings}
-          sources={report.sources}
-          onShow={onShowFinding}
-        />
-      </Section>
+      <PrintMap report={report} visibleLayers={visibleLayers} />
 
       {!assessmentReason && report.actions.length > 0 ? (
         <Section
@@ -225,6 +232,12 @@ export function ReportPanel({
           onToggle={toggle("actions")}
         >
           <Actions
+            key={
+              report.generated_at +
+              parcel.id +
+              report.analysis_date +
+              report.crop
+            }
             actions={report.actions}
             partners={report.partners}
             sources={report.sources}
@@ -249,6 +262,24 @@ export function ReportPanel({
           <LocalFunding state={localFunding} commune={parcel.commune} />
         </Section>
       ) : null}
+
+      <Section
+        id="findings"
+        title={
+          assessmentReason
+            ? "Obserwacje do sprawdzenia w terenie"
+            : "Obserwacje z modelu"
+        }
+        icon={<InfoIcon size={16} />}
+        open={open.findings}
+        onToggle={toggle("findings")}
+      >
+        <Findings
+          findings={report.findings}
+          sources={report.sources}
+          onShow={onShowFinding}
+        />
+      </Section>
 
       {!assessmentReason && report.partners.length > 0 ? (
         <Section

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { openMap } from "./open-map";
 import type { ParcelReport, ReportPending } from "../src/api/types";
 
 const report = JSON.parse(
@@ -77,6 +78,7 @@ for (const viewport of [
         });
       });
       await page.goto("/");
+      await openMap(page);
       const openLegend = () =>
         page.getByRole("button", { name: "Warstwy mapy" }).click();
       const pickOnMap = () =>
@@ -204,6 +206,7 @@ test("backend status recovers after an initial preview restart", async ({
     });
   });
   await page.goto("/");
+  await openMap(page);
   const banner = page.getByText("Serwer chwilowo nie odpowiada", {
     exact: false,
   });
@@ -230,6 +233,7 @@ test("a failed ID lookup clears the spinner and the same search can be retried",
     return route.fulfill({ json: first });
   });
   await page.goto("/");
+  await openMap(page);
   await page.getByRole("searchbox", { name: "Numer działki" }).fill(first.id);
   await page.getByRole("button", { name: "Szukaj działki" }).click();
   await expect(page.getByRole("alert")).toContainText(

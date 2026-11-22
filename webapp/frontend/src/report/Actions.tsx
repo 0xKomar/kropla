@@ -1,6 +1,7 @@
 import type { Action, Partner, Source } from "../api/types";
 import { effortDots, effortLabels } from "../lib/format";
 import { ChevronIcon, MapPinIcon } from "../ui/icons";
+import { BreakEven } from "./BreakEven";
 import { FundingList, FundingSummary } from "./FundingList";
 import { Why } from "./Why";
 
@@ -38,7 +39,6 @@ export function Actions({
   const sorted = [...actions].sort((a, b) => a.priority - b.priority);
   return (
     <>
-      <FundingSummary actions={sorted} />
       <ol className="card-list">
         {sorted.map((action) => {
           const open = action.id === expandedId;
@@ -68,6 +68,7 @@ export function Actions({
                 <span className="action-summary">
                   <span className="card-title">{action.title}</span>
                   <span className="action-benefit">{action.benefit}</span>
+                  <EffortMeter effort={action.effort} />
                 </span>
                 <ChevronIcon className="chevron" size={16} />
               </button>
@@ -77,7 +78,6 @@ export function Actions({
                   <span>{action.where}</span>
                 </p>
                 <div className="action-meta">
-                  <EffortMeter effort={action.effort} />
                   {permits.length === 0 ? (
                     <span className="chip chip-good">Bez pozwoleń</span>
                   ) : shortPermits ? (
@@ -100,6 +100,7 @@ export function Actions({
                     Porozmawiaj z: {people.join(", ")}
                   </p>
                 ) : null}
+                <BreakEven />
                 <FundingList
                   funding={action.funding ?? []}
                   actionId={action.id}
@@ -122,6 +123,7 @@ export function Actions({
           );
         })}
       </ol>
+      <FundingSummary actions={sorted} />
     </>
   );
 }

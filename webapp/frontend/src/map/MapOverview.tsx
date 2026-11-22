@@ -6,11 +6,11 @@ import { createBaseLayer } from "./baseLayers";
 
 interface MapOverviewProps {
   mainMap: L.Map;
-  parcel: ParcelSummary | null;
+  parcels: ParcelSummary[];
   onClose: () => void;
 }
 
-export function MapOverview({ mainMap, parcel, onClose }: MapOverviewProps) {
+export function MapOverview({ mainMap, parcels, onClose }: MapOverviewProps) {
   const container = useRef<HTMLDivElement>(null);
   const overview = useRef<L.Map | null>(null);
 
@@ -56,10 +56,10 @@ export function MapOverview({ mainMap, parcel, onClose }: MapOverviewProps) {
   }, [mainMap]);
 
   useEffect(() => {
-    if (!parcel || !overview.current) return;
-    const boundary = L.geoJSON(
-      parcel.geometry as unknown as Parameters<typeof L.geoJSON>[0],
-      {
+    if (!overview.current) return;
+    const map = overview.current;
+    const boundaries = parcels.map((parcel) =>
+      L.geoJSON(parcel.geometry as unknown as Parameters<typeof L.geoJSON>[0], {
         style: {
           color: "var(--color-parcel-stroke)",
           weight: 2,
@@ -67,12 +67,14 @@ export function MapOverview({ mainMap, parcel, onClose }: MapOverviewProps) {
           fillOpacity: 1,
         },
         interactive: false,
-      },
-    ).addTo(overview.current);
+      }).addTo(map),
+    );
     return () => {
-      boundary.remove();
+      boundaries.forEach((boundary) => {
+        boundary.remove();
+      });
     };
-  }, [parcel]);
+  }, [parcels]);
 
   return (
     <section className="atlas-overview no-print" aria-label="Mapa przeglądowa">

@@ -172,8 +172,7 @@ export const zakrzowReport: ParcelReport = {
   analysis_date: "2026-06-15",
   crop: "winter_wheat",
   generated_at: "2026-06-15T10:24:08Z",
-  headline:
-    "Na Twoje pole spływa woda z 22 ha wyżej położonych gruntów – najwięcej zyskasz, zatrzymując ją w zbiorniku u sąsiada (P1), 125 m od Twojej granicy.",
+  headline: "Na Twoje pole spływa woda z 22 ha wyżej położonych gruntów.",
   findings: [
     {
       id: "inflow",

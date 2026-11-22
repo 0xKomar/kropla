@@ -524,7 +524,7 @@ def pond_actions(ctx: Ctx) -> list[ActionDraft]:
             relation = f"; trafia tu woda z {pct(share_here)} twojej działki"
         else:
             relation = ""
-        benefit = f"zatrzyma {m3(kept)} wody po ulewie 35 mm ({tankers(kept)}){relation}"
+        benefit = f"może zatrzymać {m3(kept)} wody po ulewie 35 mm ({tankers(kept)}){relation}"
         if fill >= 100:
             fill_txt = (
                 f"Po ulewie 35 mm dopłynie {m3(r35)}, więcej niż zmieści zbiornik – potrzebny "
@@ -1513,31 +1513,15 @@ def build_findings(ctx: Ctx, actions: list[Action], risks: list[Risk]) -> list[F
     return findings
 
 
-def short_where(a: Action) -> str:
-    if a.in_own_parcel:
-        return "na twojej działce"
-    if a.on_parcel_id:
-        return f"na działce sąsiada {a.on_parcel_id.rsplit('.', 1)[-1]}"
-    return "przy twojej działce"
-
-
-def build_headline(ctx: Ctx, findings: list[Finding], actions: list[Action]) -> str:
-    """One sentence: the main problem and the single most useful step."""
-    best = next((a for a in actions if a.kind in ("pond", "weir")), None)
-    what = None
-    if best:
-        noun = "zbiornik" if best.kind == "pond" else "zastawka"
-        verb = "który zatrzyma" if best.kind == "pond" else "która zatrzyma"
-        what = f"{noun} {short_where(best)}, {verb} {m3(ctx.kept.get(best.id, 0))} wody po ulewie"
-    elif actions:
-        what = actions[0].title[0].lower() + actions[0].title[1:]
+def build_headline(ctx: Ctx, findings: list[Finding]) -> str:
+    """State the diagnosis before the report presents ranked actions."""
     if ctx.seasons and not ctx.water.get("omitted_season_years") and len(ctx.dry) >= 3:
         lead = (
             f"W {len(ctx.dry)} z {len(ctx.seasons)} ostatnich sezonów {ctx.crop_gen} brakowało wody"
         )
     else:
         lead = findings[0].title if findings else "Analiza działki"
-    return f"{lead} – najwięcej da {what}." if what else f"{lead}."
+    return lead.rstrip(".") + "."
 
 
 # --------------------------------------------------------------------------- layers
@@ -1811,6 +1795,13 @@ def build_limitations(ctx: Ctx, actions: list[Action] | None = None) -> list[str
             "od ewidencji gruntów i budynków. Przed wyborem miejsca na zbiornik sprawdź granice "
             "działki w EGiB."
         )
+    if len(ctx.parcel.get("parcel_ids", [])) > 1:
+        out.append(
+            "Analiza obejmuje połączony obszar wskazanych działek i jedną wybraną uprawę. "
+            "Wspólna ocena pogody i gleby może nie pokazywać różnic między działkami."
+        )
+        if not ctx.overview and g(ctx.parcel, "geometry", "type") == "MultiPolygon":
+            out.append("Dla oddzielonych działek nie wyznaczono jednego pasa zadrzewień.")
     if ctx.raw.get("neighbour_cadastre_incomplete") and not ctx.overview:
         out.append(
             "Nie udało się ustalić wszystkich działek sąsiednich przy punktach analizy. "
@@ -1919,6 +1910,7 @@ def build_report(raw: Raw, compute_seconds: float) -> ParcelReport:
     centroid = p.get("centroid") or [0.0, 0.0]
     parcel = ParcelSummary(
         id=str(p.get("id")),
+        parcel_ids=[str(item) for item in p.get("parcel_ids", [])],
         number=str(p.get("number", "")),
         precinct=str(p.get("precinct", "")),
         commune=str(p.get("commune", "")),
@@ -1938,7 +1930,7 @@ def build_report(raw: Raw, compute_seconds: float) -> ParcelReport:
         analysis_date=ctx.analysis_date,
         crop=ctx.crop,
         generated_at=datetime.fromisoformat(str(generated)) if generated else datetime.now(),
-        headline=build_headline(ctx, findings, actions),
+        headline=build_headline(ctx, findings),
         findings=findings,
         water=water,
         actions=actions,

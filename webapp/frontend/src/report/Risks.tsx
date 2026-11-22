@@ -1,5 +1,5 @@
 import type { Risk, Source } from "../api/types";
-import { formatNumber, levelLabels } from "../lib/format";
+import { levelLabels } from "../lib/format";
 import { MapPinIcon } from "../ui/icons";
 import { riskIcons } from "./kindIcons";
 import { Why } from "./Why";
@@ -35,18 +35,8 @@ export function Risks({ risks, sources, visibleLayers, onToggle }: RisksProps) {
                   Zagrożenie {levelLabels[risk.level]}
                 </span>
               </div>
-              <p className="card-text">
-                {risk.text}
-                {risk.share_of_parcel_pct != null ? (
-                  <span className="muted">
-                    {" "}
-                    Dotyczy ok.{" "}
-                    {formatNumber(Math.max(1, risk.share_of_parcel_pct))}% pola.
-                  </span>
-                ) : null}
-              </p>
               <div className="card-footer">
-                <Why why={risk.why} sources={sources} />
+                <Why why={risk.why} sources={sources} description={risk.text} />
                 {layerIds.length > 0 ? (
                   <button
                     type="button"
