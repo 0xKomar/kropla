@@ -521,7 +521,7 @@ def run(
     except LookupError:
         ex.shutdown(wait=False, cancel_futures=True)
         return 3, {"error": "not_found", "parcel_id": parcel_id}
-    except parcel_terrain.PredominantlyWater as e:
+    except parcel_terrain.PredominantlyNonAgricultural as e:
         ex.shutdown(wait=False, cancel_futures=True)
         return 2, {"error": "invalid_selection", "message": str(e)}
     except terrain.NmtCoverageUnavailable as e:

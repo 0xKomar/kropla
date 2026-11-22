@@ -18,9 +18,22 @@ class WaterCoverageTests(TestCase):
     def test_rejects_a_lake_but_keeps_fields_with_ponds_or_ditches(self):
         parcel = box(0, 0, 100, 100)
         water = {"kind": "water", "geom": box(0, 0, 35, 100)}
-        parcel_terrain.check_surface_water(parcel, [water, water, {"kind": "ditch", "geom": parcel}])
-        with self.assertRaisesRegex(parcel_terrain.PredominantlyWater, "95%"):
-            parcel_terrain.check_surface_water(parcel, [water, {"kind": "water", "geom": box(35, 0, 95, 100)}])
+        parcel_terrain.check_land_cover(parcel, [water, water, {"kind": "ditch", "geom": parcel}])
+        with self.assertRaisesRegex(parcel_terrain.PredominantlyNonAgricultural, "95%"):
+            parcel_terrain.check_land_cover(parcel, [water, {"kind": "water", "geom": box(35, 0, 95, 100)}])
+
+
+    def test_estate_and_mixed_nonfarm_cover(self):
+        parcel = box(0, 0, 100, 100)
+        estate = {"kind": "builtup", "geom": box(0, 0, 60, 100)}
+        with self.assertRaisesRegex(parcel_terrain.PredominantlyNonAgricultural, "60%.*zabudowa"):
+            parcel_terrain.check_land_cover(parcel, [estate])
+        building = {"kind": "building", "geom": box(0, 0, 20, 100)}
+        woods = {"kind": "forest", "geom": box(20, 0, 50, 100)}
+        parcel_terrain.check_land_cover(parcel, [building, building, woods])
+        lake = {"kind": "water", "geom": box(50, 0, 65, 100)}
+        with self.assertRaisesRegex(parcel_terrain.PredominantlyNonAgricultural, "65%"):
+            parcel_terrain.check_land_cover(parcel, [building, woods, lake])
 
 
 class TerrainProgressTests(TestCase):
