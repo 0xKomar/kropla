@@ -36,8 +36,14 @@ CROPS: dict[str, dict] = {
                      "kc": (0.70, 1.15, 0.30), "zr": 1.0, "p": 0.55, "ky": 1.05},
     "winter_rapeseed": {"label": "rzepak ozimy", "stages": ((3, 1), (3, 25), (4, 25), (6, 10), (7, 15)),
                         "kc": (0.60, 1.10, 0.35), "zr": 1.0, "p": 0.60, "ky": 1.00},
+    "winter_rye": {"label": "żyto ozime", "stages": ((3, 1), (4, 5), (5, 10), (6, 20), (7, 15)),
+                   "kc": (0.70, 1.15, 0.30), "zr": 1.0, "p": 0.55, "ky": 1.05},
+    "winter_triticale": {"label": "pszenżyto ozime", "stages": ((3, 1), (4, 10), (5, 15), (6, 25), (7, 20)),
+                         "kc": (0.70, 1.15, 0.30), "zr": 1.0, "p": 0.55, "ky": 1.05},
     "spring_barley": {"label": "jęczmień jary", "stages": ((4, 1), (4, 20), (5, 20), (6, 30), (7, 25)),
                       "kc": (0.30, 1.15, 0.25), "zr": 1.0, "p": 0.55, "ky": 1.00},
+    "oats": {"label": "owies", "stages": ((4, 1), (4, 20), (5, 25), (7, 5), (7, 31)),
+             "kc": (0.30, 1.15, 0.25), "zr": 1.0, "p": 0.55, "ky": 1.00},
     "maize": {"label": "kukurydza", "stages": ((4, 25), (5, 20), (6, 30), (8, 15), (9, 30)),
               "kc": (0.30, 1.20, 0.35), "zr": 1.0, "p": 0.55, "ky": 1.25},
     "potato": {"label": "ziemniak", "stages": ((4, 20), (5, 15), (6, 15), (7, 31), (9, 10)),
@@ -123,6 +129,34 @@ def bucket(precip: np.ndarray, etc: np.ndarray, taw: float, p: float, d0: float)
         dr = min(max(dr - pr + eta, 0.0), taw)
         drs[i], ks_all[i], eta_all[i] = dr, ks, eta
     return drs, ks_all, eta_all
+
+
+# What-if runs reported with the history (used by the money estimates in report_economics.py).
+REFERENCE_AWC_MM = 170.0      # deep loam (complexes 1-2): the reference soil of the cause split
+ORGANIC_MATTER_ADD_MM = 10.0  # catch crops / manure: +10 mm of root-zone storage (IUNG range 2-15 mm)
+SHELTER_ET0_SCALE = 0.95      # tree rows on the windward edges: -5 % ET0 in their lee (parcel_plan.py)
+IRRIGATION_DOSE_MM = 25.0     # net mm per pass of a hose reel
+IRRIGATION_RETURN_DAYS = 5
+IRRIGATION_REFILL = 0.3       # stop 30 % of RAW below field capacity, leaving room for rain
+
+
+def bucket_irrigated(precip: np.ndarray, etc: np.ndarray, taw: float, p: float, d0: float,
+                     season: np.ndarray):
+    """The FAO-56 bucket with an automatic irrigation rule inside the season: when depletion passes
+    RAW, apply up to 25 mm net, at most every 5 days, refilling to 30 % of RAW below field capacity."""
+    raw = p * taw
+    dr, last = d0, -IRRIGATION_RETURN_DAYS
+    eta_all, irr_all = np.empty(len(precip)), np.zeros(len(precip))
+    for i, (pr, e) in enumerate(zip(precip, etc)):
+        if season[i] and dr > raw and i - last >= IRRIGATION_RETURN_DAYS:
+            amount = min(IRRIGATION_DOSE_MM, dr - IRRIGATION_REFILL * raw)
+            dr -= amount
+            irr_all[i], last = amount, i
+        ks = 1.0 if dr <= raw else max(0.0, (taw - dr) / (taw - raw))
+        eta = ks * e
+        dr = min(max(dr - pr + eta, 0.0), taw)
+        eta_all[i] = eta
+    return eta_all, irr_all
 
 
 def season_years(crop: str, analysis: date, n: int = 10) -> list[int]:
@@ -277,7 +311,53 @@ def history(
             "balance_30d_normal_mm": round(float(np.mean(clim)), 1) if clim else None,
             "data_lag_days": (pd.Timestamp(analysis) - a_ts).days,
         }
+    full_years = [r["year"] for r in seasons if not r["partial"]]
+    limit = min(pd.Timestamp(analysis), pd.Timestamp(data_until))
+    kc_cache: dict[str, pd.Series] = {}
+
+    def season_runs(key: str, awc: float, et0_scale: float = 1.0, irrigate: bool = False) -> dict:
+        """Whole seasons of crop `key` on a soil holding `awc` mm per metre (keyed by year)."""
+        cc = CROPS[key]
+        kc_k = kc_cache.setdefault(key, kc_daily(w.index, key))
+        taw_k = awc * min(cc["zr"], 1.0)
+        out = {}
+        for y in full_years:
+            start, end = pd.Timestamp(y, *cc["stages"][0]), pd.Timestamp(y, *cc["stages"][-1])
+            spin = pd.Timestamp(y - 1, 11, 1)
+            if end > limit or not _complete_days(valid, spin, end):
+                continue
+            sel = (w.index >= spin) & (w.index <= end)
+            ins = w.index[sel] >= start
+            etc = (kc_k[sel] * et0[sel] * et0_scale).values
+            precip = w.precip[sel].values
+            if irrigate:
+                eta, irr = bucket_irrigated(precip, etc, taw_k, cc["p"], D0_SHARE * taw_k, ins)
+            else:
+                _, _, eta = bucket(precip, etc, taw_k, cc["p"], D0_SHARE * taw_k)
+                irr = np.zeros(len(eta))
+            etc_s, eta_s = float(etc[ins].sum()), float(eta[ins].sum())
+            out[str(y)] = {"x": round(1 - eta_s / etc_s, 4) if etc_s else 0.0,
+                           "deficit_mm": round(etc_s - eta_s, 1),
+                           **({"irrigation_mm": round(float(irr[ins].sum()), 1)} if irrigate else {})}
+        return out
+
+    scenarios = None
+    if full_years:
+        try:
+            scenarios = {
+                "reference_awc_mm": REFERENCE_AWC_MM, "organic_matter_add_mm": ORGANIC_MATTER_ADD_MM,
+                "shelter_et0_scale": SHELTER_ET0_SCALE,
+                "crops": {k: season_runs(k, awc_mm) for k in CROPS},
+                "reference_soil": {k: season_runs(k, REFERENCE_AWC_MM) for k in {crop, "winter_wheat"}},
+                "organic_matter": season_runs(crop, awc_mm + ORGANIC_MATTER_ADD_MM / min(c["zr"], 1.0)),
+                "shelter": season_runs(crop, awc_mm, et0_scale=SHELTER_ET0_SCALE),
+                "irrigation": season_runs(crop, awc_mm, irrigate=True),
+            }
+        except Exception:  # what-if runs are extras: the history stays valid without them
+            scenarios = None
+
     return {"status": "available", "crop": crop, "crop_label": c["label"], "imgw_daily_s": imgw_daily_s,
+            "scenarios": scenarios,
             "season_stages": [f"{d:02d}-{m:02d}" for m, d in c["stages"]],
             "kc": list(c["kc"]), "root_depth_m": c["zr"], "p": c["p"],
             "taw_mm": round(taw, 0), "awc_mm": round(awc_mm, 0),

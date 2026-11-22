@@ -17,6 +17,9 @@ from kowr_api.report_models import (
     Action,
     Crop,
     CropCode,
+    CropOption,
+    DeficitCause,
+    Economics,
     Explanation,
     Fact,
     Feature,
@@ -27,6 +30,7 @@ from kowr_api.report_models import (
     LayerStyle,
     Level,
     MapLayer,
+    MeasureMoney,
     ParcelReport,
     ParcelSummary,
     Partner,
@@ -36,12 +40,14 @@ from kowr_api.report_models import (
     RegionalSwiUnavailable,
     Risk,
     RiskKind,
+    SeasonMoney,
     SeasonRating,
     SeasonWater,
     SoilInfo,
     Source,
     Tone,
     WaterHistory,
+    WaterNow,
 )
 
 Raw = dict[str, Any]
@@ -52,7 +58,10 @@ CROPS: dict[CropCode, tuple[str, str]] = {
     # code: (label, genitive used in sentences)
     "winter_wheat": ("Pszenica ozima", "pszenicy ozimej"),
     "winter_rapeseed": ("Rzepak ozimy", "rzepaku ozimego"),
+    "winter_rye": ("Żyto ozime", "żyta ozimego"),
+    "winter_triticale": ("Pszenżyto ozime", "pszenżyta ozimego"),
     "spring_barley": ("Jęczmień jary", "jęczmienia jarego"),
+    "oats": ("Owies", "owsa"),
     "maize": ("Kukurydza", "kukurydzy"),
     "potato": ("Ziemniaki", "ziemniaków"),
     "sugar_beet": ("Buraki cukrowe", "buraków cukrowych"),
@@ -328,6 +337,8 @@ class Ctx:
         self.soil = raw.get("soil", {})
         self.objects: list[Raw] = raw.get("bdot_objects", [])
         self.source_ids = {s.get("id") for s in raw.get("sources", [])}
+        if g(raw, "economics", "status") == "available":
+            self.source_ids.add("gus_bdl")
         self.nmt_ids = [
             str(s["id"]) for s in raw.get("sources", []) if str(s["id"]).startswith("nmt")
         ]
@@ -650,8 +661,14 @@ def weir_actions(ctx: Ctx) -> list[ActionDraft]:
             ]
             if natural
             else [
-                "Zgłoszenie wodnoprawne do Wód Polskich.",
-                "Uzgodnienie ze spółką wodną lub Wodami Polskimi (zarządca rowu).",
+                "Bez pozwolenia i zgłoszenia, jeśli spiętrzona woda zostaje na Twoim gruncie albo "
+                "masz pisemną zgodę właścicieli gruntów, do których sięga (Prawo wodne, art. 395 "
+                "pkt 11).",
+                "Przebudowa rowu pod zastawkę: powiadomienie Wód Polskich przed robotami "
+                "(art. 395a).",
+                "Rów w systemie spółki wodnej: uzgodnij zastawkę ze spółką wodną.",
+                "Rów, w którym woda płynie także w suszy, może być ciekiem naturalnym – wtedy "
+                "potrzebne jest pozwolenie wodnoprawne.",
             ]
         )
         partner = water_partner(ctx, "stream" if natural else "ditch", [wid])
@@ -913,8 +930,11 @@ def drainage_action(ctx: Ctx, have_weir: bool) -> ActionDraft | None:
             ),
             "effort": "medium",
             "permits": [
-                "Zgłoszenie wodnoprawne do Wód Polskich.",
-                "Uzgodnienie ze spółką wodną lub Wodami Polskimi.",
+                "Hamowanie odpływu z rowów i drenów bez pozwolenia, jeśli woda zostaje na Twoim "
+                "gruncie albo masz pisemną zgodę sąsiadów (Prawo wodne, art. 395 pkt 11–12).",
+                "Przebudowa rowu lub drenów: powiadomienie Wód Polskich przed robotami "
+                "(art. 395a).",
+                "Rów w systemie spółki wodnej: uzgodnij zmiany ze spółką wodną.",
             ],
             "funding": funding.drainage_funding(ctx.raw.get("natura2000")),
             "location": None,
@@ -1270,6 +1290,27 @@ def soil_info(ctx: Ctx) -> SoilInfo | None:
     )
 
 
+def water_now(ctx: Ctx) -> WaterNow | None:
+    cur = g(ctx.water, "current", default=None)
+    if not cur or cur.get("soil_water_pct") is None or not cur.get("date"):
+        return None
+    depletion = f(ctx.water, "p", default=0.5)
+    return WaterNow(
+        date=date.fromisoformat(str(cur["date"])),
+        in_season=bool(cur.get("in_season")),
+        soil_water_pct=max(0.0, min(100.0, f(cur, "soil_water_pct"))),
+        stress_threshold_pct=round(100 * (1 - depletion)),
+        stress_now=bool(cur.get("stress_now")),
+        rain_30d_mm=round(f(cur, "rain_30d_mm"), 1),
+        balance_30d_mm=round(f(cur, "balance_30d_mm"), 1),
+        balance_30d_normal_mm=(
+            round(float(cur["balance_30d_normal_mm"]), 1)
+            if cur.get("balance_30d_normal_mm") is not None
+            else None
+        ),
+    )
+
+
 def build_water(ctx: Ctx) -> WaterHistory:
     w = ctx.water
     stations = [f"{s['name']} ({num(f(s, 'distance_km'))} km)" for s in w.get("stations", [])]
@@ -1323,6 +1364,7 @@ def build_water(ctx: Ctx) -> WaterHistory:
             fact("Średnie parowanie wzorcowe ET0", mm(sum(s.et0_mm for s in full) / len(full)))
         )
     return WaterHistory(
+        current=water_now(ctx),
         status="available" if available else "unavailable",
         crop=ctx.crop,
         summary=summary,
@@ -1738,8 +1780,20 @@ def build_layers(ctx: Ctx) -> list[MapLayer]:
 # --------------------------------------------------------------------------- sources / limits
 
 
+GUS_SOURCE = Source(
+    id="gus_bdl",
+    name="Bank Danych Lokalnych GUS: ceny skupu i plony",
+    provider="Główny Urząd Statystyczny",
+    url="https://bdl.stat.gov.pl/",
+    data_date="2005–2025",
+    used_for="ceny, typowe plony i dochód z hektara",
+)
+
+
 def build_sources(ctx: Ctx) -> list[Source]:
     out: list[Source] = []
+    if g(ctx.raw, "economics", "status") == "available":
+        out.append(GUS_SOURCE)
     for s in ctx.raw.get("sources", []):
         source_id = str(s.get("id"))
         name = str(s.get("name", ""))
@@ -1917,6 +1971,130 @@ def build_regional_swi(raw: object, analysis_date: date) -> RegionalSwi | None:
     )
 
 
+CAUSE_LABELS = {"weather": "Pogoda", "soil": "Gleba", "crop": "Uprawa"}
+ECONOMICS_REASONS = {
+    "crop_without_market": "Dla tej uprawy nie ma cen skupu w GUS, więc nie liczymy dochodu.",
+    "no_water_history": "Brakuje bilansu wody, więc nie liczymy dochodu.",
+    "too_few_seasons": "Za mało pełnych sezonów, żeby policzyć dochód.",
+    "no_market_data": "Brakuje cen i plonów GUS dla tej uprawy.",
+}
+
+
+def zl(v: float) -> str:
+    return f"{'−' if v < 0 else ''}{num(abs(v))} zł"
+
+
+def build_economics(ctx: Ctx) -> Economics | None:
+    e = ctx.raw.get("economics")
+    if not isinstance(e, dict):
+        return None
+    if e.get("status") != "available":
+        reason = str(e.get("reason") or "")
+        return Economics(
+            status="unavailable",
+            reason=ECONOMICS_REASONS.get(reason, "Nie udało się policzyć dochodu."),
+        )
+    causes_raw = e.get("causes") or {}
+    causes = [
+        DeficitCause(factor=k, label=CAUSE_LABELS[k], mm=round(f(causes_raw, f"{k}_mm"), 1))
+        for k in ("crop", "soil", "weather")
+        if causes_raw.get(f"{k}_mm") is not None
+    ]
+    causes.sort(key=lambda c: -abs(c.mm))
+    measures = [
+        MeasureMoney(
+            id=m["id"],
+            title=str(m["title"]),
+            gain_zl_ha_year=f(m, "gain_zl_ha_year"),
+            gain_low_zl_ha_year=f(m, "gain_low_zl_ha_year"),
+            gain_high_zl_ha_year=f(m, "gain_high_zl_ha_year"),
+            years_positive=int(f(m, "years_positive")),
+            n_years=max(1, int(f(m, "n_years", default=1))),
+            capex_zl_ha=max(0.0, f(m, "capex_zl_ha")),
+            water_m3_ha_year=(
+                f(m, "water_m3_ha_year") if m.get("water_m3_ha_year") is not None else None
+            ),
+            verdict=m.get("verdict", "uncertain"),
+        )
+        for m in e.get("measures", [])
+        if m.get("id") in ("organic_matter", "shelterbelt", "irrigation")
+    ]
+    measures.sort(key=lambda m: -m.gain_zl_ha_year)
+    options = [
+        CropOption(
+            crop=o["crop"],
+            label=CROPS[o["crop"]][0],
+            margin_zl_ha_mean=f(o, "margin_zl_ha_mean"),
+            margin_zl_ha_worst=f(o, "margin_zl_ha_worst"),
+            current=bool(o.get("current")),
+        )
+        for o in e.get("crop_options", [])
+        if o.get("crop") in CROPS
+    ]
+    seasons = [
+        SeasonMoney(
+            year=int(s["year"]),
+            yield_dt_ha=f(s, "yield_dt_ha"),
+            margin_zl_ha=f(s, "margin_zl_ha"),
+            loss_pct=f(s, "loss_pct"),
+        )
+        for s in e.get("seasons", [])
+    ]
+    price_range = e.get("price_range_zl_dt") or [0, 0]
+    ky = e.get("ky_range") or [0, 0, 0]
+    facts = [
+        fact("Cena skupu GUS", f"{num(f(e, 'price_zl_dt'), 1)} zł/dt ({e.get('price_years', '')})"),
+        fact(
+            "Ceny od 2015 r. (10–90%)",
+            f"{num(float(price_range[0]), 1)}–{num(float(price_range[1]), 1)} zł/dt",
+        ),
+        fact(
+            "Typowy plon w województwie (trend GUS)", f"{num(f(e, 'typical_yield_dt_ha'), 1)} dt/ha"
+        ),
+        fact("Koszty bezpośrednie", zl(f(e, "direct_costs_zl_ha")) + "/ha"),
+        fact("Dopłaty obszarowe", zl(f(e, "area_payments_zl_ha")) + "/ha"),
+        fact(
+            "Reakcja plonu na brak wody Ky (GUS / środek / FAO-33)",
+            " / ".join(num(float(v), 2) for v in ky),
+        ),
+    ]
+    if causes_raw.get("dry_years"):
+        facts.append(fact("Suche sezony w podziale przyczyn", years_pl(causes_raw["dry_years"])))
+    return Economics(
+        status="available",
+        price_zl_dt=f(e, "price_zl_dt"),
+        typical_yield_dt_ha=f(e, "typical_yield_dt_ha"),
+        seasons=seasons,
+        margin_zl_ha_mean=f(e, "margin_zl_ha_mean"),
+        margin_zl_ha_worst=f(e, "margin_zl_ha_worst"),
+        worst_year=int(e["worst_year"]) if e.get("worst_year") else None,
+        yield_dt_ha_mean=f(e, "yield_dt_ha_mean"),
+        loss_years=int(f(e, "loss_years")),
+        n_years=int(f(e, "n_years")),
+        dry_deficit_mm=(
+            round(f(causes_raw, "deficit_mm"), 1) if causes_raw.get("deficit_mm") else None
+        ),
+        causes=causes,
+        measures=measures,
+        crop_options=options,
+        why=explain(
+            "Plon w każdym sezonie liczymy z niedoboru wody na tej działce, a dochód z cen skupu "
+            "i kosztów uprawy. Działania porównujemy na tej samej pogodzie, po ich kosztach.",
+            facts,
+            "Plon Y = Ym·(1 − Ky·x), x = 1 − ETa/ETc z dobowego bilansu wody; Ky dopasowane do "
+            "plonów GUS 2005–2025 w 7 województwach (środek między tym dopasowaniem a FAO-33, "
+            "przedział pokazuje oba końce). Nadwyżka bezpośrednia z dopłatami: plon × cena − "
+            "koszty bezpośrednie (budżety WODR Poznań i PODR Lubań 2025) + dopłaty. Działania: "
+            "międzyplon i obornik +10 mm zapasu wody w glebie; pas drzew −5% parowania, koszt: "
+            "ziemia pod drzewami; deszczownia szpulowa: woda, energia, praca i rata sprzętu "
+            "(6% rocznie). Przyczyny: podział Shapleya względem głębokiej gliny i pszenicy "
+            "ozimej w najsuchszej 1/3 sezonów. "
+            f"{e.get('budget_source', '')}.",
+            ctx.src("imgw_daily", "soil_map", "gus_bdl"),
+        ),
+    )
+
+
 def build_report(raw: Raw, compute_seconds: float) -> ParcelReport:
     ctx = Ctx(raw)
     p = ctx.parcel
@@ -1958,4 +2136,5 @@ def build_report(raw: Raw, compute_seconds: float) -> ParcelReport:
         compute_seconds=round(compute_seconds, 1),
         regional_swi=build_regional_swi(raw.get("regional_swi"), ctx.analysis_date),
         terrain_mode="overview" if ctx.overview else "native",
+        economics=build_economics(ctx),
     )

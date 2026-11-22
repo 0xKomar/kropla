@@ -14,6 +14,18 @@ import type {
 
 const numberFormats = new Map<number, Intl.NumberFormat>();
 
+/** Signed złoty amount per hectare and year, e.g. "+1 155 zł" or "−640 zł". */
+export function formatGain(value: number): string {
+  const sign = value > 0 ? "+" : value < 0 ? "\u2212" : "";
+  return `${sign}${formatPln(Math.abs(value))}`;
+}
+
+/** Thousands of złoty with one decimal, e.g. "19,4 tys. zł". */
+export function formatThousandsPln(value: number): string {
+  if (Math.abs(value) < 1000) return formatPln(value);
+  return `${formatNumber(value / 1000, 1)}\u00a0tys.\u00a0zł`;
+}
+
 /** Polish number with a fixed number of decimals, e.g. 0,99. */
 export function formatNumber(value: number, decimals = 0): string {
   let format = numberFormats.get(decimals);
@@ -73,7 +85,10 @@ export function minAnalysisDay(today: Date): string {
 export const cropFallbackLabels: Record<CropCode, string> = {
   winter_wheat: "Pszenica ozima",
   winter_rapeseed: "Rzepak ozimy",
+  winter_rye: "Żyto ozime",
+  winter_triticale: "Pszenżyto ozime",
   spring_barley: "Jęczmień jary",
+  oats: "Owies",
   maize: "Kukurydza",
   potato: "Ziemniaki",
   sugar_beet: "Burak cukrowy",

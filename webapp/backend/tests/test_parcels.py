@@ -27,7 +27,8 @@ def test_crops_have_polish_labels(client: TestClient) -> None:
     assert response.status_code == 200
     crops = {c["code"]: c["label"] for c in response.json()}
     assert crops["winter_wheat"] == "Pszenica ozima"
-    assert len(crops) == 7
+    assert len(crops) == 10
+    assert crops["oats"] == "Owies"
 
 
 def test_report_uses_runner_and_builds(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:

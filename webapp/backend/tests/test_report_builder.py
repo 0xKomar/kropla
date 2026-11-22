@@ -229,3 +229,106 @@ def test_missing_neighbour_parcel_suppresses_unattributed_pond_recommendation() 
     assert "P1" not in {action.id for action in report.actions}
     assert "Z1" in {action.id for action in report.actions}
     assert any("numer działki jest nieustalony" in limit for limit in report.limitations)
+
+
+ECONOMICS: dict[str, Any] = {
+    "status": "available",
+    "crop": "wheat",
+    "price_zl_dt": 82.6,
+    "price_range_zl_dt": [66.4, 98.8],
+    "price_years": "2023-2025",
+    "typical_yield_dt_ha": 55.0,
+    "ky": 0.85,
+    "ky_range": [0.64, 0.85, 1.05],
+    "direct_costs_zl_ha": 4417,
+    "area_payments_zl_ha": 665,
+    "budget_source": "WODR Poznań",
+    "seasons": [
+        {"year": 2023, "yield_dt_ha": 60.1, "margin_zl_ha": 1200, "loss_pct": 4.0},
+        {"year": 2024, "yield_dt_ha": 41.0, "margin_zl_ha": -400, "loss_pct": 27.0},
+    ],
+    "margin_zl_ha_mean": 400,
+    "margin_zl_ha_worst": -400,
+    "worst_year": 2024,
+    "yield_dt_ha_mean": 50.5,
+    "loss_years": 1,
+    "n_years": 2,
+    "causes": {
+        "dry_years": [2024],
+        "deficit_mm": 60.0,
+        "weather_mm": 30.0,
+        "soil_mm": 25.0,
+        "crop_mm": 5.0,
+    },
+    "measures": [
+        {
+            "id": "irrigation",
+            "title": "Deszczownia",
+            "gain_zl_ha_year": -900,
+            "gain_low_zl_ha_year": -1500,
+            "gain_high_zl_ha_year": -100,
+            "years_positive": 0,
+            "n_years": 2,
+            "capex_zl_ha": 16000,
+            "water_m3_ha_year": 1200,
+            "verdict": "loses",
+        },
+        {
+            "id": "organic_matter",
+            "title": "Międzyplon i obornik",
+            "gain_zl_ha_year": 90,
+            "gain_low_zl_ha_year": 60,
+            "gain_high_zl_ha_year": 120,
+            "years_positive": 2,
+            "n_years": 2,
+            "capex_zl_ha": 0,
+            "verdict": "pays",
+        },
+    ],
+    "crop_options": [
+        {
+            "crop": "winter_rye",
+            "margin_zl_ha_mean": 600,
+            "margin_zl_ha_worst": 100,
+            "current": False,
+        },
+        {
+            "crop": "winter_wheat",
+            "margin_zl_ha_mean": 400,
+            "margin_zl_ha_worst": -400,
+            "current": True,
+        },
+    ],
+}
+
+
+def test_economics_block_ranks_options_and_cites_gus() -> None:
+    report = build_report(raw_report(economics=ECONOMICS), 1.0)
+    e = report.economics
+    assert e is not None and e.status == "available"
+    assert [m.id for m in e.measures] == ["organic_matter", "irrigation"]
+    assert e.measures[1].verdict == "loses"
+    assert [c.factor for c in e.causes] == ["weather", "soil", "crop"]
+    assert sum(c.mm for c in e.causes) == e.dry_deficit_mm
+    assert e.crop_options[0].label == "Żyto ozime"
+    assert e.why is not None and "gus_bdl" in e.why.source_ids
+    assert any(s.id == "gus_bdl" for s in report.sources)
+
+
+def test_economics_missing_or_unpriced_is_explicit() -> None:
+    assert build_report(raw_report(), 1.0).economics is None
+    unpriced = build_report(
+        raw_report(economics={"status": "unavailable", "reason": "crop_without_market"}), 1.0
+    ).economics
+    assert unpriced is not None and unpriced.status == "unavailable"
+    assert unpriced.reason and "GUS" in unpriced.reason
+
+
+def test_water_now_and_ditch_weir_follow_water_law() -> None:
+    report = build_report(raw_report(), 1.0)
+    now = report.water.current
+    assert now is not None and 0 <= now.soil_water_pct <= 100
+    assert 0 < now.stress_threshold_pct < 100
+    weir = next(a for a in report.actions if a.id == "Z1")
+    assert any("art. 395 pkt 11" in p for p in weir.permits)
+    assert not any("Zgłoszenie wodnoprawne" in p for p in weir.permits)

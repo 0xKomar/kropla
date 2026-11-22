@@ -215,9 +215,40 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
+            code: "winter_wheat" | "winter_rapeseed" | "winter_rye" | "winter_triticale" | "spring_barley" | "oats" | "maize" | "potato" | "sugar_beet" | "grassland";
             /** Label */
             label: string;
+        };
+        /** CropOption */
+        CropOption: {
+            /**
+             * Crop
+             * @enum {string}
+             */
+            crop: "winter_wheat" | "winter_rapeseed" | "winter_rye" | "winter_triticale" | "spring_barley" | "oats" | "maize" | "potato" | "sugar_beet" | "grassland";
+            /** Current */
+            current: boolean;
+            /** Label */
+            label: string;
+            /** Margin Zl Ha Mean */
+            margin_zl_ha_mean: number;
+            /** Margin Zl Ha Worst */
+            margin_zl_ha_worst: number;
+        };
+        /** DeficitCause */
+        DeficitCause: {
+            /**
+             * Factor
+             * @enum {string}
+             */
+            factor: "weather" | "soil" | "crop";
+            /** Label */
+            label: string;
+            /**
+             * Mm
+             * @description Share of the dry-year deficit in mm; negative = helps
+             */
+            mm: number;
         };
         /** DemoParcel */
         DemoParcel: {
@@ -344,6 +375,52 @@ export interface components {
              * @constant
              */
             status: "unavailable";
+        };
+        /**
+         * Economics
+         * @description Money view of the parcel: past seasons, causes in mm, options and crops ranked.
+         */
+        Economics: {
+            /** Causes */
+            causes?: components["schemas"]["DeficitCause"][];
+            /** Crop Options */
+            crop_options?: components["schemas"]["CropOption"][];
+            /** Dry Deficit Mm */
+            dry_deficit_mm?: number | null;
+            /**
+             * Loss Years
+             * @default 0
+             */
+            loss_years: number;
+            /** Margin Zl Ha Mean */
+            margin_zl_ha_mean?: number | null;
+            /** Margin Zl Ha Worst */
+            margin_zl_ha_worst?: number | null;
+            /** Measures */
+            measures?: components["schemas"]["MeasureMoney"][];
+            /**
+             * N Years
+             * @default 0
+             */
+            n_years: number;
+            /** Price Zl Dt */
+            price_zl_dt?: number | null;
+            /** Reason */
+            reason?: string | null;
+            /** Seasons */
+            seasons?: components["schemas"]["SeasonMoney"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Typical Yield Dt Ha */
+            typical_yield_dt_ha?: number | null;
+            why?: components["schemas"]["Explanation"] | null;
+            /** Worst Year */
+            worst_year?: number | null;
+            /** Yield Dt Ha Mean */
+            yield_dt_ha_mean?: number | null;
         };
         /**
          * Explanation
@@ -559,6 +636,41 @@ export interface components {
             /** Visible */
             visible: boolean;
         };
+        /**
+         * MeasureMoney
+         * @description What one option would have earned on this parcel, season by season, after its costs.
+         */
+        MeasureMoney: {
+            /** Capex Zl Ha */
+            capex_zl_ha: number;
+            /** Gain High Zl Ha Year */
+            gain_high_zl_ha_year: number;
+            /** Gain Low Zl Ha Year */
+            gain_low_zl_ha_year: number;
+            /**
+             * Gain Zl Ha Year
+             * @description Mean net gain per hectare and year (central)
+             */
+            gain_zl_ha_year: number;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "organic_matter" | "shelterbelt" | "irrigation";
+            /** N Years */
+            n_years: number;
+            /** Title */
+            title: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "pays" | "uncertain" | "loses";
+            /** Water M3 Ha Year */
+            water_m3_ha_year?: number | null;
+            /** Years Positive */
+            years_positive: number;
+        };
         /** ModeledDepressions */
         ModeledDepressions: {
             area_m2: components["schemas"]["NonNegative"];
@@ -606,7 +718,8 @@ export interface components {
              * Crop
              * @enum {string}
              */
-            crop: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
+            crop: "winter_wheat" | "winter_rapeseed" | "winter_rye" | "winter_triticale" | "spring_barley" | "oats" | "maize" | "potato" | "sugar_beet" | "grassland";
+            economics?: components["schemas"]["Economics"] | null;
             /** Findings */
             findings: components["schemas"]["Finding"][];
             /**
@@ -1031,6 +1144,23 @@ export interface components {
             title: string;
             why: components["schemas"]["Explanation"];
         };
+        /** SeasonMoney */
+        SeasonMoney: {
+            /**
+             * Loss Pct
+             * @description Yield the water shortage took, % of the potential
+             */
+            loss_pct: number;
+            /**
+             * Margin Zl Ha
+             * @description Gross margin with area payments, zł/ha
+             */
+            margin_zl_ha: number;
+            /** Year */
+            year: number;
+            /** Yield Dt Ha */
+            yield_dt_ha: number;
+        };
         /** SeasonWater */
         SeasonWater: {
             /**
@@ -1164,7 +1294,8 @@ export interface components {
              * Crop
              * @enum {string}
              */
-            crop: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
+            crop: "winter_wheat" | "winter_rapeseed" | "winter_rye" | "winter_triticale" | "spring_barley" | "oats" | "maize" | "potato" | "sugar_beet" | "grassland";
+            current?: components["schemas"]["WaterNow"] | null;
             /** Dry Seasons */
             dry_seasons: number;
             /** Omitted Season Years */
@@ -1182,6 +1313,37 @@ export interface components {
             /** Summary */
             summary: string;
             why: components["schemas"]["Explanation"];
+        };
+        /**
+         * WaterNow
+         * @description Root-zone water on the analysis date, from the same daily balance as the seasons.
+         */
+        WaterNow: {
+            /** Balance 30D Mm */
+            balance_30d_mm: number;
+            /** Balance 30D Normal Mm */
+            balance_30d_normal_mm: number | null;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** In Season */
+            in_season: boolean;
+            /** Rain 30D Mm */
+            rain_30d_mm: number;
+            /**
+             * Soil Water Pct
+             * @description Plant-available water left in the root zone, % of its capacity
+             */
+            soil_water_pct: number;
+            /** Stress Now */
+            stress_now: boolean;
+            /**
+             * Stress Threshold Pct
+             * @description Below this level the crop closes its stomata (100 % - FAO-56 depletion p)
+             */
+            stress_threshold_pct: number;
         };
     };
     responses: never;
@@ -1481,7 +1643,7 @@ export interface operations {
             query: {
                 /** @description TERYT albo 'combined' dla wielu działek */
                 parcel_id: string;
-                crop?: "winter_wheat" | "winter_rapeseed" | "spring_barley" | "maize" | "potato" | "sugar_beet" | "grassland";
+                crop?: "winter_wheat" | "winter_rapeseed" | "winter_rye" | "winter_triticale" | "spring_barley" | "oats" | "maize" | "potato" | "sugar_beet" | "grassland";
                 date?: string | null;
                 terrain_mode?: "native" | "overview";
                 parcel_ids?: string[] | null;

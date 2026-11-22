@@ -2,7 +2,7 @@
 
 :root {
   color-scheme: light;
-  --font: "IBM Plex Sans", system-ui, sans-serif;
+  --font: "Plus Jakarta Sans", "Helvetica Neue", Arial, sans-serif;
   --bg: var(--color-map-canvas);
   --panel-surface: var(--color-surface);
   --card: var(--color-surface);
@@ -42,12 +42,12 @@
   --rating-normal: var(--color-chart-normal);
   --rating-dry: var(--color-chart-dry);
   --rating-very-dry: var(--color-chart-very-dry);
-  --shadow: 0 3px 12px rgb(0 0 0 / 35%);
-  --shadow-small: 0 1px 4px rgb(0 0 0 / 35%);
-  --radius: 6px;
-  --radius-small: 4px;
+  --shadow: 0 12px 32px rgb(20 20 20 / 12%);
+  --shadow-small: 0 2px 8px rgb(20 20 20 / 10%);
+  --radius: 12px;
+  --radius-small: 8px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --panel-width: 380px;
+  --panel-width: 420px;
   --map-gap: 12px;
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);

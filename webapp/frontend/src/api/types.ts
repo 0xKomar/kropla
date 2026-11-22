@@ -4,6 +4,12 @@ type Schemas = components["schemas"];
 
 export type Action = Schemas["Action"];
 export type Crop = Schemas["Crop"];
+export type CropOption = Schemas["CropOption"];
+export type DeficitCause = Schemas["DeficitCause"];
+export type Economics = Schemas["Economics"];
+export type MeasureMoney = Schemas["MeasureMoney"];
+export type SeasonMoney = Schemas["SeasonMoney"];
+export type WaterNow = Schemas["WaterNow"];
 export type CropCode = Crop["code"];
 export type Explanation = Schemas["Explanation"];
 export type Feature = Schemas["Feature"];

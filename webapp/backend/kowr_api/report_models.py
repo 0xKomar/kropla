@@ -52,7 +52,10 @@ TerrainMode = Literal["native", "overview"]
 CropCode = Literal[
     "winter_wheat",
     "winter_rapeseed",
+    "winter_rye",
+    "winter_triticale",
     "spring_barley",
+    "oats",
     "maize",
     "potato",
     "sugar_beet",
@@ -223,6 +226,23 @@ class SoilInfo(ApiModel):
     plain: str
 
 
+class WaterNow(ApiModel):
+    """Root-zone water on the analysis date, from the same daily balance as the seasons."""
+
+    date: date
+    in_season: bool
+    soil_water_pct: Annotated[float, Field(ge=0, le=100)] = Field(
+        description="Plant-available water left in the root zone, % of its capacity"
+    )
+    stress_threshold_pct: Annotated[float, Field(ge=0, le=100)] = Field(
+        description="Below this level the crop closes its stomata (100 % - FAO-56 depletion p)"
+    )
+    stress_now: bool
+    rain_30d_mm: float
+    balance_30d_mm: float
+    balance_30d_normal_mm: float | None
+
+
 class WaterHistory(ApiModel):
     """Last 10 growing seasons for the chosen crop (meteo + soil)."""
 
@@ -236,6 +256,74 @@ class WaterHistory(ApiModel):
     why: Explanation
     omitted_season_years: list[int] = Field(default_factory=list)
     assessment_unavailable_reason: str | None = None
+    current: WaterNow | None = None
+
+
+# --------------------------------------------------------------------------- money
+
+
+class SeasonMoney(ApiModel):
+    year: int
+    yield_dt_ha: float
+    margin_zl_ha: float = Field(description="Gross margin with area payments, zł/ha")
+    loss_pct: float = Field(description="Yield the water shortage took, % of the potential")
+
+
+MeasureId = Literal["organic_matter", "shelterbelt", "irrigation"]
+Verdict = Literal["pays", "uncertain", "loses"]
+
+
+class MeasureMoney(ApiModel):
+    """What one option would have earned on this parcel, season by season, after its costs."""
+
+    id: MeasureId
+    title: str
+    gain_zl_ha_year: float = Field(description="Mean net gain per hectare and year (central)")
+    gain_low_zl_ha_year: float
+    gain_high_zl_ha_year: float
+    years_positive: int = Field(ge=0)
+    n_years: int = Field(ge=1)
+    capex_zl_ha: float = Field(ge=0)
+    water_m3_ha_year: float | None = None
+    verdict: Verdict
+
+
+class CropOption(ApiModel):
+    crop: CropCode
+    label: str
+    margin_zl_ha_mean: float
+    margin_zl_ha_worst: float
+    current: bool
+
+
+DeficitFactor = Literal["weather", "soil", "crop"]
+
+
+class DeficitCause(ApiModel):
+    factor: DeficitFactor
+    label: str
+    mm: float = Field(description="Share of the dry-year deficit in mm; negative = helps")
+
+
+class Economics(ApiModel):
+    """Money view of the parcel: past seasons, causes in mm, options and crops ranked."""
+
+    status: Literal["available", "unavailable"]
+    reason: str | None = None
+    price_zl_dt: float | None = None
+    typical_yield_dt_ha: float | None = None
+    seasons: list[SeasonMoney] = Field(default_factory=list)
+    margin_zl_ha_mean: float | None = None
+    margin_zl_ha_worst: float | None = None
+    worst_year: int | None = None
+    yield_dt_ha_mean: float | None = None
+    loss_years: int = 0
+    n_years: int = 0
+    dry_deficit_mm: float | None = None
+    causes: list[DeficitCause] = Field(default_factory=list)
+    measures: list[MeasureMoney] = Field(default_factory=list)
+    crop_options: list[CropOption] = Field(default_factory=list)
+    why: Explanation | None = None
 
 
 SwiValue = Annotated[float, Field(ge=0, le=100)]
@@ -358,6 +446,7 @@ class ParcelReport(ApiModel):
     compute_seconds: float
     regional_swi: RegionalSwi | None = None
     terrain_mode: TerrainMode = "native"
+    economics: Economics | None = None
 
 
 class ReportPending(ApiModel):

@@ -668,6 +668,14 @@ def run(
         "status": "unavailable", "requested_date": analysis.isoformat(), "reason": "cache_unavailable",
     }
     timing["regional_swi"] = round(time.perf_counter() - started, 3)
+    from dzialki import report_economics
+
+    started = time.perf_counter()
+    result["economics"] = _safe(report_economics.evaluate, water, crop, info["id"], geom.area / 1e4) or {
+        "status": "unavailable", "reason": "economics_failed",
+    }
+    water.pop("scenarios", None)
+    timing["economics"] = round(time.perf_counter() - started, 3)
     timing["total"] = round(time.perf_counter() - t0, 2)
     result.update(
         generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
