@@ -24,9 +24,10 @@ import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from contextvars import ContextVar
+from contextvars import ContextVar, copy_context
 from datetime import date, timedelta
 from pathlib import Path
+from threading import Lock
 
 import numpy as np
 import pandas as pd
@@ -287,7 +288,7 @@ def _month_all(year: int, month: int) -> pd.DataFrame | None:
     return decode_monthly_archive(raw) if raw is not None else None
 
 
-def station_daily(code: int, year: int, until: date) -> pd.DataFrame | None:
+def station_daily(code: int, year: int, until: date, monthly_frames=None) -> pd.DataFrame | None:
     """Daily weather of one station for one year (per-station yearly file, else the monthly
     all-station files of a year that is still being published)."""
     df = _prepared("daily", code, year)
@@ -296,13 +297,10 @@ def station_daily(code: int, year: int, until: date) -> pd.DataFrame | None:
             return None
         df = _station_year(code, year)
     if df is None:
-        parts = []
-        for m in range(1, 13):
-            if date(year, m, 1) > until:
-                break
-            mon = _month_all(year, m)
-            if mon is not None:
-                parts.append(mon[mon.code == code].drop(columns="code"))
+        months = [month for month in range(1, 13) if date(year, month, 1) <= until]
+        archives = (monthly_frames(year, months) if monthly_frames and year == date.today().year
+                    else (_month_all(year, month) for month in months))
+        parts = [mon[mon.code == code].drop(columns="code") for mon in archives if mon is not None]
         df = pd.concat(parts) if parts else None
     if df is None or df.empty:
         return None
@@ -340,11 +338,35 @@ def weighted_daily(lat: float, lon: float, years: list[int], until: date, n: int
     data. Returns (DataFrame, stations used [{code, name, distance_km, years}])."""
     cand = nearest(lat, lon, n + 2)
     used, frames = [], []
-    for c, dist, by_year in _station_blocks(cand, n, years, lambda c, y: station_daily(c, y, until)):
-        df = pd.concat(by_year.values())
-        frames.append((df, 1 / max(dist, 1.0) ** 2))
-        used.append({"code": c, "name": STATIONS[c][0], "distance_km": round(dist, 1),
-                     "years": list(by_year), "altitude_m": STATIONS[c][3]})
+    # The current-year monthly ZIPs each contain all stations. Fetch and decode
+    # each month once per report, only if the station/year partition was absent.
+    with ThreadPoolExecutor(max_workers=4) as monthly_pool:
+        lock = Lock()
+        monthly_jobs = []
+
+        def monthly_frames(year, months):
+            with lock:
+                first_reader = not monthly_jobs
+                if first_reader:
+                    for month in months:
+                        job = monthly_pool.submit(copy_context().run, _month_all, year, month)
+                        monthly_jobs.append(job)
+            for month, job in zip(months, monthly_jobs):
+                frame = job.result()
+                # An unavailable archive may be a transient failure. Other stations
+                # retain their own attempt in the original source deadline.
+                if frame is None and not first_reader:
+                    frame = _month_all(year, month)
+                yield frame
+
+        def read(code, year):
+            return station_daily(code, year, until, monthly_frames)
+
+        for c, dist, by_year in _station_blocks(cand, n, years, read):
+            df = pd.concat(by_year.values())
+            frames.append((df, 1 / max(dist, 1.0) ** 2))
+            used.append({"code": c, "name": STATIONS[c][0], "distance_km": round(dist, 1),
+                         "years": list(by_year), "altitude_m": STATIONS[c][3]})
     if not frames:
         return None, []
     cols = ["tmax", "tmin", "tmean", "precip", "sun_h", "wind10", "vp_kpa"]

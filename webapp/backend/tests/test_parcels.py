@@ -61,7 +61,7 @@ def test_report_uses_runner_and_builds(client: TestClient, monkeypatch: pytest.M
         "report;dur=6300.0, startup;dur=200.0, model;dur=5800.0, terrain;dur=4500.0, "
         "pond_relations;dur=90.0, bdot;dur=120.0, nmt;dur=3400.0, flow;dur=800.0"
     )
-    assert calls == [("260305_5.0022.271/2", date.today(), "winter_wheat", "overview")]
+    assert calls == [("260305_5.0022.271/2", date.today(), "winter_wheat", "native")]
 
 
 def test_overview_report_keeps_water_and_omits_unreliable_local_advice(
@@ -111,7 +111,7 @@ def test_combined_report_passes_all_ids_and_exposes_them(
         params=[("parcel_id", "combined"), ("parcel_ids", second), ("parcel_ids", first)],
     )
     assert response.status_code == 200, response.text
-    assert calls == [(first, "overview", (first, second))]
+    assert calls == [(first, "native", (first, second))]
     assert response.json()["parcel"]["parcel_ids"] == [first, second]
     assert any("połączony obszar" in item for item in response.json()["limitations"])
 
@@ -401,41 +401,14 @@ def test_runner_cache(monkeypatch: pytest.MonkeyPatch) -> None:
     analysis_runner.clear_cache()
 
 
-def test_pending_report_returns_terrain_with_no_recommendations(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    raw = raw_report(water={"status": "unavailable", "reason": "processing", "seasons": []})
-    monkeypatch.setattr(
-        analysis_runner,
-        "run_report",
-        lambda *_: analysis_runner.PendingAnalysis(raw, 30.0),
-    )
-
-    response = client.get("/api/report", params={"parcel_id": "260305_5.0022.271/2"})
-
-    assert response.status_code == 202
-    assert response.headers["Retry-After"] == "3"
-    pending = response.json()
-    assert pending["status"] == "processing"
-    assert pending["retry_after_seconds"] == 3
-    report = pending["partial_report"]
-    assert report["water"]["assessment_unavailable_reason"] == (
-        "Bilans wody jeszcze się liczy. Pokazujemy dostępne dane o terenie."
-    )
-    assert report["actions"] == []
-    assert any(layer["id"] == "parcel" for layer in report["layers"])
-    assert any(layer["id"] == "flow" for layer in report["layers"])
-    assert report["findings"]
-
-
 def test_pending_without_a_completed_stage_and_timeout_are_typed(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(
-        analysis_runner, "run_report", lambda *_: analysis_runner.PendingAnalysis(None, 30.0)
-    )
+    monkeypatch.setattr(analysis_runner, "run_report", lambda *_: analysis_runner.PendingAnalysis())
     pending = client.get("/api/report", params={"parcel_id": "260305_5.0022.271/2"})
     assert pending.status_code == 202
+    assert pending.headers["Retry-After"] == "3"
+    assert pending.json()["retry_after_seconds"] == 3
     assert pending.json()["partial_report"] is None
 
     def timeout(*_: object) -> None:

@@ -23,9 +23,7 @@ import type {
   ParcelReport,
   ParcelSummary,
   Partner,
-  ReportPending,
   Risk,
-  TerrainMode,
 } from "./api/types";
 import { cropFallbackLabels, isoDay } from "./lib/format";
 import type { BaseMapId, OverlayState } from "./map/baseLayers";
@@ -37,7 +35,7 @@ import {
   mapLayersOf,
 } from "./map/MapView";
 import type { TopographyId } from "./map/topography";
-import { ErrorNotice, WaitingNotice } from "./panel/Notices";
+import { ErrorNotice } from "./panel/Notices";
 import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
 import { ReportPanel } from "./report/ReportPanel";
@@ -54,12 +52,6 @@ type View =
   | { name: "parcel" }
   | { name: "loading"; startedAt: number }
   | { name: "report" }
-  | {
-      name: "waiting";
-      pending: ReportPending;
-      polling: boolean;
-      request: ReportRequest;
-    }
   | { name: "error"; message: string; retry?: () => void };
 
 interface ReportRequest {
@@ -67,7 +59,6 @@ interface ReportRequest {
   parcels: ParcelSummary[];
   crop: CropCode;
   day: string;
-  terrainMode: TerrainMode;
 }
 
 const DEFAULT_CROP: CropCode = "winter_wheat";
@@ -143,7 +134,6 @@ export function App() {
   const [crop, setCrop] = useState<CropCode>(DEFAULT_CROP);
   const [date, setDate] = useState(() => isoDay(new Date()));
   const [dateOptionsOpen, setDateOptionsOpen] = useState(false);
-  const [terrainMode, setTerrainMode] = useState<TerrainMode>("overview");
   const [parcel, setParcel] = useState<ParcelSummary | null>(null);
   const [selectedParcels, setSelectedParcels] = useState<ParcelSummary[]>([]);
   const [addingParcel, setAddingParcel] = useState(false);
@@ -341,30 +331,19 @@ export function App() {
     setHighlight(null);
   }
 
-  function runReport(
-    request: ReportRequest,
-    keepWaiting = false,
-    autoPoll = false,
-  ) {
+  function runReport(request: ReportRequest) {
     const controller = startRequest();
-    const { parcel: target, crop: cropCode, day, terrainMode } = request;
-    let shownPartial = keepWaiting && report !== null;
+    const { parcel: target, crop: cropCode, day } = request;
     let pollTimer: number | undefined;
 
-    if (!keepWaiting) {
-      lookupRef.current?.abort();
-      lookupRef.current = null;
-      setReport(null);
-      setVisibleLayers({});
-      setExpandedActionId(null);
-      setLookupPending(false);
-      setView({ name: "loading", startedAt: Date.now() });
-      setSnap("half");
-    } else {
-      setView((current) =>
-        current.name === "waiting" ? { ...current, polling: true } : current,
-      );
-    }
+    lookupRef.current?.abort();
+    lookupRef.current = null;
+    setReport(null);
+    setVisibleLayers({});
+    setExpandedActionId(null);
+    setLookupPending(false);
+    setView({ name: "loading", startedAt: Date.now() });
+    setSnap("half");
 
     controller.signal.addEventListener(
       "abort",
@@ -387,27 +366,15 @@ export function App() {
               : {}),
             crop: cropCode,
             date: day,
-            terrainMode,
+            terrainMode: "native",
           },
           controller.signal,
         );
         if (controller.signal.aborted) return;
 
         if ("status" in result) {
-          if (result.partial_report && !shownPartial) {
-            applyReport(result.partial_report);
-            shownPartial = true;
-          }
-          setView({
-            name: "waiting",
-            pending: result,
-            polling: keepWaiting || autoPoll,
-            request,
-          });
-          if (keepWaiting || autoPoll) {
-            const delay = Math.max(1, result.retry_after_seconds) * 1000;
-            pollTimer = window.setTimeout(receive, delay);
-          }
+          const delay = Math.max(1, result.retry_after_seconds) * 1000;
+          pollTimer = window.setTimeout(receive, delay);
         } else {
           applyReport(result);
           setView({ name: "report" });
@@ -423,7 +390,7 @@ export function App() {
           message: timedOut
             ? "Serwer długo nie odpowiada. Możesz spróbować ponownie."
             : errorMessage(error, "Nie udało się przygotować raportu."),
-          retry: () => runReport(request, false, autoPoll),
+          retry: () => runReport(request),
         });
       } finally {
         window.clearTimeout(deadline);
@@ -563,13 +530,12 @@ export function App() {
     setSnap((current) => (current === "peek" ? "half" : current));
   };
 
-  const showReport =
-    (view.name === "report" || view.name === "waiting") && report !== null;
+  const showReport = view.name === "report" && report !== null;
   const panelOpen = view.name !== "intro" && !panelCollapsed;
   const sheetOpen = panelOpen || layersOpen;
   const mobileSheetHeight = layersOpen
     ? 54
-    : view.name === "report" || view.name === "waiting"
+    : view.name === "report"
       ? { peek: 24, half: 44, full: 78 }[snap]
       : 46;
 
@@ -582,7 +548,6 @@ export function App() {
       expandedActionId={expandedActionId}
       scrollRequest={scrollRequest}
       isDemo={isDemo}
-      isPartial={view.name === "waiting"}
       onExpandAction={setExpandedActionId}
       onShowAction={showAction}
       onShowFinding={showFinding}
@@ -606,8 +571,6 @@ export function App() {
             crop={crop}
             date={date}
             dateOptionsOpen={dateOptionsOpen}
-            terrainMode={terrainMode}
-            onTerrainModeChange={setTerrainMode}
             onDateOptionsChange={setDateOptionsOpen}
             onCropChange={setCrop}
             onDateChange={setDate}
@@ -617,7 +580,6 @@ export function App() {
                 parcels: selectedParcels,
                 crop,
                 day: date,
-                terrainMode,
               })
             }
             onClose={closePanel}
@@ -659,24 +621,6 @@ export function App() {
             onRetry={view.retry}
             onClose={closePanel}
           />
-        );
-      case "waiting":
-        return (
-          <>
-            <WaitingNotice
-              parcelLabel={
-                view.request.parcels.length > 1
-                  ? areaLabel(view.request.parcels.length)
-                  : `Działka ${view.request.parcel.number} · ${view.request.parcel.precinct}`
-              }
-              message={view.pending.message}
-              hasPartial={report !== null}
-              polling={view.polling}
-              onWait={() => runReport(view.request, true)}
-              onCancel={cancel}
-            />
-            {reportPanel}
-          </>
         );
       case "report":
         return reportPanel;
@@ -842,7 +786,7 @@ export function App() {
                 analysis={
                   view.name === "parcel"
                     ? "settings"
-                    : view.name === "loading" || view.name === "waiting"
+                    : view.name === "loading"
                       ? "working"
                       : view.name === "error"
                         ? "error"
@@ -873,7 +817,7 @@ export function App() {
         crops={crops}
         crop={crop}
         analysisStatus={
-          view.name === "loading" || view.name === "waiting"
+          view.name === "loading"
             ? "running"
             : view.name === "error"
               ? "error"
@@ -901,17 +845,12 @@ export function App() {
         onAnalyze={() => {
           const target = selectedParcels[0] ?? parcel;
           if (target)
-            runReport(
-              {
-                parcel: target,
-                parcels: selectedParcels,
-                crop,
-                day: date,
-                terrainMode,
-              },
-              false,
-              true,
-            );
+            runReport({
+              parcel: target,
+              parcels: selectedParcels,
+              crop,
+              day: date,
+            });
         }}
         onChat={api.chat}
       />

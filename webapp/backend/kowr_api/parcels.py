@@ -135,7 +135,7 @@ def get_report(
     ],
     crop: CropCode = "winter_wheat",
     analysis_date: Annotated[date | None, Query(alias="date")] = None,
-    terrain_mode: TerrainMode = "overview",
+    terrain_mode: TerrainMode = "native",
     parcel_ids: Annotated[list[str] | None, Query(max_length=MAX_COMBINED_PARCELS)] = None,
 ) -> ParcelReport | Response:
     parcel_id = parcel_id.strip()
@@ -174,17 +174,11 @@ def get_report(
     except analysis_runner.AnalysisError as e:
         raise HTTPException(status_code=e.status, detail=e.detail) from e
     if isinstance(result, analysis_runner.PendingAnalysis):
-        partial = None
-        if result.partial is not None:
-            try:
-                partial = build_report(result.partial, result.elapsed_s)
-            except (TypeError, ValueError, KeyError):
-                log.exception("Partial terrain snapshot could not be read for %s", parcel_id)
         pending = ReportPending(
             status="processing",
-            message="Analiza trwa. Możesz obejrzeć dostępne dane albo poczekać na pełny raport.",
+            message="Analiza trwa.",
             retry_after_seconds=POLL_INTERVAL_S,
-            partial_report=partial,
+            partial_report=None,
         )
         return JSONResponse(
             pending.model_dump(mode="json"),

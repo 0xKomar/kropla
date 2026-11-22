@@ -26,7 +26,7 @@ export function ProgressSteps({
         Przygotowuję raport
       </h2>
       <p className="muted">
-        Jeśli analiza potrwa ponad 30 sekund, pokażemy dostępne dane.
+        Analizuję teren w siatce 1 m. Pełny raport pojawi się automatycznie.
       </p>
       <div className="progress-footer">
         <span className="elapsed" aria-hidden="true">

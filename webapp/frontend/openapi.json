@@ -19,6 +19,13 @@
             "title": "Effort",
             "type": "string"
           },
+          "funding": {
+            "items": {
+              "$ref": "#/components/schemas/Funding"
+            },
+            "title": "Funding",
+            "type": "array"
+          },
           "id": {
             "description": "Short map label, e.g. P1, Z2, W",
             "title": "Id",
@@ -613,6 +620,141 @@
           "why"
         ],
         "title": "Finding",
+        "type": "object"
+      },
+      "Funding": {
+        "additionalProperties": false,
+        "description": "A subsidy or cost-sharing rule that may pay for an action ('Dopłaty').\n\n`status`: `likely` when the parcel data we have fits the known conditions, `check` when it\ndepends on things we cannot see (ownership, farm size, membership in a water company),\n`unavailable` when no instrument covers the action (said honestly).",
+        "properties": {
+          "applicant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who files the application",
+            "title": "Applicant"
+          },
+          "as_of": {
+            "description": "Date the subsidy facts were checked, e.g. '2026-11-21'",
+            "title": "As Of",
+            "type": "string"
+          },
+          "cap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap"
+          },
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Conditions",
+            "type": "array"
+          },
+          "estimate_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the estimate was computed, assumptions",
+            "title": "Estimate Note"
+          },
+          "estimate_period": {
+            "anyOf": [
+              {
+                "enum": [
+                  "total",
+                  "per_year"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What `estimate_pln` covers: 'total' for the whole programme period (e.g. planting plus 5 years of premium), 'per_year' for a yearly payment",
+            "title": "Estimate Period"
+          },
+          "estimate_pln": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimate Pln"
+          },
+          "program": {
+            "description": "Instrument code, e.g. 'PS WPR I.10.4'",
+            "title": "Program",
+            "type": "string"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "reason": {
+            "description": "Why this status, in plain Polish",
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "likely",
+              "check",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "description": "Farmer wording of the subsidy",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "program",
+          "title",
+          "status",
+          "reason",
+          "rate",
+          "cap",
+          "estimate_pln",
+          "estimate_note",
+          "applicant",
+          "source_url",
+          "as_of"
+        ],
+        "title": "Funding",
         "type": "object"
       },
       "GeoJsonPoint": {
@@ -2816,7 +2958,7 @@
             "name": "terrain_mode",
             "required": false,
             "schema": {
-              "default": "overview",
+              "default": "native",
               "enum": [
                 "native",
                 "overview"

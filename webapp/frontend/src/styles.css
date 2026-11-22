@@ -1884,6 +1884,221 @@ button {
   color: var(--good);
 }
 
+/* Funding ("Dofinansowanie") inside an action: status, money, conditions and source. */
+
+.funding-summary {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  background: var(--good-bg);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.funding-summary-count {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.funding-summary strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.funding-summary-hint {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.funding {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--hairline);
+}
+
+.funding-heading {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.funding-list {
+  display: grid;
+  gap: 8px;
+}
+
+.funding-item {
+  --funding-tone: var(--hairline-strong);
+  position: relative;
+  padding: 10px 12px 2px 14px;
+  overflow: hidden;
+  border: 0.5px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.funding-item::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--funding-tone);
+}
+
+.funding-likely {
+  --funding-tone: var(--good);
+}
+
+.funding-check {
+  --funding-tone: var(--warning);
+}
+
+.funding-unavailable {
+  --funding-tone: var(--fill-strong);
+}
+
+.funding-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.funding-chip-likely {
+  background: var(--good-bg);
+  color: var(--good);
+}
+
+.funding-chip-check {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.funding-chip-unavailable {
+  background: var(--fill);
+  color: var(--muted);
+}
+
+.funding-program {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.funding-title {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.funding-estimate {
+  margin-top: 6px;
+}
+
+.funding-amount {
+  color: var(--good);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.funding-amount-label {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.funding-note {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.funding-empty {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.funding-reason {
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.funding-terms {
+  margin-top: 8px;
+  padding: 2px 10px;
+  border-radius: var(--radius-small);
+  background: var(--fill);
+}
+
+.funding-term {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.funding-term + .funding-term {
+  border-top: 0.5px solid var(--hairline);
+}
+
+.funding-term dt {
+  color: var(--muted);
+}
+
+.funding-term dd {
+  font-weight: 500;
+}
+
+.funding-conditions .disclosure-button {
+  font-size: 13.5px;
+}
+
+.funding-condition-list {
+  display: grid;
+  gap: 4px;
+  padding-left: 18px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.35;
+  list-style: disc;
+}
+
+.funding-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 2px;
+  min-height: 36px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.funding-source a {
+  color: var(--accent-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Subsidy cards use the full card width instead of the pin indent: the panel is narrow. */
+.action-body .funding {
+  margin-left: -44px;
+}
+
 /* Pins (map markers and badges in the panel share one look) */
 
 .pin-wrap {
@@ -2554,12 +2769,14 @@ button {
   }
 
   .source a,
+  .funding-source a,
   .why-sources,
   .fact dd {
     overflow-wrap: anywhere;
   }
 
-  .source a::after {
+  .source a::after,
+  .funding-source a::after {
     content: " – " attr(href);
     color: var(--muted);
     font-size: 8.5pt;
@@ -2607,7 +2824,6 @@ button {
   color: var(--color-tool-active-text);
 }
 
-.waiting-notice,
 .assessment-notice {
   margin-bottom: 12px;
   padding: 10px;
@@ -2616,14 +2832,6 @@ button {
   border-radius: var(--radius-small);
   background: var(--warning-bg);
   color: var(--warning);
-}
-
-.waiting-notice .notice-actions {
-  margin-top: 10px;
-}
-
-.waiting-state {
-  font-weight: 650;
 }
 
 @media print {

@@ -23,7 +23,7 @@ from xml.etree import ElementTree as ET
 import numpy as np
 from shapely.geometry import MultiPolygon, Polygon, box, shape
 
-from . import archive_cache, sources
+from . import _native_flow, archive_cache, sources
 
 NMT_INDEX = ("https://mapy.geoportal.gov.pl/wss/service/PZGIK/NumerycznyModelTerenuEVRF2007/"
              "WFS/Skorowidze")
@@ -65,6 +65,8 @@ _NS = {"wfs": "http://www.opengis.net/wfs/2.0", "gml": "http://www.opengis.net/g
 
 
 def _index_sheets(bounds, year, *, regional=False):
+    from .nmt_archive import transport_options
+
     x0, y0, x1, y1 = bounds
     params = {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature",
               "TYPENAMES": f"gugik:SkorowidzNMT{year}", "COUNT": 50,
@@ -76,7 +78,7 @@ def _index_sheets(bounds, year, *, regional=False):
         if start:
             params["STARTINDEX"] = start
         xml = sources.cached_get(NMT_INDEX, params, min_interval=0.3, retries=2,
-                                 timeout=(5, 15), backoff=1.0)
+                                 timeout=(5, 15), backoff=1.0, **transport_options("index"))
         root = ET.fromstring(xml)
         if root.tag != f"{{{_NS['wfs']}}}FeatureCollection":
             raise ValueError(f"Unexpected NMT index response for {year}")
@@ -286,6 +288,11 @@ def load_dem(bounds, buffer=300.0):
     catalog_path = os.environ.get("KOWR_NMT_COG_CATALOG")
     manifest_path = os.environ.get("KOWR_NMT_COG_MANIFEST")
     cog_base = os.environ.get("KOWR_NMT_COG_BASE_URL")
+    require_transfer = os.environ.get("KOWR_NMT_REQUIRE_TRANSFER") == "1"
+    if require_transfer and (
+        not cog_base or os.environ.get("KOWR_NMT_TRANSFER") not in {"cog", "gzip"}
+    ):
+        raise ValueError("A required NMT transfer needs a prepared origin and an explicit arm")
     if cog_base:
         from . import nmt_cog
 
@@ -302,7 +309,10 @@ def load_dem(bounds, buffer=300.0):
             if data is not None:
                 return data
         except (KeyError, TypeError, ValueError, OSError, nmt_cog.CogSourceError):
-            pass
+            if require_transfer:
+                raise
+        if require_transfer:
+            raise nmt_cog.CogSourceError("Required prepared NMT source left a coverage gap")
     region_path = os.environ.get("KOWR_NMT_REGION")
     if region_path:
         directory = Path(region_path)
@@ -543,8 +553,9 @@ def _parse_xyz(path, spacing):
 def _prepare_sheet(s, path):
     npy, hdr_path = path.with_suffix(".npy"), path.with_suffix(".hdr.json")
     if not path.exists():
-        content = sources.cached_get(s["url_do_pobrania"], binary=True, timeout=300)
-        _replace_file(path, lambda fh: fh.write(content))
+        from . import nmt_archive
+
+        nmt_archive.fetch_archive(s["url_do_pobrania"], path, _replace_file)
     if _archive_format(s["url_do_pobrania"]) == "xyz":
         hdr, arr = _parse_xyz(path, _sheet_rank(s)[0])
     else:
@@ -615,6 +626,17 @@ def d8_flow(filled: np.ndarray, cell: float):
         if j >= 0:
             acc[j] += acc[i]
     return rec, acc.reshape(ny, nx)
+
+
+def surface_flow(z: np.ndarray, cell: float):
+    """Fill the terrain and compute D8 receivers and contributing cell counts."""
+    kernel = _native_flow.load_kernel()
+    if (kernel is not None and z.dtype in (np.float32, np.float64)
+            and 0 < z.size <= np.iinfo(np.int32).max and cell > 0):
+        return _native_flow.compute(kernel, z, cell, 1e-4)
+    filled = priority_flood(z)
+    receivers, accumulation = d8_flow(filled, cell)
+    return filled, receivers, accumulation
 
 
 def slope_deg(z: np.ndarray, cell: float) -> np.ndarray:

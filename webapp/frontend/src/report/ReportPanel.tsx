@@ -53,7 +53,6 @@ export interface ReportPanelProps {
   /** Changes when a map pin asks the panel to scroll to its action. */
   scrollRequest: number;
   isDemo: boolean;
-  isPartial?: boolean;
   onExpandAction: (id: string | null) => void;
   onShowAction: (action: Action) => void;
   onShowFinding: (finding: Finding) => void;
@@ -69,7 +68,6 @@ export function ReportPanel({
   expandedActionId,
   scrollRequest,
   isDemo,
-  isPartial = false,
   onExpandAction,
   onShowAction,
   onShowFinding,
@@ -127,7 +125,7 @@ export function ReportPanel({
     <article className="report" ref={rootRef} aria-labelledby="report-title">
       <header className="report-header">
         <p className="eyebrow">
-          {isPartial ? "Raport częściowy" : "Raport wodny"}
+          Raport wodny
           {isDemo ? " · dane przykładowe" : ""}
         </p>
         <h2 id="report-title" className="report-title">
@@ -198,7 +196,7 @@ export function ReportPanel({
         />
       </Section>
 
-      {!isPartial && !assessmentReason && report.actions.length > 0 ? (
+      {!assessmentReason && report.actions.length > 0 ? (
         <Section
           id="actions"
           title="Co warto zrobić"
@@ -218,7 +216,7 @@ export function ReportPanel({
         </Section>
       ) : null}
 
-      {!isPartial && !assessmentReason && report.partners.length > 0 ? (
+      {!assessmentReason && report.partners.length > 0 ? (
         <Section
           id="partners"
           title="Z kim się dogadać"
@@ -265,7 +263,7 @@ export function ReportPanel({
         onToggle={toggle("water")}
       >
         <WaterSection water={report.water} sources={report.sources} />
-        {!isDemo && !isPartial && report.regional_swi ? (
+        {!isDemo && report.regional_swi ? (
           <RegionalSwi swi={report.regional_swi} />
         ) : null}
       </Section>

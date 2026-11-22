@@ -65,6 +65,15 @@ def publish_catalog(root: Path) -> Path:
                 raise ValueError(
                     f"Native NMT object failed the publication checksum: {file.name}"
                 )
+            if "gzip_sha256" in sheet:
+                from . import nmt_gzip
+
+                packed = path / nmt_gzip._name(sheet)
+                if (
+                    packed.stat().st_size != sheet["gzip_bytes"]
+                    or nmt_cog._digest(packed) != sheet["gzip_sha256"]
+                ):
+                    raise ValueError(f"Native gzip object failed the publication checksum: {packed.name}")
         regions[path.name] = {
             "bounds": bounds,
             "bytes": len(contents),

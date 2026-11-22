@@ -1,6 +1,8 @@
 import type {
   Action,
   CropCode,
+  EstimatePeriod,
+  FundingStatus,
   LayerGroup,
   Level,
   Partner,
@@ -23,6 +25,16 @@ export function formatNumber(value: number, decimals = 0): string {
     numberFormats.set(decimals, format);
   }
   return format.format(value);
+}
+
+/**
+ * Rounded złoty amount with every thousand grouped, e.g. "3 500 zł". Unlike formatNumber,
+ * four-digit sums are grouped too, matching the backend wording ("ok. 3 800 zł").
+ */
+export function formatPln(value: number): string {
+  const digits = String(Math.round(Math.abs(value)));
+  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  return `${value < 0 ? "-" : ""}${grouped}\u00a0zł`;
 }
 
 export function formatHectares(areaHa: number): string {
@@ -78,6 +90,18 @@ export const effortLabels: Record<Level, string> = {
   low: "Mały wysiłek",
   medium: "Średni wysiłek",
   high: "Duży wysiłek",
+};
+
+export const fundingStatusLabels: Record<FundingStatus, string> = {
+  likely: "Prawdopodobnie kwalifikuje się",
+  check: "Do sprawdzenia",
+  unavailable: "Brak dofinansowania",
+};
+
+/** What an estimate covers, shown right after the amount. */
+export const estimatePeriodLabels: Record<EstimatePeriod, string> = {
+  total: "łącznie",
+  per_year: "rocznie",
 };
 
 export const effortDots: Record<Level, number> = { low: 1, medium: 2, high: 3 };
