@@ -103,6 +103,7 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
     // The report legend test does not require upstream tile or font traffic.
     await page.route("https://**/*", (route) => route.abort());
     await page.goto("/?mock=1&delay=0");
