@@ -30,7 +30,7 @@ import {
   type LocalFundingState,
 } from "./LocalFunding";
 import { Partners } from "./Partners";
-import { PrintMap } from "./PrintMap";
+import { PrintCover } from "./PrintCover";
 import { RegionalSwi } from "./RegionalSwi";
 import { Risks } from "./Risks";
 import { Section } from "./Section";
@@ -148,6 +148,9 @@ export function ReportPanel({
     crops.find((crop) => crop.code === report.crop)?.label ??
     cropFallbackLabels[report.crop];
 
+  const title = multiple
+    ? `Wspólny obszar · ${memberIds.length} ${memberIds.length <= 4 ? "działki" : "działek"}`
+    : `Działka ${parcel.number}${parcel.precinct ? ` · ${parcel.precinct}` : ""}`;
   return (
     <article className="report" ref={rootRef} aria-labelledby="report-title">
       <header className="report-header">
@@ -156,9 +159,7 @@ export function ReportPanel({
           {isDemo ? " · dane przykładowe" : ""}
         </p>
         <h2 id="report-title" className="report-title">
-          {multiple
-            ? `Wspólny obszar · ${memberIds.length} ${memberIds.length <= 4 ? "działki" : "działek"}`
-            : `Działka ${parcel.number}${parcel.precinct ? ` · ${parcel.precinct}` : ""}`}
+          {title}
         </h2>
         <p className="report-meta">
           {district ? `${district} · ` : ""}
@@ -220,7 +221,15 @@ export function ReportPanel({
         onRisk={(risk) => onToggleRisk(risk, true)}
       />
 
-      <PrintMap report={report} visibleLayers={visibleLayers} />
+      <PrintCover
+        report={report}
+        visibleLayers={visibleLayers}
+        title={title}
+        district={district}
+        crop={cropLabel}
+        isDemo={isDemo}
+        reason={assessmentReason}
+      />
 
       {!assessmentReason && report.actions.length > 0 ? (
         <Section

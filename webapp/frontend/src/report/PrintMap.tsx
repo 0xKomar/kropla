@@ -78,7 +78,12 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
   })();
   const scalePx = (scaleMeters * scale) / METERS_PER_DEGREE;
 
-  const layers = report.layers.filter((layer) => visibleLayers[layer.id]);
+  const layers = report.layers.filter(
+    (layer) =>
+      layer.id !== "parcel" &&
+      visibleLayers[layer.id] &&
+      layer.data.features.length > 0,
+  );
 
   return (
     <figure className="print-map print-only">
@@ -88,11 +93,25 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
         aria-label="Szkic mapy działki z proponowanymi miejscami"
       >
         <defs>
+          <pattern
+            id="field-grid"
+            width="40"
+            height="40"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M40 0H0V40"
+              fill="none"
+              stroke="#cddbd3"
+              strokeWidth="0.7"
+            />
+          </pattern>
           <clipPath id="print-map-clip">
             <rect width={WIDTH} height={HEIGHT} />
           </clipPath>
         </defs>
-        <rect width={WIDTH} height={HEIGHT} fill="var(--color-map-canvas)" />
+        <rect width={WIDTH} height={HEIGHT} fill="#eff4ec" />
+        <rect width={WIDTH} height={HEIGHT} fill="url(#field-grid)" />
         <g clipPath="url(#print-map-clip)">
           {layers.map((layer) => {
             const fill = layer.style.kind === "fill";
@@ -141,9 +160,9 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
           })}
           <path
             d={geometryPath(report.parcel.geometry, project)}
-            fill="var(--color-parcel-fill)"
+            fill="#527e58"
             fillOpacity={0.08}
-            stroke="var(--color-parcel-stroke)"
+            stroke="#22483c"
             strokeWidth={2.5}
           />
           {report.actions.map((action) => {
@@ -196,8 +215,16 @@ export function PrintMap({ report, visibleLayers }: PrintMapProps) {
         </g>
       </svg>
       <figcaption>
-        Twoja działka (niebieska) i proponowane miejsca. Szkic bez podkładu
-        mapowego.
+        <span>
+          <i style={{ backgroundColor: "#22483c" }} />
+          Granica działki
+        </span>
+        {layers.map((layer) => (
+          <span key={layer.id}>
+            <i style={{ backgroundColor: layerColor(layer) }} />
+            {layer.title}
+          </span>
+        ))}
       </figcaption>
     </figure>
   );
