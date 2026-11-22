@@ -1,0 +1,9798 @@
+{
+ "gmina": "Kruszwica",
+ "weather_stations": [
+  "Toruń",
+  "Koło",
+  "Płock"
+ ],
+ "voivodeship_unit": "040400000000",
+ "seasons": [
+  2005,
+  2006,
+  2007,
+  2008,
+  2009,
+  2010,
+  2011,
+  2012,
+  2013,
+  2014,
+  2015,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024
+ ],
+ "seasons_left_out_gap_filled_weather": [
+  2025
+ ],
+ "irrigation_set_used_reel": {
+  "machines": 1,
+  "capex_zl": 97000,
+  "capex_zl_ha": 7795,
+  "tractor_zl_m3": 0.62,
+  "annuity_zl_ha_year": 1063,
+  "maintenance_zl_ha_year": 225,
+  "energy_kwh_m3": 0.446,
+  "energy_zl_m3": 0.69,
+  "water_fee_zl_m3": 0.05,
+  "variable_zl_m3": 1.37,
+  "capacity_ha_per_machine": 12.4
+ },
+ "irrigation_set": {
+  "machines": 1,
+  "capex_zl": 222000,
+  "capex_zl_ha": 17839,
+  "tractor_zl_m3": 0.62,
+  "annuity_zl_ha_year": 1771,
+  "maintenance_zl_ha_year": 313,
+  "energy_kwh_m3": 0.446,
+  "energy_zl_m3": 0.69,
+  "water_fee_zl_m3": 0.05,
+  "variable_zl_m3": 1.37,
+  "capacity_ha_per_machine": 12.4,
+  "farm_irrigated_ha": 12.4,
+  "rule": {
+   "dose_mm": 25.0,
+   "min_interval_d": 5,
+   "refill_frac": 0.3,
+   "stop_before_end_d": 21,
+   "skip_if_rain_mm": 5.0
+  },
+  "assumptions": {
+   "discount_rate": 0.06,
+   "price_years": 10,
+   "reel_zl": 150000,
+   "well_depth_m": 40,
+   "well_zl_per_m": 400,
+   "hydrogeo_doc_zl": 6000,
+   "pump_zl": 25000,
+   "mains_zl": 20000,
+   "permit_zl": 5000,
+   "grant_share": 0.0,
+   "life_reel_y": 15,
+   "life_well_y": 30,
+   "maintenance_share": 0.02,
+   "flow_m3h": 40.0,
+   "hours_per_day": 20.0,
+   "efficiency": 0.7,
+   "peak_etc_mm_d": 4.5,
+   "head_m": 90.0,
+   "pump_eff": 0.55,
+   "energy": "diesel",
+   "diesel_l_per_kwh": 0.25,
+   "diesel_zl_l": 6.2,
+   "electricity_zl_kwh": 0.9,
+   "water_fee_zl_m3": 0.05,
+   "labour_h_per_ha_event": 0.7,
+   "labour_zl_h": 35.0,
+   "tractor_zl_h": 25.0,
+   "extra_yield_cost_share": 0.25,
+   "years_horizon": 15,
+   "subsidy_zl_ha": 665
+  }
+ },
+ "parcels": [
+  {
+   "parcel_id": "040704_2.0023.107",
+   "area_ha": 20.55,
+   "crop_code": "potato",
+   "soil": "pl:0-250",
+   "dry_deficit_mm": 309,
+   "crop": "potatoes",
+   "price_zl_dt": 55.82,
+   "price": {
+    "zl_dt": 55.82,
+    "latest_zl_dt": 56.67,
+    "real_median_zl_dt": 55.82,
+    "low": 51.8,
+    "high": 83.32,
+    "years": "2016-2025",
+    "basis": "min(latest, real 10-year median); range real 10-90 %",
+    "source": "GUS BDL var 4864"
+   },
+   "seasons": [
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "typical_yield_dt_ha": 310.2,
+   "potential_yield_dt_ha": 436.8,
+   "rainfed_yield_dt_ha_mean": 283.2,
+   "rainfed_margin_zl_ha_mean": -1183,
+   "rainfed_margin_zl_ha_worst": -2622,
+   "rainfed_by_year": [
+    {
+     "year": 2005,
+     "yield_dt_ha": 260.6,
+     "margin_zl_ha": -2265
+    },
+    {
+     "year": 2006,
+     "yield_dt_ha": 269.3,
+     "margin_zl_ha": -1847
+    },
+    {
+     "year": 2007,
+     "yield_dt_ha": 314.6,
+     "margin_zl_ha": 318
+    },
+    {
+     "year": 2008,
+     "yield_dt_ha": 264.9,
+     "margin_zl_ha": -2056
+    },
+    {
+     "year": 2009,
+     "yield_dt_ha": 309.8,
+     "margin_zl_ha": 87
+    },
+    {
+     "year": 2010,
+     "yield_dt_ha": 304.6,
+     "margin_zl_ha": -160
+    },
+    {
+     "year": 2011,
+     "yield_dt_ha": 304.0,
+     "margin_zl_ha": -190
+    },
+    {
+     "year": 2012,
+     "yield_dt_ha": 295.1,
+     "margin_zl_ha": -613
+    },
+    {
+     "year": 2013,
+     "yield_dt_ha": 303.0,
+     "margin_zl_ha": -237
+    },
+    {
+     "year": 2014,
+     "yield_dt_ha": 267.8,
+     "margin_zl_ha": -1920
+    },
+    {
+     "year": 2015,
+     "yield_dt_ha": 253.1,
+     "margin_zl_ha": -2622
+    },
+    {
+     "year": 2016,
+     "yield_dt_ha": 279.7,
+     "margin_zl_ha": -1353
+    },
+    {
+     "year": 2017,
+     "yield_dt_ha": 312.2,
+     "margin_zl_ha": 204
+    },
+    {
+     "year": 2018,
+     "yield_dt_ha": 259.6,
+     "margin_zl_ha": -2311
+    },
+    {
+     "year": 2019,
+     "yield_dt_ha": 256.6,
+     "margin_zl_ha": -2456
+    },
+    {
+     "year": 2020,
+     "yield_dt_ha": 295.8,
+     "margin_zl_ha": -579
+    },
+    {
+     "year": 2021,
+     "yield_dt_ha": 297.0,
+     "margin_zl_ha": -521
+    },
+    {
+     "year": 2022,
+     "yield_dt_ha": 285.2,
+     "margin_zl_ha": -1087
+    },
+    {
+     "year": 2023,
+     "yield_dt_ha": 257.6,
+     "margin_zl_ha": -2407
+    },
+    {
+     "year": 2024,
+     "yield_dt_ha": 273.6,
+     "margin_zl_ha": -1641
+    }
+   ],
+   "irrigation": {
+    "option": "hose-reel irrigation",
+    "capex_zl_ha": 17839,
+    "mean_gain_before_capital_zl_ha": 395,
+    "mean_net_gain_zl_ha": -1689,
+    "years_paying_off": 0,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2013,
+     "zl_ha": -2217
+    },
+    "best_year": {
+     "year": 2014,
+     "zl_ha": -1012
+    },
+    "npv_zl_ha": -16404,
+    "npv_p10_zl_ha": -20460,
+    "npv_p90_zl_ha": -11790,
+    "payback_years": null,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 871,
+      "net_zl_ha": -1213
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": 454,
+      "net_zl_ha": -1630
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -20,
+      "net_zl_ha": -2104
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": 630,
+      "net_zl_ha": -1454
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": 147,
+      "net_zl_ha": -1937
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": 309,
+      "net_zl_ha": -1775
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": 177,
+      "net_zl_ha": -1907
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 631,
+      "net_zl_ha": -1453
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -133,
+      "net_zl_ha": -2217
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 1072,
+      "net_zl_ha": -1012
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 413,
+      "net_zl_ha": -1671
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": 673,
+      "net_zl_ha": -1411
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": 502,
+      "net_zl_ha": -1582
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 546,
+      "net_zl_ha": -1538
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 147,
+      "net_zl_ha": -1937
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 275,
+      "net_zl_ha": -1809
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": 129,
+      "net_zl_ha": -1955
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": -46,
+      "net_zl_ha": -2130
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 870,
+      "net_zl_ha": -1214
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 254,
+      "net_zl_ha": -1830
+     }
+    ],
+    "water_m3_ha_mean": 2717,
+    "water_m3_ha_max": 3504,
+    "yield_gain_%": 46.5,
+    "break_even_price_zl_dt": 72.9
+   },
+   "irrigation_used_reel": {
+    "capex_zl_ha": 7795,
+    "mean_net_gain_zl_ha": -893,
+    "npv_zl_ha": -8673,
+    "payback_years": 45.8,
+    "years_paying_off": 0,
+    "n_years": 20
+   },
+   "retention": {
+    "soil_organic_matter": {
+     "option": "soil_organic_matter",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 548,
+     "mean_net_gain_zl_ha": 548,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2022,
+      "zl_ha": 189
+     },
+     "best_year": {
+      "year": 2013,
+      "zl_ha": 1059
+     },
+     "npv_zl_ha": 5318,
+     "npv_p10_zl_ha": 2906,
+     "npv_p90_zl_ha": 7891,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 349,
+       "net_zl_ha": 349
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 340,
+       "net_zl_ha": 340
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 603,
+       "net_zl_ha": 603
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 320,
+       "net_zl_ha": 320
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 719,
+       "net_zl_ha": 719
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 556,
+       "net_zl_ha": 556
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 853,
+       "net_zl_ha": 853
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 548,
+       "net_zl_ha": 548
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 1059,
+       "net_zl_ha": 1059
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 292,
+       "net_zl_ha": 292
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 534,
+       "net_zl_ha": 534
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 620,
+       "net_zl_ha": 620
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 808,
+       "net_zl_ha": 808
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 627,
+       "net_zl_ha": 627
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 402,
+       "net_zl_ha": 402
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 549,
+       "net_zl_ha": 549
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 600,
+       "net_zl_ha": 600
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 189,
+       "net_zl_ha": 189
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 300,
+       "net_zl_ha": 300
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 683,
+       "net_zl_ha": 683
+      }
+     ],
+     "cost_basis": "catch crop ~450 zł/ha/yr, offset by the 'międzyplony' eco-scheme (5 pkt x ~92.8 zł = ~464 zł/ha, MRiRW estimate); effect builds over years"
+    },
+    "retain_runoff": {
+     "option": "retain_runoff",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": -100,
+     "mean_net_gain_zl_ha": -100,
+     "years_paying_off": 0,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "best_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "npv_zl_ha": -971,
+     "npv_p10_zl_ha": -971,
+     "npv_p90_zl_ha": -971,
+     "payback_years": null,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      }
+     ],
+     "cost_basis": "contour tillage / grass buffer strips: lost area and extra passes [U]"
+    },
+    "shelterbelt": {
+     "option": "shelterbelt",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 320,
+     "mean_net_gain_zl_ha": 320,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2006,
+      "zl_ha": 190
+     },
+     "best_year": {
+      "year": 2011,
+      "zl_ha": 544
+     },
+     "npv_zl_ha": 3110,
+     "npv_p10_zl_ha": 2109,
+     "npv_p90_zl_ha": 4036,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 237,
+       "net_zl_ha": 237
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 190,
+       "net_zl_ha": 190
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 448,
+       "net_zl_ha": 448
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 249,
+       "net_zl_ha": 249
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 363,
+       "net_zl_ha": 363
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 218,
+       "net_zl_ha": 218
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 544,
+       "net_zl_ha": 544
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 400,
+       "net_zl_ha": 400
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 367,
+       "net_zl_ha": 367
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 209,
+       "net_zl_ha": 209
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 249,
+       "net_zl_ha": 249
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 372,
+       "net_zl_ha": 372
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 412,
+       "net_zl_ha": 412
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 294,
+       "net_zl_ha": 294
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 235,
+       "net_zl_ha": 235
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 382,
+       "net_zl_ha": 382
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 281,
+       "net_zl_ha": 281
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 408,
+       "net_zl_ha": 408
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 252,
+       "net_zl_ha": 252
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 294,
+       "net_zl_ha": 294
+      }
+     ],
+     "cost_basis": "planting covered by ARiMR 'zadrzewienia' (10 892 zł/ha of belt + 2 494 zł/ha/yr care premium); cost = margin of the land under the trees, ~1/15 of the sheltered field"
+    }
+   },
+   "crop_change_to_winter_wheat": {
+    "option": "winter wheat instead",
+    "capex_zl_ha": 0,
+    "mean_gain_before_capital_zl_ha": 1201,
+    "mean_net_gain_zl_ha": 1201,
+    "years_paying_off": 19,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2007,
+     "zl_ha": -270
+    },
+    "best_year": {
+     "year": 2015,
+     "zl_ha": 2248
+    },
+    "npv_zl_ha": 11668,
+    "npv_p10_zl_ha": 1920,
+    "npv_p90_zl_ha": 20984,
+    "payback_years": 0.0,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 2229,
+      "net_zl_ha": 2229
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": 1637,
+      "net_zl_ha": 1637
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -270,
+      "net_zl_ha": -270
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": 1560,
+      "net_zl_ha": 1560
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": 390,
+      "net_zl_ha": 390
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": 684,
+      "net_zl_ha": 684
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": 208,
+      "net_zl_ha": 208
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 918,
+      "net_zl_ha": 918
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": 867,
+      "net_zl_ha": 867
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 2007,
+      "net_zl_ha": 2007
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 2248,
+      "net_zl_ha": 2248
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": 1144,
+      "net_zl_ha": 1144
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": 105,
+      "net_zl_ha": 105
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 1895,
+      "net_zl_ha": 1895
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 2153,
+      "net_zl_ha": 2153
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 993,
+      "net_zl_ha": 993
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": 632,
+      "net_zl_ha": 632
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": 1099,
+      "net_zl_ha": 1099
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 1929,
+      "net_zl_ha": 1929
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 1600,
+      "net_zl_ha": 1600
+     }
+    ],
+    "note": "difference of gross margins (revenue - direct costs) at prudent prices"
+   },
+   "irrigation_range": {
+    "central": {
+     "mean_net_gain_zl_ha": -1689,
+     "npv_zl_ha": -16404,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "low_response": {
+     "mean_net_gain_zl_ha": -3367,
+     "npv_zl_ha": -32704,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "high_response_fao33": {
+     "mean_net_gain_zl_ha": 369,
+     "npv_zl_ha": 3587,
+     "payback_years": 8.3,
+     "years_paying_off": 14
+    },
+    "price_p10": {
+     "mean_net_gain_zl_ha": -2086,
+     "npv_zl_ha": -20260,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p90": {
+     "mean_net_gain_zl_ha": 1026,
+     "npv_zl_ha": 9969,
+     "payback_years": 6.4,
+     "years_paying_off": 16
+    }
+   }
+  },
+  {
+   "parcel_id": "041106_2.0018.82",
+   "area_ha": 5.34,
+   "crop_code": "potato",
+   "soil": "pgl:0-50;pl:50-250",
+   "dry_deficit_mm": 258,
+   "crop": "potatoes",
+   "price_zl_dt": 55.82,
+   "price": {
+    "zl_dt": 55.82,
+    "latest_zl_dt": 56.67,
+    "real_median_zl_dt": 55.82,
+    "low": 51.8,
+    "high": 83.32,
+    "years": "2016-2025",
+    "basis": "min(latest, real 10-year median); range real 10-90 %",
+    "source": "GUS BDL var 4864"
+   },
+   "seasons": [
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "typical_yield_dt_ha": 310.2,
+   "potential_yield_dt_ha": 436.8,
+   "rainfed_yield_dt_ha_mean": 305.7,
+   "rainfed_margin_zl_ha_mean": -106,
+   "rainfed_margin_zl_ha_worst": -1682,
+   "rainfed_by_year": [
+    {
+     "year": 2005,
+     "yield_dt_ha": 278.7,
+     "margin_zl_ha": -1397
+    },
+    {
+     "year": 2006,
+     "yield_dt_ha": 287.0,
+     "margin_zl_ha": -1003
+    },
+    {
+     "year": 2007,
+     "yield_dt_ha": 342.7,
+     "margin_zl_ha": 1660
+    },
+    {
+     "year": 2008,
+     "yield_dt_ha": 280.9,
+     "margin_zl_ha": -1292
+    },
+    {
+     "year": 2009,
+     "yield_dt_ha": 336.7,
+     "margin_zl_ha": 1374
+    },
+    {
+     "year": 2010,
+     "yield_dt_ha": 327.1,
+     "margin_zl_ha": 915
+    },
+    {
+     "year": 2011,
+     "yield_dt_ha": 332.6,
+     "margin_zl_ha": 1178
+    },
+    {
+     "year": 2012,
+     "yield_dt_ha": 318.0,
+     "margin_zl_ha": 482
+    },
+    {
+     "year": 2013,
+     "yield_dt_ha": 330.2,
+     "margin_zl_ha": 1066
+    },
+    {
+     "year": 2014,
+     "yield_dt_ha": 284.4,
+     "margin_zl_ha": -1127
+    },
+    {
+     "year": 2015,
+     "yield_dt_ha": 272.8,
+     "margin_zl_ha": -1682
+    },
+    {
+     "year": 2016,
+     "yield_dt_ha": 312.1,
+     "margin_zl_ha": 200
+    },
+    {
+     "year": 2017,
+     "yield_dt_ha": 333.6,
+     "margin_zl_ha": 1225
+    },
+    {
+     "year": 2018,
+     "yield_dt_ha": 285.3,
+     "margin_zl_ha": -1084
+    },
+    {
+     "year": 2019,
+     "yield_dt_ha": 274.5,
+     "margin_zl_ha": -1600
+    },
+    {
+     "year": 2020,
+     "yield_dt_ha": 319.1,
+     "margin_zl_ha": 533
+    },
+    {
+     "year": 2021,
+     "yield_dt_ha": 327.8,
+     "margin_zl_ha": 951
+    },
+    {
+     "year": 2022,
+     "yield_dt_ha": 298.6,
+     "margin_zl_ha": -445
+    },
+    {
+     "year": 2023,
+     "yield_dt_ha": 274.0,
+     "margin_zl_ha": -1622
+    },
+    {
+     "year": 2024,
+     "yield_dt_ha": 298.7,
+     "margin_zl_ha": -444
+    }
+   ],
+   "irrigation": {
+    "option": "hose-reel irrigation",
+    "capex_zl_ha": 17839,
+    "mean_gain_before_capital_zl_ha": 30,
+    "mean_net_gain_zl_ha": -2054,
+    "years_paying_off": 0,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2008,
+     "zl_ha": -2787
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": -1345
+    },
+    "npv_zl_ha": -19948,
+    "npv_p10_zl_ha": -22848,
+    "npv_p90_zl_ha": -14082,
+    "payback_years": null,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 739,
+      "net_zl_ha": -1345
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": -20,
+      "net_zl_ha": -2104
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -198,
+      "net_zl_ha": -2282
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": -703,
+      "net_zl_ha": -2787
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -128,
+      "net_zl_ha": -2212
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -102,
+      "net_zl_ha": -2186
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -250,
+      "net_zl_ha": -2334
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 634,
+      "net_zl_ha": -1450
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": 435,
+      "net_zl_ha": -1649
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 152,
+      "net_zl_ha": -1932
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 635,
+      "net_zl_ha": -1449
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": 60,
+      "net_zl_ha": -2024
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -268,
+      "net_zl_ha": -2352
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": -273,
+      "net_zl_ha": -2357
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": -259,
+      "net_zl_ha": -2343
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 249,
+      "net_zl_ha": -1835
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -249,
+      "net_zl_ha": -2333
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": -54,
+      "net_zl_ha": -2138
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": -29,
+      "net_zl_ha": -2113
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 230,
+      "net_zl_ha": -1854
+     }
+    ],
+    "water_m3_ha_mean": 2761,
+    "water_m3_ha_max": 4150,
+    "yield_gain_%": 38.8,
+    "break_even_price_zl_dt": 78.9
+   },
+   "irrigation_used_reel": {
+    "capex_zl_ha": 7795,
+    "mean_net_gain_zl_ha": -1258,
+    "npv_zl_ha": -12218,
+    "payback_years": null,
+    "years_paying_off": 0,
+    "n_years": 20
+   },
+   "retention": {
+    "soil_organic_matter": {
+     "option": "soil_organic_matter",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 296,
+     "mean_net_gain_zl_ha": 296,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2017,
+      "zl_ha": 220
+     },
+     "best_year": {
+      "year": 2016,
+      "zl_ha": 516
+     },
+     "npv_zl_ha": 2874,
+     "npv_p10_zl_ha": 2342,
+     "npv_p90_zl_ha": 3172,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 295,
+       "net_zl_ha": 295
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 311,
+       "net_zl_ha": 311
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 233,
+       "net_zl_ha": 233
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 264,
+       "net_zl_ha": 264
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 272,
+       "net_zl_ha": 272
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 263,
+       "net_zl_ha": 263
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 247,
+       "net_zl_ha": 247
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 289,
+       "net_zl_ha": 289
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 242,
+       "net_zl_ha": 242
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 297,
+       "net_zl_ha": 297
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 301,
+       "net_zl_ha": 301
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 516,
+       "net_zl_ha": 516
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 220,
+       "net_zl_ha": 220
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 294,
+       "net_zl_ha": 294
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 285,
+       "net_zl_ha": 285
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 309,
+       "net_zl_ha": 309
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 467,
+       "net_zl_ha": 467
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 252,
+       "net_zl_ha": 252
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 289,
+       "net_zl_ha": 289
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 273,
+       "net_zl_ha": 273
+      }
+     ],
+     "cost_basis": "catch crop ~450 zł/ha/yr, offset by the 'międzyplony' eco-scheme (5 pkt x ~92.8 zł = ~464 zł/ha, MRiRW estimate); effect builds over years"
+    },
+    "retain_runoff": {
+     "option": "retain_runoff",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": -100,
+     "mean_net_gain_zl_ha": -100,
+     "years_paying_off": 0,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "best_year": {
+      "year": 2010,
+      "zl_ha": -99
+     },
+     "npv_zl_ha": -971,
+     "npv_p10_zl_ha": -971,
+     "npv_p90_zl_ha": -971,
+     "payback_years": null,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": -99,
+       "net_zl_ha": -99
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      }
+     ],
+     "cost_basis": "contour tillage / grass buffer strips: lost area and extra passes [U]"
+    },
+    "shelterbelt": {
+     "option": "shelterbelt",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 434,
+     "mean_net_gain_zl_ha": 434,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2010,
+      "zl_ha": 179
+     },
+     "best_year": {
+      "year": 2009,
+      "zl_ha": 690
+     },
+     "npv_zl_ha": 4212,
+     "npv_p10_zl_ha": 2672,
+     "npv_p90_zl_ha": 6138,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 305,
+       "net_zl_ha": 305
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 258,
+       "net_zl_ha": 258
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 500,
+       "net_zl_ha": 500
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 292,
+       "net_zl_ha": 292
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 690,
+       "net_zl_ha": 690
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 179,
+       "net_zl_ha": 179
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 686,
+       "net_zl_ha": 686
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 567,
+       "net_zl_ha": 567
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 419,
+       "net_zl_ha": 419
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 277,
+       "net_zl_ha": 277
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 376,
+       "net_zl_ha": 376
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 483,
+       "net_zl_ha": 483
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 448,
+       "net_zl_ha": 448
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 414,
+       "net_zl_ha": 414
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 626,
+       "net_zl_ha": 626
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 352,
+       "net_zl_ha": 352
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 500,
+       "net_zl_ha": 500
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 318,
+       "net_zl_ha": 318
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 469,
+       "net_zl_ha": 469
+      }
+     ],
+     "cost_basis": "planting covered by ARiMR 'zadrzewienia' (10 892 zł/ha of belt + 2 494 zł/ha/yr care premium); cost = margin of the land under the trees, ~1/15 of the sheltered field"
+    }
+   },
+   "crop_change_to_winter_wheat": {
+    "option": "winter wheat instead",
+    "capex_zl_ha": 0,
+    "mean_gain_before_capital_zl_ha": 500,
+    "mean_net_gain_zl_ha": 500,
+    "years_paying_off": 13,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2007,
+     "zl_ha": -1266
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": 1791
+    },
+    "npv_zl_ha": 4855,
+    "npv_p10_zl_ha": -5605,
+    "npv_p90_zl_ha": 16297,
+    "payback_years": 0.0,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 1791,
+      "net_zl_ha": 1791
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": 1208,
+      "net_zl_ha": 1208
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -1266,
+      "net_zl_ha": -1266
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": 1163,
+      "net_zl_ha": 1163
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -551,
+      "net_zl_ha": -551
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": 3,
+      "net_zl_ha": 3
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -812,
+      "net_zl_ha": -812
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 145,
+      "net_zl_ha": 145
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -91,
+      "net_zl_ha": -91
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 1626,
+      "net_zl_ha": 1626
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 1705,
+      "net_zl_ha": 1705
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -45,
+      "net_zl_ha": -45
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -521,
+      "net_zl_ha": -521
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 1051,
+      "net_zl_ha": 1051
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 1675,
+      "net_zl_ha": 1675
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 236,
+      "net_zl_ha": 236
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -448,
+      "net_zl_ha": -448
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": 808,
+      "net_zl_ha": 808
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 1552,
+      "net_zl_ha": 1552
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 769,
+      "net_zl_ha": 769
+     }
+    ],
+    "note": "difference of gross margins (revenue - direct costs) at prudent prices"
+   },
+   "irrigation_range": {
+    "central": {
+     "mean_net_gain_zl_ha": -2054,
+     "npv_zl_ha": -19948,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "low_response": {
+     "mean_net_gain_zl_ha": -3451,
+     "npv_zl_ha": -33516,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "high_response_fao33": {
+     "mean_net_gain_zl_ha": -316,
+     "npv_zl_ha": -3067,
+     "payback_years": 12.3,
+     "years_paying_off": 5
+    },
+    "price_p10": {
+     "mean_net_gain_zl_ha": -2411,
+     "npv_zl_ha": -23415,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p90": {
+     "mean_net_gain_zl_ha": 390,
+     "npv_zl_ha": 3789,
+     "payback_years": 8.3,
+     "years_paying_off": 14
+    }
+   }
+  },
+  {
+   "parcel_id": "040706_5.0046.170/2",
+   "area_ha": 13.1,
+   "crop_code": "potato",
+   "soil": "pgl:0-50;ps:50-250",
+   "dry_deficit_mm": 254,
+   "crop": "potatoes",
+   "price_zl_dt": 55.82,
+   "price": {
+    "zl_dt": 55.82,
+    "latest_zl_dt": 56.67,
+    "real_median_zl_dt": 55.82,
+    "low": 51.8,
+    "high": 83.32,
+    "years": "2016-2025",
+    "basis": "min(latest, real 10-year median); range real 10-90 %",
+    "source": "GUS BDL var 4864"
+   },
+   "seasons": [
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "typical_yield_dt_ha": 310.2,
+   "potential_yield_dt_ha": 436.8,
+   "rainfed_yield_dt_ha_mean": 307.1,
+   "rainfed_margin_zl_ha_mean": -42,
+   "rainfed_margin_zl_ha_worst": -1617,
+   "rainfed_by_year": [
+    {
+     "year": 2005,
+     "yield_dt_ha": 280.1,
+     "margin_zl_ha": -1334
+    },
+    {
+     "year": 2006,
+     "yield_dt_ha": 288.4,
+     "margin_zl_ha": -936
+    },
+    {
+     "year": 2007,
+     "yield_dt_ha": 343.8,
+     "margin_zl_ha": 1714
+    },
+    {
+     "year": 2008,
+     "yield_dt_ha": 282.1,
+     "margin_zl_ha": -1235
+    },
+    {
+     "year": 2009,
+     "yield_dt_ha": 337.9,
+     "margin_zl_ha": 1433
+    },
+    {
+     "year": 2010,
+     "yield_dt_ha": 328.3,
+     "margin_zl_ha": 972
+    },
+    {
+     "year": 2011,
+     "yield_dt_ha": 333.7,
+     "margin_zl_ha": 1232
+    },
+    {
+     "year": 2012,
+     "yield_dt_ha": 319.3,
+     "margin_zl_ha": 544
+    },
+    {
+     "year": 2013,
+     "yield_dt_ha": 331.3,
+     "margin_zl_ha": 1118
+    },
+    {
+     "year": 2014,
+     "yield_dt_ha": 285.7,
+     "margin_zl_ha": -1063
+    },
+    {
+     "year": 2015,
+     "yield_dt_ha": 274.1,
+     "margin_zl_ha": -1617
+    },
+    {
+     "year": 2016,
+     "yield_dt_ha": 314.5,
+     "margin_zl_ha": 312
+    },
+    {
+     "year": 2017,
+     "yield_dt_ha": 334.5,
+     "margin_zl_ha": 1272
+    },
+    {
+     "year": 2018,
+     "yield_dt_ha": 286.6,
+     "margin_zl_ha": -1021
+    },
+    {
+     "year": 2019,
+     "yield_dt_ha": 275.8,
+     "margin_zl_ha": -1539
+    },
+    {
+     "year": 2020,
+     "yield_dt_ha": 320.5,
+     "margin_zl_ha": 599
+    },
+    {
+     "year": 2021,
+     "yield_dt_ha": 330.0,
+     "margin_zl_ha": 1052
+    },
+    {
+     "year": 2022,
+     "yield_dt_ha": 299.8,
+     "margin_zl_ha": -391
+    },
+    {
+     "year": 2023,
+     "yield_dt_ha": 275.3,
+     "margin_zl_ha": -1560
+    },
+    {
+     "year": 2024,
+     "yield_dt_ha": 299.9,
+     "margin_zl_ha": -385
+    }
+   ],
+   "irrigation": {
+    "option": "hose-reel irrigation",
+    "capex_zl_ha": 17839,
+    "mean_gain_before_capital_zl_ha": 31,
+    "mean_net_gain_zl_ha": -2053,
+    "years_paying_off": 0,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2008,
+     "zl_ha": -2824
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": -1379
+    },
+    "npv_zl_ha": -19944,
+    "npv_p10_zl_ha": -23593,
+    "npv_p90_zl_ha": -15081,
+    "payback_years": null,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 705,
+      "net_zl_ha": -1379
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": -68,
+      "net_zl_ha": -2152
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -249,
+      "net_zl_ha": -2333
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": -740,
+      "net_zl_ha": -2824
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -124,
+      "net_zl_ha": -2208
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -168,
+      "net_zl_ha": -2252
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": 203,
+      "net_zl_ha": -1881
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 525,
+      "net_zl_ha": -1559
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": 405,
+      "net_zl_ha": -1679
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 81,
+      "net_zl_ha": -2003
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 587,
+      "net_zl_ha": -1497
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": 169,
+      "net_zl_ha": -1915
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -319,
+      "net_zl_ha": -2403
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": -306,
+      "net_zl_ha": -2390
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": -73,
+      "net_zl_ha": -2157
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 182,
+      "net_zl_ha": -1902
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -581,
+      "net_zl_ha": -2665
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": 260,
+      "net_zl_ha": -1824
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": -77,
+      "net_zl_ha": -2161
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 199,
+      "net_zl_ha": -1885
+     }
+    ],
+    "water_m3_ha_mean": 2723,
+    "water_m3_ha_max": 4147,
+    "yield_gain_%": 38.1,
+    "break_even_price_zl_dt": 79.2
+   },
+   "irrigation_used_reel": {
+    "capex_zl_ha": 7795,
+    "mean_net_gain_zl_ha": -1257,
+    "npv_zl_ha": -12213,
+    "payback_years": null,
+    "years_paying_off": 0,
+    "n_years": 20
+   },
+   "retention": {
+    "soil_organic_matter": {
+     "option": "soil_organic_matter",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 292,
+     "mean_net_gain_zl_ha": 292,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2007,
+      "zl_ha": 217
+     },
+     "best_year": {
+      "year": 2016,
+      "zl_ha": 506
+     },
+     "npv_zl_ha": 2839,
+     "npv_p10_zl_ha": 2319,
+     "npv_p90_zl_ha": 3151,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 294,
+       "net_zl_ha": 294
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 310,
+       "net_zl_ha": 310
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 217,
+       "net_zl_ha": 217
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 259,
+       "net_zl_ha": 259
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 268,
+       "net_zl_ha": 268
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 258,
+       "net_zl_ha": 258
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 244,
+       "net_zl_ha": 244
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 288,
+       "net_zl_ha": 288
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 241,
+       "net_zl_ha": 241
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 296,
+       "net_zl_ha": 296
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 299,
+       "net_zl_ha": 299
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 506,
+       "net_zl_ha": 506
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 219,
+       "net_zl_ha": 219
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 292,
+       "net_zl_ha": 292
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 284,
+       "net_zl_ha": 284
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 307,
+       "net_zl_ha": 307
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 454,
+       "net_zl_ha": 454
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 251,
+       "net_zl_ha": 251
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 289,
+       "net_zl_ha": 289
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 271,
+       "net_zl_ha": 271
+      }
+     ],
+     "cost_basis": "catch crop ~450 zł/ha/yr, offset by the 'międzyplony' eco-scheme (5 pkt x ~92.8 zł = ~464 zł/ha, MRiRW estimate); effect builds over years"
+    },
+    "retain_runoff": {
+     "option": "retain_runoff",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": -100,
+     "mean_net_gain_zl_ha": -100,
+     "years_paying_off": 0,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "best_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "npv_zl_ha": -971,
+     "npv_p10_zl_ha": -971,
+     "npv_p90_zl_ha": -971,
+     "payback_years": null,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      }
+     ],
+     "cost_basis": "contour tillage / grass buffer strips: lost area and extra passes [U]"
+    },
+    "shelterbelt": {
+     "option": "shelterbelt",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 441,
+     "mean_net_gain_zl_ha": 441,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2010,
+      "zl_ha": 187
+     },
+     "best_year": {
+      "year": 2009,
+      "zl_ha": 691
+     },
+     "npv_zl_ha": 4283,
+     "npv_p10_zl_ha": 2721,
+     "npv_p90_zl_ha": 6174,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 310,
+       "net_zl_ha": 310
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 264,
+       "net_zl_ha": 264
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 559,
+       "net_zl_ha": 559
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 300,
+       "net_zl_ha": 300
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 691,
+       "net_zl_ha": 691
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 187,
+       "net_zl_ha": 187
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 687,
+       "net_zl_ha": 687
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 571,
+       "net_zl_ha": 571
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 422,
+       "net_zl_ha": 422
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 282,
+       "net_zl_ha": 282
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 381,
+       "net_zl_ha": 381
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 488,
+       "net_zl_ha": 488
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 518,
+       "net_zl_ha": 518
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 453,
+       "net_zl_ha": 453
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 419,
+       "net_zl_ha": 419
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 630,
+       "net_zl_ha": 630
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 355,
+       "net_zl_ha": 355
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 507,
+       "net_zl_ha": 507
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 323,
+       "net_zl_ha": 323
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 473,
+       "net_zl_ha": 473
+      }
+     ],
+     "cost_basis": "planting covered by ARiMR 'zadrzewienia' (10 892 zł/ha of belt + 2 494 zł/ha/yr care premium); cost = margin of the land under the trees, ~1/15 of the sheltered field"
+    }
+   },
+   "crop_change_to_winter_wheat": {
+    "option": "winter wheat instead",
+    "capex_zl_ha": 0,
+    "mean_gain_before_capital_zl_ha": 697,
+    "mean_net_gain_zl_ha": 697,
+    "years_paying_off": 15,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2007,
+     "zl_ha": -1060
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": 2021
+    },
+    "npv_zl_ha": 6771,
+    "npv_p10_zl_ha": -3799,
+    "npv_p90_zl_ha": 18443,
+    "payback_years": 0.0,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 2021,
+      "net_zl_ha": 2021
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": 1436,
+      "net_zl_ha": 1436
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -1060,
+      "net_zl_ha": -1060
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": 1389,
+      "net_zl_ha": 1389
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -367,
+      "net_zl_ha": -367
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": 144,
+      "net_zl_ha": 144
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -609,
+      "net_zl_ha": -609
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 321,
+      "net_zl_ha": 321
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": 3,
+      "net_zl_ha": 3
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 1848,
+      "net_zl_ha": 1848
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 1925,
+      "net_zl_ha": 1925
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": 120,
+      "net_zl_ha": 120
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -315,
+      "net_zl_ha": -315
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 1277,
+      "net_zl_ha": 1277
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 1896,
+      "net_zl_ha": 1896
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 397,
+      "net_zl_ha": 397
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -285,
+      "net_zl_ha": -285
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": 1024,
+      "net_zl_ha": 1024
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 1799,
+      "net_zl_ha": 1799
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 979,
+      "net_zl_ha": 979
+     }
+    ],
+    "note": "difference of gross margins (revenue - direct costs) at prudent prices"
+   },
+   "irrigation_range": {
+    "central": {
+     "mean_net_gain_zl_ha": -2053,
+     "npv_zl_ha": -19944,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "low_response": {
+     "mean_net_gain_zl_ha": -3434,
+     "npv_zl_ha": -33353,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "high_response_fao33": {
+     "mean_net_gain_zl_ha": -332,
+     "npv_zl_ha": -3223,
+     "payback_years": 12.4,
+     "years_paying_off": 6
+    },
+    "price_p10": {
+     "mean_net_gain_zl_ha": -2405,
+     "npv_zl_ha": -23360,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p90": {
+     "mean_net_gain_zl_ha": 356,
+     "npv_zl_ha": 3461,
+     "payback_years": 8.4,
+     "years_paying_off": 13
+    }
+   }
+  },
+  {
+   "parcel_id": "040706_5.0039.57/4",
+   "area_ha": 7.29,
+   "crop_code": "potato",
+   "soil": "gl:0-100;gs:100-250",
+   "dry_deficit_mm": 231,
+   "crop": "potatoes",
+   "price_zl_dt": 55.82,
+   "price": {
+    "zl_dt": 55.82,
+    "latest_zl_dt": 56.67,
+    "real_median_zl_dt": 55.82,
+    "low": 51.8,
+    "high": 83.32,
+    "years": "2016-2025",
+    "basis": "min(latest, real 10-year median); range real 10-90 %",
+    "source": "GUS BDL var 4864"
+   },
+   "seasons": [
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "typical_yield_dt_ha": 310.2,
+   "potential_yield_dt_ha": 436.8,
+   "rainfed_yield_dt_ha_mean": 315.6,
+   "rainfed_margin_zl_ha_mean": 364,
+   "rainfed_margin_zl_ha_worst": -1182,
+   "rainfed_by_year": [
+    {
+     "year": 2005,
+     "yield_dt_ha": 289.0,
+     "margin_zl_ha": -905
+    },
+    {
+     "year": 2006,
+     "yield_dt_ha": 297.7,
+     "margin_zl_ha": -490
+    },
+    {
+     "year": 2007,
+     "yield_dt_ha": 350.1,
+     "margin_zl_ha": 2015
+    },
+    {
+     "year": 2008,
+     "yield_dt_ha": 289.7,
+     "margin_zl_ha": -870
+    },
+    {
+     "year": 2009,
+     "yield_dt_ha": 345.8,
+     "margin_zl_ha": 1812
+    },
+    {
+     "year": 2010,
+     "yield_dt_ha": 335.1,
+     "margin_zl_ha": 1297
+    },
+    {
+     "year": 2011,
+     "yield_dt_ha": 340.8,
+     "margin_zl_ha": 1571
+    },
+    {
+     "year": 2012,
+     "yield_dt_ha": 328.0,
+     "margin_zl_ha": 957
+    },
+    {
+     "year": 2013,
+     "yield_dt_ha": 338.3,
+     "margin_zl_ha": 1453
+    },
+    {
+     "year": 2014,
+     "yield_dt_ha": 294.8,
+     "margin_zl_ha": -627
+    },
+    {
+     "year": 2015,
+     "yield_dt_ha": 283.2,
+     "margin_zl_ha": -1182
+    },
+    {
+     "year": 2016,
+     "yield_dt_ha": 327.9,
+     "margin_zl_ha": 955
+    },
+    {
+     "year": 2017,
+     "yield_dt_ha": 341.3,
+     "margin_zl_ha": 1596
+    },
+    {
+     "year": 2018,
+     "yield_dt_ha": 295.5,
+     "margin_zl_ha": -596
+    },
+    {
+     "year": 2019,
+     "yield_dt_ha": 284.5,
+     "margin_zl_ha": -1122
+    },
+    {
+     "year": 2020,
+     "yield_dt_ha": 329.3,
+     "margin_zl_ha": 1020
+    },
+    {
+     "year": 2021,
+     "yield_dt_ha": 340.7,
+     "margin_zl_ha": 1565
+    },
+    {
+     "year": 2022,
+     "yield_dt_ha": 307.5,
+     "margin_zl_ha": -23
+    },
+    {
+     "year": 2023,
+     "yield_dt_ha": 284.1,
+     "margin_zl_ha": -1141
+    },
+    {
+     "year": 2024,
+     "yield_dt_ha": 307.9,
+     "margin_zl_ha": -5
+    }
+   ],
+   "irrigation": {
+    "option": "hose-reel irrigation",
+    "capex_zl_ha": 17839,
+    "mean_gain_before_capital_zl_ha": -142,
+    "mean_net_gain_zl_ha": -2226,
+    "years_paying_off": 0,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2021,
+     "zl_ha": -3555
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": -1336
+    },
+    "npv_zl_ha": -21618,
+    "npv_p10_zl_ha": -25520,
+    "npv_p90_zl_ha": -18399,
+    "payback_years": null,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 748,
+      "net_zl_ha": -1336
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": -505,
+      "net_zl_ha": -2589
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -529,
+      "net_zl_ha": -2613
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": -675,
+      "net_zl_ha": -2759
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": 65,
+      "net_zl_ha": -2019
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -219,
+      "net_zl_ha": -2303
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -93,
+      "net_zl_ha": -2177
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 267,
+      "net_zl_ha": -1817
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -216,
+      "net_zl_ha": -2300
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 181,
+      "net_zl_ha": -1903
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 60,
+      "net_zl_ha": -2024
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -310,
+      "net_zl_ha": -2394
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -411,
+      "net_zl_ha": -2495
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 173,
+      "net_zl_ha": -1911
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 18,
+      "net_zl_ha": -2066
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 173,
+      "net_zl_ha": -1911
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -1471,
+      "net_zl_ha": -3555
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": -246,
+      "net_zl_ha": -2330
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 32,
+      "net_zl_ha": -2052
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 121,
+      "net_zl_ha": -1963
+     }
+    ],
+    "water_m3_ha_mean": 2551,
+    "water_m3_ha_max": 3929,
+    "yield_gain_%": 33.0,
+    "break_even_price_zl_dt": 84.3
+   },
+   "irrigation_used_reel": {
+    "capex_zl_ha": 7795,
+    "mean_net_gain_zl_ha": -1430,
+    "npv_zl_ha": -13887,
+    "payback_years": null,
+    "years_paying_off": 0,
+    "n_years": 20
+   },
+   "retention": {
+    "soil_organic_matter": {
+     "option": "soil_organic_matter",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 250,
+     "mean_net_gain_zl_ha": 250,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2007,
+      "zl_ha": 195
+     },
+     "best_year": {
+      "year": 2006,
+      "zl_ha": 289
+     },
+     "npv_zl_ha": 2426,
+     "npv_p10_zl_ha": 2037,
+     "npv_p90_zl_ha": 2781,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 282,
+       "net_zl_ha": 282
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 289,
+       "net_zl_ha": 289
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 195,
+       "net_zl_ha": 195
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 233,
+       "net_zl_ha": 233
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 232,
+       "net_zl_ha": 232
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 210,
+       "net_zl_ha": 210
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 224,
+       "net_zl_ha": 224
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 266,
+       "net_zl_ha": 266
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 220,
+       "net_zl_ha": 220
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 289,
+       "net_zl_ha": 289
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 286,
+       "net_zl_ha": 286
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 256,
+       "net_zl_ha": 256
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 215,
+       "net_zl_ha": 215
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 278,
+       "net_zl_ha": 278
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 276,
+       "net_zl_ha": 276
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 265,
+       "net_zl_ha": 265
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 207,
+       "net_zl_ha": 207
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 244,
+       "net_zl_ha": 244
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 272,
+       "net_zl_ha": 272
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 257,
+       "net_zl_ha": 257
+      }
+     ],
+     "cost_basis": "catch crop ~450 zł/ha/yr, offset by the 'międzyplony' eco-scheme (5 pkt x ~92.8 zł = ~464 zł/ha, MRiRW estimate); effect builds over years"
+    },
+    "retain_runoff": {
+     "option": "retain_runoff",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": -78,
+     "mean_net_gain_zl_ha": -78,
+     "years_paying_off": 1,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "best_year": {
+      "year": 2016,
+      "zl_ha": 32
+     },
+     "npv_zl_ha": -762,
+     "npv_p10_zl_ha": -971,
+     "npv_p90_zl_ha": -358,
+     "payback_years": null,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": -83,
+       "net_zl_ha": -83
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": -95,
+       "net_zl_ha": -95
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": -94,
+       "net_zl_ha": -94
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": -37,
+       "net_zl_ha": -37
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": -75,
+       "net_zl_ha": -75
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": -91,
+       "net_zl_ha": -91
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": -68,
+       "net_zl_ha": -68
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 32,
+       "net_zl_ha": 32
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": -99,
+       "net_zl_ha": -99
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": -60,
+       "net_zl_ha": -60
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": -36,
+       "net_zl_ha": -36
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": -96,
+       "net_zl_ha": -96
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": -96,
+       "net_zl_ha": -96
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": -71,
+       "net_zl_ha": -71
+      }
+     ],
+     "cost_basis": "contour tillage / grass buffer strips: lost area and extra passes [U]"
+    },
+    "shelterbelt": {
+     "option": "shelterbelt",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 447,
+     "mean_net_gain_zl_ha": 447,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2010,
+      "zl_ha": 266
+     },
+     "best_year": {
+      "year": 2011,
+      "zl_ha": 659
+     },
+     "npv_zl_ha": 4346,
+     "npv_p10_zl_ha": 2829,
+     "npv_p90_zl_ha": 5723,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 317,
+       "net_zl_ha": 317
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 278,
+       "net_zl_ha": 278
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 560,
+       "net_zl_ha": 560
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 335,
+       "net_zl_ha": 335
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 639,
+       "net_zl_ha": 639
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 266,
+       "net_zl_ha": 266
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 659,
+       "net_zl_ha": 659
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 558,
+       "net_zl_ha": 558
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 404,
+       "net_zl_ha": 404
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 293,
+       "net_zl_ha": 293
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 392,
+       "net_zl_ha": 392
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 460,
+       "net_zl_ha": 460
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 424,
+       "net_zl_ha": 424
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 584,
+       "net_zl_ha": 584
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 435,
+       "net_zl_ha": 435
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 341,
+       "net_zl_ha": 341
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 468,
+       "net_zl_ha": 468
+      }
+     ],
+     "cost_basis": "planting covered by ARiMR 'zadrzewienia' (10 892 zł/ha of belt + 2 494 zł/ha/yr care premium); cost = margin of the land under the trees, ~1/15 of the sheltered field"
+    }
+   },
+   "crop_change_to_winter_wheat": {
+    "option": "winter wheat instead",
+    "capex_zl_ha": 0,
+    "mean_gain_before_capital_zl_ha": 653,
+    "mean_net_gain_zl_ha": 653,
+    "years_paying_off": 12,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2007,
+     "zl_ha": -875
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": 2076
+    },
+    "npv_zl_ha": 6344,
+    "npv_p10_zl_ha": -5050,
+    "npv_p90_zl_ha": 17828,
+    "payback_years": 0.0,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 2076,
+      "net_zl_ha": 2076
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": 1381,
+      "net_zl_ha": 1381
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -875,
+      "net_zl_ha": -875
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": 1696,
+      "net_zl_ha": 1696
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -628,
+      "net_zl_ha": -628
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -113,
+      "net_zl_ha": -113
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -442,
+      "net_zl_ha": -442
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 227,
+      "net_zl_ha": 227
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -269,
+      "net_zl_ha": -269
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 1810,
+      "net_zl_ha": 1810
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 1788,
+      "net_zl_ha": 1788
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -508,
+      "net_zl_ha": -508
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -412,
+      "net_zl_ha": -412
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 1497,
+      "net_zl_ha": 1497
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 1783,
+      "net_zl_ha": 1783
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 111,
+      "net_zl_ha": 111
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -403,
+      "net_zl_ha": -403
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": 1163,
+      "net_zl_ha": 1163
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 2066,
+      "net_zl_ha": 2066
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 1115,
+      "net_zl_ha": 1115
+     }
+    ],
+    "note": "difference of gross margins (revenue - direct costs) at prudent prices"
+   },
+   "irrigation_range": {
+    "central": {
+     "mean_net_gain_zl_ha": -2226,
+     "npv_zl_ha": -21618,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "low_response": {
+     "mean_net_gain_zl_ha": -3495,
+     "npv_zl_ha": -33943,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "high_response_fao33": {
+     "mean_net_gain_zl_ha": -632,
+     "npv_zl_ha": -6138,
+     "payback_years": 15.7,
+     "years_paying_off": 7
+    },
+    "price_p10": {
+     "mean_net_gain_zl_ha": -2540,
+     "npv_zl_ha": -24666,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p90": {
+     "mean_net_gain_zl_ha": -77,
+     "npv_zl_ha": -752,
+     "payback_years": 10.5,
+     "years_paying_off": 10
+    }
+   }
+  },
+  {
+   "parcel_id": "041106_2.0010.4/1",
+   "area_ha": 27.6,
+   "crop_code": "potato",
+   "soil": "gl:0-250",
+   "dry_deficit_mm": 231,
+   "crop": "potatoes",
+   "price_zl_dt": 55.82,
+   "price": {
+    "zl_dt": 55.82,
+    "latest_zl_dt": 56.67,
+    "real_median_zl_dt": 55.82,
+    "low": 51.8,
+    "high": 83.32,
+    "years": "2016-2025",
+    "basis": "min(latest, real 10-year median); range real 10-90 %",
+    "source": "GUS BDL var 4864"
+   },
+   "seasons": [
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "typical_yield_dt_ha": 310.2,
+   "potential_yield_dt_ha": 436.8,
+   "rainfed_yield_dt_ha_mean": 315.6,
+   "rainfed_margin_zl_ha_mean": 364,
+   "rainfed_margin_zl_ha_worst": -1181,
+   "rainfed_by_year": [
+    {
+     "year": 2005,
+     "yield_dt_ha": 289.0,
+     "margin_zl_ha": -905
+    },
+    {
+     "year": 2006,
+     "yield_dt_ha": 297.7,
+     "margin_zl_ha": -490
+    },
+    {
+     "year": 2007,
+     "yield_dt_ha": 350.1,
+     "margin_zl_ha": 2015
+    },
+    {
+     "year": 2008,
+     "yield_dt_ha": 289.8,
+     "margin_zl_ha": -870
+    },
+    {
+     "year": 2009,
+     "yield_dt_ha": 345.8,
+     "margin_zl_ha": 1812
+    },
+    {
+     "year": 2010,
+     "yield_dt_ha": 335.1,
+     "margin_zl_ha": 1298
+    },
+    {
+     "year": 2011,
+     "yield_dt_ha": 340.8,
+     "margin_zl_ha": 1571
+    },
+    {
+     "year": 2012,
+     "yield_dt_ha": 328.0,
+     "margin_zl_ha": 957
+    },
+    {
+     "year": 2013,
+     "yield_dt_ha": 338.4,
+     "margin_zl_ha": 1454
+    },
+    {
+     "year": 2014,
+     "yield_dt_ha": 294.8,
+     "margin_zl_ha": -627
+    },
+    {
+     "year": 2015,
+     "yield_dt_ha": 283.2,
+     "margin_zl_ha": -1181
+    },
+    {
+     "year": 2016,
+     "yield_dt_ha": 328.0,
+     "margin_zl_ha": 957
+    },
+    {
+     "year": 2017,
+     "yield_dt_ha": 341.3,
+     "margin_zl_ha": 1596
+    },
+    {
+     "year": 2018,
+     "yield_dt_ha": 295.5,
+     "margin_zl_ha": -595
+    },
+    {
+     "year": 2019,
+     "yield_dt_ha": 284.5,
+     "margin_zl_ha": -1122
+    },
+    {
+     "year": 2020,
+     "yield_dt_ha": 329.3,
+     "margin_zl_ha": 1021
+    },
+    {
+     "year": 2021,
+     "yield_dt_ha": 340.7,
+     "margin_zl_ha": 1566
+    },
+    {
+     "year": 2022,
+     "yield_dt_ha": 307.5,
+     "margin_zl_ha": -23
+    },
+    {
+     "year": 2023,
+     "yield_dt_ha": 284.1,
+     "margin_zl_ha": -1140
+    },
+    {
+     "year": 2024,
+     "yield_dt_ha": 307.9,
+     "margin_zl_ha": -4
+    }
+   ],
+   "irrigation": {
+    "option": "hose-reel irrigation",
+    "capex_zl_ha": 17839,
+    "mean_gain_before_capital_zl_ha": -142,
+    "mean_net_gain_zl_ha": -2226,
+    "years_paying_off": 0,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2021,
+     "zl_ha": -3556
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": -1336
+    },
+    "npv_zl_ha": -21621,
+    "npv_p10_zl_ha": -25518,
+    "npv_p90_zl_ha": -18398,
+    "payback_years": null,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 748,
+      "net_zl_ha": -1336
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": -505,
+      "net_zl_ha": -2589
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -529,
+      "net_zl_ha": -2613
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": -673,
+      "net_zl_ha": -2757
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": 65,
+      "net_zl_ha": -2019
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -220,
+      "net_zl_ha": -2304
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -94,
+      "net_zl_ha": -2178
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 268,
+      "net_zl_ha": -1816
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -216,
+      "net_zl_ha": -2300
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 181,
+      "net_zl_ha": -1903
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 59,
+      "net_zl_ha": -2025
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -311,
+      "net_zl_ha": -2395
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -411,
+      "net_zl_ha": -2495
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 172,
+      "net_zl_ha": -1912
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 18,
+      "net_zl_ha": -2066
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 172,
+      "net_zl_ha": -1912
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -1472,
+      "net_zl_ha": -3556
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": -246,
+      "net_zl_ha": -2330
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 31,
+      "net_zl_ha": -2053
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 119,
+      "net_zl_ha": -1965
+     }
+    ],
+    "water_m3_ha_mean": 2551,
+    "water_m3_ha_max": 3929,
+    "yield_gain_%": 33.0,
+    "break_even_price_zl_dt": 84.3
+   },
+   "irrigation_used_reel": {
+    "capex_zl_ha": 7795,
+    "mean_net_gain_zl_ha": -1430,
+    "npv_zl_ha": -13890,
+    "payback_years": null,
+    "years_paying_off": 0,
+    "n_years": 20
+   },
+   "retention": {
+    "soil_organic_matter": {
+     "option": "soil_organic_matter",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 250,
+     "mean_net_gain_zl_ha": 250,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2007,
+      "zl_ha": 195
+     },
+     "best_year": {
+      "year": 2006,
+      "zl_ha": 289
+     },
+     "npv_zl_ha": 2426,
+     "npv_p10_zl_ha": 2037,
+     "npv_p90_zl_ha": 2772,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 282,
+       "net_zl_ha": 282
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 289,
+       "net_zl_ha": 289
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 195,
+       "net_zl_ha": 195
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 233,
+       "net_zl_ha": 233
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 232,
+       "net_zl_ha": 232
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 210,
+       "net_zl_ha": 210
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 225,
+       "net_zl_ha": 225
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 267,
+       "net_zl_ha": 267
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 220,
+       "net_zl_ha": 220
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 289,
+       "net_zl_ha": 289
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 285,
+       "net_zl_ha": 285
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 256,
+       "net_zl_ha": 256
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 216,
+       "net_zl_ha": 216
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 277,
+       "net_zl_ha": 277
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 276,
+       "net_zl_ha": 276
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 265,
+       "net_zl_ha": 265
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 207,
+       "net_zl_ha": 207
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 244,
+       "net_zl_ha": 244
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 271,
+       "net_zl_ha": 271
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 256,
+       "net_zl_ha": 256
+      }
+     ],
+     "cost_basis": "catch crop ~450 zł/ha/yr, offset by the 'międzyplony' eco-scheme (5 pkt x ~92.8 zł = ~464 zł/ha, MRiRW estimate); effect builds over years"
+    },
+    "retain_runoff": {
+     "option": "retain_runoff",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": -79,
+     "mean_net_gain_zl_ha": -79,
+     "years_paying_off": 1,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "best_year": {
+      "year": 2016,
+      "zl_ha": 28
+     },
+     "npv_zl_ha": -767,
+     "npv_p10_zl_ha": -971,
+     "npv_p90_zl_ha": -368,
+     "payback_years": null,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": -83,
+       "net_zl_ha": -83
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": -95,
+       "net_zl_ha": -95
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": -94,
+       "net_zl_ha": -94
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": -38,
+       "net_zl_ha": -38
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": -75,
+       "net_zl_ha": -75
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": -91,
+       "net_zl_ha": -91
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": -69,
+       "net_zl_ha": -69
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 28,
+       "net_zl_ha": 28
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": -99,
+       "net_zl_ha": -99
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": -61,
+       "net_zl_ha": -61
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": -37,
+       "net_zl_ha": -37
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": -96,
+       "net_zl_ha": -96
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": -97,
+       "net_zl_ha": -97
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": -72,
+       "net_zl_ha": -72
+      }
+     ],
+     "cost_basis": "contour tillage / grass buffer strips: lost area and extra passes [U]"
+    },
+    "shelterbelt": {
+     "option": "shelterbelt",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 448,
+     "mean_net_gain_zl_ha": 448,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2010,
+      "zl_ha": 265
+     },
+     "best_year": {
+      "year": 2011,
+      "zl_ha": 660
+     },
+     "npv_zl_ha": 4347,
+     "npv_p10_zl_ha": 2829,
+     "npv_p90_zl_ha": 5723,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 317,
+       "net_zl_ha": 317
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 279,
+       "net_zl_ha": 279
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 561,
+       "net_zl_ha": 561
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 335,
+       "net_zl_ha": 335
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 640,
+       "net_zl_ha": 640
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 265,
+       "net_zl_ha": 265
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 660,
+       "net_zl_ha": 660
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 559,
+       "net_zl_ha": 559
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 404,
+       "net_zl_ha": 404
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 293,
+       "net_zl_ha": 293
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 391,
+       "net_zl_ha": 391
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 459,
+       "net_zl_ha": 459
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 425,
+       "net_zl_ha": 425
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 584,
+       "net_zl_ha": 584
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 435,
+       "net_zl_ha": 435
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 341,
+       "net_zl_ha": 341
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 467,
+       "net_zl_ha": 467
+      }
+     ],
+     "cost_basis": "planting covered by ARiMR 'zadrzewienia' (10 892 zł/ha of belt + 2 494 zł/ha/yr care premium); cost = margin of the land under the trees, ~1/15 of the sheltered field"
+    }
+   },
+   "crop_change_to_winter_wheat": {
+    "option": "winter wheat instead",
+    "capex_zl_ha": 0,
+    "mean_gain_before_capital_zl_ha": 651,
+    "mean_net_gain_zl_ha": 651,
+    "years_paying_off": 12,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2007,
+     "zl_ha": -877
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": 2074
+    },
+    "npv_zl_ha": 6327,
+    "npv_p10_zl_ha": -5050,
+    "npv_p90_zl_ha": 17823,
+    "payback_years": 0.0,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 2074,
+      "net_zl_ha": 2074
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": 1379,
+      "net_zl_ha": 1379
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -877,
+      "net_zl_ha": -877
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": 1692,
+      "net_zl_ha": 1692
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -628,
+      "net_zl_ha": -628
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -114,
+      "net_zl_ha": -114
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -444,
+      "net_zl_ha": -444
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 227,
+      "net_zl_ha": 227
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -270,
+      "net_zl_ha": -270
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 1810,
+      "net_zl_ha": 1810
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 1784,
+      "net_zl_ha": 1784
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -508,
+      "net_zl_ha": -508
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -412,
+      "net_zl_ha": -412
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 1492,
+      "net_zl_ha": 1492
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 1783,
+      "net_zl_ha": 1783
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 112,
+      "net_zl_ha": 112
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -405,
+      "net_zl_ha": -405
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": 1161,
+      "net_zl_ha": 1161
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 2061,
+      "net_zl_ha": 2061
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 1112,
+      "net_zl_ha": 1112
+     }
+    ],
+    "note": "difference of gross margins (revenue - direct costs) at prudent prices"
+   },
+   "irrigation_range": {
+    "central": {
+     "mean_net_gain_zl_ha": -2226,
+     "npv_zl_ha": -21621,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "low_response": {
+     "mean_net_gain_zl_ha": -3495,
+     "npv_zl_ha": -33945,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "high_response_fao33": {
+     "mean_net_gain_zl_ha": -632,
+     "npv_zl_ha": -6142,
+     "payback_years": 15.7,
+     "years_paying_off": 7
+    },
+    "price_p10": {
+     "mean_net_gain_zl_ha": -2540,
+     "npv_zl_ha": -24670,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p90": {
+     "mean_net_gain_zl_ha": -78,
+     "npv_zl_ha": -755,
+     "payback_years": 10.5,
+     "years_paying_off": 10
+    }
+   }
+  },
+  {
+   "parcel_id": "040706_4.0009.185/7",
+   "area_ha": 2.5,
+   "crop_code": "potato",
+   "soil": "gl:0-250",
+   "dry_deficit_mm": 231,
+   "crop": "potatoes",
+   "price_zl_dt": 55.82,
+   "price": {
+    "zl_dt": 55.82,
+    "latest_zl_dt": 56.67,
+    "real_median_zl_dt": 55.82,
+    "low": 51.8,
+    "high": 83.32,
+    "years": "2016-2025",
+    "basis": "min(latest, real 10-year median); range real 10-90 %",
+    "source": "GUS BDL var 4864"
+   },
+   "seasons": [
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "typical_yield_dt_ha": 310.2,
+   "potential_yield_dt_ha": 436.8,
+   "rainfed_yield_dt_ha_mean": 315.6,
+   "rainfed_margin_zl_ha_mean": 366,
+   "rainfed_margin_zl_ha_worst": -1181,
+   "rainfed_by_year": [
+    {
+     "year": 2005,
+     "yield_dt_ha": 289.0,
+     "margin_zl_ha": -905
+    },
+    {
+     "year": 2006,
+     "yield_dt_ha": 297.7,
+     "margin_zl_ha": -490
+    },
+    {
+     "year": 2007,
+     "yield_dt_ha": 350.1,
+     "margin_zl_ha": 2017
+    },
+    {
+     "year": 2008,
+     "yield_dt_ha": 289.8,
+     "margin_zl_ha": -869
+    },
+    {
+     "year": 2009,
+     "yield_dt_ha": 345.9,
+     "margin_zl_ha": 1813
+    },
+    {
+     "year": 2010,
+     "yield_dt_ha": 335.2,
+     "margin_zl_ha": 1302
+    },
+    {
+     "year": 2011,
+     "yield_dt_ha": 340.9,
+     "margin_zl_ha": 1574
+    },
+    {
+     "year": 2012,
+     "yield_dt_ha": 328.0,
+     "margin_zl_ha": 958
+    },
+    {
+     "year": 2013,
+     "yield_dt_ha": 338.4,
+     "margin_zl_ha": 1457
+    },
+    {
+     "year": 2014,
+     "yield_dt_ha": 294.8,
+     "margin_zl_ha": -627
+    },
+    {
+     "year": 2015,
+     "yield_dt_ha": 283.2,
+     "margin_zl_ha": -1181
+    },
+    {
+     "year": 2016,
+     "yield_dt_ha": 328.1,
+     "margin_zl_ha": 966
+    },
+    {
+     "year": 2017,
+     "yield_dt_ha": 341.3,
+     "margin_zl_ha": 1596
+    },
+    {
+     "year": 2018,
+     "yield_dt_ha": 295.5,
+     "margin_zl_ha": -595
+    },
+    {
+     "year": 2019,
+     "yield_dt_ha": 284.5,
+     "margin_zl_ha": -1122
+    },
+    {
+     "year": 2020,
+     "yield_dt_ha": 329.4,
+     "margin_zl_ha": 1025
+    },
+    {
+     "year": 2021,
+     "yield_dt_ha": 340.8,
+     "margin_zl_ha": 1571
+    },
+    {
+     "year": 2022,
+     "yield_dt_ha": 307.5,
+     "margin_zl_ha": -23
+    },
+    {
+     "year": 2023,
+     "yield_dt_ha": 284.1,
+     "margin_zl_ha": -1140
+    },
+    {
+     "year": 2024,
+     "yield_dt_ha": 307.9,
+     "margin_zl_ha": -2
+    }
+   ],
+   "irrigation": {
+    "option": "hose-reel irrigation",
+    "capex_zl_ha": 17839,
+    "mean_gain_before_capital_zl_ha": -126,
+    "mean_net_gain_zl_ha": -2210,
+    "years_paying_off": 0,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2021,
+     "zl_ha": -3563
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": -1335
+    },
+    "npv_zl_ha": -21460,
+    "npv_p10_zl_ha": -25536,
+    "npv_p90_zl_ha": -17731,
+    "payback_years": null,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 749,
+      "net_zl_ha": -1335
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": -505,
+      "net_zl_ha": -2589
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -531,
+      "net_zl_ha": -2615
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": -674,
+      "net_zl_ha": -2758
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": 68,
+      "net_zl_ha": -2016
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -223,
+      "net_zl_ha": -2307
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": 257,
+      "net_zl_ha": -1827
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 271,
+      "net_zl_ha": -1813
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -221,
+      "net_zl_ha": -2305
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 181,
+      "net_zl_ha": -1903
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 59,
+      "net_zl_ha": -2025
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -322,
+      "net_zl_ha": -2406
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -412,
+      "net_zl_ha": -2496
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 172,
+      "net_zl_ha": -1912
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 18,
+      "net_zl_ha": -2066
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 176,
+      "net_zl_ha": -1908
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -1479,
+      "net_zl_ha": -3563
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": -246,
+      "net_zl_ha": -2330
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 31,
+      "net_zl_ha": -2053
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 120,
+      "net_zl_ha": -1964
+     }
+    ],
+    "water_m3_ha_mean": 2533,
+    "water_m3_ha_max": 3929,
+    "yield_gain_%": 32.9,
+    "break_even_price_zl_dt": 84.2
+   },
+   "irrigation_used_reel": {
+    "capex_zl_ha": 7795,
+    "mean_net_gain_zl_ha": -1414,
+    "npv_zl_ha": -13729,
+    "payback_years": null,
+    "years_paying_off": 0,
+    "n_years": 20
+   },
+   "retention": {
+    "soil_organic_matter": {
+     "option": "soil_organic_matter",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 250,
+     "mean_net_gain_zl_ha": 250,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2007,
+      "zl_ha": 195
+     },
+     "best_year": {
+      "year": 2006,
+      "zl_ha": 289
+     },
+     "npv_zl_ha": 2429,
+     "npv_p10_zl_ha": 2036,
+     "npv_p90_zl_ha": 2772,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 282,
+       "net_zl_ha": 282
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 289,
+       "net_zl_ha": 289
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 195,
+       "net_zl_ha": 195
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 233,
+       "net_zl_ha": 233
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 233,
+       "net_zl_ha": 233
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 210,
+       "net_zl_ha": 210
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 224,
+       "net_zl_ha": 224
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 267,
+       "net_zl_ha": 267
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 221,
+       "net_zl_ha": 221
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 289,
+       "net_zl_ha": 289
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 285,
+       "net_zl_ha": 285
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 256,
+       "net_zl_ha": 256
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 216,
+       "net_zl_ha": 216
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 278,
+       "net_zl_ha": 278
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 277,
+       "net_zl_ha": 277
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 266,
+       "net_zl_ha": 266
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 206,
+       "net_zl_ha": 206
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 245,
+       "net_zl_ha": 245
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 272,
+       "net_zl_ha": 272
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 257,
+       "net_zl_ha": 257
+      }
+     ],
+     "cost_basis": "catch crop ~450 zł/ha/yr, offset by the 'międzyplony' eco-scheme (5 pkt x ~92.8 zł = ~464 zł/ha, MRiRW estimate); effect builds over years"
+    },
+    "retain_runoff": {
+     "option": "retain_runoff",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": -83,
+     "mean_net_gain_zl_ha": -83,
+     "years_paying_off": 1,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "best_year": {
+      "year": 2016,
+      "zl_ha": 10
+     },
+     "npv_zl_ha": -802,
+     "npv_p10_zl_ha": -971,
+     "npv_p90_zl_ha": -456,
+     "payback_years": null,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": -87,
+       "net_zl_ha": -87
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": -97,
+       "net_zl_ha": -97
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": -96,
+       "net_zl_ha": -96
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": -46,
+       "net_zl_ha": -46
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": -81,
+       "net_zl_ha": -81
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": -93,
+       "net_zl_ha": -93
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": -75,
+       "net_zl_ha": -75
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 10,
+       "net_zl_ha": 10
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": -99,
+       "net_zl_ha": -99
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": -70,
+       "net_zl_ha": -70
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": -47,
+       "net_zl_ha": -47
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": -96,
+       "net_zl_ha": -96
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": -98,
+       "net_zl_ha": -98
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": -76,
+       "net_zl_ha": -76
+      }
+     ],
+     "cost_basis": "contour tillage / grass buffer strips: lost area and extra passes [U]"
+    },
+    "shelterbelt": {
+     "option": "shelterbelt",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 448,
+     "mean_net_gain_zl_ha": 448,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2010,
+      "zl_ha": 260
+     },
+     "best_year": {
+      "year": 2011,
+      "zl_ha": 660
+     },
+     "npv_zl_ha": 4349,
+     "npv_p10_zl_ha": 2828,
+     "npv_p90_zl_ha": 5758,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 317,
+       "net_zl_ha": 317
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 279,
+       "net_zl_ha": 279
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 562,
+       "net_zl_ha": 562
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 335,
+       "net_zl_ha": 335
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 641,
+       "net_zl_ha": 641
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 260,
+       "net_zl_ha": 260
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 660,
+       "net_zl_ha": 660
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 560,
+       "net_zl_ha": 560
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 405,
+       "net_zl_ha": 405
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 293,
+       "net_zl_ha": 293
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 391,
+       "net_zl_ha": 391
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 459,
+       "net_zl_ha": 459
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 426,
+       "net_zl_ha": 426
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 588,
+       "net_zl_ha": 588
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 435,
+       "net_zl_ha": 435
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 515,
+       "net_zl_ha": 515
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 341,
+       "net_zl_ha": 341
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 469,
+       "net_zl_ha": 469
+      }
+     ],
+     "cost_basis": "planting covered by ARiMR 'zadrzewienia' (10 892 zł/ha of belt + 2 494 zł/ha/yr care premium); cost = margin of the land under the trees, ~1/15 of the sheltered field"
+    }
+   },
+   "crop_change_to_winter_wheat": {
+    "option": "winter wheat instead",
+    "capex_zl_ha": 0,
+    "mean_gain_before_capital_zl_ha": 650,
+    "mean_net_gain_zl_ha": 650,
+    "years_paying_off": 12,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2007,
+     "zl_ha": -879
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": 2074
+    },
+    "npv_zl_ha": 6309,
+    "npv_p10_zl_ha": -5139,
+    "npv_p90_zl_ha": 17823,
+    "payback_years": 0.0,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 2074,
+      "net_zl_ha": 2074
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": 1378,
+      "net_zl_ha": 1378
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -879,
+      "net_zl_ha": -879
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": 1691,
+      "net_zl_ha": 1691
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -629,
+      "net_zl_ha": -629
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -118,
+      "net_zl_ha": -118
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -447,
+      "net_zl_ha": -447
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 226,
+      "net_zl_ha": 226
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -273,
+      "net_zl_ha": -273
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 1810,
+      "net_zl_ha": 1810
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 1784,
+      "net_zl_ha": 1784
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -518,
+      "net_zl_ha": -518
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -412,
+      "net_zl_ha": -412
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 1492,
+      "net_zl_ha": 1492
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 1783,
+      "net_zl_ha": 1783
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 107,
+      "net_zl_ha": 107
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -410,
+      "net_zl_ha": -410
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": 1161,
+      "net_zl_ha": 1161
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 2061,
+      "net_zl_ha": 2061
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 1110,
+      "net_zl_ha": 1110
+     }
+    ],
+    "note": "difference of gross margins (revenue - direct costs) at prudent prices"
+   },
+   "irrigation_range": {
+    "central": {
+     "mean_net_gain_zl_ha": -2210,
+     "npv_zl_ha": -21460,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "low_response": {
+     "mean_net_gain_zl_ha": -3475,
+     "npv_zl_ha": -33748,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "high_response_fao33": {
+     "mean_net_gain_zl_ha": -620,
+     "npv_zl_ha": -6025,
+     "payback_years": 15.5,
+     "years_paying_off": 7
+    },
+    "price_p10": {
+     "mean_net_gain_zl_ha": -2523,
+     "npv_zl_ha": -24501,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p90": {
+     "mean_net_gain_zl_ha": -67,
+     "npv_zl_ha": -648,
+     "payback_years": 10.5,
+     "years_paying_off": 10
+    }
+   }
+  },
+  {
+   "parcel_id": "040706_5.0045.91",
+   "area_ha": 7.99,
+   "crop_code": "potato",
+   "soil": "gl:0-250",
+   "dry_deficit_mm": 231,
+   "crop": "potatoes",
+   "price_zl_dt": 55.82,
+   "price": {
+    "zl_dt": 55.82,
+    "latest_zl_dt": 56.67,
+    "real_median_zl_dt": 55.82,
+    "low": 51.8,
+    "high": 83.32,
+    "years": "2016-2025",
+    "basis": "min(latest, real 10-year median); range real 10-90 %",
+    "source": "GUS BDL var 4864"
+   },
+   "seasons": [
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "typical_yield_dt_ha": 310.2,
+   "potential_yield_dt_ha": 436.8,
+   "rainfed_yield_dt_ha_mean": 315.6,
+   "rainfed_margin_zl_ha_mean": 366,
+   "rainfed_margin_zl_ha_worst": -1180,
+   "rainfed_by_year": [
+    {
+     "year": 2005,
+     "yield_dt_ha": 289.0,
+     "margin_zl_ha": -904
+    },
+    {
+     "year": 2006,
+     "yield_dt_ha": 297.7,
+     "margin_zl_ha": -489
+    },
+    {
+     "year": 2007,
+     "yield_dt_ha": 350.1,
+     "margin_zl_ha": 2017
+    },
+    {
+     "year": 2008,
+     "yield_dt_ha": 289.8,
+     "margin_zl_ha": -869
+    },
+    {
+     "year": 2009,
+     "yield_dt_ha": 345.9,
+     "margin_zl_ha": 1813
+    },
+    {
+     "year": 2010,
+     "yield_dt_ha": 335.1,
+     "margin_zl_ha": 1300
+    },
+    {
+     "year": 2011,
+     "yield_dt_ha": 340.8,
+     "margin_zl_ha": 1573
+    },
+    {
+     "year": 2012,
+     "yield_dt_ha": 328.0,
+     "margin_zl_ha": 958
+    },
+    {
+     "year": 2013,
+     "yield_dt_ha": 338.4,
+     "margin_zl_ha": 1456
+    },
+    {
+     "year": 2014,
+     "yield_dt_ha": 294.8,
+     "margin_zl_ha": -627
+    },
+    {
+     "year": 2015,
+     "yield_dt_ha": 283.3,
+     "margin_zl_ha": -1180
+    },
+    {
+     "year": 2016,
+     "yield_dt_ha": 328.1,
+     "margin_zl_ha": 962
+    },
+    {
+     "year": 2017,
+     "yield_dt_ha": 341.3,
+     "margin_zl_ha": 1597
+    },
+    {
+     "year": 2018,
+     "yield_dt_ha": 295.5,
+     "margin_zl_ha": -594
+    },
+    {
+     "year": 2019,
+     "yield_dt_ha": 284.5,
+     "margin_zl_ha": -1121
+    },
+    {
+     "year": 2020,
+     "yield_dt_ha": 329.4,
+     "margin_zl_ha": 1024
+    },
+    {
+     "year": 2021,
+     "yield_dt_ha": 340.8,
+     "margin_zl_ha": 1569
+    },
+    {
+     "year": 2022,
+     "yield_dt_ha": 307.5,
+     "margin_zl_ha": -22
+    },
+    {
+     "year": 2023,
+     "yield_dt_ha": 284.1,
+     "margin_zl_ha": -1139
+    },
+    {
+     "year": 2024,
+     "yield_dt_ha": 307.9,
+     "margin_zl_ha": -2
+    }
+   ],
+   "irrigation": {
+    "option": "hose-reel irrigation",
+    "capex_zl_ha": 17839,
+    "mean_gain_before_capital_zl_ha": -126,
+    "mean_net_gain_zl_ha": -2210,
+    "years_paying_off": 0,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2021,
+     "zl_ha": -3560
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": -1337
+    },
+    "npv_zl_ha": -21463,
+    "npv_p10_zl_ha": -25536,
+    "npv_p90_zl_ha": -17759,
+    "payback_years": null,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 747,
+      "net_zl_ha": -1337
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": -506,
+      "net_zl_ha": -2590
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -531,
+      "net_zl_ha": -2615
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": -674,
+      "net_zl_ha": -2758
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": 66,
+      "net_zl_ha": -2018
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -222,
+      "net_zl_ha": -2306
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": 254,
+      "net_zl_ha": -1830
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 269,
+      "net_zl_ha": -1815
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -219,
+      "net_zl_ha": -2303
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 181,
+      "net_zl_ha": -1903
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 60,
+      "net_zl_ha": -2024
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -317,
+      "net_zl_ha": -2401
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -413,
+      "net_zl_ha": -2497
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 171,
+      "net_zl_ha": -1913
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 17,
+      "net_zl_ha": -2067
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 174,
+      "net_zl_ha": -1910
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -1476,
+      "net_zl_ha": -3560
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": -247,
+      "net_zl_ha": -2331
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 30,
+      "net_zl_ha": -2054
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 118,
+      "net_zl_ha": -1966
+     }
+    ],
+    "water_m3_ha_mean": 2533,
+    "water_m3_ha_max": 3929,
+    "yield_gain_%": 32.9,
+    "break_even_price_zl_dt": 84.2
+   },
+   "irrigation_used_reel": {
+    "capex_zl_ha": 7795,
+    "mean_net_gain_zl_ha": -1414,
+    "npv_zl_ha": -13732,
+    "payback_years": null,
+    "years_paying_off": 0,
+    "n_years": 20
+   },
+   "retention": {
+    "soil_organic_matter": {
+     "option": "soil_organic_matter",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 250,
+     "mean_net_gain_zl_ha": 250,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2007,
+      "zl_ha": 194
+     },
+     "best_year": {
+      "year": 2014,
+      "zl_ha": 290
+     },
+     "npv_zl_ha": 2425,
+     "npv_p10_zl_ha": 2036,
+     "npv_p90_zl_ha": 2772,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 282,
+       "net_zl_ha": 282
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 289,
+       "net_zl_ha": 289
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 194,
+       "net_zl_ha": 194
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 234,
+       "net_zl_ha": 234
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 233,
+       "net_zl_ha": 233
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 210,
+       "net_zl_ha": 210
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 224,
+       "net_zl_ha": 224
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 267,
+       "net_zl_ha": 267
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 220,
+       "net_zl_ha": 220
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 290,
+       "net_zl_ha": 290
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 285,
+       "net_zl_ha": 285
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 256,
+       "net_zl_ha": 256
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 215,
+       "net_zl_ha": 215
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 277,
+       "net_zl_ha": 277
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 276,
+       "net_zl_ha": 276
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 265,
+       "net_zl_ha": 265
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 206,
+       "net_zl_ha": 206
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 244,
+       "net_zl_ha": 244
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 271,
+       "net_zl_ha": 271
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 256,
+       "net_zl_ha": 256
+      }
+     ],
+     "cost_basis": "catch crop ~450 zł/ha/yr, offset by the 'międzyplony' eco-scheme (5 pkt x ~92.8 zł = ~464 zł/ha, MRiRW estimate); effect builds over years"
+    },
+    "retain_runoff": {
+     "option": "retain_runoff",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": -81,
+     "mean_net_gain_zl_ha": -81,
+     "years_paying_off": 1,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "best_year": {
+      "year": 2016,
+      "zl_ha": 19
+     },
+     "npv_zl_ha": -784,
+     "npv_p10_zl_ha": -971,
+     "npv_p90_zl_ha": -408,
+     "payback_years": null,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": -85,
+       "net_zl_ha": -85
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": -95,
+       "net_zl_ha": -95
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": -95,
+       "net_zl_ha": -95
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": -42,
+       "net_zl_ha": -42
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": -78,
+       "net_zl_ha": -78
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": -92,
+       "net_zl_ha": -92
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": -72,
+       "net_zl_ha": -72
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 19,
+       "net_zl_ha": 19
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": -99,
+       "net_zl_ha": -99
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": -66,
+       "net_zl_ha": -66
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": -42,
+       "net_zl_ha": -42
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": -96,
+       "net_zl_ha": -96
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": -97,
+       "net_zl_ha": -97
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": -74,
+       "net_zl_ha": -74
+      }
+     ],
+     "cost_basis": "contour tillage / grass buffer strips: lost area and extra passes [U]"
+    },
+    "shelterbelt": {
+     "option": "shelterbelt",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 448,
+     "mean_net_gain_zl_ha": 448,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2010,
+      "zl_ha": 263
+     },
+     "best_year": {
+      "year": 2011,
+      "zl_ha": 660
+     },
+     "npv_zl_ha": 4347,
+     "npv_p10_zl_ha": 2836,
+     "npv_p90_zl_ha": 5741,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 317,
+       "net_zl_ha": 317
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 278,
+       "net_zl_ha": 278
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 561,
+       "net_zl_ha": 561
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 335,
+       "net_zl_ha": 335
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 641,
+       "net_zl_ha": 641
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 263,
+       "net_zl_ha": 263
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 660,
+       "net_zl_ha": 660
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 560,
+       "net_zl_ha": 560
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 404,
+       "net_zl_ha": 404
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 294,
+       "net_zl_ha": 294
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 391,
+       "net_zl_ha": 391
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 459,
+       "net_zl_ha": 459
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 425,
+       "net_zl_ha": 425
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 586,
+       "net_zl_ha": 586
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 435,
+       "net_zl_ha": 435
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 341,
+       "net_zl_ha": 341
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 468,
+       "net_zl_ha": 468
+      }
+     ],
+     "cost_basis": "planting covered by ARiMR 'zadrzewienia' (10 892 zł/ha of belt + 2 494 zł/ha/yr care premium); cost = margin of the land under the trees, ~1/15 of the sheltered field"
+    }
+   },
+   "crop_change_to_winter_wheat": {
+    "option": "winter wheat instead",
+    "capex_zl_ha": 0,
+    "mean_gain_before_capital_zl_ha": 651,
+    "mean_net_gain_zl_ha": 651,
+    "years_paying_off": 12,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2007,
+     "zl_ha": -879
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": 2074
+    },
+    "npv_zl_ha": 6326,
+    "npv_p10_zl_ha": -5034,
+    "npv_p90_zl_ha": 17823,
+    "payback_years": 0.0,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 2074,
+      "net_zl_ha": 2074
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": 1382,
+      "net_zl_ha": 1382
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -879,
+      "net_zl_ha": -879
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": 1691,
+      "net_zl_ha": 1691
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -629,
+      "net_zl_ha": -629
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -116,
+      "net_zl_ha": -116
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -446,
+      "net_zl_ha": -446
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 226,
+      "net_zl_ha": 226
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -272,
+      "net_zl_ha": -272
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 1810,
+      "net_zl_ha": 1810
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 1789,
+      "net_zl_ha": 1789
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -506,
+      "net_zl_ha": -506
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -413,
+      "net_zl_ha": -413
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 1492,
+      "net_zl_ha": 1492
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 1788,
+      "net_zl_ha": 1788
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 111,
+      "net_zl_ha": 111
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -408,
+      "net_zl_ha": -408
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": 1161,
+      "net_zl_ha": 1161
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 2061,
+      "net_zl_ha": 2061
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 1110,
+      "net_zl_ha": 1110
+     }
+    ],
+    "note": "difference of gross margins (revenue - direct costs) at prudent prices"
+   },
+   "irrigation_range": {
+    "central": {
+     "mean_net_gain_zl_ha": -2210,
+     "npv_zl_ha": -21463,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "low_response": {
+     "mean_net_gain_zl_ha": -3475,
+     "npv_zl_ha": -33752,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "high_response_fao33": {
+     "mean_net_gain_zl_ha": -621,
+     "npv_zl_ha": -6027,
+     "payback_years": 15.5,
+     "years_paying_off": 7
+    },
+    "price_p10": {
+     "mean_net_gain_zl_ha": -2523,
+     "npv_zl_ha": -24504,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p90": {
+     "mean_net_gain_zl_ha": -67,
+     "npv_zl_ha": -653,
+     "payback_years": 10.5,
+     "years_paying_off": 10
+    }
+   }
+  },
+  {
+   "parcel_id": "041106_2.0018.31/1",
+   "area_ha": 0.97,
+   "crop_code": "potato",
+   "soil": "gl:0-50;gs:50-250",
+   "dry_deficit_mm": 231,
+   "crop": "potatoes",
+   "price_zl_dt": 55.82,
+   "price": {
+    "zl_dt": 55.82,
+    "latest_zl_dt": 56.67,
+    "real_median_zl_dt": 55.82,
+    "low": 51.8,
+    "high": 83.32,
+    "years": "2016-2025",
+    "basis": "min(latest, real 10-year median); range real 10-90 %",
+    "source": "GUS BDL var 4864"
+   },
+   "seasons": [
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "typical_yield_dt_ha": 310.2,
+   "potential_yield_dt_ha": 436.8,
+   "rainfed_yield_dt_ha_mean": 315.6,
+   "rainfed_margin_zl_ha_mean": 366,
+   "rainfed_margin_zl_ha_worst": -1178,
+   "rainfed_by_year": [
+    {
+     "year": 2005,
+     "yield_dt_ha": 289.1,
+     "margin_zl_ha": -902
+    },
+    {
+     "year": 2006,
+     "yield_dt_ha": 297.8,
+     "margin_zl_ha": -486
+    },
+    {
+     "year": 2007,
+     "yield_dt_ha": 350.1,
+     "margin_zl_ha": 2016
+    },
+    {
+     "year": 2008,
+     "yield_dt_ha": 289.8,
+     "margin_zl_ha": -868
+    },
+    {
+     "year": 2009,
+     "yield_dt_ha": 345.9,
+     "margin_zl_ha": 1814
+    },
+    {
+     "year": 2010,
+     "yield_dt_ha": 335.1,
+     "margin_zl_ha": 1298
+    },
+    {
+     "year": 2011,
+     "yield_dt_ha": 340.8,
+     "margin_zl_ha": 1573
+    },
+    {
+     "year": 2012,
+     "yield_dt_ha": 328.0,
+     "margin_zl_ha": 959
+    },
+    {
+     "year": 2013,
+     "yield_dt_ha": 338.4,
+     "margin_zl_ha": 1455
+    },
+    {
+     "year": 2014,
+     "yield_dt_ha": 294.9,
+     "margin_zl_ha": -624
+    },
+    {
+     "year": 2015,
+     "yield_dt_ha": 283.3,
+     "margin_zl_ha": -1178
+    },
+    {
+     "year": 2016,
+     "yield_dt_ha": 327.9,
+     "margin_zl_ha": 955
+    },
+    {
+     "year": 2017,
+     "yield_dt_ha": 341.4,
+     "margin_zl_ha": 1598
+    },
+    {
+     "year": 2018,
+     "yield_dt_ha": 295.6,
+     "margin_zl_ha": -593
+    },
+    {
+     "year": 2019,
+     "yield_dt_ha": 284.5,
+     "margin_zl_ha": -1120
+    },
+    {
+     "year": 2020,
+     "yield_dt_ha": 329.3,
+     "margin_zl_ha": 1021
+    },
+    {
+     "year": 2021,
+     "yield_dt_ha": 340.7,
+     "margin_zl_ha": 1566
+    },
+    {
+     "year": 2022,
+     "yield_dt_ha": 307.5,
+     "margin_zl_ha": -21
+    },
+    {
+     "year": 2023,
+     "yield_dt_ha": 284.2,
+     "margin_zl_ha": -1138
+    },
+    {
+     "year": 2024,
+     "yield_dt_ha": 307.9,
+     "margin_zl_ha": -2
+    }
+   ],
+   "irrigation": {
+    "option": "hose-reel irrigation",
+    "capex_zl_ha": 17839,
+    "mean_gain_before_capital_zl_ha": -158,
+    "mean_net_gain_zl_ha": -2242,
+    "years_paying_off": 0,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2021,
+     "zl_ha": -3555
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": -1338
+    },
+    "npv_zl_ha": -21777,
+    "npv_p10_zl_ha": -25537,
+    "npv_p90_zl_ha": -18420,
+    "payback_years": null,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 746,
+      "net_zl_ha": -1338
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": -508,
+      "net_zl_ha": -2592
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -531,
+      "net_zl_ha": -2615
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": -675,
+      "net_zl_ha": -2759
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": 64,
+      "net_zl_ha": -2020
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -221,
+      "net_zl_ha": -2305
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -95,
+      "net_zl_ha": -2179
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 263,
+      "net_zl_ha": -1821
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -217,
+      "net_zl_ha": -2301
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 179,
+      "net_zl_ha": -1905
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 58,
+      "net_zl_ha": -2026
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -309,
+      "net_zl_ha": -2393
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -413,
+      "net_zl_ha": -2497
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 158,
+      "net_zl_ha": -1926
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 16,
+      "net_zl_ha": -2068
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": -107,
+      "net_zl_ha": -2191
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -1471,
+      "net_zl_ha": -3555
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": -248,
+      "net_zl_ha": -2332
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 30,
+      "net_zl_ha": -2054
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 116,
+      "net_zl_ha": -1968
+     }
+    ],
+    "water_m3_ha_mean": 2569,
+    "water_m3_ha_max": 3929,
+    "yield_gain_%": 33.1,
+    "break_even_price_zl_dt": 84.4
+   },
+   "irrigation_used_reel": {
+    "capex_zl_ha": 7795,
+    "mean_net_gain_zl_ha": -1446,
+    "npv_zl_ha": -14046,
+    "payback_years": null,
+    "years_paying_off": 0,
+    "n_years": 20
+   },
+   "retention": {
+    "soil_organic_matter": {
+     "option": "soil_organic_matter",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 250,
+     "mean_net_gain_zl_ha": 250,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2007,
+      "zl_ha": 195
+     },
+     "best_year": {
+      "year": 2014,
+      "zl_ha": 289
+     },
+     "npv_zl_ha": 2425,
+     "npv_p10_zl_ha": 2037,
+     "npv_p90_zl_ha": 2771,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 282,
+       "net_zl_ha": 282
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 288,
+       "net_zl_ha": 288
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 195,
+       "net_zl_ha": 195
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 233,
+       "net_zl_ha": 233
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 232,
+       "net_zl_ha": 232
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 210,
+       "net_zl_ha": 210
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 224,
+       "net_zl_ha": 224
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 267,
+       "net_zl_ha": 267
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 219,
+       "net_zl_ha": 219
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 289,
+       "net_zl_ha": 289
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 285,
+       "net_zl_ha": 285
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 256,
+       "net_zl_ha": 256
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 216,
+       "net_zl_ha": 216
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 278,
+       "net_zl_ha": 278
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 276,
+       "net_zl_ha": 276
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 265,
+       "net_zl_ha": 265
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 207,
+       "net_zl_ha": 207
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 244,
+       "net_zl_ha": 244
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 271,
+       "net_zl_ha": 271
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 256,
+       "net_zl_ha": 256
+      }
+     ],
+     "cost_basis": "catch crop ~450 zł/ha/yr, offset by the 'międzyplony' eco-scheme (5 pkt x ~92.8 zł = ~464 zł/ha, MRiRW estimate); effect builds over years"
+    },
+    "retain_runoff": {
+     "option": "retain_runoff",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": -77,
+     "mean_net_gain_zl_ha": -77,
+     "years_paying_off": 1,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "best_year": {
+      "year": 2016,
+      "zl_ha": 41
+     },
+     "npv_zl_ha": -746,
+     "npv_p10_zl_ha": -971,
+     "npv_p90_zl_ha": -329,
+     "payback_years": null,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": -81,
+       "net_zl_ha": -81
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": -94,
+       "net_zl_ha": -94
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": -93,
+       "net_zl_ha": -93
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": -34,
+       "net_zl_ha": -34
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": -74,
+       "net_zl_ha": -74
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": -90,
+       "net_zl_ha": -90
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": -66,
+       "net_zl_ha": -66
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 41,
+       "net_zl_ha": 41
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": -99,
+       "net_zl_ha": -99
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": -99,
+       "net_zl_ha": -99
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": -98,
+       "net_zl_ha": -98
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": -56,
+       "net_zl_ha": -56
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": -33,
+       "net_zl_ha": -33
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": -95,
+       "net_zl_ha": -95
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": -96,
+       "net_zl_ha": -96
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": -70,
+       "net_zl_ha": -70
+      }
+     ],
+     "cost_basis": "contour tillage / grass buffer strips: lost area and extra passes [U]"
+    },
+    "shelterbelt": {
+     "option": "shelterbelt",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 447,
+     "mean_net_gain_zl_ha": 447,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2010,
+      "zl_ha": 268
+     },
+     "best_year": {
+      "year": 2011,
+      "zl_ha": 659
+     },
+     "npv_zl_ha": 4346,
+     "npv_p10_zl_ha": 2827,
+     "npv_p90_zl_ha": 5713,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 318,
+       "net_zl_ha": 318
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 278,
+       "net_zl_ha": 278
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 560,
+       "net_zl_ha": 560
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 335,
+       "net_zl_ha": 335
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 639,
+       "net_zl_ha": 639
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 268,
+       "net_zl_ha": 268
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 659,
+       "net_zl_ha": 659
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 558,
+       "net_zl_ha": 558
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 404,
+       "net_zl_ha": 404
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 293,
+       "net_zl_ha": 293
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 392,
+       "net_zl_ha": 392
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 460,
+       "net_zl_ha": 460
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 425,
+       "net_zl_ha": 425
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 583,
+       "net_zl_ha": 583
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 435,
+       "net_zl_ha": 435
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 342,
+       "net_zl_ha": 342
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 467,
+       "net_zl_ha": 467
+      }
+     ],
+     "cost_basis": "planting covered by ARiMR 'zadrzewienia' (10 892 zł/ha of belt + 2 494 zł/ha/yr care premium); cost = margin of the land under the trees, ~1/15 of the sheltered field"
+    }
+   },
+   "crop_change_to_winter_wheat": {
+    "option": "winter wheat instead",
+    "capex_zl_ha": 0,
+    "mean_gain_before_capital_zl_ha": 653,
+    "mean_net_gain_zl_ha": 653,
+    "years_paying_off": 12,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2007,
+     "zl_ha": -874
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": 2074
+    },
+    "npv_zl_ha": 6340,
+    "npv_p10_zl_ha": -5044,
+    "npv_p90_zl_ha": 17812,
+    "payback_years": 0.0,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 2074,
+      "net_zl_ha": 2074
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": 1380,
+      "net_zl_ha": 1380
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -874,
+      "net_zl_ha": -874
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": 1699,
+      "net_zl_ha": 1699
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -630,
+      "net_zl_ha": -630
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -114,
+      "net_zl_ha": -114
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -442,
+      "net_zl_ha": -442
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 225,
+      "net_zl_ha": 225
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -271,
+      "net_zl_ha": -271
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 1808,
+      "net_zl_ha": 1808
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 1790,
+      "net_zl_ha": 1790
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -507,
+      "net_zl_ha": -507
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -414,
+      "net_zl_ha": -414
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 1498,
+      "net_zl_ha": 1498
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 1783,
+      "net_zl_ha": 1783
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 110,
+      "net_zl_ha": 110
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -404,
+      "net_zl_ha": -404
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": 1162,
+      "net_zl_ha": 1162
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 2068,
+      "net_zl_ha": 2068
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 1115,
+      "net_zl_ha": 1115
+     }
+    ],
+    "note": "difference of gross margins (revenue - direct costs) at prudent prices"
+   },
+   "irrigation_range": {
+    "central": {
+     "mean_net_gain_zl_ha": -2242,
+     "npv_zl_ha": -21777,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "low_response": {
+     "mean_net_gain_zl_ha": -3515,
+     "npv_zl_ha": -34138,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "high_response_fao33": {
+     "mean_net_gain_zl_ha": -643,
+     "npv_zl_ha": -6246,
+     "payback_years": 15.8,
+     "years_paying_off": 7
+    },
+    "price_p10": {
+     "mean_net_gain_zl_ha": -2557,
+     "npv_zl_ha": -24835,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p90": {
+     "mean_net_gain_zl_ha": -87,
+     "npv_zl_ha": -849,
+     "payback_years": 10.6,
+     "years_paying_off": 10
+    }
+   }
+  },
+  {
+   "parcel_id": "041106_2.0010.24/3",
+   "area_ha": 5.46,
+   "crop_code": "potato",
+   "soil": "gl:0-250",
+   "dry_deficit_mm": 231,
+   "crop": "potatoes",
+   "price_zl_dt": 55.82,
+   "price": {
+    "zl_dt": 55.82,
+    "latest_zl_dt": 56.67,
+    "real_median_zl_dt": 55.82,
+    "low": 51.8,
+    "high": 83.32,
+    "years": "2016-2025",
+    "basis": "min(latest, real 10-year median); range real 10-90 %",
+    "source": "GUS BDL var 4864"
+   },
+   "seasons": [
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "typical_yield_dt_ha": 310.2,
+   "potential_yield_dt_ha": 436.8,
+   "rainfed_yield_dt_ha_mean": 315.6,
+   "rainfed_margin_zl_ha_mean": 367,
+   "rainfed_margin_zl_ha_worst": -1178,
+   "rainfed_by_year": [
+    {
+     "year": 2005,
+     "yield_dt_ha": 289.1,
+     "margin_zl_ha": -902
+    },
+    {
+     "year": 2006,
+     "yield_dt_ha": 297.8,
+     "margin_zl_ha": -487
+    },
+    {
+     "year": 2007,
+     "yield_dt_ha": 350.1,
+     "margin_zl_ha": 2017
+    },
+    {
+     "year": 2008,
+     "yield_dt_ha": 289.8,
+     "margin_zl_ha": -867
+    },
+    {
+     "year": 2009,
+     "yield_dt_ha": 345.9,
+     "margin_zl_ha": 1815
+    },
+    {
+     "year": 2010,
+     "yield_dt_ha": 335.1,
+     "margin_zl_ha": 1298
+    },
+    {
+     "year": 2011,
+     "yield_dt_ha": 340.9,
+     "margin_zl_ha": 1574
+    },
+    {
+     "year": 2012,
+     "yield_dt_ha": 328.0,
+     "margin_zl_ha": 960
+    },
+    {
+     "year": 2013,
+     "yield_dt_ha": 338.4,
+     "margin_zl_ha": 1455
+    },
+    {
+     "year": 2014,
+     "yield_dt_ha": 294.9,
+     "margin_zl_ha": -625
+    },
+    {
+     "year": 2015,
+     "yield_dt_ha": 283.3,
+     "margin_zl_ha": -1178
+    },
+    {
+     "year": 2016,
+     "yield_dt_ha": 328.0,
+     "margin_zl_ha": 958
+    },
+    {
+     "year": 2017,
+     "yield_dt_ha": 341.4,
+     "margin_zl_ha": 1598
+    },
+    {
+     "year": 2018,
+     "yield_dt_ha": 295.6,
+     "margin_zl_ha": -592
+    },
+    {
+     "year": 2019,
+     "yield_dt_ha": 284.6,
+     "margin_zl_ha": -1118
+    },
+    {
+     "year": 2020,
+     "yield_dt_ha": 329.3,
+     "margin_zl_ha": 1023
+    },
+    {
+     "year": 2021,
+     "yield_dt_ha": 340.7,
+     "margin_zl_ha": 1567
+    },
+    {
+     "year": 2022,
+     "yield_dt_ha": 307.5,
+     "margin_zl_ha": -20
+    },
+    {
+     "year": 2023,
+     "yield_dt_ha": 284.2,
+     "margin_zl_ha": -1137
+    },
+    {
+     "year": 2024,
+     "yield_dt_ha": 307.9,
+     "margin_zl_ha": -1
+    }
+   ],
+   "irrigation": {
+    "option": "hose-reel irrigation",
+    "capex_zl_ha": 17839,
+    "mean_gain_before_capital_zl_ha": -144,
+    "mean_net_gain_zl_ha": -2228,
+    "years_paying_off": 0,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2021,
+     "zl_ha": -3558
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": -1339
+    },
+    "npv_zl_ha": -21643,
+    "npv_p10_zl_ha": -25547,
+    "npv_p90_zl_ha": -18411,
+    "payback_years": null,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 745,
+      "net_zl_ha": -1339
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": -506,
+      "net_zl_ha": -2590
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -532,
+      "net_zl_ha": -2616
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": -676,
+      "net_zl_ha": -2760
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": 63,
+      "net_zl_ha": -2021
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -221,
+      "net_zl_ha": -2305
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -97,
+      "net_zl_ha": -2181
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 264,
+      "net_zl_ha": -1820
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -218,
+      "net_zl_ha": -2302
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 180,
+      "net_zl_ha": -1904
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 58,
+      "net_zl_ha": -2026
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -312,
+      "net_zl_ha": -2396
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -414,
+      "net_zl_ha": -2498
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 171,
+      "net_zl_ha": -1913
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 16,
+      "net_zl_ha": -2068
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 169,
+      "net_zl_ha": -1915
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -1474,
+      "net_zl_ha": -3558
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": -249,
+      "net_zl_ha": -2333
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 29,
+      "net_zl_ha": -2055
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 115,
+      "net_zl_ha": -1969
+     }
+    ],
+    "water_m3_ha_mean": 2550,
+    "water_m3_ha_max": 3929,
+    "yield_gain_%": 33.0,
+    "break_even_price_zl_dt": 84.3
+   },
+   "irrigation_used_reel": {
+    "capex_zl_ha": 7795,
+    "mean_net_gain_zl_ha": -1432,
+    "npv_zl_ha": -13912,
+    "payback_years": null,
+    "years_paying_off": 0,
+    "n_years": 20
+   },
+   "retention": {
+    "soil_organic_matter": {
+     "option": "soil_organic_matter",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 250,
+     "mean_net_gain_zl_ha": 250,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2007,
+      "zl_ha": 195
+     },
+     "best_year": {
+      "year": 2014,
+      "zl_ha": 290
+     },
+     "npv_zl_ha": 2424,
+     "npv_p10_zl_ha": 2037,
+     "npv_p90_zl_ha": 2771,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 282,
+       "net_zl_ha": 282
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 288,
+       "net_zl_ha": 288
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 195,
+       "net_zl_ha": 195
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 233,
+       "net_zl_ha": 233
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 231,
+       "net_zl_ha": 231
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 210,
+       "net_zl_ha": 210
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 224,
+       "net_zl_ha": 224
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 266,
+       "net_zl_ha": 266
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 220,
+       "net_zl_ha": 220
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 290,
+       "net_zl_ha": 290
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 285,
+       "net_zl_ha": 285
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 256,
+       "net_zl_ha": 256
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 216,
+       "net_zl_ha": 216
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 278,
+       "net_zl_ha": 278
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 275,
+       "net_zl_ha": 275
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 265,
+       "net_zl_ha": 265
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 207,
+       "net_zl_ha": 207
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 244,
+       "net_zl_ha": 244
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 271,
+       "net_zl_ha": 271
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 256,
+       "net_zl_ha": 256
+      }
+     ],
+     "cost_basis": "catch crop ~450 zł/ha/yr, offset by the 'międzyplony' eco-scheme (5 pkt x ~92.8 zł = ~464 zł/ha, MRiRW estimate); effect builds over years"
+    },
+    "retain_runoff": {
+     "option": "retain_runoff",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": -78,
+     "mean_net_gain_zl_ha": -78,
+     "years_paying_off": 1,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "best_year": {
+      "year": 2016,
+      "zl_ha": 30
+     },
+     "npv_zl_ha": -761,
+     "npv_p10_zl_ha": -971,
+     "npv_p90_zl_ha": -358,
+     "payback_years": null,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": -82,
+       "net_zl_ha": -82
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": -95,
+       "net_zl_ha": -95
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": -94,
+       "net_zl_ha": -94
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": -37,
+       "net_zl_ha": -37
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": -75,
+       "net_zl_ha": -75
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": -91,
+       "net_zl_ha": -91
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": -68,
+       "net_zl_ha": -68
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 30,
+       "net_zl_ha": 30
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": -99,
+       "net_zl_ha": -99
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": -99,
+       "net_zl_ha": -99
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": -59,
+       "net_zl_ha": -59
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": -36,
+       "net_zl_ha": -36
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": -95,
+       "net_zl_ha": -95
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": -96,
+       "net_zl_ha": -96
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": -71,
+       "net_zl_ha": -71
+      }
+     ],
+     "cost_basis": "contour tillage / grass buffer strips: lost area and extra passes [U]"
+    },
+    "shelterbelt": {
+     "option": "shelterbelt",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 447,
+     "mean_net_gain_zl_ha": 447,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2010,
+      "zl_ha": 266
+     },
+     "best_year": {
+      "year": 2011,
+      "zl_ha": 659
+     },
+     "npv_zl_ha": 4344,
+     "npv_p10_zl_ha": 2835,
+     "npv_p90_zl_ha": 5711,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 318,
+       "net_zl_ha": 318
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 278,
+       "net_zl_ha": 278
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 560,
+       "net_zl_ha": 560
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 335,
+       "net_zl_ha": 335
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 638,
+       "net_zl_ha": 638
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 266,
+       "net_zl_ha": 266
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 659,
+       "net_zl_ha": 659
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 558,
+       "net_zl_ha": 558
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 404,
+       "net_zl_ha": 404
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 294,
+       "net_zl_ha": 294
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 392,
+       "net_zl_ha": 392
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 460,
+       "net_zl_ha": 460
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 424,
+       "net_zl_ha": 424
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 583,
+       "net_zl_ha": 583
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 435,
+       "net_zl_ha": 435
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 514,
+       "net_zl_ha": 514
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 341,
+       "net_zl_ha": 341
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 467,
+       "net_zl_ha": 467
+      }
+     ],
+     "cost_basis": "planting covered by ARiMR 'zadrzewienia' (10 892 zł/ha of belt + 2 494 zł/ha/yr care premium); cost = margin of the land under the trees, ~1/15 of the sheltered field"
+    }
+   },
+   "crop_change_to_winter_wheat": {
+    "option": "winter wheat instead",
+    "capex_zl_ha": 0,
+    "mean_gain_before_capital_zl_ha": 655,
+    "mean_net_gain_zl_ha": 655,
+    "years_paying_off": 12,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2007,
+     "zl_ha": -878
+    },
+    "best_year": {
+     "year": 2005,
+     "zl_ha": 2072
+    },
+    "npv_zl_ha": 6362,
+    "npv_p10_zl_ha": -4817,
+    "npv_p90_zl_ha": 17805,
+    "payback_years": 0.0,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 2072,
+      "net_zl_ha": 2072
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": 1395,
+      "net_zl_ha": 1395
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -878,
+      "net_zl_ha": -878
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": 1692,
+      "net_zl_ha": 1692
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -631,
+      "net_zl_ha": -631
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -114,
+      "net_zl_ha": -114
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -446,
+      "net_zl_ha": -446
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 224,
+      "net_zl_ha": 224
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -271,
+      "net_zl_ha": -271
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 1808,
+      "net_zl_ha": 1808
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 1805,
+      "net_zl_ha": 1805
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -481,
+      "net_zl_ha": -481
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -414,
+      "net_zl_ha": -414
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 1492,
+      "net_zl_ha": 1492
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 1803,
+      "net_zl_ha": 1803
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 121,
+      "net_zl_ha": 121
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -406,
+      "net_zl_ha": -406
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": 1159,
+      "net_zl_ha": 1159
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 2061,
+      "net_zl_ha": 2061
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 1111,
+      "net_zl_ha": 1111
+     }
+    ],
+    "note": "difference of gross margins (revenue - direct costs) at prudent prices"
+   },
+   "irrigation_range": {
+    "central": {
+     "mean_net_gain_zl_ha": -2228,
+     "npv_zl_ha": -21643,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "low_response": {
+     "mean_net_gain_zl_ha": -3497,
+     "npv_zl_ha": -33960,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "high_response_fao33": {
+     "mean_net_gain_zl_ha": -635,
+     "npv_zl_ha": -6170,
+     "payback_years": 15.7,
+     "years_paying_off": 7
+    },
+    "price_p10": {
+     "mean_net_gain_zl_ha": -2542,
+     "npv_zl_ha": -24690,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p90": {
+     "mean_net_gain_zl_ha": -82,
+     "npv_zl_ha": -793,
+     "payback_years": 10.6,
+     "years_paying_off": 10
+    }
+   }
+  },
+  {
+   "parcel_id": "040706_5.0028.84/2",
+   "area_ha": 6.02,
+   "crop_code": "maize_grain",
+   "soil": "pl:0-250",
+   "dry_deficit_mm": 223,
+   "crop": "maize_grain",
+   "price_zl_dt": 66.19,
+   "price": {
+    "zl_dt": 66.19,
+    "latest_zl_dt": 66.19,
+    "real_median_zl_dt": 87.98,
+    "low": 69.81,
+    "high": 112.63,
+    "years": "2016-2025",
+    "basis": "min(latest, real 10-year median); range real 10-90 %",
+    "source": "GUS BDL var 284047"
+   },
+   "seasons": [
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "typical_yield_dt_ha": 72.9,
+   "potential_yield_dt_ha": 86.5,
+   "rainfed_yield_dt_ha_mean": 58.1,
+   "rainfed_margin_zl_ha_mean": -4000,
+   "rainfed_margin_zl_ha_worst": -4579,
+   "rainfed_by_year": [
+    {
+     "year": 2005,
+     "yield_dt_ha": 43.9,
+     "margin_zl_ha": -4579
+    },
+    {
+     "year": 2006,
+     "yield_dt_ha": 50.8,
+     "margin_zl_ha": -4298
+    },
+    {
+     "year": 2007,
+     "yield_dt_ha": 75.9,
+     "margin_zl_ha": -3275
+    },
+    {
+     "year": 2008,
+     "yield_dt_ha": 51.9,
+     "margin_zl_ha": -4252
+    },
+    {
+     "year": 2009,
+     "yield_dt_ha": 66.8,
+     "margin_zl_ha": -3644
+    },
+    {
+     "year": 2010,
+     "yield_dt_ha": 64.9,
+     "margin_zl_ha": -3723
+    },
+    {
+     "year": 2011,
+     "yield_dt_ha": 74.2,
+     "margin_zl_ha": -3344
+    },
+    {
+     "year": 2012,
+     "yield_dt_ha": 59.4,
+     "margin_zl_ha": -3947
+    },
+    {
+     "year": 2013,
+     "yield_dt_ha": 65.2,
+     "margin_zl_ha": -3712
+    },
+    {
+     "year": 2014,
+     "yield_dt_ha": 45.5,
+     "margin_zl_ha": -4514
+    },
+    {
+     "year": 2015,
+     "yield_dt_ha": 45.1,
+     "margin_zl_ha": -4529
+    },
+    {
+     "year": 2016,
+     "yield_dt_ha": 61.0,
+     "margin_zl_ha": -3881
+    },
+    {
+     "year": 2017,
+     "yield_dt_ha": 75.1,
+     "margin_zl_ha": -3308
+    },
+    {
+     "year": 2018,
+     "yield_dt_ha": 50.3,
+     "margin_zl_ha": -4320
+    },
+    {
+     "year": 2019,
+     "yield_dt_ha": 45.5,
+     "margin_zl_ha": -4515
+    },
+    {
+     "year": 2020,
+     "yield_dt_ha": 60.7,
+     "margin_zl_ha": -3893
+    },
+    {
+     "year": 2021,
+     "yield_dt_ha": 67.3,
+     "margin_zl_ha": -3627
+    },
+    {
+     "year": 2022,
+     "yield_dt_ha": 57.5,
+     "margin_zl_ha": -4027
+    },
+    {
+     "year": 2023,
+     "yield_dt_ha": 48.0,
+     "margin_zl_ha": -4413
+    },
+    {
+     "year": 2024,
+     "yield_dt_ha": 53.2,
+     "margin_zl_ha": -4200
+    }
+   ],
+   "irrigation": {
+    "option": "hose-reel irrigation",
+    "capex_zl_ha": 17839,
+    "mean_gain_before_capital_zl_ha": -2689,
+    "mean_net_gain_zl_ha": -4773,
+    "years_paying_off": 0,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2008,
+     "zl_ha": -5779
+    },
+    "best_year": {
+     "year": 2017,
+     "zl_ha": -3322
+    },
+    "npv_zl_ha": -46359,
+    "npv_p10_zl_ha": -55476,
+    "npv_p90_zl_ha": -36998,
+    "payback_years": null,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": -3544,
+      "net_zl_ha": -5628
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": -3244,
+      "net_zl_ha": -5328
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -1801,
+      "net_zl_ha": -3885
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": -3695,
+      "net_zl_ha": -5779
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -1522,
+      "net_zl_ha": -3606
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -1999,
+      "net_zl_ha": -4083
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -1748,
+      "net_zl_ha": -3832
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": -2418,
+      "net_zl_ha": -4502
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -2445,
+      "net_zl_ha": -4529
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": -3623,
+      "net_zl_ha": -5707
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": -3622,
+      "net_zl_ha": -5706
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -1921,
+      "net_zl_ha": -4005
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -1238,
+      "net_zl_ha": -3322
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": -3187,
+      "net_zl_ha": -5271
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": -3607,
+      "net_zl_ha": -5691
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": -2364,
+      "net_zl_ha": -4448
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -2051,
+      "net_zl_ha": -4135
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": -2860,
+      "net_zl_ha": -4944
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": -3673,
+      "net_zl_ha": -5757
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": -3223,
+      "net_zl_ha": -5307
+     }
+    ],
+    "water_m3_ha_mean": 2344,
+    "water_m3_ha_max": 3214,
+    "yield_gain_%": 48.6,
+    "break_even_price_zl_dt": 291.5
+   },
+   "irrigation_used_reel": {
+    "capex_zl_ha": 7795,
+    "mean_net_gain_zl_ha": -3977,
+    "npv_zl_ha": -38628,
+    "payback_years": null,
+    "years_paying_off": 0,
+    "n_years": 20
+   },
+   "retention": {
+    "soil_organic_matter": {
+     "option": "soil_organic_matter",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 87,
+     "mean_net_gain_zl_ha": 87,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2022,
+      "zl_ha": 70
+     },
+     "best_year": {
+      "year": 2016,
+      "zl_ha": 159
+     },
+     "npv_zl_ha": 845,
+     "npv_p10_zl_ha": 726,
+     "npv_p90_zl_ha": 898,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 86,
+       "net_zl_ha": 86
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 78,
+       "net_zl_ha": 78
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 86,
+       "net_zl_ha": 86
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 75,
+       "net_zl_ha": 75
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 80,
+       "net_zl_ha": 80
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 81,
+       "net_zl_ha": 81
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 82,
+       "net_zl_ha": 82
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 84,
+       "net_zl_ha": 84
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 76,
+       "net_zl_ha": 76
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 77,
+       "net_zl_ha": 77
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 73,
+       "net_zl_ha": 73
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 159,
+       "net_zl_ha": 159
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 75,
+       "net_zl_ha": 75
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 85,
+       "net_zl_ha": 85
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 79,
+       "net_zl_ha": 79
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 84,
+       "net_zl_ha": 84
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 151,
+       "net_zl_ha": 151
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 70,
+       "net_zl_ha": 70
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 80,
+       "net_zl_ha": 80
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 79,
+       "net_zl_ha": 79
+      }
+     ],
+     "cost_basis": "catch crop ~450 zł/ha/yr, offset by the 'międzyplony' eco-scheme (5 pkt x ~92.8 zł = ~464 zł/ha, MRiRW estimate); effect builds over years"
+    },
+    "retain_runoff": {
+     "option": "retain_runoff",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": -100,
+     "mean_net_gain_zl_ha": -100,
+     "years_paying_off": 0,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "best_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "npv_zl_ha": -971,
+     "npv_p10_zl_ha": -971,
+     "npv_p90_zl_ha": -971,
+     "payback_years": null,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      }
+     ],
+     "cost_basis": "contour tillage / grass buffer strips: lost area and extra passes [U]"
+    },
+    "shelterbelt": {
+     "option": "shelterbelt",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 35,
+     "mean_net_gain_zl_ha": 35,
+     "years_paying_off": 18,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2006,
+      "zl_ha": -13
+     },
+     "best_year": {
+      "year": 2017,
+      "zl_ha": 85
+     },
+     "npv_zl_ha": 338,
+     "npv_p10_zl_ha": 133,
+     "npv_p90_zl_ha": 633,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 20,
+       "net_zl_ha": 20
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": -13,
+       "net_zl_ha": -13
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 18,
+       "net_zl_ha": 18
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 19,
+       "net_zl_ha": 19
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 64,
+       "net_zl_ha": 64
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": -7,
+       "net_zl_ha": -7
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 52,
+       "net_zl_ha": 52
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 33,
+       "net_zl_ha": 33
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 64,
+       "net_zl_ha": 64
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 16,
+       "net_zl_ha": 16
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 42,
+       "net_zl_ha": 42
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 76,
+       "net_zl_ha": 76
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 85,
+       "net_zl_ha": 85
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 56,
+       "net_zl_ha": 56
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 20,
+       "net_zl_ha": 20
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 19,
+       "net_zl_ha": 19
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 49,
+       "net_zl_ha": 49
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 29,
+       "net_zl_ha": 29
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 17,
+       "net_zl_ha": 17
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 37,
+       "net_zl_ha": 37
+      }
+     ],
+     "cost_basis": "planting covered by ARiMR 'zadrzewienia' (10 892 zł/ha of belt + 2 494 zł/ha/yr care premium); cost = margin of the land under the trees, ~1/15 of the sheltered field"
+    }
+   },
+   "crop_change_to_winter_wheat": {
+    "option": "winter wheat instead",
+    "capex_zl_ha": 0,
+    "mean_gain_before_capital_zl_ha": 4019,
+    "mean_net_gain_zl_ha": 4019,
+    "years_paying_off": 20,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2007,
+     "zl_ha": 3323
+    },
+    "best_year": {
+     "year": 2014,
+     "zl_ha": 4601
+    },
+    "npv_zl_ha": 39030,
+    "npv_p10_zl_ha": 34882,
+    "npv_p90_zl_ha": 42366,
+    "payback_years": 0.0,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 4543,
+      "net_zl_ha": 4543
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": 4088,
+      "net_zl_ha": 4088
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": 3323,
+      "net_zl_ha": 3323
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": 3756,
+      "net_zl_ha": 3756
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": 4121,
+      "net_zl_ha": 4121
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": 4247,
+      "net_zl_ha": 4247
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": 3362,
+      "net_zl_ha": 3362
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 4252,
+      "net_zl_ha": 4252
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": 4342,
+      "net_zl_ha": 4342
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 4601,
+      "net_zl_ha": 4601
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 4155,
+      "net_zl_ha": 4155
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": 3672,
+      "net_zl_ha": 3672
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": 3617,
+      "net_zl_ha": 3617
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 3904,
+      "net_zl_ha": 3904
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 4212,
+      "net_zl_ha": 4212
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 4307,
+      "net_zl_ha": 4307
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": 3738,
+      "net_zl_ha": 3738
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": 4039,
+      "net_zl_ha": 4039
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 3935,
+      "net_zl_ha": 3935
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 4159,
+      "net_zl_ha": 4159
+     }
+    ],
+    "note": "difference of gross margins (revenue - direct costs) at prudent prices"
+   },
+   "irrigation_range": {
+    "central": {
+     "mean_net_gain_zl_ha": -4773,
+     "npv_zl_ha": -46359,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "low_response": {
+     "mean_net_gain_zl_ha": -4824,
+     "npv_zl_ha": -46848,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "high_response_fao33": {
+     "mean_net_gain_zl_ha": -4724,
+     "npv_zl_ha": -45878,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p10": {
+     "mean_net_gain_zl_ha": -4696,
+     "npv_zl_ha": -45605,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p90": {
+     "mean_net_gain_zl_ha": -3787,
+     "npv_zl_ha": -36784,
+     "payback_years": null,
+     "years_paying_off": 0
+    }
+   }
+  },
+  {
+   "parcel_id": "040702_2.0006.67",
+   "area_ha": 19.59,
+   "crop_code": "winter_rapeseed",
+   "soil": "pl:0-250",
+   "dry_deficit_mm": 209,
+   "crop": "rapeseed",
+   "price_zl_dt": 210.96,
+   "price": {
+    "zl_dt": 210.96,
+    "latest_zl_dt": 210.96,
+    "real_median_zl_dt": 239.15,
+    "low": 210.88,
+    "high": 321.61,
+    "years": "2016-2025",
+    "basis": "min(latest, real 10-year median); range real 10-90 %",
+    "source": "GUS BDL var 4868"
+   },
+   "seasons": [
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "typical_yield_dt_ha": 33.4,
+   "potential_yield_dt_ha": 37.7,
+   "rainfed_yield_dt_ha_mean": 28.3,
+   "rainfed_margin_zl_ha_mean": 642,
+   "rainfed_margin_zl_ha_worst": 43,
+   "rainfed_by_year": [
+    {
+     "year": 2005,
+     "yield_dt_ha": 28.4,
+     "margin_zl_ha": 666
+    },
+    {
+     "year": 2006,
+     "yield_dt_ha": 27.3,
+     "margin_zl_ha": 440
+    },
+    {
+     "year": 2007,
+     "yield_dt_ha": 27.9,
+     "margin_zl_ha": 553
+    },
+    {
+     "year": 2008,
+     "yield_dt_ha": 25.8,
+     "margin_zl_ha": 122
+    },
+    {
+     "year": 2009,
+     "yield_dt_ha": 30.3,
+     "margin_zl_ha": 1056
+    },
+    {
+     "year": 2010,
+     "yield_dt_ha": 33.0,
+     "margin_zl_ha": 1637
+    },
+    {
+     "year": 2011,
+     "yield_dt_ha": 27.4,
+     "margin_zl_ha": 457
+    },
+    {
+     "year": 2012,
+     "yield_dt_ha": 29.1,
+     "margin_zl_ha": 813
+    },
+    {
+     "year": 2013,
+     "yield_dt_ha": 31.7,
+     "margin_zl_ha": 1368
+    },
+    {
+     "year": 2014,
+     "yield_dt_ha": 28.7,
+     "margin_zl_ha": 733
+    },
+    {
+     "year": 2015,
+     "yield_dt_ha": 26.1,
+     "margin_zl_ha": 173
+    },
+    {
+     "year": 2016,
+     "yield_dt_ha": 26.6,
+     "margin_zl_ha": 297
+    },
+    {
+     "year": 2017,
+     "yield_dt_ha": 30.5,
+     "margin_zl_ha": 1104
+    },
+    {
+     "year": 2018,
+     "yield_dt_ha": 25.4,
+     "margin_zl_ha": 43
+    },
+    {
+     "year": 2019,
+     "yield_dt_ha": 26.1,
+     "margin_zl_ha": 182
+    },
+    {
+     "year": 2020,
+     "yield_dt_ha": 29.5,
+     "margin_zl_ha": 897
+    },
+    {
+     "year": 2021,
+     "yield_dt_ha": 30.1,
+     "margin_zl_ha": 1032
+    },
+    {
+     "year": 2022,
+     "yield_dt_ha": 27.6,
+     "margin_zl_ha": 506
+    },
+    {
+     "year": 2023,
+     "yield_dt_ha": 26.2,
+     "margin_zl_ha": 211
+    },
+    {
+     "year": 2024,
+     "yield_dt_ha": 27.9,
+     "margin_zl_ha": 560
+    }
+   ],
+   "irrigation": {
+    "option": "hose-reel irrigation",
+    "capex_zl_ha": 17839,
+    "mean_gain_before_capital_zl_ha": -1851,
+    "mean_net_gain_zl_ha": -3935,
+    "years_paying_off": 0,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2018,
+     "zl_ha": -5290
+    },
+    "best_year": {
+     "year": 2010,
+     "zl_ha": -2795
+    },
+    "npv_zl_ha": -38219,
+    "npv_p10_zl_ha": -44463,
+    "npv_p90_zl_ha": -31066,
+    "payback_years": null,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": -1102,
+      "net_zl_ha": -3186
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": -1448,
+      "net_zl_ha": -3532
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -2557,
+      "net_zl_ha": -4641
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": -2237,
+      "net_zl_ha": -4321
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -1392,
+      "net_zl_ha": -3476
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -711,
+      "net_zl_ha": -2795
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -2487,
+      "net_zl_ha": -4571
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": -1726,
+      "net_zl_ha": -3810
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -1116,
+      "net_zl_ha": -3200
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": -1153,
+      "net_zl_ha": -3237
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": -2272,
+      "net_zl_ha": -4356
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -2370,
+      "net_zl_ha": -4454
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -1430,
+      "net_zl_ha": -3514
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": -3206,
+      "net_zl_ha": -5290
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": -2281,
+      "net_zl_ha": -4365
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": -1789,
+      "net_zl_ha": -3873
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -1379,
+      "net_zl_ha": -3463
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": -2012,
+      "net_zl_ha": -4096
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": -2305,
+      "net_zl_ha": -4389
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": -2050,
+      "net_zl_ha": -4134
+     }
+    ],
+    "water_m3_ha_mean": 2304,
+    "water_m3_ha_max": 3571,
+    "yield_gain_%": 32.8,
+    "break_even_price_zl_dt": 776.3
+   },
+   "irrigation_used_reel": {
+    "capex_zl_ha": 7795,
+    "mean_net_gain_zl_ha": -3139,
+    "npv_zl_ha": -30488,
+    "payback_years": null,
+    "years_paying_off": 0,
+    "n_years": 20
+   },
+   "retention": {
+    "soil_organic_matter": {
+     "option": "soil_organic_matter",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 134,
+     "mean_net_gain_zl_ha": 134,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2012,
+      "zl_ha": 113
+     },
+     "best_year": {
+      "year": 2010,
+      "zl_ha": 162
+     },
+     "npv_zl_ha": 1303,
+     "npv_p10_zl_ha": 1181,
+     "npv_p90_zl_ha": 1441,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 152,
+       "net_zl_ha": 152
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 148,
+       "net_zl_ha": 148
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 118,
+       "net_zl_ha": 118
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 128,
+       "net_zl_ha": 128
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 123,
+       "net_zl_ha": 123
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 162,
+       "net_zl_ha": 162
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 122,
+       "net_zl_ha": 122
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 113,
+       "net_zl_ha": 113
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 147,
+       "net_zl_ha": 147
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 143,
+       "net_zl_ha": 143
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 138,
+       "net_zl_ha": 138
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 125,
+       "net_zl_ha": 125
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 144,
+       "net_zl_ha": 144
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 130,
+       "net_zl_ha": 130
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 127,
+       "net_zl_ha": 127
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 127,
+       "net_zl_ha": 127
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 142,
+       "net_zl_ha": 142
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 123,
+       "net_zl_ha": 123
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 143,
+       "net_zl_ha": 143
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 129,
+       "net_zl_ha": 129
+      }
+     ],
+     "cost_basis": "catch crop ~450 zł/ha/yr, offset by the 'międzyplony' eco-scheme (5 pkt x ~92.8 zł = ~464 zł/ha, MRiRW estimate); effect builds over years"
+    },
+    "retain_runoff": {
+     "option": "retain_runoff",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": -100,
+     "mean_net_gain_zl_ha": -100,
+     "years_paying_off": 0,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "best_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "npv_zl_ha": -971,
+     "npv_p10_zl_ha": -971,
+     "npv_p90_zl_ha": -971,
+     "payback_years": null,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      }
+     ],
+     "cost_basis": "contour tillage / grass buffer strips: lost area and extra passes [U]"
+    },
+    "shelterbelt": {
+     "option": "shelterbelt",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 53,
+     "mean_net_gain_zl_ha": 53,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2008,
+      "zl_ha": 9
+     },
+     "best_year": {
+      "year": 2005,
+      "zl_ha": 83
+     },
+     "npv_zl_ha": 512,
+     "npv_p10_zl_ha": 276,
+     "npv_p90_zl_ha": 725,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 83,
+       "net_zl_ha": 83
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 74,
+       "net_zl_ha": 74
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 44,
+       "net_zl_ha": 44
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 9,
+       "net_zl_ha": 9
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 74,
+       "net_zl_ha": 74
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 41,
+       "net_zl_ha": 41
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 53,
+       "net_zl_ha": 53
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 59,
+       "net_zl_ha": 59
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 69,
+       "net_zl_ha": 69
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 73,
+       "net_zl_ha": 73
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 52,
+       "net_zl_ha": 52
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 52,
+       "net_zl_ha": 52
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 79,
+       "net_zl_ha": 79
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 41,
+       "net_zl_ha": 41
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 38,
+       "net_zl_ha": 38
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 30,
+       "net_zl_ha": 30
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 29,
+       "net_zl_ha": 29
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 72,
+       "net_zl_ha": 72
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 22,
+       "net_zl_ha": 22
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 58,
+       "net_zl_ha": 58
+      }
+     ],
+     "cost_basis": "planting covered by ARiMR 'zadrzewienia' (10 892 zł/ha of belt + 2 494 zł/ha/yr care premium); cost = margin of the land under the trees, ~1/15 of the sheltered field"
+    }
+   },
+   "crop_change_to_winter_wheat": {
+    "option": "winter wheat instead",
+    "capex_zl_ha": 0,
+    "mean_gain_before_capital_zl_ha": -624,
+    "mean_net_gain_zl_ha": -624,
+    "years_paying_off": 0,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2010,
+     "zl_ha": -1113
+    },
+    "best_year": {
+     "year": 2011,
+     "zl_ha": -439
+    },
+    "npv_zl_ha": -6059,
+    "npv_p10_zl_ha": -7844,
+    "npv_p90_zl_ha": -4668,
+    "payback_years": null,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": -702,
+      "net_zl_ha": -702
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": -650,
+      "net_zl_ha": -650
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -505,
+      "net_zl_ha": -505
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": -618,
+      "net_zl_ha": -618
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -579,
+      "net_zl_ha": -579
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -1113,
+      "net_zl_ha": -1113
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -439,
+      "net_zl_ha": -439
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": -508,
+      "net_zl_ha": -508
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -738,
+      "net_zl_ha": -738
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": -646,
+      "net_zl_ha": -646
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": -547,
+      "net_zl_ha": -547
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -506,
+      "net_zl_ha": -506
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -795,
+      "net_zl_ha": -795
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": -459,
+      "net_zl_ha": -459
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": -485,
+      "net_zl_ha": -485
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": -483,
+      "net_zl_ha": -483
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -921,
+      "net_zl_ha": -921
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": -494,
+      "net_zl_ha": -494
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": -689,
+      "net_zl_ha": -689
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": -601,
+      "net_zl_ha": -601
+     }
+    ],
+    "note": "difference of gross margins (revenue - direct costs) at prudent prices"
+   },
+   "irrigation_range": {
+    "central": {
+     "mean_net_gain_zl_ha": -3935,
+     "npv_zl_ha": -38219,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "low_response": {
+     "mean_net_gain_zl_ha": -4162,
+     "npv_zl_ha": -40427,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "high_response_fao33": {
+     "mean_net_gain_zl_ha": -3732,
+     "npv_zl_ha": -36243,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p10": {
+     "mean_net_gain_zl_ha": -3936,
+     "npv_zl_ha": -38224,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p90": {
+     "mean_net_gain_zl_ha": -3163,
+     "npv_zl_ha": -30720,
+     "payback_years": null,
+     "years_paying_off": 0
+    }
+   }
+  },
+  {
+   "parcel_id": "040706_5.0047.160/2",
+   "area_ha": 6.98,
+   "crop_code": "winter_barley",
+   "soil": "pl:0-150;gl:150-250",
+   "dry_deficit_mm": 186,
+   "crop": "barley",
+   "price_zl_dt": 72.93,
+   "price": {
+    "zl_dt": 72.93,
+    "latest_zl_dt": 72.93,
+    "real_median_zl_dt": 93.95,
+    "low": 72.68,
+    "high": 114.89,
+    "years": "2016-2025",
+    "basis": "min(latest, real 10-year median); range real 10-90 %",
+    "source": "GUS BDL var 4861"
+   },
+   "seasons": [
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+   ],
+   "typical_yield_dt_ha": 44.0,
+   "potential_yield_dt_ha": 53.1,
+   "rainfed_yield_dt_ha_mean": 37.4,
+   "rainfed_margin_zl_ha_mean": -704,
+   "rainfed_margin_zl_ha_worst": -1065,
+   "rainfed_by_year": [
+    {
+     "year": 2005,
+     "yield_dt_ha": 34.8,
+     "margin_zl_ha": -892
+    },
+    {
+     "year": 2006,
+     "yield_dt_ha": 34.3,
+     "margin_zl_ha": -933
+    },
+    {
+     "year": 2007,
+     "yield_dt_ha": 38.8,
+     "margin_zl_ha": -604
+    },
+    {
+     "year": 2008,
+     "yield_dt_ha": 32.6,
+     "margin_zl_ha": -1053
+    },
+    {
+     "year": 2009,
+     "yield_dt_ha": 43.3,
+     "margin_zl_ha": -278
+    },
+    {
+     "year": 2010,
+     "yield_dt_ha": 39.2,
+     "margin_zl_ha": -577
+    },
+    {
+     "year": 2011,
+     "yield_dt_ha": 38.6,
+     "margin_zl_ha": -621
+    },
+    {
+     "year": 2012,
+     "yield_dt_ha": 41.4,
+     "margin_zl_ha": -414
+    },
+    {
+     "year": 2013,
+     "yield_dt_ha": 44.2,
+     "margin_zl_ha": -211
+    },
+    {
+     "year": 2014,
+     "yield_dt_ha": 37.6,
+     "margin_zl_ha": -689
+    },
+    {
+     "year": 2015,
+     "yield_dt_ha": 33.6,
+     "margin_zl_ha": -980
+    },
+    {
+     "year": 2016,
+     "yield_dt_ha": 35.5,
+     "margin_zl_ha": -844
+    },
+    {
+     "year": 2017,
+     "yield_dt_ha": 39.4,
+     "margin_zl_ha": -562
+    },
+    {
+     "year": 2018,
+     "yield_dt_ha": 33.7,
+     "margin_zl_ha": -973
+    },
+    {
+     "year": 2019,
+     "yield_dt_ha": 34.3,
+     "margin_zl_ha": -931
+    },
+    {
+     "year": 2020,
+     "yield_dt_ha": 42.6,
+     "margin_zl_ha": -330
+    },
+    {
+     "year": 2021,
+     "yield_dt_ha": 37.5,
+     "margin_zl_ha": -698
+    },
+    {
+     "year": 2022,
+     "yield_dt_ha": 37.7,
+     "margin_zl_ha": -685
+    },
+    {
+     "year": 2023,
+     "yield_dt_ha": 32.4,
+     "margin_zl_ha": -1065
+    },
+    {
+     "year": 2024,
+     "yield_dt_ha": 37.0,
+     "margin_zl_ha": -736
+    }
+   ],
+   "irrigation": {
+    "option": "hose-reel irrigation",
+    "capex_zl_ha": 17839,
+    "mean_gain_before_capital_zl_ha": -2071,
+    "mean_net_gain_zl_ha": -4155,
+    "years_paying_off": 0,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2016,
+     "zl_ha": -4897
+    },
+    "best_year": {
+     "year": 2010,
+     "zl_ha": -2991
+    },
+    "npv_zl_ha": -40350,
+    "npv_p10_zl_ha": -46561,
+    "npv_p90_zl_ha": -33845,
+    "payback_years": null,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": -1790,
+      "net_zl_ha": -3874
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": -1870,
+      "net_zl_ha": -3954
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": -2107,
+      "net_zl_ha": -4191
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": -2782,
+      "net_zl_ha": -4866
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": -1408,
+      "net_zl_ha": -3492
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": -907,
+      "net_zl_ha": -2991
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": -2408,
+      "net_zl_ha": -4492
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": -1755,
+      "net_zl_ha": -3839
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": -1336,
+      "net_zl_ha": -3420
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": -1508,
+      "net_zl_ha": -3592
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": -2356,
+      "net_zl_ha": -4440
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": -2813,
+      "net_zl_ha": -4897
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": -2286,
+      "net_zl_ha": -4370
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": -2672,
+      "net_zl_ha": -4756
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": -2196,
+      "net_zl_ha": -4280
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": -1885,
+      "net_zl_ha": -3969
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": -2053,
+      "net_zl_ha": -4137
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": -2113,
+      "net_zl_ha": -4197
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": -2702,
+      "net_zl_ha": -4786
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": -2464,
+      "net_zl_ha": -4548
+     }
+    ],
+    "water_m3_ha_mean": 1997,
+    "water_m3_ha_max": 2696,
+    "yield_gain_%": 40.3,
+    "break_even_price_zl_dt": 439.8
+   },
+   "irrigation_used_reel": {
+    "capex_zl_ha": 7795,
+    "mean_net_gain_zl_ha": -3359,
+    "npv_zl_ha": -32619,
+    "payback_years": null,
+    "years_paying_off": 0,
+    "n_years": 20
+   },
+   "retention": {
+    "soil_organic_matter": {
+     "option": "soil_organic_matter",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 78,
+     "mean_net_gain_zl_ha": 78,
+     "years_paying_off": 20,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2007,
+      "zl_ha": 66
+     },
+     "best_year": {
+      "year": 2010,
+      "zl_ha": 96
+     },
+     "npv_zl_ha": 756,
+     "npv_p10_zl_ha": 686,
+     "npv_p90_zl_ha": 826,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": 85,
+       "net_zl_ha": 85
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 83,
+       "net_zl_ha": 83
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 66,
+       "net_zl_ha": 66
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": 71,
+       "net_zl_ha": 71
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 76,
+       "net_zl_ha": 76
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 96,
+       "net_zl_ha": 96
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 75,
+       "net_zl_ha": 75
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 67,
+       "net_zl_ha": 67
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 81,
+       "net_zl_ha": 81
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 85,
+       "net_zl_ha": 85
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 77,
+       "net_zl_ha": 77
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 72,
+       "net_zl_ha": 72
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": 79,
+       "net_zl_ha": 79
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 79,
+       "net_zl_ha": 79
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 74,
+       "net_zl_ha": 74
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 76,
+       "net_zl_ha": 76
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 82,
+       "net_zl_ha": 82
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 73,
+       "net_zl_ha": 73
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": 83,
+       "net_zl_ha": 83
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 77,
+       "net_zl_ha": 77
+      }
+     ],
+     "cost_basis": "catch crop ~450 zł/ha/yr, offset by the 'międzyplony' eco-scheme (5 pkt x ~92.8 zł = ~464 zł/ha, MRiRW estimate); effect builds over years"
+    },
+    "retain_runoff": {
+     "option": "retain_runoff",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": -100,
+     "mean_net_gain_zl_ha": -100,
+     "years_paying_off": 0,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "best_year": {
+      "year": 2005,
+      "zl_ha": -100
+     },
+     "npv_zl_ha": -971,
+     "npv_p10_zl_ha": -971,
+     "npv_p90_zl_ha": -971,
+     "payback_years": null,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": -100,
+       "net_zl_ha": -100
+      }
+     ],
+     "cost_basis": "contour tillage / grass buffer strips: lost area and extra passes [U]"
+    },
+    "shelterbelt": {
+     "option": "shelterbelt",
+     "capex_zl_ha": 0,
+     "mean_gain_before_capital_zl_ha": 16,
+     "mean_net_gain_zl_ha": 16,
+     "years_paying_off": 15,
+     "n_years": 20,
+     "worst_year": {
+      "year": 2008,
+      "zl_ha": -7
+     },
+     "best_year": {
+      "year": 2013,
+      "zl_ha": 50
+     },
+     "npv_zl_ha": 157,
+     "npv_p10_zl_ha": -51,
+     "npv_p90_zl_ha": 458,
+     "payback_years": 0.0,
+     "by_year": [
+      {
+       "year": 2005,
+       "gain_zl_ha": -5,
+       "net_zl_ha": -5
+      },
+      {
+       "year": 2006,
+       "gain_zl_ha": 0,
+       "net_zl_ha": 0
+      },
+      {
+       "year": 2007,
+       "gain_zl_ha": 23,
+       "net_zl_ha": 23
+      },
+      {
+       "year": 2008,
+       "gain_zl_ha": -7,
+       "net_zl_ha": -7
+      },
+      {
+       "year": 2009,
+       "gain_zl_ha": 47,
+       "net_zl_ha": 47
+      },
+      {
+       "year": 2010,
+       "gain_zl_ha": 10,
+       "net_zl_ha": 10
+      },
+      {
+       "year": 2011,
+       "gain_zl_ha": 26,
+       "net_zl_ha": 26
+      },
+      {
+       "year": 2012,
+       "gain_zl_ha": 32,
+       "net_zl_ha": 32
+      },
+      {
+       "year": 2013,
+       "gain_zl_ha": 50,
+       "net_zl_ha": 50
+      },
+      {
+       "year": 2014,
+       "gain_zl_ha": 22,
+       "net_zl_ha": 22
+      },
+      {
+       "year": 2015,
+       "gain_zl_ha": 5,
+       "net_zl_ha": 5
+      },
+      {
+       "year": 2016,
+       "gain_zl_ha": 6,
+       "net_zl_ha": 6
+      },
+      {
+       "year": 2017,
+       "gain_zl_ha": -7,
+       "net_zl_ha": -7
+      },
+      {
+       "year": 2018,
+       "gain_zl_ha": 6,
+       "net_zl_ha": 6
+      },
+      {
+       "year": 2019,
+       "gain_zl_ha": 17,
+       "net_zl_ha": 17
+      },
+      {
+       "year": 2020,
+       "gain_zl_ha": 49,
+       "net_zl_ha": 49
+      },
+      {
+       "year": 2021,
+       "gain_zl_ha": 3,
+       "net_zl_ha": 3
+      },
+      {
+       "year": 2022,
+       "gain_zl_ha": 40,
+       "net_zl_ha": 40
+      },
+      {
+       "year": 2023,
+       "gain_zl_ha": -4,
+       "net_zl_ha": -4
+      },
+      {
+       "year": 2024,
+       "gain_zl_ha": 10,
+       "net_zl_ha": 10
+      }
+     ],
+     "cost_basis": "planting covered by ARiMR 'zadrzewienia' (10 892 zł/ha of belt + 2 494 zł/ha/yr care premium); cost = margin of the land under the trees, ~1/15 of the sheltered field"
+    }
+   },
+   "crop_change_to_winter_wheat": {
+    "option": "winter wheat instead",
+    "capex_zl_ha": 0,
+    "mean_gain_before_capital_zl_ha": 723,
+    "mean_net_gain_zl_ha": 723,
+    "years_paying_off": 20,
+    "n_years": 20,
+    "worst_year": {
+     "year": 2018,
+     "zl_ha": 557
+    },
+    "best_year": {
+     "year": 2010,
+     "zl_ha": 1101
+    },
+    "npv_zl_ha": 7020,
+    "npv_p10_zl_ha": 5673,
+    "npv_p90_zl_ha": 8328,
+    "payback_years": 0.0,
+    "by_year": [
+     {
+      "year": 2005,
+      "gain_zl_ha": 856,
+      "net_zl_ha": 856
+     },
+     {
+      "year": 2006,
+      "gain_zl_ha": 724,
+      "net_zl_ha": 724
+     },
+     {
+      "year": 2007,
+      "gain_zl_ha": 652,
+      "net_zl_ha": 652
+     },
+     {
+      "year": 2008,
+      "gain_zl_ha": 558,
+      "net_zl_ha": 558
+     },
+     {
+      "year": 2009,
+      "gain_zl_ha": 755,
+      "net_zl_ha": 755
+     },
+     {
+      "year": 2010,
+      "gain_zl_ha": 1101,
+      "net_zl_ha": 1101
+     },
+     {
+      "year": 2011,
+      "gain_zl_ha": 640,
+      "net_zl_ha": 640
+     },
+     {
+      "year": 2012,
+      "gain_zl_ha": 719,
+      "net_zl_ha": 719
+     },
+     {
+      "year": 2013,
+      "gain_zl_ha": 842,
+      "net_zl_ha": 842
+     },
+     {
+      "year": 2014,
+      "gain_zl_ha": 777,
+      "net_zl_ha": 777
+     },
+     {
+      "year": 2015,
+      "gain_zl_ha": 606,
+      "net_zl_ha": 606
+     },
+     {
+      "year": 2016,
+      "gain_zl_ha": 636,
+      "net_zl_ha": 636
+     },
+     {
+      "year": 2017,
+      "gain_zl_ha": 871,
+      "net_zl_ha": 871
+     },
+     {
+      "year": 2018,
+      "gain_zl_ha": 557,
+      "net_zl_ha": 557
+     },
+     {
+      "year": 2019,
+      "gain_zl_ha": 629,
+      "net_zl_ha": 629
+     },
+     {
+      "year": 2020,
+      "gain_zl_ha": 744,
+      "net_zl_ha": 744
+     },
+     {
+      "year": 2021,
+      "gain_zl_ha": 809,
+      "net_zl_ha": 809
+     },
+     {
+      "year": 2022,
+      "gain_zl_ha": 698,
+      "net_zl_ha": 698
+     },
+     {
+      "year": 2023,
+      "gain_zl_ha": 587,
+      "net_zl_ha": 587
+     },
+     {
+      "year": 2024,
+      "gain_zl_ha": 696,
+      "net_zl_ha": 696
+     }
+    ],
+    "note": "difference of gross margins (revenue - direct costs) at prudent prices"
+   },
+   "irrigation_range": {
+    "central": {
+     "mean_net_gain_zl_ha": -4155,
+     "npv_zl_ha": -40350,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "low_response": {
+     "mean_net_gain_zl_ha": -4310,
+     "npv_zl_ha": -41857,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "high_response_fao33": {
+     "mean_net_gain_zl_ha": -4007,
+     "npv_zl_ha": -38913,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p10": {
+     "mean_net_gain_zl_ha": -4157,
+     "npv_zl_ha": -40377,
+     "payback_years": null,
+     "years_paying_off": 0
+    },
+    "price_p90": {
+     "mean_net_gain_zl_ha": -3680,
+     "npv_zl_ha": -35744,
+     "payback_years": null,
+     "years_paying_off": 0
+    }
+   }
+  }
+ ]
+}

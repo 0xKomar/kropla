@@ -46,8 +46,80 @@ def check_axis_order(tol=2.0):
     return z
 
 
+WCS_URL = "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModel"
+WCS_CACHE = Path("data/cache/nmt_wcs")
+_POINT_SERVICE_DOWN = False
+
+
+def _wcs_tile(x0: int, y0: int, size: int, cell: int):
+    """One NMT tile (AAIGRID, PL-EVRF2007-NH) from the GUGiK WCS, cached on disk; None on failure."""
+    import hashlib, subprocess
+    WCS_CACHE.mkdir(parents=True, exist_ok=True)
+    f = WCS_CACHE / f"{x0}_{y0}_{size}_{cell}.asc"
+    if not f.exists():
+        q = (f"{WCS_URL}?SERVICE=WCS&VERSION=1.0.0&REQUEST=GetCoverage&COVERAGE=DTM_PL-EVRF2007-NH"
+             f"&CRS=EPSG:2180&RESPONSE_CRS=EPSG:2180&FORMAT=AAIGRID&BBOX={x0},{y0},{x0 + size},{y0 + size}"
+             f"&WIDTH={size // cell}&HEIGHT={size // cell}")
+        for _ in range(3):
+            try:
+                raw = subprocess.run(["curl", "--silent", "--fail", "--max-time", "90", q],
+                                     capture_output=True, timeout=95, check=True).stdout
+            except (OSError, subprocess.SubprocessError):
+                continue
+            if raw.lstrip().startswith(b"ncols"):
+                f.write_bytes(raw)
+                break
+        else:
+            return None
+    lines = f.read_text().splitlines()
+    hdr = {}
+    i = 0
+    while lines[i].split()[0].lower() in ("ncols", "nrows", "xllcorner", "yllcorner", "xllcenter",
+                                          "yllcenter", "cellsize", "nodata_value"):
+        k, v = lines[i].split()[:2]; hdr[k.lower()] = float(v); i += 1
+    z = np.array(" ".join(lines[i:]).split(), float).reshape(int(hdr["nrows"]), int(hdr["ncols"]))
+    z[z == hdr.get("nodata_value", -9999)] = np.nan
+    xll = hdr.get("xllcorner", hdr.get("xllcenter", 0) - hdr["cellsize"] / 2)
+    yll = hdr.get("yllcorner", hdr.get("yllcenter", 0) - hdr["cellsize"] / 2)
+    return z, xll, yll, hdr["cellsize"]
+
+
+def wcs_heights(e, n, tile=4000, cell=10):
+    """NMT heights at EPSG:2180 points (e = easting, n = northing) from WCS tiles: the fallback
+    when the GUGiK point service is blocked (it redirects to integracja01.gugik.gov.pl/resp/nmt.php)."""
+    e, n = np.asarray(e, float), np.asarray(n, float)
+    out = np.full(len(e), np.nan)
+    keys = np.c_[np.floor(e / tile), np.floor(n / tile)].astype(int)
+    for kx, ky in {tuple(k) for k in keys[np.isfinite(e) & np.isfinite(n)]}:
+        t = _wcs_tile(kx * tile, ky * tile, tile, cell)
+        if t is None:
+            continue
+        z, xll, yll, cs = t
+        sel = (keys[:, 0] == kx) & (keys[:, 1] == ky)
+        col = np.clip(((e[sel] - xll) / cs).astype(int), 0, z.shape[1] - 1)
+        row = np.clip((z.shape[0] - 1 - ((n[sel] - yll) / cs)).astype(int), 0, z.shape[0] - 1)
+        out[sel] = z[row, col]
+    return out
+
+
 def nmt_heights(e, n, batch=150):
-    """GUGiK NMT heights (PL-EVRF2007) for EPSG:2180 points; x=northing, y=easting order."""
+    """GUGiK NMT heights (PL-EVRF2007) for EPSG:2180 points; x=northing, y=easting order.
+    Falls back to WCS tiles (wcs_heights) when the point service is blocked or returns nothing."""
+    global _POINT_SERVICE_DOWN
+    if _POINT_SERVICE_DOWN:
+        return wcs_heights(e, n)
+    try:
+        out = _point_heights(e, n, batch)
+    except Exception:
+        out = np.full(len(e), np.nan)
+    if len(out) and np.isnan(out).all():
+        _POINT_SERVICE_DOWN = True
+        print("  NMT point service unavailable -> WCS tiles", flush=True)
+        return wcs_heights(e, n)
+    return out
+
+
+def _point_heights(e, n, batch=150):
     out = np.full(len(e), np.nan)
     for i in range(0, len(e), batch):
         lst = ",".join(f"{nn:.1f} {ee:.1f}" for ee, nn in zip(e[i:i + batch], n[i:i + batch]))

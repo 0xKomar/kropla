@@ -29,7 +29,10 @@ from dzialki import drought as dr, economics as ec
 OUT = Path("data/economics"); OUT.mkdir(parents=True, exist_ok=True)
 CAL = Path("data/crop_calibration/inputs.pkl")
 YEARS = list(range(2005, 2026))
-IRRIGATION = {"dose_mm": 25.0, "min_interval_d": 5, "refill_frac": 0.3}   # net dose/pass, reel return, room for rain
+# net dose per pass, reel return time, room for rain, stop 3 weeks before harvest / haulm killing,
+# no pass on a day with >= 5 mm rain
+IRRIGATION = {"dose_mm": 25.0, "min_interval_d": 5, "refill_frac": 0.3, "stop_before_end_d": 21,
+              "skip_if_rain_mm": 5.0}
 CROP_OF_GUS = {"wheat": "wheat", "rye": "rye", "triticale": "triticale", "barley": "barley", "oats": "oats",
                "maize_grain": "maize_grain", "potatoes": "potatoes", "sugar_beet": "sugar_beet",
                "rapeseed": "rapeseed"}
@@ -52,6 +55,8 @@ def region_panel(data: dict, crop: str, scenario: dict | None = None) -> pd.Data
         r = dr.actual_deficit(P, d["weather"], YEARS, scenario)
         x = 1 - r["eta"] / np.maximum(r["etc"], 1e-6)              # [soil, year]
         y = pd.Series(d["yields"][crop]).reindex(YEARS)
+        ok = set(dr.usable_years(d["weather"], YEARS))
+        y[[yr for yr in YEARS if yr not in ok]] = np.nan          # gap-filled weather: no test year
         for i, yr in enumerate(YEARS):
             rows.append(dict(region=reg, year=yr, y=y[yr], x=float(x[:, i].mean()),
                              deficit_mm=float(r["deficit"][:, i].mean()), irr_mm=float(r["irr"][:, i].mean()),
@@ -99,6 +104,7 @@ def fit():
                      "ky_p90": round(float(np.percentile(boot, 90)), 3),
                      "ky_fao33": dr.CROPS[ec.CROPS[crop]["group"]]["ky"],
                      "x_mean": round(float(t.x.mean()), 3), "x_p90": round(float(t.x.quantile(0.9)), 3),
+                     "x_mean_by_region": {k: round(float(v), 3) for k, v in t.groupby("region").x.mean().items()},
                      "r": round(float(np.corrcoef(xd, a)[0, 1]), 2), "n": int(len(t)),
                      "regions": int(t.region.nunique()), "anomaly_sd_%": round(100 * float(a.std()), 1)}
         # --- leave-one-year-out revenue test (zł/ha at that year's regional GUS price) ---------
@@ -129,7 +135,7 @@ def fit():
         for reg in t.region.unique():
             x0 = t[t.region == reg].set_index("year").x
             x1 = ti[ti.region == reg].set_index("year").x.reindex(x0.index)
-            for kk, lab in ((ky, "central"), (res[crop]["ky_fao33"], "fao33")):
+            for kk, lab in ((ky, "gus_fit"), (res[crop]["ky_fao33"], "fao33")):
                 g = ((1 - kk * x1) / (1 - kk * x0) - 1).mean() * 100
                 gain.append({"region": reg, "ky": lab, "gain_%": g})
         gd = pd.DataFrame(gain)
@@ -140,14 +146,14 @@ def fit():
                     f"below field capacity",
             "net_mm_mean": round(float(ti.irr_mm.mean()), 0),
             "net_mm_p90": round(float(ti.irr_mm.quantile(0.9)), 0),
-            "mean_yield_gain_%_central": round(float(gd[gd.ky == "central"]["gain_%"].median()), 1),
+            "mean_yield_gain_%_gus_fit": round(float(gd[gd.ky == "gus_fit"]["gain_%"].median()), 1),
             "mean_yield_gain_%_fao33": round(float(gd[gd.ky == "fao33"]["gain_%"].median()), 1),
             "kujawsko_pomorskie_net_mm": round(float(kp.irr_mm.mean()), 0) if len(kp) else None,
             "trials": TRIALS.get(crop, []),
         }
         print(f"{crop:12s} Ky {ky:.2f} [{res[crop]['ky_p10']:.2f}-{res[crop]['ky_p90']:.2f}] FAO {res[crop]['ky_fao33']}"
               f" | revenue LOO RMSE {rm:.0f} vs trend {rt:.0f} zł/ha ({res[crop]['loo_revenue_skill_%']} %)"
-              f" | irrigation {res[crop]['irrigation']['net_mm_mean']:.0f} mm, +{res[crop]['irrigation']['mean_yield_gain_%_central']} % "
+              f" | irrigation {res[crop]['irrigation']['net_mm_mean']:.0f} mm, +{res[crop]['irrigation']['mean_yield_gain_%_gus_fit']} % "
               f"(FAO {res[crop]['irrigation']['mean_yield_gain_%_fao33']} %)", flush=True)
     ec.RESPONSE_FILE.parent.mkdir(parents=True, exist_ok=True)
     ec.RESPONSE_FILE.write_text(json.dumps(res, indent=1, ensure_ascii=False))
@@ -200,24 +206,47 @@ MEASURE_COSTS = {   # (capex zł/ha, life years, running zł/ha/yr, note) - sour
 }
 
 
-def parcel_case(row, w, unit, response, a=ec.A0, crop=None, ky_key=1, price=None):
-    """Per-hectare cases for one parcel: rainfed, irrigated, measures. ky_key: 0 low, 1 central, 2 high."""
+def parcel_case(row, w, unit, response, years, a=ec.A0, crop=None, ky_key=1, price=None):
+    """Per-hectare cases for one parcel: rainfed, irrigated, measures. ky_key: 0 low, 1 central, 2 high.
+    case(name, scenario, extra) -> Case; extra(r, y) gives the option's running costs per year."""
     crop = crop or ec.FROM_CODE[row.crop_code]
     c = ec.CROPS[crop]
     ky = ec.ky_range(crop, response)[ky_key]
     P = pd.DataFrame([dict(layers=parse_layers(row.layers), crop_group=c["group"], slope=row.slope,
                            wtd_m=row.wtd_m)])
-    trend = ec.trend_yield(crop, unit, YEARS[-1])
-    ym = ec.potential_yield(crop, trend, response.get(crop, {}).get("x_mean", 0.15), ky)
+    typical = ec.trend_yield(crop, unit, years[-1])
+    k_level = ec.ky_range(crop, response)[0]
+    x_reg = ec.typical_x(crop, response, str(row.parcel_id)[:2])
+    ym = typical / max(1 - ky * x_reg, 0.3)              # water-unlimited yield of this variant (reported)
     price = price or ec.price_now(crop, unit, a)["zl_dt"]
+    cache = {}
+
+    def run(sc):
+        key = json.dumps(sc, sort_keys=True, default=str)
+        if key not in cache:
+            cache[key] = dr.actual_deficit(P, w, years, sc)
+        return cache[key]
+
+    def xs(r):
+        return 1 - r["eta"][0] / np.maximum(r["etc"][0], 1e-6)
 
     def case(name, sc=None, extra=None):
-        r = dr.actual_deficit(P, w, YEARS, sc)
-        x = 1 - r["eta"][0] / np.maximum(r["etc"][0], 1e-6)
-        y = ec.yields(x, ym, ky)
-        return ec.Case(name, YEARS, [round(float(v), 1) for v in y], [round(float(v)) for v in ec.margin(y, crop, price, a)],
-                       extra_cost_zl=extra(r) if extra else [], water_m3=list(np.round(r["irr"][0] * 10 / a.efficiency)))
+        r = run(sc)
+        y = ec.parcel_yields(xs(run(None)), xs(r), typical, x_reg, k_level, ky)
+        return ec.Case(name, years, [round(float(v), 1) for v in y],
+                       [round(float(v)) for v in ec.margin(y, crop, price, a)],
+                       extra_cost_zl=extra(r, y) if extra else [], water_m3=list(np.round(r["irr"][0] * 10 / a.efficiency)))
     return crop, ym, price, case
+
+
+def irrigation_running(icost, a, price, base_y):
+    """Water (energy, fee, tractor hours), labour and the costs of the extra yield (share of its value)."""
+    def f(r, y):
+        water = r["irr"][0] * 10 / a.efficiency * icost["variable_zl_m3"]
+        labour = r["irr_events"][0] * a.labour_h_per_ha_event * a.labour_zl_h
+        extra_yield = a.extra_yield_cost_share * np.maximum(np.asarray(y) - np.asarray(base_y), 0) * price
+        return list(np.round(water + labour + extra_yield))
+    return f
 
 
 def parcels(gmina: str, n: int):
@@ -227,33 +256,46 @@ def parcels(gmina: str, n: int):
     d = d[d.crop_code.isin(ec.FROM_CODE.keys()) & (d.area_ha >= 0.5)]
     d = d.sort_values("dry_deficit_mm", ascending=False).head(n)
     unit = ec.voivodeship_unit(str(d.parcel_id.iloc[0])[:2])
-    lat, lon, alt = d.lat.mean(), d.lon.mean(), float(np.nanmedian(d.z_m))
+    lat, lon = d.lat.mean(), d.lon.mean()
+    alt = float(np.nanmedian(d.z_m)) if d.z_m.notna().any() else 150.0
     w, st = weather_series(lat, lon, [YEARS[0] - 1] + YEARS, alt)
+    years = dr.usable_years(w, YEARS)
+    dropped = sorted(set(YEARS) - set(years))
+    if dropped:
+        print(f"  seasons left out (gap-filled weather): {dropped}")
     a = ec.A0
     farm_ha = ec.irrigation_capacity_ha(a)                     # one machine used to capacity
     icost = ec.irrigation_costs(farm_ha, a)
     a_used = ec.Assumptions(reel_zl=25_000, life_reel_y=8, maintenance_share=0.04)
     icost_used = ec.irrigation_costs(farm_ha, a_used)
+    fixed = icost["annuity_zl_ha_year"] + icost["maintenance_zl_ha_year"]
     out = []
     for row in d.itertuples():
         res = {"parcel_id": row.parcel_id, "area_ha": round(row.area_ha, 2), "crop_code": row.crop_code,
                "soil": row.layers, "dry_deficit_mm": round(row.dry_deficit_mm)}
         variants = {}
-        for kk, lab in ((1, "central"), (0, "low_response"), (2, "high_response_fao33")):
-            crop, ym, price, case = parcel_case(row, w, unit, response, a, ky_key=kk)
+        pn = ec.price_now(ec.FROM_CODE[row.crop_code], unit, a)
+        for kk, lab, pr in ((1, "central", None), (0, "low_response", None), (2, "high_response_fao33", None),
+                            (1, "price_p10", pn["low"]), (1, "price_p90", pn["high"])):
+            crop, ym, price, case = parcel_case(row, w, unit, response, years, a, ky_key=kk, price=pr)
             base = case("rainfed")
-            irr_run = lambda r: list(np.round(r["irr"][0] * 10 / a.efficiency * icost["variable_zl_m3"]
-                                              + r["irr_events"][0] * a.labour_h_per_ha_event * a.labour_zl_h))
-            irr = case("hose-reel irrigation", {"irrigation": IRRIGATION}, irr_run)
+            irr = case("hose-reel irrigation", {"irrigation": IRRIGATION},
+                       irrigation_running(icost, a, price, base.yield_dt))
             ev = ec.evaluate_investment(base, irr, icost["capex_zl_ha"], icost["annuity_zl_ha_year"],
                                         icost["maintenance_zl_ha_year"], a)
             ev["water_m3_ha_mean"] = round(float(np.mean(irr.water_m3)))
             ev["water_m3_ha_max"] = round(float(np.max(irr.water_m3)))
-            ev["break_even_price_zl_dt"] = ec.break_even_price(
-                base, irr, crop, icost["annuity_zl_ha_year"] + icost["maintenance_zl_ha_year"])
+            ev["yield_gain_%"] = round(100 * float(np.mean(irr.yield_dt) / max(np.mean(base.yield_dt), 1e-6) - 1), 1)
+            dy = float(np.mean(np.array(irr.yield_dt) - np.array(base.yield_dt)))
+            run_w = float(np.mean([e - a.extra_yield_cost_share * max(yi - yb, 0) * price
+                                   for e, yi, yb in zip(irr.extra_cost_zl, irr.yield_dt, base.yield_dt)]))
+            ev["break_even_price_zl_dt"] = (round((fixed + run_w + dy * ec.CROPS[crop]["per_dt_zl"])
+                                                  / (dy * (1 - a.extra_yield_cost_share)), 1) if dy > 0 else None)
             variants[lab] = {"irrigation": ev, "base": base}
             if lab == "central":
-                res.update({"crop": crop, "price_zl_dt": price, "potential_yield_dt_ha": round(ym, 1),
+                res.update({"crop": crop, "price_zl_dt": price, "price": pn, "seasons": years,
+                            "typical_yield_dt_ha": round(ec.trend_yield(crop, unit, years[-1]), 1),
+                            "potential_yield_dt_ha": round(ym, 1),
                             "rainfed_yield_dt_ha_mean": round(float(np.mean(base.yield_dt)), 1),
                             "rainfed_margin_zl_ha_mean": round(float(np.mean(base.margin_zl))),
                             "rainfed_margin_zl_ha_worst": round(float(np.min(base.margin_zl))),
@@ -271,32 +313,36 @@ def parcels(gmina: str, n: int):
                         continue
                     if key == "shelterbelt":
                         run_ = run_ + float(np.mean(base.margin_zl)) / 15 if np.mean(base.margin_zl) > 0 else run_
-                    m = case(key, sc, lambda r, run_=run_: [run_] * len(YEARS))
+                    m = case(key, sc, lambda r, y, run_=run_: [run_] * len(years))
                     meas[key] = ec.evaluate_investment(base, m, cap, ec.annuity(cap, a.discount_rate, life) if cap else 0, 0, a)
                     meas[key]["cost_basis"] = note
                 res["retention"] = meas
-                # agrotechnics: winter wheat instead (own price, costs, response)
                 if crop not in ("wheat", "rye", "triticale"):
-                    _, ymw, pw, casew = parcel_case(row, w, unit, response, a, crop="wheat")
+                    _, ymw, pw, casew = parcel_case(row, w, unit, response, years, a, crop="wheat")
                     ww = casew("winter wheat instead")
                     sw = ec.evaluate_investment(base, ww, 0, 0, 0, a)
-                    sw["note"] = "difference of gross margins (revenue - direct costs) at today's prices"
+                    sw["note"] = "difference of gross margins (revenue - direct costs) at prudent prices"
                     res["crop_change_to_winter_wheat"] = sw
         res["irrigation_range"] = {lab: {k: v["irrigation"][k] for k in ("mean_net_gain_zl_ha", "npv_zl_ha",
                                                                           "payback_years", "years_paying_off")}
                                    for lab, v in variants.items()}
         out.append(res)
-        print(f"{row.parcel_id:24s} {res['crop']:11s} {row.layers:18s} rainfed {res['rainfed_margin_zl_ha_mean']:6d} zł/ha"
-              f" | irrigation net {ev_c(res)['mean_net_gain_zl_ha']:6d} zł/ha/yr, NPV {ev_c(res)['npv_zl_ha']:7d}"
-              f" [{res['irrigation_range']['low_response']['npv_zl_ha']}..{res['irrigation_range']['high_response_fao33']['npv_zl_ha']}]"
-              f", {ev_c(res)['water_m3_ha_mean']} m3/ha; used reel NPV {res['irrigation_used_reel']['npv_zl_ha']}", flush=True)
-    summary = {"gmina": gmina, "weather_stations": st, "voivodeship_unit": unit,
+        rg = res["irrigation_range"]
+        print(f"{row.parcel_id:24s} {res['crop']:11s} {row.layers:18s} {res['rainfed_yield_dt_ha_mean']:6.1f} dt "
+              f"rainfed {res['rainfed_margin_zl_ha_mean']:6d} zł/ha | irr +{ev_c(res)['yield_gain_%']} %, "
+              f"{ev_c(res)['water_m3_ha_mean']} m3/ha, net {ev_c(res)['mean_net_gain_zl_ha']:6d} zł/ha/yr, "
+              f"NPV {ev_c(res)['npv_zl_ha']:7d} [resp {rg['low_response']['npv_zl_ha']}..{rg['high_response_fao33']['npv_zl_ha']}; "
+              f"price {rg['price_p10']['npv_zl_ha']}..{rg['price_p90']['npv_zl_ha']}]; break-even "
+              f"{ev_c(res)['break_even_price_zl_dt']} vs {res['price_zl_dt']} zł/dt", flush=True)
+    summary = {"gmina": gmina, "weather_stations": st, "voivodeship_unit": unit, "seasons": years,
+               "seasons_left_out_gap_filled_weather": dropped,
                "irrigation_set_used_reel": icost_used,
                "irrigation_set": {**icost, "farm_irrigated_ha": round(farm_ha, 1),
                                   "rule": IRRIGATION, "assumptions": ec.asdict(a)},
                "parcels": out}
     f = OUT / f"parcels_{gmina}.json"
-    f.write_text(json.dumps(summary, indent=1, ensure_ascii=False, default=lambda o: ec.asdict(o) if hasattr(o, "__dataclass_fields__") else str(o)))
+    f.write_text(json.dumps(summary, indent=1, ensure_ascii=False,
+                            default=lambda o: ec.asdict(o) if hasattr(o, "__dataclass_fields__") else str(o)))
     parcel_figure(out, gmina)
     print(f"-> {f}")
 

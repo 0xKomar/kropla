@@ -134,14 +134,52 @@ def commune_geometry(commune_id: str):
     return wkt.loads(geom_txt.split(";", 1)[1]), name
 
 
+_ULDK_DOWN = False
+
+
 def parcel_at(x: float, y: float):
-    """Parcel (id, polygon in EPSG:2180) containing point x,y (EPSG:2180)."""
-    rows = _uldk({"request": "GetParcelByXY", "xy": f"{x:.1f},{y:.1f},2180",
-                  "result": "teryt,geom_wkt", "srid": "2180"})
-    if not rows:
+    """Parcel (id, polygon in EPSG:2180) containing point x,y (EPSG:2180). ULDK first; when ULDK is
+    down or blocked (junk answers), the official EGiB WFS (mapy.geoportal.gov.pl), as the web app."""
+    global _ULDK_DOWN
+    if not _ULDK_DOWN:
+        try:
+            rows = _uldk({"request": "GetParcelByXY", "xy": f"{x:.1f},{y:.1f},2180",
+                          "result": "teryt,geom_wkt", "srid": "2180"})
+            if not rows:
+                return None
+            pid, geom_txt = rows[0].split("|")[:2]
+            return pid, wkt.loads(geom_txt.split(";", 1)[1])
+        except uldk_transport.UldkError:
+            _ULDK_DOWN = True
+            print("  ULDK unavailable -> EGiB WFS for parcels", flush=True)
+    return egib_parcel_at(x, y)
+
+
+def egib_parcel_at(x: float, y: float):
+    """Parcel at an EPSG:2180 point from the EGiB WFS (kowr_api.uldk), polygon back in EPSG:2180."""
+    import sys
+    from pyproj import Transformer
+    from shapely.geometry import MultiPolygon, Polygon
+    backend = str(Path(__file__).resolve().parent.parent / "webapp" / "backend")
+    if backend not in sys.path:
+        sys.path.insert(0, backend)
+    from kowr_api import uldk as kuldk
+    to_wgs = Transformer.from_crs(2180, 4326, always_xy=True)
+    to_pl = Transformer.from_crs(4326, 2180, always_xy=True)
+    lon, lat = to_wgs.transform(x, y)
+    _throttle("mapy.geoportal.gov.pl", 0.3)
+    try:
+        p = kuldk._egib_point(lon, lat)
+    except Exception:
         return None
-    pid, geom_txt = rows[0].split("|")[:2]
-    return pid, wkt.loads(geom_txt.split(";", 1)[1])
+    if p is None:
+        return None
+    polys = []
+    for poly in p.polygons:
+        rings = [[to_pl.transform(lo, la) for lo, la in ring] for ring in poly]
+        polys.append(Polygon(rings[0], rings[1:]))
+    g = polys[0] if len(polys) == 1 else MultiPolygon(polys)
+    return p.id, g.buffer(0)
 
 
 # ------------------------------------------------- Soil-agricultural map (WMS)

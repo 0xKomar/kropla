@@ -52,8 +52,10 @@ CROPS: dict[str, dict] = {
     "maize_grain": dict(price_var=284047, group="maize", wh="maize", label="kukurydza na ziarno",
                         direct_zl_ha=7035, per_dt_zl=25.4, budget_dt_ha=85,
                         budget=WODR + " (suszenie 25 zł/dt)"),
+    # per dt: transport, sorting, storage losses (WODR: transport+sorting 1.4 zł/dt; storage and handling
+    # of a stored crop ~6-10 zł/dt [U]) -> 8 zł/dt
     "potatoes": dict(price_var=4864, group="potato", wh="potato", label="ziemniaki",
-                     direct_zl_ha=15391, per_dt_zl=1.4, budget_dt_ha=300, budget=WODR + " (ziemniaki jadalne)"),
+                     direct_zl_ha=15391, per_dt_zl=8.0, budget_dt_ha=300, budget=WODR + " (ziemniaki jadalne)"),
     "sugar_beet": dict(price_var=4867, group="sugar_beet", wh="sugar_beet", label="buraki cukrowe",
                        direct_zl_ha=8164, per_dt_zl=0.9, budget_dt_ha=510, budget=WODR),
     "rapeseed": dict(price_var=4868, group="winter_rapeseed", wh="winter_rapeseed", label="rzepak ozimy",
@@ -74,13 +76,14 @@ FROM_CODE = {"winter_wheat": "wheat", "wheat": "wheat", "spring_wheat": "wheat",
 class Assumptions:
     """Editable economic assumptions (defaults: sources in docs/farm_economics.md)."""
     discount_rate: float = 0.06            # real, ~ farm loan cost minus inflation
-    price_years: int = 3                   # price = median of the last N GUS years (2023-25; 2021-22 spike left out)
+    price_years: int = 10                  # price = median of the last N GUS years in today's money (CPI)
     # hose-reel irrigation set (new 90-110 mm class reel, well, pump, mains, permit)
     reel_zl: float = 150_000               # new reel 130-200 k zł gross; used 20-35 k zł
     well_depth_m: float = 40
-    well_zl_per_m: float = 300             # 100-400 zł/m (kb.pl, muratordom 2025-26)
+    well_zl_per_m: float = 400             # 100-400 zł/m (kb.pl, muratordom 2025-26): upper end, 40 m3/h well
+    hydrogeo_doc_zl: float = 6_000         # hydrogeological documentation / pumping test [U]
     pump_zl: float = 25_000                # high-pressure PTO / electric pump, 30-60 m3/h at 8-10 bar [U]
-    mains_zl: float = 10_000               # buried main + hydrants [U]
+    mains_zl: float = 20_000               # buried main + hydrants to the fields of a 3-4 year rotation [U]
     permit_zl: float = 5_000               # operat wodnoprawny 1.5-5 k zł, complex 10-20 k zł
     grant_share: float = 0.0               # ARiMR / KPO grant share of capex (0 unless the farmer has one)
     life_reel_y: int = 15
@@ -99,6 +102,9 @@ class Assumptions:
     water_fee_zl_m3: float = 0.05          # opłata zmienna, wody podziemne do nawadniania (Dz.U. 2023 poz. 2471)
     labour_h_per_ha_event: float = 0.7     # moving the reel/lane per hectare and application
     labour_zl_h: float = 35.0
+    tractor_zl_h: float = 25.0             # PTO pump: wear, repairs, depreciation per engine hour [U]
+    extra_yield_cost_share: float = 0.25   # costs of the irrigated extra yield (harvest, sorting, storage,
+                                           # more N and fungicide): 30 % in Rolbiecki et al. 2019 (Bydgoszcz)
     years_horizon: int = 15
     subsidy_zl_ha: float = 665             # area payments JPO + redistributive (WODR 2025 budgets); same with/without options
 
@@ -142,32 +148,79 @@ def price_series(crop: str, unit: str | None) -> dict[int, float]:
     return p or sources.bdl_values("000000000000", var)
 
 
+# GUS annual consumer price index (previous year = 100), Poland; 2025 provisional [U: check GUS]
+CPI = {2015: 99.1, 2016: 99.4, 2017: 102.0, 2018: 101.6, 2019: 102.3, 2020: 103.4, 2021: 105.1,
+       2022: 114.4, 2023: 111.4, 2024: 103.6, 2025: 103.7}
+
+
+def real_prices(s: dict[int, float]) -> dict[int, float]:
+    """Nominal yearly prices -> money of the last year with a CPI entry."""
+    base = max(y for y in CPI if y <= max(s))
+    out = {}
+    for y, v in s.items():
+        if y < min(CPI) - 1 or y > base:
+            continue
+        f = 1.0
+        for k in range(y + 1, base + 1):
+            f *= CPI[k] / 100
+        out[y] = v * f
+    return out
+
+
 def price_now(crop: str, unit: str | None, a: Assumptions = A0) -> dict:
-    """Median of the last N years and the 10-90 % range of all years since 2015 (zł/dt)."""
-    s = price_series(crop, unit)
-    ys = sorted(s)
-    recent = [s[y] for y in ys[-a.price_years:]]
-    allp = [s[y] for y in ys if y >= 2015]
-    return {"zl_dt": round(float(np.median(recent)), 2),
-            "low": round(float(np.percentile(allp, 10)), 2), "high": round(float(np.percentile(allp, 90)), 2),
-            "years": f"{ys[-a.price_years]}-{ys[-1]}", "source": f"GUS BDL var {CROPS[crop]['price_var']}"}
+    """Prudent price for an investment decision (zł/dt, today's money): the lower of the latest GUS
+    price and the real (CPI) median of the last N years. A long median, because single years swing
+    2-3x (potatoes 2014-17 ~40 zł/dt, 2023-24 ~95); capped by today's price, because real grain
+    prices fell after 2022 while the WODR 2025 costs are today's. Range = 10-90 % of the real prices."""
+    nominal = price_series(crop, unit)
+    s = real_prices(nominal)
+    ys = sorted(s)[-a.price_years:]
+    vals = [s[y] for y in ys]
+    last = nominal[max(nominal)]
+    med = float(np.median(vals))
+    return {"zl_dt": round(min(last, med), 2), "latest_zl_dt": round(last, 2), "real_median_zl_dt": round(med, 2),
+            "low": round(float(np.percentile(vals, 10)), 2), "high": round(float(np.percentile(vals, 90)), 2),
+            "years": f"{ys[0]}-{ys[-1]}", "basis": "min(latest, real 10-year median); range real 10-90 %",
+            "source": f"GUS BDL var {CROPS[crop]['price_var']}"}
 
 
-def trend_yield(crop: str, unit: str | None, year: int) -> float | None:
-    """Quadratic-trend yield of the voivodeship (dt/ha) at `year` (GUS 2005-)."""
+def trend_yield(crop: str, unit: str | None, year: int, n: int = 5) -> float | None:
+    """Typical yield of the voivodeship today (dt/ha): mean of the last n GUS years (a quadratic trend
+    extrapolated to the end of the series overshoots for potatoes)."""
     s = sources.bdl_values(unit, YIELD_VAR[crop]) if unit else {}
     s = s or sources.bdl_values("000000000000", YIELD_VAR[crop])
-    ys = np.array(sorted(k for k in s if k >= 2005), float)
-    if len(ys) < 8:
-        return None
-    v = np.array([s[int(k)] for k in ys])
-    c = np.polyfit(ys - ys.mean(), v, 2)
-    return float(np.polyval(c, min(year, ys.max()) - ys.mean()))
+    ys = sorted(k for k in s if k <= year)[-n:]
+    return float(np.mean([s[k] for k in ys])) if len(ys) >= 3 else None
+
+
+def typical_x(crop: str, response: dict, woj_teryt: str | None = None) -> float:
+    """Typical relative deficit behind the voivodeship's yields: its own mean from the fit when the
+    voivodeship was one of the fit regions, else the pooled mean."""
+    from .crops import VOIVODESHIPS
+    r = response.get(crop, {})
+    name = VOIVODESHIPS.get(str(woj_teryt)[:2]) if woj_teryt else None
+    return r.get("x_mean_by_region", {}).get(name, r.get("x_mean", 0.15))
 
 
 # --- per-hectare money ----------------------------------------------------------------------
 def yields(x: np.ndarray, ym: float, ky: float) -> np.ndarray:
     return ym * np.clip(1 - ky * np.asarray(x, float), 0, 1)
+
+
+def parcel_yields(x_base: np.ndarray, x: np.ndarray, typical: float, x_region: float, k_level: float,
+                  ky: float) -> np.ndarray:
+    """Yield [dt/ha] per season with an option that turns the rainfed deficit x_base into x.
+
+    Level: the parcel's rainfed yield is the voivodeship's typical yield moved by the GUS-fitted
+    response (k_level) for how much drier or wetter the parcel is than the region, so levels stay
+    consistent with GUS yields (a well-watered loess parcel is not 40 % above the regional mean).
+    Response: the option's effect uses the (uncertain) Ky of the low / central / high variant on the
+    change of deficit, scaled by that variant's water-unlimited yield Ym = typical / (1 - ky x_region)
+    (a steeper response implies a higher Ym behind the same regional yields), and capped at Ym."""
+    x_base, x = np.asarray(x_base, float), np.asarray(x, float)
+    ym = typical / max(1 - ky * x_region, 0.3)
+    level = typical * (1 - k_level * (x_base - x_region))
+    return np.clip(level + ym * ky * (x_base - x), 0, max(ym, float(np.max(level, initial=0))))
 
 
 def margin(y_dt: np.ndarray, crop: str, price: float, a: "Assumptions | None" = None) -> np.ndarray:
@@ -200,7 +253,7 @@ def irrigation_costs(area_ha: float, a: Assumptions = A0) -> dict:
     """Capital cost of one hose-reel set (scaled by number of machines) and running cost per m3."""
     n_mach = max(1, math.ceil(area_ha / irrigation_capacity_ha(a)))
     equip = n_mach * (a.reel_zl + a.pump_zl) + a.mains_zl
-    well = a.well_depth_m * a.well_zl_per_m * n_mach
+    well = (a.well_depth_m * a.well_zl_per_m + a.hydrogeo_doc_zl) * n_mach
     capex = (equip + well + a.permit_zl) * (1 - a.grant_share)
     kwh_m3 = a.head_m / (367 * a.pump_eff)               # shaft energy per m3
     energy_zl_m3 = (kwh_m3 * a.diesel_l_per_kwh * a.diesel_zl_l if a.energy == "diesel"
@@ -208,11 +261,13 @@ def irrigation_costs(area_ha: float, a: Assumptions = A0) -> dict:
     ann = (annuity(equip * (1 - a.grant_share), a.discount_rate, a.life_reel_y)
            + annuity((well + a.permit_zl) * (1 - a.grant_share), a.discount_rate, a.life_well_y))
     maint = a.maintenance_share * equip
+    tractor_zl_m3 = a.tractor_zl_h / a.flow_m3h if a.energy == "diesel" else 0.0
     return {"machines": n_mach, "capex_zl": round(capex), "capex_zl_ha": round(capex / area_ha),
+            "tractor_zl_m3": round(tractor_zl_m3, 2),
             "annuity_zl_ha_year": round(ann / area_ha), "maintenance_zl_ha_year": round(maint / area_ha),
             "energy_kwh_m3": round(kwh_m3, 3), "energy_zl_m3": round(energy_zl_m3, 2),
             "water_fee_zl_m3": a.water_fee_zl_m3,
-            "variable_zl_m3": round(energy_zl_m3 + a.water_fee_zl_m3, 2),
+            "variable_zl_m3": round(energy_zl_m3 + a.water_fee_zl_m3 + tractor_zl_m3, 2),
             "capacity_ha_per_machine": round(irrigation_capacity_ha(a), 1)}
 
 

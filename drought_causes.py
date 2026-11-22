@@ -82,7 +82,7 @@ def weather_series(lat, lon, years, alt, rain="synop"):
     falling back to synop where no gauge reports."""
     m = swapweather.weather_for_swap(nearest(lat, lon, 3), list(years), lat, measured=True)
     w = pd.DataFrame({"tmax": m.TMAX, "tmin": m.TMIN, "rs_mj": m.RAD / 1000, "ea_kpa": m.HUM,
-                      "wind": m.WIND, "precip": m.RAIN})
+                      "wind": m.WIND, "precip": m.RAIN, "filled": m.SRC_MET.eq("filled") if "SRC_MET" in m else False})
     if rain == "gauges":
         from dzialki import raingauges as rg
         D = rg.daily(list(range(2005, 2026)))
@@ -165,6 +165,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--commune", default="302406_3", help="ULDK commune id (default Pniewy)")
     ap.add_argument("--name", default=None, help="gmina name (ULDK often returns none)")
+    ap.add_argument("--center", default=None, help="lon,lat: sample a circle instead of the ULDK commune "
+                                                   "polygon (when ULDK is down); needs --name")
+    ap.add_argument("--radius-km", type=float, default=6.0)
     ap.add_argument("--points", type=int, default=160)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--first", type=int, default=2005)
@@ -175,7 +178,13 @@ def main():
     a = ap.parse_args()
     years = list(range(a.first, a.last + 1))
 
-    commune, cname = sources.commune_geometry(a.commune)
+    if a.center:
+        lon0, lat0 = map(float, a.center.split(","))
+        x0, y0 = Transformer.from_crs(4326, 2180, always_xy=True).transform(lon0, lat0)
+        from shapely.geometry import Point
+        commune, cname = Point(x0, y0).buffer(1000 * a.radius_km), a.name
+    else:
+        commune, cname = sources.commune_geometry(a.commune)
     cname = a.name or cname or KNOWN.get(a.commune, a.commune)
     out = Path("data/drought") / ((cname or a.commune).replace(" ", "_") + ("_gauge_rain" if a.rain == "gauges" else "")); out.mkdir(parents=True, exist_ok=True)
     print(f"Gmina {cname}: {commune.area / 1e4:,.0f} ha")
@@ -217,6 +226,10 @@ def main():
     print(f"LiDAR heights found for {int(d.z_m.notna().sum())}/{len(d)} parcels")
     w, st_names = weather_series(c_lat, c_lon, [a.first - 1] + years, alt, rain=a.rain)
     print(f"Weather {a.first - 1}-{a.last}: {', '.join(st_names)}; alt {alt:.0f} m")
+    left_out = sorted(set(years) - set(dr.usable_years(w, years)))
+    if left_out:
+        print(f"seasons left out (gap-filled weather, > 5 interpolated days in IV-IX): {left_out}")
+        years = [y for y in years if y not in left_out]
 
     # --- decompositions: central, low-water, high-water -------------------------------------
     res = {k: dr.run_decomposition(d, w, years, sc) for k, sc in (("c", None), ("lo", LOW), ("hi", HIGH))}
@@ -280,6 +293,7 @@ def main():
     shares = {f: W(f"c_{f}") for f in ["climate"] + dr.FACTORS}
     summary = {
         "gmina": cname, "commune_id": a.commune, "years": f"{a.first}-{a.last}", "dry_years": dry,
+        "seasons_left_out_gap_filled_weather": left_out,
         "weather_stations": st_names, "crop_declarations": f"ARiMR GSA {a.crop_year}",
         "sample": {"points": len(pts), "parcels": len(df), "modelled_parcels": len(d),
                    "points_on_modelled_parcels": int(d.n_points.sum()),

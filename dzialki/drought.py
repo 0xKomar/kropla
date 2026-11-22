@@ -312,17 +312,32 @@ def simulate(P: np.ndarray, et0: np.ndarray, years: np.ndarray, kc: np.ndarray, 
     readily available water' trigger), the bucket is refilled by min(Dr, dose) at most once every
     min_interval_d days. "refill_frac" (default 0) leaves that share of RAW depleted so that rain
     after a pass is not lost to drainage (practice: stop at ~80-90 % of field capacity).
+    "stop_before_end_d" (default 0): no irrigation in the last N days of the season (practice: stop
+    2-3 weeks before harvest / haulm killing). "skip_if_rain_mm" (default inf): no pass on a day with at
+    least that much rain (the farmer sees it coming).
     Adds per-year sums "irr" [mm net] and "irr_events".
+
+    Days whose year is not in year_list (the spin-up year before the first analysed season) run the
+    bucket but are not counted in any season sum.
     """
     M, T = kc.shape
-    yi = np.searchsorted(year_list, years)
+    years = np.asarray(years)
+    counted = np.isin(years, year_list)
+    yi = np.clip(np.searchsorted(year_list, years), 0, len(year_list) - 1)
     out = {k: np.zeros((M, len(year_list))) for k in ("etc", "eta", "runoff", "cr", "stress_days", "rain",
                                                       "irr", "irr_events")}
     if irrigation:
         dose = float(irrigation.get("dose_mm", 30.0))
         gap_d = int(irrigation.get("min_interval_d", 5))
         keep = float(irrigation.get("refill_frac", 0.0))
+        skip_rain = float(irrigation.get("skip_if_rain_mm", np.inf))
+        stop_d = int(irrigation.get("stop_before_end_d", 0))
         last = np.full(M, -10 ** 6)
+        to_end = np.zeros((M, T), np.int32)       # days left in the current season run
+        run = np.zeros(M, np.int32)
+        for t in range(T - 1, -1, -1):
+            run = np.where(season[:, t] > 0, run + 1, 0)
+            to_end[:, t] = run
     dr = 0.5 * taw                                  # spin-up start: half depleted
     if frac is not None:
         f_prev = frac[:, 0].copy()
@@ -348,7 +363,8 @@ def simulate(P: np.ndarray, et0: np.ndarray, years: np.ndarray, kc: np.ndarray, 
         pt = np.clip(p + 0.04 * (5 - etc), 0.1, 0.8)          # FAO-56 p adjustment
         raw = pt * tu
         if irrigation:
-            on = (season[:, t] > 0) & (dr > raw) & (t - last >= gap_d)
+            on = ((season[:, t] > 0) & (dr > raw) & (t - last >= gap_d) & (to_end[:, t] > stop_d)
+                  & (P[t] < skip_rain) & counted[t])
             add = np.where(on, np.minimum(dr - keep * raw, dose), 0.0)
             dr = dr - add
             last = np.where(on, t, last)
@@ -375,7 +391,7 @@ def simulate(P: np.ndarray, et0: np.ndarray, years: np.ndarray, kc: np.ndarray, 
             # water pushed below the root zone (rain beyond field capacity) = deep percolation
             out["drain_daily"][:, t] = np.maximum(-new, 0) if frac is None else 0.0
             out["eta_daily"][:, t] = eta; out["q_daily"][:, t] = q; out["cr_daily"][:, t] = cr
-        s_on = season[:, t]
+        s_on = season[:, t] & counted[t]
         j = yi[t]
         out["etc"][:, j] += etc * s_on
         out["eta"][:, j] += eta * s_on
@@ -385,6 +401,35 @@ def simulate(P: np.ndarray, et0: np.ndarray, years: np.ndarray, kc: np.ndarray, 
         out["rain"][:, j] += rain * s_on
     out["deficit"] = out["etc"] - out["eta"]
     return out
+
+
+def filled_days(weather: pd.DataFrame, min_run: int = 5) -> pd.Series:
+    """Days that are gap-filled, not measured: runs of >= min_run days where Tmax and Tmin change by
+    exactly the same step every day (linear interpolation; a constant run is the tail of
+    interpolate(limit_direction='both') after the last station record). Measured Polish weather
+    never does this for 5 days in a row. Uses the 'filled' column when the source provides it."""
+    if "filled" in weather:
+        return weather["filled"].astype(bool)
+    flag = pd.Series(True, index=weather.index)
+    for c in ("tmax", "tmin"):
+        if c not in weather:
+            return pd.Series(False, index=weather.index)
+        d2 = weather[c].diff().diff().abs() < 1e-6
+        flag &= d2
+    # a run of k flagged second differences covers k + 2 days
+    grp = (flag != flag.shift()).cumsum()
+    length = flag.groupby(grp).transform("size")
+    core = flag & (length >= min_run - 2)
+    out = core | core.shift(-1, fill_value=False) | core.shift(-2, fill_value=False)
+    return out
+
+
+def usable_years(weather: pd.DataFrame, years: list[int], months=(4, 9), max_filled_days: int = 5) -> list[int]:
+    """Seasons with at most max_filled_days gap-filled days in April-September."""
+    f = filled_days(weather)
+    sel = (weather.index.month >= months[0]) & (weather.index.month <= months[1])
+    bad = f[sel].groupby(weather.index[sel].year).sum()
+    return [y for y in years if bad.get(y, 0) <= max_filled_days and y in set(weather.index.year)]
 
 
 FACTORS = ["soil", "runoff", "groundwater", "crop"]
@@ -410,8 +455,11 @@ def build_runs(parcels: pd.DataFrame, dates: pd.DatetimeIndex, scenario: dict | 
     parcels needs: layers (list), crop_group, slope (m/m), wtd_m. Soil-dependent parameters
     (available water, hydrologic group, capillary lift) are all derived from the soil STATE of each
     run, so the reference parcel is identical for every parcel.
-    scenario keys: fc_h, awc_scale, wtd_shift_m, cn_shift, taw_add_mm, no_runoff, et0_scale
-    (applied to the ACTUAL states only, so the reference parcel stays fixed).
+    scenario keys: fc_h, awc_scale, wtd_shift_m, cn_shift, taw_add_mm, no_runoff, et0_scale,
+    root_add_cm (deeper rooting after loosening a compacted subsoil), evap_cut (share of soil
+    evaporation saved by a residue mulch: applied to Kc off-season and while the crop Kc is below
+    0.6, i.e. when ET is mostly soil evaporation; FAO-56 ch. 7: ~5 % per 10 % of surface covered)
+    (soil-side keys are applied to the ACTUAL states only, so the reference parcel stays fixed).
     Returns arrays for simulate() and the (parcel, mask) index."""
     sc = scenario or {}
     groups = list(CROPS)
@@ -424,7 +472,8 @@ def build_runs(parcels: pd.DataFrame, dates: pd.DatetimeIndex, scenario: dict | 
             crop = r.crop_group if act["crop"] else REFERENCE_CROP
             c = CROPS[crop]
             layers = r.layers if act["soil"] else REFERENCE_SOIL
-            taw = (taw_mm(layers, c["root_cm"], sc.get("fc_h", FC_H_CM)) if act["soil"] else taw_mm(layers, c["root_cm"]))
+            root = c["root_cm"] + (sc.get("root_add_cm", 0.0) if act["soil"] else 0.0)
+            taw = (taw_mm(layers, root, sc.get("fc_h", FC_H_CM)) if act["soil"] else taw_mm(layers, root))
             taw *= sc.get("awc_scale", 1.0) if act["soil"] else 1.0
             taw += sc.get("taw_add_mm", 0.0) if act["soil"] else 0.0
             if act["runoff"]:
@@ -445,6 +494,8 @@ def build_runs(parcels: pd.DataFrame, dates: pd.DatetimeIndex, scenario: dict | 
     idx = pd.DataFrame(rows, columns=["parcel", "mask", "g", "taw", "p", "cn2", "crp", "ky", "layers"])
     kc = kc_all[idx.g.to_numpy()]
     season = season_all[idx.g.to_numpy()]
+    if sc.get("evap_cut"):
+        kc = np.where(~season | (kc < 0.6), kc * (1 - sc["evap_cut"]), kc)
     frac = None
     if sc.get("root_growth"):
         zr_all = root_depth_matrix(groups, dates)

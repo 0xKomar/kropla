@@ -1,0 +1,105 @@
+{
+ "gmina": "Kruszwica",
+ "commune_id": "040706_5",
+ "years": "2005-2025",
+ "dry_years": [
+  2005,
+  2008,
+  2015,
+  2018,
+  2019,
+  2023
+ ],
+ "seasons_left_out_gap_filled_weather": [
+  2025
+ ],
+ "weather_stations": [
+  "Toruń",
+  "Koło",
+  "Płock"
+ ],
+ "crop_declarations": "ARiMR GSA 2025",
+ "sample": {
+  "points": 160,
+  "parcels": 148,
+  "modelled_parcels": 103,
+  "points_on_modelled_parcels": 110,
+  "points_excluded": {
+   "no_parcel_or_no_declaration (forest, built-up, water, undeclared)": 22,
+   "declared_crop_share_below_0.5": 26,
+   "no_soil_map_profile": 2
+  },
+  "weights": "points per parcel (area-proportional sample); shares below are of the modelled agricultural area, not of the whole gmina"
+ },
+ "crop_groups_area_share": {
+  "grass": 0.118,
+  "maize": 0.2,
+  "potato": 0.082,
+  "pulses": 0.027,
+  "spring_cereal": 0.036,
+  "sugar_beet": 0.073,
+  "vegetables": 0.091,
+  "winter_barley": 0.055,
+  "winter_cereal": 0.309,
+  "winter_rapeseed": 0.009
+ },
+ "smsr_soil_category_area_share": {
+  "1: very light (pl/ps): very drought-susceptible": 0.291,
+  "2: light (pgl/pgm): drought-susceptible": 0.273,
+  "3: medium (gl/pyły): moderately susceptible": 0.436
+ },
+ "dry_year_deficit_mm_area_weighted": {
+  "central": 156.4,
+  "low": 133.8,
+  "high": 182.5
+ },
+ "dry_year_cause_split_mm_area_weighted": {
+  "climate": 41.3,
+  "soil": 37.1,
+  "runoff": 0.0,
+  "groundwater": -0.3,
+  "crop": 78.3
+ },
+ "climate_baseline_mm": {
+  "mean_all_years": 20.4,
+  "mean_dry_years": 41.3,
+  "note": "deficit a well-buffered reference parcel (deep medium loam, no runoff, winter cereal) would still have under this weather"
+ },
+ "main_cause_area_share": {
+  "climate": 0.3,
+  "crop": 0.527,
+  "soil": 0.173
+ },
+ "main_cause_robust_area_share": 0.927,
+ "main_fixable_cause_area_share": {
+  "crop": 0.564,
+  "none significant": 0.191,
+  "soil": 0.245
+ },
+ "measure_gain_dry_year_mm_area_weighted": {
+  "soil_organic_matter": 6.5,
+  "retain_runoff": 0.0,
+  "raise_water_table_30cm": 0.2,
+  "shelterbelt": 21.0
+ },
+ "residual_after_all_retention_mm": 128.7,
+ "checks": {
+  "r_gmina_deficit_vs_kbw61_min (SMSR-style, NOT independent)": -0.8,
+  "regional_yield": {
+   "target": "GUS kujawsko-pomorskie wheat yield (BDL 4332), quadratic trend removed",
+   "n_years": 20,
+   "r_deficit_vs_detrended_yield": -0.59,
+   "loo_skill_vs_trend_%": 17.1,
+   "note": "gmina weather vs a whole-voivodeship yield: a consistency check of the deficit metric, not a test of the per-parcel cause split"
+  }
+ },
+ "limitations": [
+  "Single-bucket FAO-56 water balance (no Richards flow); capillary rise is an exponential approximation; runoff is SCS-CN on daily rain (no rainfall intensity, no run-on between parcels).",
+  "The 2025 declared crop is applied to every year 2005-2025 (rotation history not used).",
+  "Soil water from the 1960s-70s 1:5000 soil-map texture codes via assumed sand/silt/clay per code and Rosetta 3; texture purity of the map is 5-79% in field checks (Stępień et al. 2024).",
+  "Water-table depth from the head model (median abs error 2.1 m on held-out wells); drains and ditches are not represented.",
+  "Weather: inverse-distance mix of the 3 nearest IMGW synop stations; local convective rain is missed.",
+  "Cause shares are model attributions, not observations: no open dataset measures them per parcel.",
+  "Measure effects are screening hypotheses (literature rules of thumb), not calibrated predictions."
+ ]
+}

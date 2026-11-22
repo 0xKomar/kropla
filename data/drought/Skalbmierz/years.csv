@@ -1,5 +1,5 @@
 year,mean_deficit_mm,median_climate_baseline_mm,kbw61_min_mm,season_rain_mm,dry_year
-2005,12.1,0.0,-124.0,695.0,False
+2005,6.0,0.0,-124.0,365.0,False
 2006,27.2,0.0,-164.0,310.0,True
 2007,8.9,0.0,-142.0,338.0,False
 2008,9.9,0.0,-136.0,274.0,False

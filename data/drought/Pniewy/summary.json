@@ -3,14 +3,15 @@
  "commune_id": "302406_3",
  "years": "2005-2025",
  "dry_years": [
-  2005,
   2008,
+  2011,
   2015,
   2018,
   2019,
   2022,
   2023
  ],
+ "seasons_left_out_gap_filled_weather": [],
  "weather_stations": [
   "Poznań",
   "Piła",
@@ -45,47 +46,47 @@
   "4: heavy (gs/gc/iły): weakly susceptible": 0.012
  },
  "dry_year_deficit_mm_area_weighted": {
-  "central": 151.1,
-  "low": 134.2,
-  "high": 184.2
+  "central": 145.3,
+  "low": 128.8,
+  "high": 176.4
  },
  "dry_year_cause_split_mm_area_weighted": {
-  "climate": 60.7,
-  "soil": 48.5,
-  "runoff": 0.2,
+  "climate": 66.2,
+  "soil": 46.0,
+  "runoff": 0.1,
   "groundwater": -0.0,
-  "crop": 41.7
+  "crop": 33.0
  },
  "climate_baseline_mm": {
-  "mean_all_years": 28.9,
-  "mean_dry_years": 60.7,
+  "mean_all_years": 28.1,
+  "mean_dry_years": 66.2,
   "note": "deficit a well-buffered reference parcel (deep medium loam, no runoff, winter cereal) would still have under this weather"
  },
  "main_cause_area_share": {
-  "climate": 0.561,
+  "climate": 0.646,
   "crop": 0.11,
-  "soil": 0.329
+  "soil": 0.244
  },
- "main_cause_robust_area_share": 0.78,
+ "main_cause_robust_area_share": 0.817,
  "main_fixable_cause_area_share": {
   "crop": 0.378,
   "none significant": 0.146,
   "soil": 0.476
  },
  "measure_gain_dry_year_mm_area_weighted": {
-  "soil_organic_matter": 6.7,
+  "soil_organic_matter": 6.4,
   "retain_runoff": 0.2,
   "raise_water_table_30cm": 0.0,
-  "shelterbelt": 22.1
+  "shelterbelt": 19.9
  },
- "residual_after_all_retention_mm": 122.1,
+ "residual_after_all_retention_mm": 118.9,
  "checks": {
-  "r_gmina_deficit_vs_kbw61_min (SMSR-style, NOT independent)": -0.83,
+  "r_gmina_deficit_vs_kbw61_min (SMSR-style, NOT independent)": -0.82,
   "regional_yield": {
    "target": "GUS wielkopolskie wheat yield (BDL 4332), quadratic trend removed",
    "n_years": 21,
-   "r_deficit_vs_detrended_yield": -0.67,
-   "loo_skill_vs_trend_%": 18.3,
+   "r_deficit_vs_detrended_yield": -0.68,
+   "loo_skill_vs_trend_%": 20.1,
    "note": "gmina weather vs a whole-voivodeship yield: a consistency check of the deficit metric, not a test of the per-parcel cause split"
   }
  },

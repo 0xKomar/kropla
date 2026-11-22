@@ -70,3 +70,65 @@ def test_kernel_conserves_flow_and_spacing_table():
     assert np.isclose(k.sum() * il.CELL ** 2, 40 * 1000)
     assert il.nrcs_spacing(0.2) == 0.65 and il.nrcs_spacing(3.0) == 0.50
     assert il.intake_rate("gl", 0.10) < il.intake_rate("gl", 0.0)
+
+
+def test_mulch_and_deeper_roots_reduce_the_deficit():
+    w, P = _weather(), _parcels()
+    base = dr.actual_deficit(P, w, [2010, 2011])["deficit"].sum()
+    assert dr.actual_deficit(P, w, [2010, 2011], {"evap_cut": 0.15})["deficit"].sum() < base
+    assert dr.actual_deficit(P, w, [2010, 2011], {"root_add_cm": 20})["deficit"].sum() < base
+
+
+def test_shifted_calendar_and_soil_complex():
+    import farm_options as fo
+    c = fo.shifted("maize", -10)
+    assert c["nodes"][0] == (4, 21) and dr.CROPS["maize"]["nodes"][0] == (5, 1)
+    assert fo.complex_no("2") == 2 and fo.complex_no("2z") is None and fo.complex_no(None) is None
+
+
+def test_spin_up_year_is_not_counted_in_the_first_season():
+    w = _weather()                                              # 2009-2011, first year = spin-up
+    one = dr.actual_deficit(_parcels(), w, [2010, 2011])
+    alone = dr.actual_deficit(_parcels(), w.loc["2010":], [2010, 2011])
+    etc_2010 = (w.loc["2010"].et0.sum())
+    assert (one["etc"][:, 0] <= etc_2010 * 1.3).all()          # not 2009 + 2010
+    assert np.allclose(one["rain"][:, 0], alone["rain"][:, 0])
+
+
+def test_gap_filled_weather_is_detected_and_its_season_dropped():
+    idx = pd.date_range("2020-01-01", "2021-12-31")
+    rng = np.random.default_rng(1)
+    w = pd.DataFrame({"tmax": rng.normal(15, 5, len(idx)), "tmin": rng.normal(5, 4, len(idx)),
+                      "precip": rng.gamma(0.5, 3, len(idx))}, index=idx)
+    w.loc["2021-05-01":, ["tmax", "tmin", "precip"]] = [22.2, 10.0, 0.7]     # tail filled with last value
+    f = dr.filled_days(w)
+    assert f.loc["2021-06"].all() and not f.loc["2020"].any()
+    assert dr.usable_years(w, [2020, 2021]) == [2020]
+
+
+def test_irrigation_stops_before_harvest():
+    w = _weather()
+    full = dr.actual_deficit(_parcels(), w, [2010, 2011], {"irrigation": {"dose_mm": 25}})
+    stop = dr.actual_deficit(_parcels(), w, [2010, 2011], {"irrigation": {"dose_mm": 25, "stop_before_end_d": 30}})
+    assert stop["irr"].sum() < full["irr"].sum()
+
+
+def test_prudent_price_is_capped_by_latest_and_real_median():
+    s = {y: 40.0 for y in range(2015, 2023)} | {2023: 95.0, 2024: 95.0, 2025: 60.0}
+    r = ec.real_prices(s)
+    assert r[2025] == 60.0 and r[2015] > 40.0                 # older prices in today's money
+    import unittest.mock as um
+    with um.patch.object(ec, "price_series", return_value=s):
+        p = ec.price_now("potatoes", None)
+    assert p["zl_dt"] == min(60.0, p["real_median_zl_dt"]) and p["low"] < p["high"]
+
+
+def test_parcel_yield_levels_follow_gus_and_options_use_the_variant_response():
+    xb = np.array([0.2, 0.4])
+    y0 = ec.parcel_yields(xb, xb, typical=300, x_region=0.2, k_level=0.5, ky=1.1)
+    assert np.isclose(y0[0], 300) and y0[1] < 300               # regional deficit -> regional yield
+    y_irr = ec.parcel_yields(xb, np.zeros(2), 300, 0.2, 0.5, 1.1)
+    ym = 300 / (1 - 1.1 * 0.2)                                   # Ym of the variant's response
+    assert (y_irr <= ym + 1e-9).all() and np.isclose(y_irr[0] - y0[0], ym * 1.1 * 0.2)
+    lo = ec.parcel_yields(xb, np.zeros(2), 300, 0.2, 0.5, 0.5)
+    assert (y_irr - y0 > lo - y0).all()                          # steeper response -> bigger gain

@@ -17,15 +17,17 @@ The confidence range is a block bootstrap over years. The test is leave-one-year
 
 | crop | Ky_emp (10–90 %) | FAO-33 Ky | r | revenue RMSE trend → model, zł/ha (skill %) | irrigation net mm, mean / 90 % | irrigation yield gain %, GUS fit / FAO-33 |
 |---|---|---|---|---|---|---|
-| wheat | 0.64 (0.42–0.85) | 1.05 | −0.52 | 330 → 319 (3.3) | 75 / 141 | 8.6 / 15.5 |
-| rye | 0.70 (0.50–0.89) | 1.05 | −0.57 | 187 → 179 (4.5) | 75 / 141 | 9.5 / 15.5 |
-| triticale | 0.68 (0.48–0.87) | 1.05 | −0.53 | 255 → 249 (2.1) | 75 / 141 | 9.2 / 15.5 |
-| barley | 0.61 (0.45–0.80) | 1.0 | −0.57 | 289 → 280 (2.9) | 105 / 175 | 14.7 / 27.4 |
-| oats | 0.74 (0.56–0.95) | 1.0 | −0.63 | 224 → 212 (5.0) | 105 / 175 | 18.7 / 27.4 |
-| maize (grain) | 0.83 (0.57–1.09) | 1.25 | −0.66 | 608 → 568 (6.5) | 104 / 199 | 17.6 / 30.4 |
-| potatoes | 0.52 (0.34–0.71) | 1.1 | −0.48 | 1895 → 1905 (−0.5) | 218 / 319 | 21.9 / 66.3 |
-| sugar beet | 0.37 (0.24–0.54) | 1.1 | −0.27 | 1018 → 976 (4.1) | 122 / 234 | 6.3 / 22.3 |
-| rapeseed | 0.57 (0.25–0.85) | 1.0 | −0.42 | 570 → 567 (0.5) | 94 / 177 | 9.4 / 18.5 |
+| wheat | 0.69 (0.47–0.89) | 1.05 | −0.54 | 332 → 318 (4.2) | 62 / 128 | 9.1 / 15.2 |
+| rye | 0.75 (0.56–0.93) | 1.05 | −0.60 | 188 → 177 (6.2) | 62 / 128 | 10.2 / 15.2 |
+| triticale | 0.73 (0.54–0.91) | 1.05 | −0.56 | 256 → 246 (4.0) | 62 / 128 | 9.8 / 15.2 |
+| barley | 0.64 (0.50–0.82) | 1.0 | −0.59 | 290 → 273 (5.7) | 79 / 142 | 14.3 / 25.0 |
+| oats | 0.79 (0.61–0.97) | 1.0 | −0.65 | 225 → 207 (7.9) | 79 / 142 | 18.2 / 25.0 |
+| maize (grain) | 0.97 (0.77–1.15) | 1.25 | −0.73 | 605 → 470 (22.3) | 88 / 174 | 21.0 / 29.7 |
+| potatoes | 0.59 (0.42–0.74) | 1.1 | −0.52 | 1845 → 1596 (13.5) | 178 / 253 | 24.0 / 63.0 |
+| sugar beet | 0.47 (0.39–0.57) | 1.1 | −0.33 | 1009 → 898 (11.0) | 113 / 217 | 8.4 / 22.7 |
+| rapeseed | 0.58 (0.26–0.86) | 1.0 | −0.43 | 567 → 568 (0.0) | 76 / 144 | 9.3 / 17.9 |
+
+The fit was rerun after the review fixes below. Removing the double-counted 2005 season and the gap-filled 2025 season raised the revenue skill for maize from 6.5 to 22 %, for potatoes from −0.5 to 13.5 % and for sugar beet from 4 to 11 %.
 
 What this means:
 
@@ -46,9 +48,9 @@ What this means:
 
 | item | value | source |
 |---|---|---|
-| price | median GUS purchase price 2023–2025 for the parcel's voivodeship; range = 10–90 % of 2015–2025 | GUS BDL P1458 (vars 4859–4868), maize P2967 var 284047 |
-| typical yield | quadratic GUS trend of the voivodeship, 2025 | GUS BDL (vars 4332…47752) |
-| potential yield Ym | typical / (1 − Ky · regional mean x); parcel yield = Ym (1 − Ky x_parcel), so dry soils yield less | this fit |
+| price | min(latest GUS purchase price, real median of the last 10 years at GUS CPI) for the parcel's voivodeship; range = real 10–90 %; CPI 2025 provisional [U] | GUS BDL P1458 (vars 4859–4868), maize P2967 var 284047 |
+| typical yield | mean of the last 5 GUS years of the voivodeship | GUS BDL (vars 4332…47752) |
+| parcel yield | typical × (1 − Ky_GUS (x_parcel − x_voivodeship)); an option adds Ym·Ky·(x_before − x_after), with Ym = typical / (1 − Ky x_voivodeship) and Ky from the low, central or high variant | this fit |
 | direct costs | WODR Poznań 2025 budgets: wheat 4417, oats 3031, maize 7035 (incl. drying 25 zł/dt), potatoes 15391, sugar beet 8164, rapeseed 5967 zł/ha; rye, triticale and barley from PODR Lubań 2025 (intensive) plus WODR machinery | [WODR kalkulacje X 2025](https://www.wodr.poznan.pl/images/2025/doradztwo/ekonomika/pazdziernik/pszenica_ozima.pdf), [PODR 2025](https://podr.pl/wp-content/uploads/2025/06/Pszenzyto-ozime.pdf) |
 | area payments | 665 zł/ha (JPO + redistributive, as in the WODR budgets); the same with and without every option | WODR 2025 |
 | margin | yield × (price − per-dt costs) − direct costs + payments = *nadwyżka bezpośrednia z dopłatami* (before fixed costs, land and own labour) | ODR convention |
@@ -70,22 +72,35 @@ Every number above is a field in `economics.Assumptions` and `farm_economics.MEA
 
 **Outputs per option:** the mean yearly gain before capital; the net gain after maintenance and the capital annuity; in how many of the 21 seasons it pays; the worst and best season; NPV over 15 years with the 10 % and 90 % season; payback; the break-even crop price; and m³ of water per hectare.
 
-## 3. Results on two gminas (12 driest parcels with a priced crop each)
+## 3. Review fixes (2026-11-22, after a skeptical review of potato irrigation)
 
-**Pniewy (Wielkopolska, sands):**
-- **Irrigation never pays.** On none of the 12 parcels does it pay in a single one of the 21 seasons. NPV is −15 to −30 k zł/ha with a new reel and −7 to −22 k zł/ha with a used one.
-- Water and energy alone (2.4–3.1 thousand m³/ha a year at 0.74 zł/m³) cost more than the extra cereal, maize or beet is worth. Break-even prices are 1.5–3.5× today's (maize 154–180 zł/dt vs 72; rye 271–294 vs ~65).
-- **The best step is changing the crop.** Grain maize on these sands loses about 3.5–3.9 k zł/ha a year even with payments. Winter wheat instead gains +3.8–4.0 k zł/ha a year. Part of this is an artefact: the maize budget assumes good soil, and farmers on sand spend less.
-- Catch crops add +50–130 zł/ha a year at almost no cost. Keeping runoff on the field costs more than it saves on flat sand.
+| problem found | fix |
+|---|---|
+| **Bug.** The spin-up year (2004) was counted into the first season (2005): `searchsorted` put 2004 days into 2005, doubling its rain and ETc. This affected every script that uses `dzialki/drought.py`. | `simulate` counts only days of the analysed years; test `test_spin_up_year_is_not_counted_in_the_first_season`. |
+| **Bug.** Gap-filled weather: `swapweather` interpolated with `limit_direction="both"`, so a station record that ended in April became a constant "drought" until December. Kruszwica 2025 had 261 such days. | `SRC_MET` column, plus `drought.filled_days` / `usable_years` (also detects linear runs in older cached data). Seasons with more than 5 filled days in April–September are left out of every analysis and of the GUS fit. |
+| Price taken from a 2-year peak (potatoes 2023–24) | Prudent price = min(latest GUS price, real CPI median of 10 years); range = real 10–90 %. NPV is also reported at the low and high price. |
+| Costs of the extra irrigated yield missing (only 1.4 zł/dt) | 25 % of the extra yield's value (harvest, sorting, storage, more N and fungicide; Rolbiecki et al. 2019 use 30 %). Potatoes 8 zł/dt per harvested dt. |
+| Tractor hours of the PTO pump missing | 25 zł per engine hour → 0.62 zł/m³. Running water cost is now 1.37 zł/m³. |
+| Well, mains and rotation under-costed | Well 400 zł/m plus 6 k zł hydrogeological documentation; 20 k zł mains to reach the fields of a 3–4-year rotation. Capex ≈ 17.8 k zł/ha. |
+| Irrigating up to harvest and before rain | No pass in the last 21 days of the season, nor on a day with ≥ 5 mm rain. Potato need fell from 218 to 178 mm (still above the ~110 mm mean in Bydgoszcz trials). |
+| Yield levels too high (Skalbmierz potatoes 365–420 dt/ha vs GUS 272–290) | Level = typical voivodeship yield (mean of the last 5 GUS years) moved by the GUS-fitted response for the parcel's deficit relative to its own voivodeship's mean. Only the option's effect uses the low, central or high Ky. Now 330–358 dt/ha, still ~20 % above the voivodeship mean on the well-watered loess. |
 
-**Skalbmierz (Świętokrzyskie, loess, potatoes):**
-- **Irrigating potatoes pays on 10 of the 12 parcels.** The central net gain is +1.1–2.6 k zł/ha a year, and it pays in 13–17 of the 21 seasons. NPV is +10.5 to +25 k zł/ha with a new reel and +19 to +33 k zł/ha with a used one.
-- The range matters. With the low response it is about −7 k to −0.3 k zł/ha, and with the FAO-33 response +34 to +58 k zł/ha. The decision is robust only on the light-soil parcel (pgl), where even the low end breaks even.
-- On the two deep loess parcels (płi, ~800 m³/ha a year), irrigation loses −1.6 k zł/ha a year. Potatoes → wheat would cost about 20 k zł/ha a year, so there the advice is to keep the crop and skip irrigation.
+## 4. Results on three areas (12 driest parcels with a priced crop each)
 
-Figures: `data/economics/yield_response.png`, `parcels_Pniewy.png`, `parcels_Skalbmierz.png`.
+| area | crop on the 12 parcels | irrigation, new reel: net zł/ha/yr (central) | NPV, central [low–high response; low–high price] | break-even price vs prudent price |
+|---|---|---|---|---|
+| Pniewy (sands) | maize, rye, barley, rapeseed, sugar beet | −3.7 to −4.8 k | −35 to −47 k zł/ha; positive in no variant | 2.5–8× the price |
+| Skalbmierz (loess) | potatoes | −1.1 to −2.6 k | −10 to −25 k [light-soil parcel −23 to +5.6 k; −15 to +3.6 k] | 100–125 zł/dt vs 78 (deep loess: 410) |
+| Kruszwica area (Kujawy, 2025 left out) | potatoes on sand / loam, maize, rapeseed, barley | potatoes −1.7 to −2.2 k; others −3.9 to −4.8 k | potatoes −16 to −22 k [sand: −33 to +3.6 k; −20 to +10 k] | potatoes 73–84 zł/dt vs 56 |
 
-## 4. Limits (report them with the numbers)
+What this means:
+- **Irrigating field crops pays nowhere** at prudent prices with a new reel.
+- **Potatoes on light soils in dry regions are close to break-even.** They pay with a potato contract above ~73–80 zł/dt (Kujawy sands), with the steep FAO-33 response, or in high-price years. This agrees with the review's hand estimate (≈ 0 at 57 zł/dt before tractor costs) and with the Polish literature: the payoff depends on the contract (chips, fries) and on drought.
+- **Previous version (before the fixes) for comparison:** Kruszwica potatoes NPV +40…64 k zł/ha, Skalbmierz +10…25 k zł/ha. Both were artefacts of the 2005/2025 weather bugs, the 2023–24 peak price and the missing costs.
+
+Figures: `data/economics/yield_response.png`, `parcels_Pniewy.png`, `parcels_Skalbmierz.png`, `parcels_Kruszwica.png`.
+
+## 5. Limits (report them with the numbers)
 
 - **One response per crop for all of Poland.** Cultivar, sowing date, nitrogen and disease are not modelled. The yield range (low/central/high) is wider than the bootstrap error, on purpose.
 - **Costs are from the Wielkopolska and Dolnośląskie ODR budgets for average-to-good soils.** On poor soils, real direct costs are lower and margins less negative.
