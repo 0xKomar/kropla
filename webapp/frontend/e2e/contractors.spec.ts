@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openFullReport } from "./open-map";
+import { openWorkspaceView } from "./open-map";
 
 test("tryb pokazowy pokazuje doradców i firmy dla działania bez sieci", async ({
   page,
@@ -18,8 +18,8 @@ test("tryb pokazowy pokazuje doradców i firmy dla działania bez sieci", async 
   await page
     .getByRole("button", { name: "Sprawdź wodę na tej działce" })
     .click();
-  await openFullReport(page);
-  const report = page.getByRole("complementary", { name: "Raport" });
+  await openWorkspaceView(page, "actions");
+  const report = page.getByRole("main", { name: "Działania i wnioski" });
   await report.getByRole("button", { name: /Co warto zrobić/ }).click();
   // The first action may already be open.
   const head = report.getByRole("button", {

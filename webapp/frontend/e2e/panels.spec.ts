@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openMap, openFullReport } from "./open-map";
+import { openMap, openWorkspaceView } from "./open-map";
 
 for (const viewport of [
   { width: 1500, height: 810 },
@@ -74,18 +74,20 @@ for (const viewport of [
     await parcel
       .getByRole("button", { name: "Sprawdź wodę na tej działce" })
       .click();
-    await openFullReport(page);
-    const report = page.getByRole("complementary", { name: "Raport" });
-    const sources = report.getByRole("button", { name: "Skąd są dane" });
+    const sources = page.getByText("Źródła i ograniczenia", { exact: true });
     await sources.click();
-    await expect(sources).toHaveAttribute("aria-expanded", "true");
+    await expect(
+      page.getByRole("heading", { name: "Ograniczenia" }),
+    ).toBeVisible();
+    await openWorkspaceView(page, "map");
+    await expect(page.locator(".ws")).toHaveCount(0);
     await layersButton.click();
-    await expect(report).toHaveCount(0);
+
     await expect(legend).toBeVisible();
     await expect(cadastre).not.toBeChecked();
     await page.keyboard.press("Escape");
     await expect(layersButton).toBeFocused();
-    await expect(sources).toHaveAttribute("aria-expanded", "true");
+    await expect(sources).toHaveCount(0);
     await expect(boundary).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -112,9 +114,9 @@ for (const viewport of [
     await page
       .getByRole("button", { name: "Sprawdź wodę na tej działce" })
       .click();
-    await openFullReport(page);
+    await openWorkspaceView(page, "map");
     await expect(
-      page.getByRole("complementary", { name: "Raport" }),
+      page.getByRole("application", { name: /^Mapa/ }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Warstwy mapy" }).click();
 

@@ -48,6 +48,7 @@ import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
 import { hasLocalFundingSection, useLocalFunding } from "./report/LocalFunding";
 import { ContractorsContext } from "./report/NearbyContractors";
+import { PrintReport, useParcelPrint } from "./report/PrintReport";
 import { ReportPanel } from "./report/ReportPanel";
 import { PolaChat } from "./report/PolaChat";
 import { Tour, TourOffer } from "./tour/Tour";
@@ -71,7 +72,7 @@ import { MapControls } from "./ui/MapControls";
 import { LookupNotice, SearchBar } from "./ui/SearchBar";
 import { Sheet, type SheetSnap } from "./ui/Sheet";
 import { type Page, pageLabels, Workspace } from "./workspace/Workspace";
-import { loadPlan, type ParcelPlan, savePlan } from "./lib/plan";
+import { loadPlan, type ParcelPlan, savePlan, togglePlanned } from "./lib/plan";
 import polaAvatar from "./assets/pola.png";
 
 type View =
@@ -130,6 +131,7 @@ function useApi(): { api: ApiService; isDemo: boolean } {
 
 export function App() {
   const { api, isDemo } = useApi();
+  const { printing, printParcel } = useParcelPrint();
   const mapHandle = useRef<MapHandle>(null);
   const requestRef = useRef<AbortController | null>(null);
   const lookupRef = useRef<AbortController | null>(null);
@@ -265,7 +267,7 @@ export function App() {
   const [tourRun, setTourRun] = useState(0);
 
   useEffect(() => {
-    if (view.name !== "intro" && !panelCollapsed) {
+    if (view.name !== "intro" && view.name !== "report" && !panelCollapsed) {
       panelView.current?.focus({ preventScroll: true });
     }
   }, [panelCollapsed, view.name]);
@@ -660,6 +662,7 @@ export function App() {
       .flatMap((layer) => layer.data.features.map((f) => f.geometry));
 
   const showAction = (action: Action) => {
+    setPage("mapa");
     setExpandedActionId(action.id);
     showLayers(action.layer_ids ?? [], true);
     setHighlight(null);
@@ -668,12 +671,14 @@ export function App() {
   };
 
   const showFinding = (finding: Finding) => {
+    setPage("mapa");
     showLayers(finding.layer_ids ?? [], true);
     setHighlight(null);
     flyTo(layerGeometries(finding.layer_ids ?? []));
   };
 
   const showPartner = (partner: Partner) => {
+    setPage("mapa");
     if (!partner.geometry) return;
     setHighlight(partner.geometry);
     flyTo([partner.geometry], 18);
@@ -681,10 +686,14 @@ export function App() {
 
   const toggleRisk = (risk: Risk, show: boolean) => {
     showLayers(risk.layer_ids ?? [], show);
-    if (show) flyTo(layerGeometries(risk.layer_ids ?? []));
+    if (show) {
+      setPage("mapa");
+      flyTo(layerGeometries(risk.layer_ids ?? []));
+    }
   };
 
   const handlePinClick = (actionId: string) => {
+    setPage("dzialania");
     setExpandedActionId(actionId);
     setScrollRequest((n) => n + 1);
     setView({ name: "report" });
@@ -694,7 +703,7 @@ export function App() {
   };
 
   const showReport = view.name === "report" && report !== null;
-  const panelOpen = view.name !== "intro" && !panelCollapsed;
+  const panelOpen = view.name !== "intro" && !showReport && !panelCollapsed;
   const sheetOpen = panelOpen || layersOpen;
   const mobileSheetHeight = layersOpen
     ? 54
@@ -739,6 +748,7 @@ export function App() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-run on every layout change
   useEffect(() => {
     if (!showReport) return;
+    if (page === "mapa" && focus) return;
     const timer = window.setTimeout(() => mapHandle.current?.resetView(), 120);
     return () => window.clearTimeout(timer);
   }, [embedMap, page, showReport]);
@@ -751,17 +761,21 @@ export function App() {
         key={`${report.parcel.id}:${report.parcel.parcel_ids?.join(",") ?? ""}:${report.crop}:${report.analysis_date}`}
         report={report}
         crops={crops}
-        visibleLayers={visibleLayers}
+        planControl={(action) => (
+          <button
+            className="ws-plan-toggle"
+            type="button"
+            aria-pressed={Boolean(plan[action.id])}
+            onClick={() => updatePlan(togglePlanned(plan, action.id))}
+          >
+            {plan[action.id] ? "W planie" : "Dodaj do planu"}
+          </button>
+        )}
         expandedActionId={expandedActionId}
         scrollRequest={scrollRequest}
-        isDemo={isDemo}
         onExpandAction={setExpandedActionId}
         onShowAction={showAction}
-        onShowFinding={showFinding}
         onShowPartner={showPartner}
-        onToggleRisk={toggleRisk}
-        onNewParcel={closePanel}
-        onChangeCrop={changeCrop}
       />
     </ContractorsContext.Provider>
   ) : null;
@@ -836,7 +850,7 @@ export function App() {
           />
         );
       case "report":
-        return reportPanel;
+        return null;
     }
   })();
 
@@ -874,7 +888,7 @@ export function App() {
     showReport: () => {
       setPolaOpen(false);
       setLayersOpen(false);
-      setPage("mapa");
+      setPage("dzialania");
       setPanelCollapsed(false);
       if (isMobile) setSnap("full");
       setView((current) =>
@@ -1036,7 +1050,7 @@ export function App() {
               <span className="tool-badge">{fields.length}</span>
             ) : null}
           </button>
-          {view.name !== "intro" ? (
+          {view.name !== "intro" && !showReport ? (
             <button
               type="button"
               ref={panelButton}
@@ -1140,7 +1154,9 @@ export function App() {
           polaOpen={polaOpen}
           polaAnswer={polaAnswer}
           plan={plan}
-          localFunding={localFunding}
+          actionResources={reportPanel}
+          onToggleRisk={toggleRisk}
+          onShowFinding={showFinding}
           visibleLayers={visibleLayers}
           onPage={goToPage}
           onCropChange={changeCrop}
@@ -1161,22 +1177,21 @@ export function App() {
           onTogglePola={() => setPolaOpen((open) => !open)}
           onNewParcel={closePanel}
           onAddParcel={addParcelToAnalysis}
-          onPrint={() => {
-            goToPage("mapa");
-            window.setTimeout(() => window.print(), 400);
-          }}
-          onShowAction={(action) => {
-            goToPage("mapa");
-            showAction(action);
-          }}
-          onShowPartner={(partner) => {
-            goToPage("mapa");
-            showPartner(partner);
-          }}
+          onPrint={printParcel}
+          onShowAction={showAction}
           onLayerToggle={(id, visible) => showLayers([id], visible)}
           onMapSlot={handleMapSlot}
         />
       ) : null}
+      {showReport && printing && (
+        <PrintReport
+          report={report}
+          visibleLayers={visibleLayers}
+          isDemo={isDemo}
+          plan={plan}
+          localFunding={localFunding}
+        />
+      )}
       {showReport && page === "mapa" && !isMobile ? (
         <nav className="ws-float-nav no-print" aria-label="Widoki">
           {(["pulpit", "dzialania", "mapa"] as const).map((p) => (

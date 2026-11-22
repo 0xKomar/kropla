@@ -1,8 +1,11 @@
+.paper {
+  display: none;
+}
 @page {
   size: A4;
   margin: 15mm 16mm 17mm;
   @bottom-left {
-    content: "Woda na polu  /  Raport wodny";
+    content: "Kropla  /  Raport wodny";
     font: 8pt var(--font);
     color: var(--muted);
   }
@@ -13,15 +16,7 @@
   }
 }
 @media print {
-  .report {
-    color: var(--ink);
-    font: 10pt / 1.44 var(--font);
-    print-color-adjust: exact;
-  }
-  .report > :is(.report-header, .headline, .assessment-notice, .farm-decision) {
-    display: none;
-  }
-  .report .field-cover[hidden] {
+  .paper .field-cover[hidden] {
     display: block !important;
     break-after: page;
   }
@@ -129,182 +124,138 @@
     color: var(--muted);
     overflow-wrap: anywhere;
   }
-  .report .section {
-    display: block;
-    margin-top: 5mm;
-    border-top: 0.55mm solid var(--ink);
-  }
-  .report .section-heading,
-  .report .section-button {
-    break-after: avoid;
-  }
-  .report .section-button {
-    display: block;
-    padding: 3mm 0;
-    text-align: left;
-  }
-  .report .section-icon {
-    display: none;
-  }
-  .report .section-title {
-    color: var(--ink);
-    font: bold 17pt / 1.2 var(--font);
-  }
-  .report :is(.card-list, .section-body, .source-list, .local-call-list) {
-    display: block;
-  }
-  .report :is(.card, .local-call, .source) {
-    border: 0;
-    border-top: 0.25mm solid var(--hairline);
-    border-radius: 0;
-    box-shadow: none;
-    margin: 0;
-    padding: 3mm 0;
-  }
-  .report .card-title {
-    font-size: 11pt;
-  }
-  .report .why {
-    font-size: 9pt;
-  }
-}
-@media print {
-  .report *,
-  .report *::before,
-  .report *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-  .field-cover .print-pin circle {
-    fill: var(--ink);
-  }
-  .field-cover .print-pin .print-priority-ring {
-    fill: white;
-    stroke: var(--ink);
-    stroke-width: 2;
-  }
-  .field-cover .print-pin text {
-    fill: white;
-  }
-  .report .why :is(.why-method, .why-sources, .why-summary, .fact) {
-    font-size: 9pt;
-    line-height: 1.32;
-  }
-  .report :is(.card, .funding-item, .why, .local-call, .break-even-result) {
-    break-inside: avoid;
-  }
-  .report .funding-list {
-    display: block;
-  }
-  .report .funding-item {
-    overflow: visible;
-    padding: 2.5mm 0;
-    border: 0;
-    border-top: 0.25mm solid var(--hairline);
-    background: none;
-  }
-  .report :is(.funding-heading, .funding-title) {
-    break-after: avoid;
-  }
-  .report .funding-top {
-    justify-content: flex-start;
-    gap: 3mm;
-  }
-  .report .pin {
-    box-shadow: none;
-  }
-  .report .funding-source a::after {
-    content: none;
-  }
-  .report .action-body {
-    padding-inline: 0;
-  }
-  .report .facts {
-    background: none;
-  }
-  .report .fact dd {
-    text-align: right;
-  }
-  .report .break-even {
-    display: none;
-  }
 
-  .report
-    :is(.finding-head, .action-head, .card-title, .why-summary, .subheading) {
+  .app:has(.paper) > :not(.paper) {
+    display: none !important;
+  }
+  .app:has(.paper),
+  html:has(.paper),
+  body:has(.paper),
+  #root:has(.paper) {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .paper {
+    display: block;
+    color: var(--k-ink);
+    font: 10pt / 1.45 var(--font);
+    print-color-adjust: exact;
+    overflow-wrap: anywhere;
+  }
+  .paper section {
+    margin-bottom: 6mm;
+  }
+  .paper > section > h2 {
+    border-top: 0.5mm solid var(--k-ink);
+    padding-top: 3mm;
+    font-size: 19pt;
+    margin: 0 0 3mm;
+  }
+  .paper h2,
+  .paper h3 {
     break-after: avoid;
   }
-  .report .fact {
-    break-inside: avoid;
-  }
-}
-@media print {
-  .report .action-body .funding {
-    margin-inline: 0;
-  }
-  .report .funding-item::before {
-    display: none;
-  }
-  .report #sources {
-    break-before: page;
-  }
-  .report .limitations {
-    break-inside: avoid;
-  }
-}
-
-@media print {
-  .report #local {
-    break-before: page;
-  }
-  .report .local-call {
-    display: grid;
-    grid-template-columns: 34mm minmax(0, 1fr);
-    column-gap: 6mm;
-    padding: 4mm 0;
-    overflow: visible;
-    font-size: 10pt;
-  }
-  .report .local-call::before {
-    display: none;
-  }
-  .report .local-call > * {
-    grid-column: 2;
-    margin: 0;
-  }
-  .report .local-call .local-call-top {
-    grid-column: 1;
-    grid-row: 1 / span 4;
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    justify-content: start;
-    gap: 1.5mm;
-  }
-  .report .local-call .local-chip {
-    padding: 0;
-    background: transparent;
-    font-size: 9pt;
-    font-weight: 650;
-    white-space: normal;
-  }
-  .report .local-call-title {
+  .paper h3 {
+    margin: 0 0 1mm;
     font-size: 12pt;
-    line-height: 1.22;
   }
-  .report .local-call-institution {
-    margin-top: 1mm;
-    color: var(--muted);
+  .paper p {
+    margin: 1.5mm 0;
+    orphans: 3;
+    widows: 3;
   }
-  .report .local-call .local-call-terms {
-    background: transparent;
-    padding: 0;
-    margin: 2mm 0;
+  .paper .paper-lead {
+    font-size: 13pt;
+    font-weight: 600;
   }
-  .report .local-call .funding-term {
-    grid-template-columns: 21mm minmax(0, 1fr);
+  .paper-entry {
+    break-inside: avoid;
+    padding: 3mm 0;
+    border-bottom: 0.2mm solid #d5dacd;
+  }
+  .paper-entry h3 b {
+    display: inline-block;
+    background: var(--k-ink);
+    color: white;
+    padding: 0 1.6mm;
+    border-radius: 1.4mm;
+    font-size: 9pt;
+    vertical-align: middle;
+  }
+  .paper .paper-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 6mm;
+    border-bottom: 0.2mm solid #d5dacd;
     padding: 1mm 0;
   }
-  .report .local-call .local-call-source {
-    margin-top: 1.5mm;
+  .paper .water-chart {
+    max-width: 118mm;
+    margin: 3mm 0;
+  }
+  .paper .source-list {
+    display: block;
+  }
+  .paper .source {
+    padding: 2mm 0;
+    border: 0;
+    border-top: 0.2mm solid #d5dacd;
+    border-radius: 0;
+  }
+  .paper a {
+    color: inherit;
+  }
+  .paper .field-mast strong {
+    font-size: 17pt;
+  }
+  .field-mast strong svg {
+    background: var(--k-lime-400);
+    border-radius: 50%;
+    padding: 1mm;
+    box-sizing: content-box;
+  }
+  .paper .field-conclusion {
+    background: var(--k-surface-muted);
+    padding: 5mm;
+    border-radius: 4mm;
+    border: 0;
+  }
+  .paper .field-cover .print-map svg {
+    border-radius: 3mm;
+  }
+  .paper .source-use,
+  .paper small {
+    color: var(--k-ink-muted);
+  }
+}
+
+@media print {
+  .paper .print-pin text {
+    fill: white;
+  }
+  .paper .print-pin circle {
+    fill: var(--k-ink);
+  }
+  .paper .print-pin .print-priority-ring {
+    fill: var(--k-lime-400);
+  }
+  .paper .source-list {
+    columns: 2;
+    column-gap: 7mm;
+  }
+  .paper .source {
+    display: block;
+    break-inside: avoid;
+  }
+  .paper .source :is(.source-meta, .source-use) {
+    display: block;
+  }
+  .paper .source a::after {
+    content: none;
+  }
+
+  .paper .limitations li {
+    break-inside: avoid;
   }
 }

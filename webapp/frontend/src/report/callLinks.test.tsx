@@ -137,17 +137,12 @@ describe("ReportPanel funding links", () => {
       <ReportPanel
         report={{ ...zakrzowReport, analysis_date: "2026-11-22" }}
         crops={mockCrops}
-        visibleLayers={{}}
         expandedActionId={null}
         scrollRequest={0}
-        isDemo
         localFunding={loaded}
         onExpandAction={onExpandAction}
         onShowAction={onShowAction}
-        onShowFinding={vi.fn()}
         onShowPartner={vi.fn()}
-        onToggleRisk={vi.fn()}
-        onNewParcel={vi.fn()}
       />,
     );
     return { onExpandAction, onShowAction };
@@ -159,11 +154,6 @@ describe("ReportPanel funding links", () => {
     expect(plain(hint?.textContent)).toBe(
       "Możliwe dofinansowanie: ok. 3 500 zł · 1 otwarty nabór w okolicy",
     );
-    const decision = document.querySelector(".farm-decision") as Node;
-    expect(
-      decision.compareDocumentPosition(hint as Node) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
     const actions = screen.getByRole("button", { name: /Co warto zrobić/ });
     expect(actions.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(screen.getByRole("button", { name: /ok\. 3/ }));
@@ -173,9 +163,8 @@ describe("ReportPanel funding links", () => {
   it("opens and shows the action a call is about", () => {
     const { onExpandAction, onShowAction } = renderPanel();
     fireEvent.click(screen.getByRole("button", { name: /Z1 – Zastawka/ }));
-    const z1 = zakrzowReport.actions.find((action) => action.id === "Z1");
     expect(onExpandAction).toHaveBeenCalledWith("Z1");
-    expect(onShowAction).toHaveBeenCalledWith(z1);
+    expect(onShowAction).not.toHaveBeenCalled();
     expect(
       screen
         .getByRole("button", { name: /Co warto zrobić/ })

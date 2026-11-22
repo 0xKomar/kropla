@@ -755,10 +755,7 @@ export function MapView({
             Jak to działa?
           </button>
         ) : null}
-        <span className="status-credit">
-          <b>Prototyp konkursowy · HackNation 2026</b>
-          <span> · {baseSource}</span>
-        </span>
+        <span className="status-credit">{baseSource}</span>
         <div ref={attributionHost} className="map-attribution" />
       </footer>
     </>

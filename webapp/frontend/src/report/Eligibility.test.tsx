@@ -606,18 +606,13 @@ describe("ReportPanel eligibility buttons", () => {
       <ReportPanel
         report={zakrzowReport}
         crops={mockCrops}
-        visibleLayers={{}}
         expandedActionId="W"
         scrollRequest={0}
-        isDemo
         eligibility={eligibility}
         {...(localFunding ? { localFunding } : {})}
         onExpandAction={vi.fn()}
         onShowAction={vi.fn()}
-        onShowFinding={vi.fn()}
         onShowPartner={vi.fn()}
-        onToggleRisk={vi.fn()}
-        onNewParcel={vi.fn()}
       />,
     );
   }

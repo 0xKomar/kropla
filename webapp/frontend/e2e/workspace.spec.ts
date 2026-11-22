@@ -75,10 +75,8 @@ test("desktop: Pulpit with the map in a card, actions page, weir papers and dock
     page.getByRole("button", { name: "Mój plan · 1/4" }),
   ).toBeVisible();
 
-  await nav.getByRole("button", { name: "Mapa i raport" }).click();
-  await expect(
-    page.getByRole("complementary", { name: "Raport" }),
-  ).toBeVisible();
+  await nav.getByRole("button", { name: "Mapa" }).click();
+  await expect(page.getByRole("application", { name: /^Mapa/ })).toBeVisible();
   await page
     .getByRole("navigation", { name: "Widoki" })
     .getByRole("button", { name: "Pulpit" })
@@ -102,10 +100,28 @@ test("phone: the tab bar switches between real views", async ({ page }) => {
     page.getByRole("heading", { name: "Zastawka Z2" }),
   ).toBeVisible();
   await tabs.getByRole("button", { name: "Mapa", exact: true }).click();
-  await expect(
-    page.getByRole("complementary", { name: "Raport" }),
-  ).toBeVisible();
+  await expect(page.getByRole("application", { name: /^Mapa/ })).toBeVisible();
   await expect(page.locator(".ws")).toHaveCount(0);
   await tabs.getByRole("button", { name: "Pola" }).click();
   await expect(page.getByRole("dialog", { name: "Pola" })).toBeVisible();
+});
+
+test("printing from the dashboard keeps the view and prints one parcel cover", async ({
+  page,
+}) => {
+  await analyse(page);
+  await page.evaluate(() => {
+    window.print = () => window.dispatchEvent(new Event("beforeprint"));
+  });
+  await page.getByRole("button", { name: "Drukuj raport" }).click();
+  await page.emulateMedia({ media: "print" });
+  const paper = page.getByRole("article", { name: "Raport do wydruku" });
+  await expect(
+    paper.getByRole("heading", { name: "Działka 271/2 · Zakrzów" }),
+  ).toBeVisible();
+  await expect(paper.locator(".print-map")).toHaveCount(1);
+  await expect(page.locator(".ws")).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  await expect(page.getByRole("main", { name: "Pulpit" })).toBeVisible();
 });

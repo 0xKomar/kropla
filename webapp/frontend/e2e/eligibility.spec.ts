@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openFullReport } from "./open-map";
+import { openWorkspaceView } from "./open-map";
 
 const CHECK = "Sprawdź, czy moja działka spełnia warunki";
 
@@ -21,8 +21,8 @@ test("tryb pokazowy sprawdza warunki dopłaty i naboru bez sieci", async ({
   await page
     .getByRole("button", { name: "Sprawdź wodę na tej działce" })
     .click();
-  await openFullReport(page);
-  const report = page.getByRole("complementary", { name: "Raport" });
+  await openWorkspaceView(page, "actions");
+  const report = page.getByRole("main", { name: "Działania i wnioski" });
 
   // Local calls: verified deadline with its quote behind a disclosure.
   const local = report.getByRole("region", {

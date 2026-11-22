@@ -555,6 +555,7 @@
   .app[data-tabs="on"] .pola-launcher {
     display: none;
   }
+  .app[data-tabs="on"] .basemap,
   .app[data-tabs="on"] .map-tools {
     bottom: calc(var(--status-height) + var(--tabbar-height) + 12px);
   }

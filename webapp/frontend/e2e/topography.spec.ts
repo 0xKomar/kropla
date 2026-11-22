@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openMap, openFullReport } from "./open-map";
+import { openMap, openWorkspaceView } from "./open-map";
 
 const image = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEElEQVR4nGPgr3j2nwEZAAAj/QJtwc46xgAAAABJRU5ErkJggg==",
@@ -79,9 +79,9 @@ for (const width of [1400, 390]) {
     await page
       .getByRole("button", { name: "Sprawdź wodę na tej działce" })
       .click();
-    await openFullReport(page);
+    await openWorkspaceView(page, "map");
     await expect(
-      page.getByRole("complementary", { name: "Raport" }),
+      page.getByRole("application", { name: /^Mapa/ }),
     ).toBeVisible();
     await button.click();
     await expect(label("Drogi")).toHaveCount(1);

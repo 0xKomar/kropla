@@ -796,3 +796,26 @@
     justify-content: center;
   }
 }
+
+.ws-resources .section {
+  background: var(--k-surface);
+  padding: 0 18px;
+  border: 1px solid var(--k-border);
+  border-radius: 16px;
+  margin: 12px 0;
+}
+.ws-resources .ws-plan-toggle {
+  margin: 0 14px 10px;
+}
+.ws-side > details > summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+@media (max-width: 480px) {
+  .ws-header {
+    flex-wrap: wrap;
+  }
+  .ws-header .ws-select {
+    max-width: 120px;
+  }
+}

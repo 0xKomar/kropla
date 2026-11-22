@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { openMap, openFullReport } from "./open-map";
+import { openMap, openWorkspaceView } from "./open-map";
 import type { ParcelReport, ReportPending } from "../src/api/types";
 const zakrzowReport = JSON.parse(
   readFileSync(
@@ -142,11 +142,6 @@ test("a mobile user automatically receives the complete native report after two 
   await expect(
     workspace.getByText(/Kukurydza.*model wskazuje stres wodny.*Wzrost SWI/),
   ).toBeVisible();
-  await openFullReport(page);
-  await expect(
-    page.getByRole("button", { name: /Co warto zrobić/ }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Historia wody na działce" }).click();
   await expect(swi.getByText(/odczyt z 9 czerwca 2025/i)).toBeVisible();
   await expect(
     swi.getByText(/5 czerwca 2025.*9 czerwca 2025.*\+0,5 pkt/),
@@ -159,6 +154,7 @@ test("a mobile user automatically receives the complete native report after two 
     expect(url.searchParams.get("terrain_mode")).toBe("native");
   }
 
+  await openWorkspaceView(page, "map");
   await page.getByRole("button", { name: "Warstwy mapy" }).click();
   await expect(
     page.getByRole("dialog", { name: "Warstwy i legenda" }),
