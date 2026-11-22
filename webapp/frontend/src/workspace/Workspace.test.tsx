@@ -40,6 +40,7 @@ function renderWorkspace(overrides: Partial<WorkspaceProps> = {}) {
     onAddParcel: vi.fn(),
     onPrint: vi.fn(),
     onShowAction: vi.fn(),
+    onOpenFundingAction: vi.fn(),
     onLayerToggle: vi.fn(),
     onMapSlot: vi.fn(),
     ...overrides,

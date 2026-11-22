@@ -1155,6 +1155,8 @@ export function App() {
           polaAnswer={polaAnswer}
           plan={plan}
           actionResources={reportPanel}
+          onOpenFundingAction={(action) => handlePinClick(action.id)}
+          localFunding={localFunding}
           onToggleRisk={toggleRisk}
           onShowFinding={showFinding}
           visibleLayers={visibleLayers}
