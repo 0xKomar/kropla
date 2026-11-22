@@ -3,6 +3,9 @@ import type { paths } from "./schema";
 import type {
   Crop,
   CropCode,
+  EligibilityCheck,
+  EligibilityRequest,
+  EligibilityStart,
   LocalFunding,
   ParcelSummary,
   PolaChatRequest,
@@ -62,6 +65,12 @@ export interface ApiService {
     signal?: AbortSignal,
     analysisDate?: string,
   ): Promise<LocalFunding>;
+  /** Starts the "Czy się kwalifikuję?" check of one call; poll `eligibility` for the result. */
+  startEligibility(
+    request: EligibilityRequest,
+    signal?: AbortSignal,
+  ): Promise<EligibilityStart>;
+  eligibility(runId: string, signal?: AbortSignal): Promise<EligibilityCheck>;
   chat(query: PolaChatRequest, signal?: AbortSignal): Promise<PolaChatResponse>;
 }
 
@@ -163,6 +172,22 @@ export function createApiService(
               ...(analysisDate ? { date: analysisDate } : {}),
             },
           },
+          signal: signal ?? null,
+        }),
+        signal,
+      ),
+    startEligibility: (request, signal) =>
+      unwrap<EligibilityStart>(
+        client.POST("/api/funding/eligibility", {
+          body: request,
+          signal: signal ?? null,
+        }),
+        signal,
+      ),
+    eligibility: (runId, signal) =>
+      unwrap<EligibilityCheck>(
+        client.GET("/api/funding/eligibility/{run_id}", {
+          params: { path: { run_id: runId } },
           signal: signal ?? null,
         }),
         signal,

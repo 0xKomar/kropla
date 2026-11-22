@@ -9,6 +9,11 @@ validates every field, keeps only http(s) links, matches the named area against 
 gmina / powiat / voivodeship, and computes the call status from the parsed dates. Nothing on a
 page can change what the code does.
 
+Nothing is taken on the model's word: dates, rate and cap are kept only when they appear in the
+page text Exa returned, and the evidence quote shown to the farmer must appear there verbatim.
+A date that does not verify is dropped, so the status falls back to 'unknown' rather than
+'open' from a misread deadline.
+
 Without `EXA_API_KEY` (or `EXA_KEY`) the search is disabled and makes no HTTP calls. Successful
 results are cached per gmina (memory and disk) for `CACHE_TTL`.
 """
@@ -57,9 +62,9 @@ CACHE_TTL = timedelta(days=7)
 RETRY_TTL = timedelta(minutes=20)
 # Upper bound on uncached search plans per day (each is up to MAX_SEARCHES paid searches).
 DAILY_PLANS_ENV = "KOWR_FUNDING_DAILY_PLANS"
-DEFAULT_DAILY_PLANS = 300
+DEFAULT_DAILY_PLANS = 220  # ~0.09 USD per plan: ~20 USD per day
 # Bump when queries, prompt or filters change so cached answers are recomputed.
-PLAN_VERSION = 2
+PLAN_VERSION = 3
 
 REQUEST_TIMEOUT_S = 12.0
 RATE_LIMIT_PAUSE_S = 1.5
@@ -71,6 +76,9 @@ NATIONAL_LOOKBACK = timedelta(days=183)  # ~6 months
 CLOSED_KEEP = timedelta(days=365)
 MAX_ITEMS = 8
 TEXT_LIMIT = 300
+# Page text returned with each result, used only to verify the extracted fields.
+PAGE_TEXT_CHARS = 8000
+EVIDENCE_LIMIT = 300
 
 NOTE_OK = (
     "Nabory znalezione automatycznie w internecie. Terminy i warunki mogą się zmienić – "
@@ -162,6 +170,9 @@ open_from, open_to: pierwszy i ostatni dzień składania wniosków w formacie RR
 data jest na stronie (np. "od 1 do 15 kwietnia 2026" daje 2026-04-01 i 2026-04-15). Nie zgaduj \
 roku; gdy brak terminu, zostaw "".
 rate: poziom dofinansowania, np. "50% kosztów". cap: maksymalna kwota, np. "do 7 000 zł".
+quote: dosłowny fragment strony (najwyżej 300 znaków), skopiowany bez żadnych zmian, który \
+zawiera termin składania wniosków, a jeśli się da także stawkę lub kwotę dotacji. Nie \
+parafrazuj i nie łącz zdań z różnych miejsc; gdy na stronie nie ma terminu, zostaw "".
 eligible: kto może złożyć wniosek, krótko, np. "właściciele nieruchomości na terenie gminy".
 farmer_relevant: true, gdy z dotacji może skorzystać rolnik, właściciel nieruchomości na wsi \
 albo spółka wodna na studnię, wodę opadową, retencję, melioracje, nawadnianie lub zadrzewienia. \
@@ -188,6 +199,7 @@ SUMMARY_SCHEMA: dict[str, Any] = {
         "cap": {"type": "string"},
         "eligible": {"type": "string"},
         "farmer_relevant": {"type": "boolean"},
+        "quote": {"type": "string", "description": "dosłowny fragment strony z terminem"},
     },
     "required": ["is_call", "program", "area", "level", "topic", "farmer_relevant"],
 }
@@ -468,6 +480,271 @@ def domain(url: str) -> str:
     return host.removeprefix("www.")
 
 
+# --------------------------------------------------------------------------- verification
+#
+# The extraction model reads the whole page and sometimes misreads a deadline or rate, and its
+# answers vary between runs. Every fact we show is therefore checked against the page text Exa
+# returned: the evidence quote must appear verbatim (up to case, accents, punctuation and
+# whitespace; '...' separates parts quoted from different places), each date must appear in some
+# Polish or numeric form, and every number in the rate and cap must appear too.
+
+_DASHES = dict.fromkeys(map(ord, "‐‑‒–—―−"), "-")
+_SPACES = dict.fromkeys(map(ord, "    \t\r\n\f\v"), " ")
+_ELLIPSIS = re.compile(r"\[\s*(?:\.\.\.|…)\s*\]|\.\.\.|…")
+QUOTE_PART_MIN = 10
+_MONTH_NAMES = {
+    1: "stycz",
+    2: "lut",
+    3: "mar[cz]",
+    4: "kwie",
+    5: "maj",
+    6: "czerw",
+    7: "lip",
+    8: "sierp",
+    9: "wrze",
+    10: "pazdz",
+    11: "listop",
+    12: "grud",
+}
+_ROMAN = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii")
+# A date written without its year ('do 15 kwietnia') counts when the nearest year written on
+# the page, within this many characters, is the extracted year.
+YEAR_WINDOW = 1000
+
+
+def page_text(result: dict[str, Any]) -> str:
+    raw = result.get("text")
+    return unicodedata.normalize("NFC", raw) if isinstance(raw, str) else ""
+
+
+def fold(text: str) -> str:
+    """Lowercase ASCII copy of NFC text with the same length, so match offsets map back."""
+    out = []
+    for c in text.translate(_DASHES).translate(_SPACES).lower():
+        if c.isascii():
+            out.append(c)
+            continue
+        base = unicodedata.normalize("NFD", c.translate(_POLISH))[0]
+        out.append(base if base.isascii() else " ")
+    return "".join(out)
+
+
+def quote_in(quote: str | None, text: str) -> bool:
+    """True when the quote (or each part between ellipses) appears in the text."""
+    if not quote:
+        return False
+    parts = [norm(p) for p in _ELLIPSIS.split(quote)]
+    parts = [p for p in parts if p]
+    haystack = norm(text)
+    if not any(len(p) >= QUOTE_PART_MIN for p in parts):
+        return False
+    return all(quote_part_ok(p, haystack) for p in parts)
+
+
+def quote_part_ok(part: str, haystack: str) -> bool:
+    """A normalised quote part found in the normalised page. A short part ('r.', 'oraz') is
+    shown to the farmer too, so it must also be on the page and must not carry a number: a
+    fragment like 'do 30.12' would otherwise slip an invented date into verified evidence."""
+    if len(part) < QUOTE_PART_MIN and re.search(r"\d", part):
+        return False
+    return part in haystack
+
+
+def _date_patterns(day: date, *, end: bool = False) -> tuple[re.Pattern[str], ...]:
+    d, m = rf"0?{day.day}", rf"0?{day.month}"
+    lead = r"(?<![\d.,])"
+    # 'od 1 do 15 kwietnia', '1-15.04.2026': the first day of a range shares the month. Only a
+    # start date may match that way; an end date must be the day written next to the month.
+    then = "" if end else r"(?:\s*(?:-|do|i)\s*\d{1,2})?"
+    name = rf"(?:{_MONTH_NAMES[day.month]})[a-z]*"
+    roman = rf"{_ROMAN[day.month - 1]}(?![a-z])"
+    return (
+        re.compile(rf"(?<!\d){day.year}\s*[-./]\s*{m}\s*[-./]\s*{d}(?!\d)"),
+        re.compile(rf"{lead}{d}{then}\s*[./-]\s*{m}(?!\d|\s*[./-]\s*\d{{1,2}}(?!\d))"),
+        re.compile(rf"{lead}{d}{then}\s*\.?\s+{name}"),
+        re.compile(rf"{lead}{d}{then}\s*[.]?\s*{roman}"),
+    )
+
+
+_YEAR_AFTER = re.compile(r"\s*[./-]?\s*(\d{4}|\d{2})(?!\d)")
+# 'Data ogłoszenia: 30.12.2025', 'opublikowano 04.12.2025', 'piątek, 6 lutego 2026': page
+# metadata, not a call date.
+_METADATA_DATE = re.compile(
+    r"(?:(?:poniedzialek|wtorek|sroda|czwartek|piatek|sobota|niedziela)\s*,\s*$)|"
+    r"(?:ogloszenia|publikacji|opublikowan[a-z]*|wytworzenia|modyfikacji|aktualizacji|"
+    r"wprowadzenia|udostepnienia|zmienian[a-z]*|zmiany|modyfikowan[a-z]*)(?:\s+dnia)?\s*:?\s*$"
+)
+_ANY_YEAR = re.compile(r"(?<!\d)20\d\d(?!\d)")
+# '§ 1.3', 'pkt 3.4', 'nr XII/2026': section numbers in uchwały look like a day and month.
+_SECTION_NUMBER = re.compile(r"(?:\bpkt|\bust|\bart|\brozdz|\bnr|\bpar)\.?\s*$")
+
+
+def _nearest_year(folded: str, start: int, end: int) -> str | None:
+    best: tuple[int, str] | None = None
+    lo = max(0, start - YEAR_WINDOW)
+    for m in _ANY_YEAR.finditer(folded, lo, end + YEAR_WINDOW):
+        distance = max(start - m.end(), m.start() - end, 0)
+        if best is None or distance < best[0]:
+            best = (distance, m.group())
+    return best[1] if best else None
+
+
+def find_date(day: date | None, text: str, *, end: bool = False) -> tuple[int, int] | None:
+    """Offsets of `day` written in the text ('2026-04-15', '15.04.2026', '15 kwietnia 2026',
+    'do 15 kwietnia' with 2026 nearby, '15 IV 2026'), or None. With `end`, the first day of a
+    range ('od 1 do 15 kwietnia') does not count, so a misread closing date is not confirmed."""
+    if day is None or not text:
+        return None
+    folded = fold(text)
+    year = str(day.year)
+    iso, numeric, *named = _date_patterns(day, end=end)
+    for m in iso.finditer(folded):
+        if not _METADATA_DATE.search(folded, max(0, m.start() - 40), m.start()):
+            return m.span()
+    for pattern in (numeric, *named):
+        for m in pattern.finditer(folded):
+            if _METADATA_DATE.search(folded, max(0, m.start() - 40), m.start()):
+                continue
+            if pattern is numeric and (
+                _SECTION_NUMBER.search(folded, max(0, m.start() - 12), m.start())
+                or "§" in text[max(0, m.start() - 4) : m.start()]
+            ):
+                continue
+            if y := _YEAR_AFTER.match(folded, m.end()):
+                written = y[1]
+                if written in (year, year[2:]):
+                    return m.start(), y.end()
+                if len(written) == 4:
+                    continue  # the same day of another year
+            if _nearest_year(folded, m.start(), m.end()) == year:
+                return m.span()
+    return None
+
+
+_NUMBER = re.compile(
+    r"(?<![\d,])(\d{1,3}(?:[ .]\d{3})+|\d+)(?:,(\d+))?(?:\s*(tys|mln))?"
+    r"(?:\s*\.?\s*(%|proc[a-z]*|zl(?:otych|oty|ote)?|pln|euro|eur)(?![a-z]))?"
+)
+
+
+def _unit_kind(m: re.Match[str]) -> str | None:
+    if m[4] == "%" or (m[4] or "").startswith("proc"):
+        return "percent"
+    return "money" if m[4] or m[3] else None
+
+
+def _amounts(text: str) -> set[tuple[float, str | None]]:
+    """(number, unit kind) pairs: kind is 'percent', 'money' or None for a bare number.
+    '200 tys.' counts as 200 and as 200000 (money)."""
+    found: set[tuple[float, str | None]] = set()
+    for m in _NUMBER.finditer(fold(text)):
+        value = float(re.sub(r"[ .]", "", m[1]) + (f".{m[2]}" if m[2] else ""))
+        kind = _unit_kind(m)
+        found.add((value, kind))
+        if m[3]:
+            found.add((value * (1000 if m[3] == "tys" else 1_000_000), "money"))
+    return found
+
+
+def amount_in(value: str | None, text: str) -> bool:
+    """True when every number in a rate or cap ('do 7 000 zł', '50%') appears in the text with
+    the same kind of unit: '50%' needs '50 %' or '50 procent', not a '50' in a street address.
+
+    '200 tys. euro' matches '200 tys.' or '200 000 euro' on the page.
+    """
+    if not value:
+        return False
+    wanted = set()
+    for m in _NUMBER.finditer(fold(value)):
+        number = float(re.sub(r"[ .]", "", m[1]) + (f".{m[2]}" if m[2] else ""))
+        if m[3]:
+            number *= 1000 if m[3] == "tys" else 1_000_000
+        kind = _unit_kind(m)
+        wanted.add((number, kind))
+    if not wanted:
+        return False
+    page = _amounts(text)
+    return all(
+        any(n == number and (kind is None or k == kind) for n, k in page) for number, kind in wanted
+    )
+
+
+def _clip(text: str, limit: int = EVIDENCE_LIMIT) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= limit else text[: limit - 1].rsplit(" ", 1)[0] + "…"
+
+
+_MARKDOWN = re.compile(r"(?m)^\s*#+\s|\*\*|__")
+
+
+def snippet(text: str, span: tuple[int, int], limit: int = EVIDENCE_LIMIT) -> str:
+    """Verbatim text around a match, cut at word boundaries."""
+    start, end = span
+    lo = max(0, min(start - limit // 3, len(text) - limit))
+    hi = min(len(text), lo + limit)
+    if lo > 0 and (cut := text.find(" ", lo, start)) >= 0:
+        lo = cut + 1
+    if hi < len(text) and (cut := text.rfind(" ", end, hi)) >= 0:
+        hi = cut
+    piece = " ".join(_MARKDOWN.sub(" ", text[lo:hi]).split())
+    return ("…" if lo > 0 else "") + piece + ("…" if hi < len(text) else "")
+
+
+@dataclass(frozen=True)
+class Verified:
+    """Extracted facts that survived the check against the page text."""
+
+    open_from: date | None
+    open_to: date | None
+    rate: str | None
+    cap: str | None
+    evidence: str | None
+    dropped: tuple[str, ...]  # names of fields the page text did not confirm
+
+
+def verify(
+    text: str,
+    *,
+    quote: str | None,
+    open_from: date | None,
+    open_to: date | None,
+    rate: str | None,
+    cap: str | None,
+) -> Verified:
+    dropped: list[str] = []
+    spans: dict[str, tuple[int, int]] = {}
+    kept: dict[str, Any] = {}
+    for name, day in (("open_from", open_from), ("open_to", open_to)):
+        span = find_date(day, text, end=name == "open_to")
+        if span is not None:
+            spans[name] = span
+        elif day is not None:
+            dropped.append(name)
+        kept[name] = day if span is not None else None
+    for name, value in (("rate", rate), ("cap", cap)):
+        ok = amount_in(value, text)
+        if value is not None and not ok:
+            dropped.append(name)
+        kept[name] = value if ok else None
+    # The evidence should show the deadline: the model's quote when it verifies and contains a
+    # kept date, else the page text around that date, else the verified quote alone.
+    quote_ok = quote_in(quote, text)
+    span = spans.get("open_to") or spans.get("open_from")
+    dates = [d for d in (kept["open_to"], kept["open_from"]) if d is not None]
+    evidence: str | None = None
+    in_quote = [
+        find_date(kept["open_to"], quote or "", end=True),
+        find_date(kept["open_from"], quote or ""),
+    ]
+    if quote_ok and (not dates or any(in_quote)):
+        evidence = _clip(quote or "")
+    elif span is not None:
+        evidence = snippet(text, span)  # verbatim by construction
+    elif quote_ok:
+        evidence = _clip(quote or "")
+    return Verified(**kept, evidence=evidence, dropped=tuple(dropped))
+
+
 # --------------------------------------------------------------------------- result filtering
 
 # Second line of defence when the extraction model marks an unrelated grant as relevant.
@@ -707,7 +984,16 @@ def to_call(
         # Regional and national calls are often open to public bodies only: without a stated
         # applicant, do not show an amount that reads as money on offer to the farmer.
         rate = cap = None
-    open_from, open_to = parse_date(data.get("open_from")), parse_date(data.get("open_to"))
+    claimed_from, claimed_to = parse_date(data.get("open_from")), parse_date(data.get("open_to"))
+    checked = verify(
+        page_text(result),
+        quote=_text(data.get("quote")),
+        open_from=claimed_from,
+        open_to=claimed_to,
+        rate=rate,
+        cap=cap,
+    )
+    open_from, open_to, rate, cap = checked.open_from, checked.open_to, checked.rate, checked.cap
     if open_from and open_to and open_to < open_from:
         open_from = None
     published = parse_date(result.get("publishedDate"))
@@ -723,7 +1009,7 @@ def to_call(
         return None
     if open_to is None and open_from is not None and open_from < today - CLOSED_KEEP:
         return None
-    if open_from is None and open_to is None and not is_official(host):
+    if claimed_from is None and claimed_to is None and not is_official(host):
         return None  # a news item without dates is not a call the farmer can act on
     return LocalCall(
         title=title,
@@ -739,6 +1025,8 @@ def to_call(
         url=url,
         published=published,
         source_domain=host,
+        evidence=checked.evidence,
+        verified=open_from is not None or open_to is not None,
     )
 
 
@@ -816,6 +1104,10 @@ def select_calls(calls: Iterable[LocalCall], today: date) -> list[LocalCall]:
                 if missing["open_from"] > end:
                     missing.pop("open_from")
             if missing:
+                # Merged dates come from a duplicate's own verified dates.
+                missing["verified"] = (
+                    True if {"open_from", "open_to"} & set(missing) else first.verified
+                )
                 kept[index] = first.model_copy(update=missing)
         for k in keys:  # duplicates lend their keys too, so chains of reports collapse
             owner.setdefault(k, index)
@@ -860,7 +1152,10 @@ def exa_search(client: httpx.Client, key: str, spec: SearchSpec) -> list[dict[st
         "type": "auto",
         "userLocation": "PL",
         "startPublishedDate": f"{spec.start.isoformat()}T00:00:00.000Z",
-        "contents": {"summary": {"query": SUMMARY_PROMPT, "schema": SUMMARY_SCHEMA}},
+        "contents": {
+            "text": {"maxCharacters": PAGE_TEXT_CHARS},
+            "summary": {"query": SUMMARY_PROMPT, "schema": SUMMARY_SCHEMA},
+        },
     }
     if spec.include_domains:
         body["includeDomains"] = list(spec.include_domains)
@@ -928,7 +1223,6 @@ def run_searches(
 _memory: dict[str, tuple[float, LocalFunding]] = {}
 _memory_lock = threading.Lock()
 _key_locks: dict[str, threading.Lock] = {}
-_plans_today: list[Any] = [None, 0]  # [Polish date, uncached plans started that day]
 
 
 def daily_plan_limit() -> int:
@@ -938,15 +1232,51 @@ def daily_plan_limit() -> int:
         return DEFAULT_DAILY_PLANS
 
 
+_daily_lock = threading.Lock()
+_daily: dict[str, tuple[date, int]] = {}  # counter name -> (Polish date, count)
+
+
+def _daily_path(name: str, today: date) -> Path:
+    return cache_dir() / f"{name}-{today.isoformat()}.count"
+
+
+def take_daily(name: str, today: date, limit: int) -> bool:
+    """Count one paid call against today's limit; False once it is used up.
+
+    The count is also kept on disk next to the cache, so a restart or redeploy does not reset
+    it. Separate worker processes still share it only through that file (last write wins).
+    """
+    with _daily_lock:
+        held = _daily.get(name)
+        count = held[1] if held and held[0] == today else 0
+        try:
+            count = max(count, int(_daily_path(name, today).read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            pass
+        if count >= limit:
+            _daily[name] = (today, count)
+            return False
+        _daily[name] = (today, count + 1)
+        path = _daily_path(name, today)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(str(count + 1), encoding="utf-8")
+            tmp.replace(path)
+        except OSError as exc:
+            log.warning("daily counter not written: %s", exc)
+        return True
+
+
+def reset_daily(name: str) -> None:
+    """Forget the in-memory count (tests); files under the cache directory stay."""
+    with _daily_lock:
+        _daily.pop(name, None)
+
+
 def _take_plan(today: date) -> bool:
     """Count one uncached search plan; False once today's limit is used up."""
-    with _memory_lock:
-        if _plans_today[0] != today:
-            _plans_today[0], _plans_today[1] = today, 0
-        if _plans_today[1] >= daily_plan_limit():
-            return False
-        _plans_today[1] += 1
-        return True
+    return take_daily("search-plans", today, daily_plan_limit())
 
 
 def cache_dir() -> Path:
@@ -1002,7 +1332,7 @@ def _store(key: str, value: LocalFunding) -> None:
 def clear_cache() -> None:
     with _memory_lock:
         _memory.clear()
-        _plans_today[0], _plans_today[1] = None, 0
+    reset_daily("search-plans")
 
 
 def search_area(
@@ -1207,6 +1537,7 @@ def main(argv: list[str] | None = None) -> None:
         dates = f"{c.open_from or '?'} – {c.open_to or '?'}"
         print(f"- [{c.status}] {c.level}/{c.topic} {c.title} | {c.institution} | {dates}")
         print(f"    {c.rate} | {c.cap} | {c.url}")
+        print(f"    {'verified' if c.verified else 'unverified'}: {c.evidence}")
     if out.note:
         print(out.note)
 
