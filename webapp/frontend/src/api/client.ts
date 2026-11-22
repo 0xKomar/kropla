@@ -3,6 +3,7 @@ import type { paths } from "./schema";
 import type {
   Crop,
   CropCode,
+  LocalFunding,
   ParcelSummary,
   PolaChatRequest,
   PolaChatResponse,
@@ -55,6 +56,12 @@ export interface ApiService {
   ): Promise<ParcelSummary>;
   searchParcel(query: string, signal?: AbortSignal): Promise<ParcelSummary>;
   report(query: ReportQuery, signal?: AbortSignal): Promise<ReportResult>;
+  /** Live search for subsidy calls near the parcel; loaded after the report. */
+  localFunding(
+    parcelId: string,
+    signal?: AbortSignal,
+    analysisDate?: string,
+  ): Promise<LocalFunding>;
   chat(query: PolaChatRequest, signal?: AbortSignal): Promise<PolaChatResponse>;
 }
 
@@ -146,6 +153,19 @@ export function createApiService(
         }),
         signal,
         true,
+      ),
+    localFunding: (parcelId, signal, analysisDate) =>
+      unwrap<LocalFunding>(
+        client.GET("/api/funding/local", {
+          params: {
+            query: {
+              parcel_id: parcelId,
+              ...(analysisDate ? { date: analysisDate } : {}),
+            },
+          },
+          signal: signal ?? null,
+        }),
+        signal,
       ),
     chat: (query, signal) =>
       unwrap<PolaChatResponse>(

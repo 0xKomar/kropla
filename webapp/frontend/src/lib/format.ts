@@ -5,6 +5,9 @@ import type {
   FundingStatus,
   LayerGroup,
   Level,
+  LocalCall,
+  LocalCallLevel,
+  LocalCallTopic,
   Partner,
   Risk,
   SeasonRating,
@@ -52,6 +55,79 @@ export function formatDate(isoDate: string): string {
     timeZone: "UTC",
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
+
+/** "15.06.2026" (or "15.06" without the year) from an ISO date, without timezone drift. */
+export function formatShortDate(isoDate: string, withYear = true): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
+  if (!match) return isoDate;
+  const [, year, month, day] = match;
+  return withYear ? `${day}.${month}.${year}` : `${day}.${month}`;
+}
+
+/** "20.11.2026, 09:30" for a timestamp, in Polish time whatever the device zone. */
+export function formatTimestamp(isoDateTime: string): string {
+  const date = new Date(isoDateTime);
+  if (Number.isNaN(date.getTime())) return isoDateTime;
+  const parts = new Intl.DateTimeFormat("pl-PL", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Warsaw",
+  }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("day")}.${part("month")}.${part("year")}, ${part("hour")}:${part("minute")}`;
+}
+
+/**
+ * Status chip text for a subsidy call found on the web. The status itself is computed by the
+ * backend from the call dates; this only words it. `referenceYear` drops the year from an
+ * upcoming start date when it falls in the same year.
+ */
+export function localCallStatusLabel(
+  call: Pick<LocalCall, "status" | "open_from" | "open_to">,
+  referenceYear?: number,
+): string {
+  switch (call.status) {
+    case "open":
+      return call.open_to
+        ? `Otwarty do ${formatShortDate(call.open_to)}`
+        : "Otwarty";
+    case "upcoming": {
+      if (!call.open_from) return "Wkrótce";
+      const sameYear =
+        referenceYear === undefined ||
+        call.open_from.startsWith(String(referenceYear));
+      return `Wkrótce od ${formatShortDate(call.open_from, !sameYear)}`;
+    }
+    case "closed":
+      return call.open_to
+        ? `Zakończony ${formatShortDate(call.open_to)}`
+        : "Zakończony";
+    default:
+      return "Termin nieznany";
+  }
+}
+
+export const localCallLevelLabels: Record<LocalCallLevel, string> = {
+  gmina: "Gmina",
+  powiat: "Powiat",
+  wojewodztwo: "Województwo",
+  kraj: "Kraj",
+};
+
+export const localCallTopicLabels: Record<LocalCallTopic, string> = {
+  studnia: "Studnia",
+  retencja: "Mała retencja",
+  deszczowka: "Deszczówka",
+  spolka_wodna: "Spółki wodne",
+  melioracja: "Melioracja",
+  zadrzewienia: "Zadrzewienia",
+  nawadnianie: "Nawadnianie",
+  inne: "Inne",
+};
 
 export function formatSeconds(seconds: number): string {
   return `${formatNumber(seconds, seconds < 10 ? 1 : 0)} s`;

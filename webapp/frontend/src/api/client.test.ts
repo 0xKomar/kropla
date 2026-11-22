@@ -33,6 +33,22 @@ describe("API service", () => {
     expect(url.searchParams.has("date")).toBe(false);
   });
 
+  it("asks for local subsidy calls by parcel id", async () => {
+    const request = vi.fn<typeof fetch>(() =>
+      Promise.resolve(Response.json({ status: "disabled", items: [] })),
+    );
+    const api = createApiService(baseUrl, request);
+
+    await expect(
+      api.localFunding("260305_5.0022.271/2", undefined, "2024-06-01"),
+    ).resolves.toMatchObject({ status: "disabled" });
+    const sent = request.mock.calls[0]?.[0] as Request;
+    const url = new URL(sent.url);
+    expect(url.pathname).toBe("/api/funding/local");
+    expect(url.searchParams.get("parcel_id")).toBe("260305_5.0022.271/2");
+    expect(url.searchParams.get("date")).toBe("2024-06-01");
+  });
+
   it("sends every selected parcel as one combined report request", async () => {
     const request = vi.fn<typeof fetch>(() =>
       Promise.resolve(Response.json({})),
