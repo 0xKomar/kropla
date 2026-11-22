@@ -13,6 +13,7 @@ import {
   DropIcon,
   ExclamationIcon,
   InfoIcon,
+  MapPinIcon,
   PersonIcon,
   PlusIcon,
   PrintIcon,
@@ -21,7 +22,15 @@ import {
 } from "../ui/icons";
 import { Actions } from "./Actions";
 import { Dashboard } from "./Dashboard";
+import { FarmDecision } from "./FarmDecision";
 import { Findings } from "./Findings";
+import {
+  actionableCallCount,
+  hasLocalFundingSection,
+  LocalFunding,
+  localFundingOpensByDefault,
+  type LocalFundingState,
+} from "./LocalFunding";
 import { Partners } from "./Partners";
 import { PrintMap } from "./PrintMap";
 import { RegionalSwi } from "./RegionalSwi";
@@ -33,17 +42,19 @@ import { WaterSection } from "./WaterSection";
 export type SectionId =
   | "findings"
   | "actions"
+  | "local"
   | "partners"
   | "risks"
   | "water"
   | "sources";
 
 const defaultOpen: Record<SectionId, boolean> = {
-  findings: true,
-  actions: true,
+  findings: false,
+  actions: false,
+  local: false,
   partners: false,
-  risks: true,
-  water: true,
+  risks: false,
+  water: false,
   sources: false,
 };
 
@@ -55,6 +66,8 @@ export interface ReportPanelProps {
   /** Changes when a map pin asks the panel to scroll to its action. */
   scrollRequest: number;
   isDemo: boolean;
+  /** "Nabory w twojej okolicy", loaded separately after the report; absent hides it. */
+  localFunding?: LocalFundingState | null;
   onExpandAction: (id: string | null) => void;
   onShowAction: (action: Action) => void;
   onShowFinding: (finding: Finding) => void;
@@ -73,6 +86,7 @@ export function ReportPanel({
   expandedActionId,
   scrollRequest,
   isDemo,
+  localFunding,
   onExpandAction,
   onShowAction,
   onShowFinding,
@@ -83,6 +97,19 @@ export function ReportPanel({
   focusRequest,
 }: ReportPanelProps) {
   const [open, setOpen] = useState(defaultOpen);
+  // The local calls arrive after the report: until the farmer toggles the section, it follows
+  // what was found (collapsed when every call is already over).
+  const [localToggled, setLocalToggled] = useState<{
+    parcelId: string;
+    open: boolean;
+  } | null>(null);
+  const localOpen =
+    localToggled?.parcelId === report.parcel.id
+      ? localToggled.open
+      : localFunding
+        ? localFundingOpensByDefault(localFunding)
+        : defaultOpen.local;
+  const localCount = localFunding ? actionableCallCount(localFunding) : 0;
   const rootRef = useRef<HTMLElement>(null);
   const toggle = (id: SectionId) => (value: boolean) =>
     setOpen((current) => ({ ...current, [id]: value }));
@@ -207,6 +234,22 @@ export function ReportPanel({
         <p className="assessment-notice">{assessmentReason}</p>
       ) : null}
 
+      <FarmDecision
+        report={report}
+        reason={assessmentReason}
+        onAction={(action) => {
+          toggle("actions")(true);
+          onExpandAction(action.id);
+          requestAnimationFrame(() =>
+            rootRef.current
+              ?.querySelector<HTMLButtonElement>(
+                `#action-${CSS.escape(action.id)} .action-head`,
+              )
+              ?.focus(),
+          );
+        }}
+        onRisk={(risk) => onToggleRisk(risk, true)}
+      />
       {!assessmentReason ? (
         <Dashboard
           report={report}
@@ -216,24 +259,6 @@ export function ReportPanel({
       ) : null}
 
       <PrintMap report={report} visibleLayers={visibleLayers} />
-
-      <Section
-        id="findings"
-        title={
-          assessmentReason
-            ? "Obserwacje do sprawdzenia w terenie"
-            : "Najważniejsze"
-        }
-        icon={<InfoIcon size={16} />}
-        open={open.findings}
-        onToggle={toggle("findings")}
-      >
-        <Findings
-          findings={report.findings}
-          sources={report.sources}
-          onShow={onShowFinding}
-        />
-      </Section>
 
       {!assessmentReason && report.actions.length > 0 ? (
         <Section
@@ -245,6 +270,12 @@ export function ReportPanel({
           onToggle={toggle("actions")}
         >
           <Actions
+            key={
+              report.generated_at +
+              parcel.id +
+              report.analysis_date +
+              report.crop
+            }
             actions={report.actions}
             partners={report.partners}
             sources={report.sources}
@@ -254,6 +285,39 @@ export function ReportPanel({
           />
         </Section>
       ) : null}
+
+      {hasLocalFundingSection(localFunding) ? (
+        <Section
+          id="local"
+          title="Nabory w twojej okolicy"
+          icon={<MapPinIcon size={16} />}
+          {...(localCount > 0 ? { count: localCount } : {})}
+          open={localOpen}
+          onToggle={(value: boolean) =>
+            setLocalToggled({ parcelId: report.parcel.id, open: value })
+          }
+        >
+          <LocalFunding state={localFunding} commune={parcel.commune} />
+        </Section>
+      ) : null}
+
+      <Section
+        id="findings"
+        title={
+          assessmentReason
+            ? "Obserwacje do sprawdzenia w terenie"
+            : "Obserwacje z modelu"
+        }
+        icon={<InfoIcon size={16} />}
+        open={open.findings}
+        onToggle={toggle("findings")}
+      >
+        <Findings
+          findings={report.findings}
+          sources={report.sources}
+          onShow={onShowFinding}
+        />
+      </Section>
 
       {!assessmentReason && report.partners.length > 0 ? (
         <Section

@@ -9,6 +9,10 @@ services:
     envVars:
       - key: PARCELS_ARCHIVE_CACHE
         value: /var/data/archives
+      - key: KOWR_FUNDING_CACHE
+        value: /var/data/funding-search
+      - key: EXA_API_KEY
+        sync: false
     disk:
       name: source-data
       mountPath: /var/data

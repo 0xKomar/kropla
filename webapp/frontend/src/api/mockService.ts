@@ -38,6 +38,11 @@ export function createMockService(reportDelayMs = 6000): ApiService {
         analysis_date: date ?? zakrzowReport.analysis_date,
       };
     },
+    async localFunding(_parcelId, signal) {
+      await wait(Math.min(reportDelayMs, 1500), signal);
+      return (await import("../mocks/skalbmierzLocalFunding"))
+        .skalbmierzLocalFunding;
+    },
     chat(query, signal) {
       return createApiService(window.location.origin).chat(query, signal);
     },

@@ -45,6 +45,13 @@ test("tryb pokazowy prowadzi od wyszukania działki do raportu", async ({
     page.getByRole("button", { name: /Co warto zrobić/ }),
   ).toBeVisible();
   await expect(page.locator(".leaflet-marker-icon")).toHaveCount(6);
+
+  const local = page.getByRole("region", { name: /Nabory w twojej okolicy/ });
+  await expect(local.getByRole("listitem")).toHaveCount(4);
+  await expect(local.locator(".local-chip").first()).toHaveText(
+    "Otwarty do 11.12.2026",
+  );
+  await expect(local.getByText(/to nie jest obietnica dotacji/)).toBeVisible();
 });
 
 test("raport demonstracyjny jest dostępny przez serwer frontendu", async ({

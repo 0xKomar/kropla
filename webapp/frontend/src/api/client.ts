@@ -3,6 +3,7 @@ import type { paths } from "./schema";
 import type {
   Crop,
   CropCode,
+  LocalFunding,
   ParcelSummary,
   PolaChatRequest,
   PolaChatResponse,
@@ -55,6 +56,12 @@ export interface ApiService {
   ): Promise<ParcelSummary>;
   searchParcel(query: string, signal?: AbortSignal): Promise<ParcelSummary>;
   report(query: ReportQuery, signal?: AbortSignal): Promise<ReportResult>;
+  /** Live search for subsidy calls near the parcel; loaded after the report. */
+  localFunding(
+    parcelId: string,
+    signal?: AbortSignal,
+    analysisDate?: string,
+  ): Promise<LocalFunding>;
   chat(query: PolaChatRequest, signal?: AbortSignal): Promise<PolaChatResponse>;
 }
 
@@ -79,7 +86,7 @@ function detailOf(error: unknown): string | undefined {
 async function unwrap<T>(
   call: Promise<{ data?: unknown; error?: unknown; response: Response }>,
   signal?: AbortSignal,
-  lookup = false,
+  showGatewayDetail = false,
 ): Promise<T> {
   let result: Awaited<typeof call>;
   try {
@@ -92,7 +99,7 @@ async function unwrap<T>(
   if (data !== undefined && response.ok) return data as T;
   const showDetail =
     [404, 422, 429, 503, 504].includes(response.status) ||
-    (lookup && response.status === 502);
+    (showGatewayDetail && response.status === 502);
   const detail = showDetail ? detailOf(error) : undefined;
   throw new ApiRequestError(kindForStatus(response.status), detail);
 }
@@ -145,11 +152,26 @@ export function createApiService(
           signal: signal ?? null,
         }),
         signal,
+        true,
+      ),
+    localFunding: (parcelId, signal, analysisDate) =>
+      unwrap<LocalFunding>(
+        client.GET("/api/funding/local", {
+          params: {
+            query: {
+              parcel_id: parcelId,
+              ...(analysisDate ? { date: analysisDate } : {}),
+            },
+          },
+          signal: signal ?? null,
+        }),
+        signal,
       ),
     chat: (query, signal) =>
       unwrap<PolaChatResponse>(
         client.POST("/api/pola/chat", { body: query, signal: signal ?? null }),
         signal,
+        true,
       ),
   };
 }

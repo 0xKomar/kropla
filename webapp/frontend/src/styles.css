@@ -2094,6 +2094,149 @@ button {
   text-underline-offset: 3px;
 }
 
+/* "Nabory w twojej okolicy": subsidy calls found on the web, loaded after the report. */
+
+.local-funding {
+  display: grid;
+  gap: 10px;
+}
+
+.local-funding-lead,
+.local-funding-empty {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.local-funding-muted,
+.local-funding-footer {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.local-skeleton {
+  display: grid;
+  gap: 8px;
+}
+
+.local-skeleton span {
+  display: block;
+  height: 64px;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--fill) 0%,
+    var(--fill-strong) 50%,
+    var(--fill) 100%
+  );
+  background-size: 200% 100%;
+  animation: local-shimmer 1.4s ease-in-out infinite;
+}
+
+.local-skeleton span + span {
+  height: 48px;
+  opacity: 0.7;
+}
+
+@keyframes local-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.local-call-list {
+  display: grid;
+  gap: 8px;
+}
+
+.local-call {
+  --funding-tone: var(--hairline-strong);
+  position: relative;
+  min-width: 0;
+  padding: 10px 12px 2px 14px;
+  overflow: hidden;
+  border: 0.5px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+.local-call::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--funding-tone);
+}
+
+.local-call-open {
+  --funding-tone: var(--good);
+}
+
+.local-call-upcoming {
+  --funding-tone: var(--info);
+}
+
+.local-call-closed,
+.local-call-unknown {
+  --funding-tone: var(--fill-strong);
+}
+
+.local-call-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.local-chip-open {
+  background: var(--good-bg);
+  color: var(--good);
+}
+
+.local-chip-upcoming {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
+.local-chip-closed,
+.local-chip-unknown {
+  background: var(--fill);
+  color: var(--muted);
+}
+
+.local-call-tags {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.local-level {
+  font-weight: 600;
+}
+
+.local-call-title {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.local-call-institution {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.local-call-closed .local-call-title {
+  color: var(--ink-2);
+}
+
 /* Subsidy cards use the full card width instead of the pin indent: the panel is narrow. */
 .action-body .funding {
   margin-left: -44px;
@@ -2621,7 +2764,8 @@ button {
     display: block;
   }
 
-  .regional-swi {
+  .regional-swi,
+  .local-call {
     break-inside: avoid;
   }
 
@@ -2913,4 +3057,44 @@ button {
     top: calc(var(--safe-top) + var(--map-gap) + 116px);
     bottom: auto;
   }
+}
+
+.break-even {
+  margin: 0.75rem 0;
+}
+.break-even summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.break-even label {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.6rem 0;
+}
+.break-even input {
+  font: inherit;
+  width: 10rem;
+  max-width: 100%;
+  padding: 0.4rem;
+}
+.break-even output {
+  display: block;
+  font-weight: 600;
+}
+
+.decision-step {
+  margin: 0 1rem 0.8rem;
+}
+
+.farm-decision {
+  margin: 0 0 1rem;
+  border-inline-start: 3px solid var(--color-text);
+  padding-inline-start: 1rem;
+}
+.farm-decision h3 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+.farm-decision p {
+  margin: 0.4rem 0;
 }

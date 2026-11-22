@@ -46,6 +46,7 @@ import { ErrorNotice } from "./panel/Notices";
 import { MyFields } from "./panel/MyFields";
 import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
+import { useLocalFunding } from "./report/LocalFunding";
 import { ReportPanel } from "./report/ReportPanel";
 import { PolaChat } from "./report/PolaChat";
 import { BaseMapPicker } from "./ui/BaseMapPicker";
@@ -55,6 +56,7 @@ import {
   LayersIcon,
   LeafIcon,
   MapPinIcon,
+  OverviewMapIcon,
 } from "./ui/icons";
 import { LayersPanel } from "./ui/LayersPanel";
 import { MapControls } from "./ui/MapControls";
@@ -153,6 +155,13 @@ export function App() {
   const [selectedParcels, setSelectedParcels] = useState<ParcelSummary[]>([]);
   const [addingParcel, setAddingParcel] = useState(false);
   const [report, setReport] = useState<ParcelReport | null>(null);
+  // Loaded only once a report is on screen, so it never delays the report itself.
+  const localFunding = useLocalFunding(
+    api.localFunding,
+    // A combined area has the id "combined"; its first parcel names the gmina.
+    report?.parcel.parcel_ids?.[0] ?? report?.parcel.id ?? null,
+    report?.analysis_date,
+  );
   const [lookupPending, setLookupPending] = useState(false);
   const [searchError, setSearchError] = useState<{
     message: string;
@@ -635,6 +644,7 @@ export function App() {
 
   const reportPanel = report ? (
     <ReportPanel
+      localFunding={localFunding}
       key={`${report.parcel.id}:${report.parcel.parcel_ids?.join(",") ?? ""}:${report.crop}:${report.analysis_date}`}
       report={report}
       crops={crops}
@@ -828,7 +838,7 @@ export function App() {
             title="Mapa przeglądowa"
             onClick={() => setOverviewOpen((open) => !open)}
           >
-            <LayersIcon />
+            <OverviewMapIcon />
           </button>
           <button
             type="button"

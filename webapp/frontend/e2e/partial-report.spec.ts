@@ -126,6 +126,7 @@ test("a mobile user automatically receives the complete native report after two 
   await expect(
     page.getByRole("button", { name: /Co warto zrobić/ }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Historia wody na działce" }).click();
   await expect(swi.getByText(/odczyt z 9 czerwca 2025/i)).toBeVisible();
   await expect(
     swi.getByText(/5 czerwca 2025.*9 czerwca 2025.*\+0,5 pkt/),

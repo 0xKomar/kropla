@@ -82,7 +82,15 @@ for (const viewport of [
         crop: "winter_wheat",
       });
       await page.getByRole("button", { name: "Przeanalizuj działkę" }).click();
-      await expect(page.getByText(/Analiza jest gotowa/)).toBeVisible();
+      await expect(
+        page.getByRole("status", { name: "Podsumowanie analizy" }),
+      ).toContainText("Pierwszy krok.");
+      await page
+        .getByRole("textbox", { name: "Twoja wiadomość" })
+        .fill("Od czego zacząć, żeby zatrzymać wodę?");
+      await page.getByRole("button", { name: "Wyślij" }).click();
+      await expect(page.getByText(/Z raportu przykładowego/)).toBeVisible();
+      expect(sent?.report).toBeNull();
       await page
         .getByRole("textbox", { name: "Twoja wiadomość" })
         .fill("Jakie dofinansowanie pasuje?");
@@ -98,6 +106,8 @@ for (const viewport of [
         crop: "winter_wheat",
         is_demo: true,
       });
+      expect(sent?.report?.actions?.join(" ")).toMatch(/szacunek .*zł/);
+      expect(sent?.report?.actions?.join(" ")).toContain("stan na ");
       expect(sent?.report?.findings?.length).toBeGreaterThan(0);
       expect(sent?.report).not.toHaveProperty("geometry");
     });
@@ -134,6 +144,17 @@ test("Pola keeps checking until a delayed parcel analysis is ready", async ({
       "utf8",
     ),
   ) as ParcelReport;
+  const reason = "Brakuje pogody na wybrany dzień.";
+  report.water.assessment_unavailable_reason = reason;
+  await page.route("**/api/pola/chat", (route) =>
+    route.fulfill({
+      json: {
+        answer: "Sprawdź datę pogody.",
+        citations: [],
+        checked_on: "2026-11-22",
+      },
+    }),
+  );
   let polls = 0;
   await page.route("**/api/parcels/search?*", (route) =>
     route.fulfill({ json: report.parcel }),
@@ -159,6 +180,20 @@ test("Pola keeps checking until a delayed parcel analysis is ready", async ({
   await page.getByRole("button", { name: "Wyślij" }).click();
   await page.getByRole("button", { name: "Przeanalizuj działkę" }).click();
   await expect(page.getByText(/Przygotowuję analizę działki/)).toBeVisible();
-  await expect(page.getByText(/Analiza jest gotowa/)).toBeVisible();
+  const summary = page.getByRole("status", { name: "Podsumowanie analizy" });
+  await expect(summary).toContainText(report.headline);
+  await expect(summary).toContainText(reason);
   expect(polls).toBe(2);
+  await page
+    .getByRole("button", { name: "Od czego zacząć, żeby zatrzymać wodę?" })
+    .click();
+  await expect(page.getByText(/Z raportu dla wybranego obszaru/)).toContainText(
+    reason,
+  );
+  const request = page.waitForRequest("**/api/pola/chat");
+  await page
+    .getByRole("textbox", { name: "Twoja wiadomość" })
+    .fill("Czy dziś brakuje wody?");
+  await page.getByRole("button", { name: "Wyślij" }).click();
+  expect((await request).postDataJSON().report.water_summary).toContain(reason);
 });
