@@ -2941,3 +2941,16 @@ button {
 .decision-step {
   margin: 0 1rem 0.8rem;
 }
+
+.farm-decision {
+  margin: 0 0 1rem;
+  border-inline-start: 3px solid var(--color-text);
+  padding-inline-start: 1rem;
+}
+.farm-decision h3 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+.farm-decision p {
+  margin: 0.4rem 0;
+}

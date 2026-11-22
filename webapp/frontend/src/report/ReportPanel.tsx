@@ -19,6 +19,7 @@ import {
   LeafIcon,
 } from "../ui/icons";
 import { Actions } from "./Actions";
+import { FarmDecision } from "./FarmDecision";
 import { Findings } from "./Findings";
 import { Partners } from "./Partners";
 import { PrintMap } from "./PrintMap";
@@ -37,8 +38,8 @@ export type SectionId =
   | "sources";
 
 const defaultOpen: Record<SectionId, boolean> = {
-  findings: true,
-  actions: true,
+  findings: false,
+  actions: false,
   partners: false,
   risks: false,
   water: false,
@@ -176,6 +177,23 @@ export function ReportPanel({
         <p className="assessment-notice">{assessmentReason}</p>
       ) : null}
 
+      <FarmDecision
+        report={report}
+        reason={assessmentReason}
+        onAction={(action) => {
+          toggle("actions")(true);
+          onExpandAction(action.id);
+          requestAnimationFrame(() =>
+            rootRef.current
+              ?.querySelector<HTMLButtonElement>(
+                `#action-${CSS.escape(action.id)} .action-head`,
+              )
+              ?.focus(),
+          );
+        }}
+        onRisk={(risk) => onToggleRisk(risk, true)}
+      />
+
       <PrintMap report={report} visibleLayers={visibleLayers} />
 
       {!assessmentReason && report.actions.length > 0 ? (
@@ -209,7 +227,7 @@ export function ReportPanel({
         title={
           assessmentReason
             ? "Obserwacje do sprawdzenia w terenie"
-            : "Najważniejsze"
+            : "Obserwacje z modelu"
         }
         icon={<InfoIcon size={16} />}
         open={open.findings}
