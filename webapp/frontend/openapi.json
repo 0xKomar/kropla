@@ -131,6 +131,136 @@
         "title": "Action",
         "type": "object"
       },
+      "Advisor": {
+        "additionalProperties": false,
+        "description": "A free public adviser or office. `helps_with` is fixed text from code, not from the page.",
+        "properties": {
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written on the source page",
+            "title": "Email"
+          },
+          "helps_with": {
+            "title": "Helps With",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "odr",
+              "wody_polskie",
+              "spolka_wodna",
+              "gmina"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written on the source page",
+            "title": "Phone"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verbatim fragment of the source page (checked in code)",
+            "title": "Quote"
+          },
+          "source_domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Domain"
+          },
+          "town": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Town"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Source page with the contact details",
+            "title": "Url"
+          },
+          "verified": {
+            "default": false,
+            "description": "True when found on an official page that names the parcel's area; false for the static fallback (a general office link)",
+            "title": "Verified",
+            "type": "boolean"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Office site (http or https)",
+            "title": "Website"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "helps_with"
+        ],
+        "title": "Advisor",
+        "type": "object"
+      },
       "ApiError": {
         "additionalProperties": false,
         "properties": {
@@ -801,6 +931,480 @@
         "title": "Economics",
         "type": "object"
       },
+      "EligibilityCheck": {
+        "additionalProperties": false,
+        "description": "Result of `GET /funding/eligibility/{run_id}`; poll while `status` is `running`.",
+        "properties": {
+          "analysis_date": {
+            "format": "date",
+            "title": "Analysis Date",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Usd"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/EligibilityCriterion"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "dropped": {
+            "description": "Agent answers removed because the quote did not verify",
+            "title": "Dropped",
+            "type": "integer"
+          },
+          "historical": {
+            "default": false,
+            "description": "Judged as of a past analysis date; otherwise the deadline follows today",
+            "title": "Historical",
+            "type": "boolean"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "open_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First day of applications (verified quote)",
+            "title": "Open From"
+          },
+          "open_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last day of applications (verified quote)",
+            "title": "Open To"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "completed",
+              "failed",
+              "disabled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "target_title": {
+            "title": "Target Title",
+            "type": "string"
+          },
+          "target_url": {
+            "title": "Target Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "status",
+          "target_title",
+          "target_url",
+          "analysis_date",
+          "criteria",
+          "open_from",
+          "open_to",
+          "summary",
+          "dropped",
+          "cost_usd",
+          "checked_at",
+          "note"
+        ],
+        "title": "EligibilityCheck",
+        "type": "object"
+      },
+      "EligibilityCriterion": {
+        "additionalProperties": false,
+        "description": "One condition of the call.\n\n`status`: `met` / `not_met` (a verified quote says so), `unknown` (no verified answer),\n`needs_farmer` (only the farmer can confirm it, see `farmer_question`). `evidence` is a quote\nfound word for word in the page at `source_url` (untrusted web text, show as plain text).",
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Plain Polish explanation from code",
+            "title": "Detail"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "farmer_question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Farmer Question"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "status": {
+            "enum": [
+              "met",
+              "not_met",
+              "unknown",
+              "needs_farmer"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "status",
+          "evidence",
+          "source_url",
+          "verified",
+          "farmer_question"
+        ],
+        "title": "EligibilityCriterion",
+        "type": "object"
+      },
+      "EligibilityFacts": {
+        "additionalProperties": false,
+        "description": "Optional facts copied from the report; gmina and voivodeship come from the parcel lookup.",
+        "properties": {
+          "action_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pond",
+                  "weir",
+                  "windbreak",
+                  "depression",
+                  "soil",
+                  "drainage"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Report action the subsidy would pay for",
+            "title": "Action Kind"
+          },
+          "area_ha": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Ha"
+          },
+          "crop": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crop"
+          },
+          "natura2000": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parcel lies in a Natura 2000 site",
+            "title": "Natura2000"
+          },
+          "pond_area_m2": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pond Area M2"
+          },
+          "windbreak_length_m": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Windbreak Length M"
+          }
+        },
+        "title": "EligibilityFacts",
+        "type": "object"
+      },
+      "EligibilityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Data analizy (RRRR-MM-DD); dla daty z przeszłości oceniamy stan z dnia",
+            "title": "Date"
+          },
+          "facts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EligibilityFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parcel_id": {
+            "maxLength": 80,
+            "minLength": 3,
+            "title": "Parcel Id",
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/EligibilityTarget"
+          }
+        },
+        "required": [
+          "parcel_id",
+          "target"
+        ],
+        "title": "EligibilityRequest",
+        "type": "object"
+      },
+      "EligibilityStart": {
+        "additionalProperties": false,
+        "properties": {
+          "criteria_preview": {
+            "items": {
+              "$ref": "#/components/schemas/EligibilityCriterion"
+            },
+            "title": "Criteria Preview",
+            "type": "array"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "running",
+              "completed",
+              "failed",
+              "disabled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "status",
+          "criteria_preview",
+          "note"
+        ],
+        "title": "EligibilityStart",
+        "type": "object"
+      },
+      "EligibilityTarget": {
+        "additionalProperties": false,
+        "description": "The call or programme to check: a local call from 'Nabory w twojej okolicy' or an entry of\nthe static catalogue ('Dopłaty').",
+        "properties": {
+          "institution": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution"
+          },
+          "kind": {
+            "enum": [
+              "local_call",
+              "catalogue"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "program": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "enum": [
+                  "studnia",
+                  "retencja",
+                  "deszczowka",
+                  "spolka_wodna",
+                  "melioracja",
+                  "zadrzewienia",
+                  "nawadnianie",
+                  "inne"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Topic of a local call",
+            "title": "Topic"
+          },
+          "url": {
+            "description": "Call page (http or https)",
+            "maxLength": 1000,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "url"
+        ],
+        "title": "EligibilityTarget",
+        "type": "object"
+      },
       "Explanation": {
         "additionalProperties": false,
         "description": "'Skąd to wiemy?': shown collapsed under every conclusion.",
@@ -967,6 +1571,125 @@
           "why"
         ],
         "title": "Finding",
+        "type": "object"
+      },
+      "Firm": {
+        "additionalProperties": false,
+        "description": "A firm whose own site says it offers the service. Text comes from that site.",
+        "properties": {
+          "area_served": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Served"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the parcel to the firm's town, rounded",
+            "title": "Distance Km"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written on the firm's own page",
+            "title": "Email"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nip": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tax id written on the page (checksum ok)",
+            "title": "Nip"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Written on the firm's own page",
+            "title": "Phone"
+          },
+          "quote": {
+            "description": "Verbatim fragment proving the service (checked in code)",
+            "title": "Quote",
+            "type": "string"
+          },
+          "services": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Services",
+            "type": "array"
+          },
+          "source_domain": {
+            "title": "Source Domain",
+            "type": "string"
+          },
+          "town": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Town"
+          },
+          "url": {
+            "description": "Page the quote comes from",
+            "title": "Url",
+            "type": "string"
+          },
+          "website": {
+            "description": "Firm's own site (http or https)",
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "town",
+          "distance_km",
+          "services",
+          "area_served",
+          "website",
+          "url",
+          "source_domain",
+          "quote"
+        ],
+        "title": "Firm",
         "type": "object"
       },
       "Funding": {
@@ -1274,7 +1997,7 @@
       },
       "LocalCall": {
         "additionalProperties": false,
-        "description": "A subsidy call ('nabór') found automatically on the web for the parcel's area.\n\nText fields come from web pages (untrusted, shown as plain text). `status` is computed in\ncode from `open_from` / `open_to` and the check date, never taken from the page.",
+        "description": "A subsidy call ('nabór') found automatically on the web for the parcel's area.\n\nText fields come from web pages (untrusted, shown as plain text). `status` is computed in\ncode from `open_from` / `open_to` and the check date, never taken from the page. Dates,\n`rate` and `cap` are kept only when the code found them in the page text Exa returned.",
         "properties": {
           "cap": {
             "anyOf": [
@@ -1298,6 +2021,18 @@
             ],
             "description": "Who can apply, as stated on the page",
             "title": "Eligible"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verbatim fragment of the source page (checked in code), up to ~300 chars",
+            "title": "Evidence"
           },
           "institution": {
             "anyOf": [
@@ -1403,6 +2138,12 @@
             "description": "Source page (http or https)",
             "title": "Url",
             "type": "string"
+          },
+          "verified": {
+            "default": false,
+            "description": "True when the shown dates were found in the source page text",
+            "title": "Verified",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1671,6 +2412,97 @@
           "runoff_m3"
         ],
         "title": "ModeledStormRunoffVolume",
+        "type": "object"
+      },
+      "NearbyContractors": {
+        "additionalProperties": false,
+        "description": "`status`: `ok` (search ran, lists may be empty), `disabled` (no search key: `advisors`\nholds the static ODR link only), `error` (search failed, `note` says so in Polish).",
+        "properties": {
+          "advisors": {
+            "items": {
+              "$ref": "#/components/schemas/Advisor"
+            },
+            "title": "Advisors",
+            "type": "array"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "commune": {
+            "title": "Commune",
+            "type": "string"
+          },
+          "county": {
+            "title": "County",
+            "type": "string"
+          },
+          "disclaimer": {
+            "default": "Lista do porównania, nie rekomendacja. Poproś 2–3 firmy o wycenę.",
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "firms": {
+            "items": {
+              "$ref": "#/components/schemas/Firm"
+            },
+            "title": "Firms",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "pond",
+              "weir",
+              "drainage",
+              "windbreak"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "service": {
+            "description": "What firms were searched for, in Polish",
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "disabled",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "voivodeship": {
+            "title": "Voivodeship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "kind",
+          "service",
+          "commune",
+          "county",
+          "voivodeship",
+          "advisors",
+          "firms",
+          "checked_at",
+          "note"
+        ],
+        "title": "NearbyContractors",
         "type": "object"
       },
       "NonNegative": {
@@ -3313,6 +4145,81 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/contractors": {
+      "get": {
+        "description": "Free public advisors and nearby firms for one report action. Always 200 for a known\nparcel: `status` says whether the search ran. Loaded on demand, separate from the report.",
+        "operationId": "getContractors",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "parcel_id",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 3,
+              "title": "Parcel Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Rodzaj działania z raportu",
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "description": "Rodzaj działania z raportu",
+              "enum": [
+                "pond",
+                "weir",
+                "drainage",
+                "windbreak"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyContractors"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Nie znaleziono działki."
+          },
+          "422": {
+            "description": "Błędne parametry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Źródło danych o działce nie odpowiada."
+          }
+        },
+        "summary": "Get Contractors",
+        "tags": [
+          "contractors"
+        ]
+      }
+    },
     "/api/crops": {
       "get": {
         "operationId": "listCrops",
@@ -3443,6 +4350,115 @@
         "summary": "Get Demo Report",
         "tags": [
           "demo"
+        ]
+      }
+    },
+    "/api/funding/eligibility": {
+      "post": {
+        "description": "Start the 'Czy się kwalifikuję?' check for one call; poll `getEligibilityCheck`.\n`status` is `running`, `completed` (cached answer), `failed` or `disabled`.",
+        "operationId": "startEligibilityCheck",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EligibilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EligibilityStart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Nie znaleziono działki."
+          },
+          "422": {
+            "description": "Błędne parametry."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Źródło danych o działce nie odpowiada."
+          }
+        },
+        "summary": "Post Eligibility",
+        "tags": [
+          "funding"
+        ]
+      }
+    },
+    "/api/funding/eligibility/{run_id}": {
+      "get": {
+        "description": "State of an eligibility check. Poll about every 3 s while `status` is `running`.",
+        "operationId": "getEligibilityCheck",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{24}$",
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EligibilityCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Nie znaleziono sprawdzenia."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Eligibility",
+        "tags": [
+          "funding"
         ]
       }
     },

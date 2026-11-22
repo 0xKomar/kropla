@@ -47,6 +47,7 @@ import { MyFields } from "./panel/MyFields";
 import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
 import { hasLocalFundingSection, useLocalFunding } from "./report/LocalFunding";
+import { ContractorsContext } from "./report/NearbyContractors";
 import { ReportPanel } from "./report/ReportPanel";
 import { PolaChat } from "./report/PolaChat";
 import { Tour, TourOffer } from "./tour/Tour";
@@ -172,6 +173,20 @@ export function App() {
     // A combined area has the id "combined"; its first parcel names the gmina.
     report?.parcel.parcel_ids?.[0] ?? report?.parcel.id ?? null,
     report?.analysis_date,
+  );
+  const eligibility = useMemo(
+    () => ({ start: api.startEligibility, poll: api.eligibility }),
+    [api],
+  );
+  // "Kto to zrobi w okolicy" loads per action, only when the farmer opens it.
+  const contractorsParcelId =
+    report?.parcel.parcel_ids?.[0] ?? report?.parcel.id ?? null;
+  const contractors = useMemo(
+    () =>
+      contractorsParcelId
+        ? { load: api.contractors, parcelId: contractorsParcelId }
+        : null,
+    [api, contractorsParcelId],
   );
   const [lookupPending, setLookupPending] = useState(false);
   const [searchError, setSearchError] = useState<{
@@ -729,23 +744,26 @@ export function App() {
   }, [embedMap, page, showReport]);
 
   const reportPanel = report ? (
-    <ReportPanel
-      localFunding={localFunding}
-      key={`${report.parcel.id}:${report.parcel.parcel_ids?.join(",") ?? ""}:${report.crop}:${report.analysis_date}`}
-      report={report}
-      crops={crops}
-      visibleLayers={visibleLayers}
-      expandedActionId={expandedActionId}
-      scrollRequest={scrollRequest}
-      isDemo={isDemo}
-      onExpandAction={setExpandedActionId}
-      onShowAction={showAction}
-      onShowFinding={showFinding}
-      onShowPartner={showPartner}
-      onToggleRisk={toggleRisk}
-      onNewParcel={closePanel}
-      onChangeCrop={changeCrop}
-    />
+    <ContractorsContext.Provider value={contractors}>
+      <ReportPanel
+        localFunding={localFunding}
+        eligibility={eligibility}
+        key={`${report.parcel.id}:${report.parcel.parcel_ids?.join(",") ?? ""}:${report.crop}:${report.analysis_date}`}
+        report={report}
+        crops={crops}
+        visibleLayers={visibleLayers}
+        expandedActionId={expandedActionId}
+        scrollRequest={scrollRequest}
+        isDemo={isDemo}
+        onExpandAction={setExpandedActionId}
+        onShowAction={showAction}
+        onShowFinding={showFinding}
+        onShowPartner={showPartner}
+        onToggleRisk={toggleRisk}
+        onNewParcel={closePanel}
+        onChangeCrop={changeCrop}
+      />
+    </ContractorsContext.Provider>
   ) : null;
 
   const panel = (() => {

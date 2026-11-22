@@ -504,7 +504,8 @@ class LocalCall(ApiModel):
     """A subsidy call ('nabór') found automatically on the web for the parcel's area.
 
     Text fields come from web pages (untrusted, shown as plain text). `status` is computed in
-    code from `open_from` / `open_to` and the check date, never taken from the page.
+    code from `open_from` / `open_to` and the check date, never taken from the page. Dates,
+    `rate` and `cap` are kept only when the code found them in the page text Exa returned.
     """
 
     title: str
@@ -520,6 +521,14 @@ class LocalCall(ApiModel):
     url: str = Field(description="Source page (http or https)")
     published: date | None
     source_domain: str
+    evidence: str | None = Field(
+        default=None,
+        description="Verbatim fragment of the source page (checked in code), up to ~300 chars",
+    )
+    verified: bool = Field(
+        default=False,
+        description="True when the shown dates were found in the source page text",
+    )
 
 
 class LocalFunding(ApiModel):

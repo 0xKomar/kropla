@@ -1,9 +1,14 @@
 import createClient from "openapi-fetch";
 import type { paths } from "./schema";
 import type {
+  ContractorKind,
   Crop,
   CropCode,
+  EligibilityCheck,
+  EligibilityRequest,
+  EligibilityStart,
   LocalFunding,
+  NearbyContractors,
   ParcelSummary,
   PolaChatRequest,
   PolaChatResponse,
@@ -62,6 +67,18 @@ export interface ApiService {
     signal?: AbortSignal,
     analysisDate?: string,
   ): Promise<LocalFunding>;
+  /** Starts the "Czy się kwalifikuję?" check of one call; poll `eligibility` for the result. */
+  startEligibility(
+    request: EligibilityRequest,
+    signal?: AbortSignal,
+  ): Promise<EligibilityStart>;
+  eligibility(runId: string, signal?: AbortSignal): Promise<EligibilityCheck>;
+  /** "Kto to zrobi w okolicy": advisors and nearby firms for one action, loaded on demand. */
+  contractors(
+    parcelId: string,
+    kind: ContractorKind,
+    signal?: AbortSignal,
+  ): Promise<NearbyContractors>;
   chat(query: PolaChatRequest, signal?: AbortSignal): Promise<PolaChatResponse>;
 }
 
@@ -163,6 +180,30 @@ export function createApiService(
               ...(analysisDate ? { date: analysisDate } : {}),
             },
           },
+          signal: signal ?? null,
+        }),
+        signal,
+      ),
+    startEligibility: (request, signal) =>
+      unwrap<EligibilityStart>(
+        client.POST("/api/funding/eligibility", {
+          body: request,
+          signal: signal ?? null,
+        }),
+        signal,
+      ),
+    eligibility: (runId, signal) =>
+      unwrap<EligibilityCheck>(
+        client.GET("/api/funding/eligibility/{run_id}", {
+          params: { path: { run_id: runId } },
+          signal: signal ?? null,
+        }),
+        signal,
+      ),
+    contractors: (parcelId, kind, signal) =>
+      unwrap<NearbyContractors>(
+        client.GET("/api/contractors", {
+          params: { query: { parcel_id: parcelId, kind } },
           signal: signal ?? null,
         }),
         signal,

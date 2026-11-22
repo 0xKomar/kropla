@@ -52,10 +52,15 @@ test("tryb pokazowy prowadzi od wyszukania działki do raportu", async ({
   await expect(page.locator(".leaflet-marker-icon")).toHaveCount(7);
 
   const local = page.getByRole("region", { name: /Nabory w twojej okolicy/ });
-  await expect(local.getByRole("listitem")).toHaveCount(4);
+  // Open and announced calls first; past and undated ones behind a toggle.
+  await expect(local.getByRole("listitem")).toHaveCount(2);
   await expect(local.locator(".local-chip").first()).toHaveText(
-    "Otwarty do 11.12.2026",
+    /^Otwarty do 11\.12\.2026/,
   );
+  await local
+    .getByRole("button", { name: "Pokaż zakończone i bez terminu (2)" })
+    .click();
+  await expect(local.getByRole("listitem")).toHaveCount(4);
   await expect(local.getByText(/to nie jest obietnica dotacji/)).toBeVisible();
 });
 

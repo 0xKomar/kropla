@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+    "/api/contractors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Contractors
+         * @description Free public advisors and nearby firms for one report action. Always 200 for a known
+         *     parcel: `status` says whether the search ran. Loaded on demand, separate from the report.
+         */
+        get: operations["getContractors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/crops": {
         parameters: {
             query?: never;
@@ -53,6 +74,47 @@ export interface paths {
          * @description Return the archived terrain example for the single supported demonstration parcel.
          */
         get: operations["getDemoReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/funding/eligibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Eligibility
+         * @description Start the 'Czy się kwalifikuję?' check for one call; poll `getEligibilityCheck`.
+         *     `status` is `running`, `completed` (cached answer), `failed` or `disabled`.
+         */
+        post: operations["startEligibilityCheck"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/funding/eligibility/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Eligibility
+         * @description State of an eligibility check. Poll about every 3 s while `status` is `running`.
+         */
+        get: operations["getEligibilityCheck"];
         put?: never;
         post?: never;
         delete?: never;
@@ -225,6 +287,58 @@ export interface components {
              */
             where: string;
             why: components["schemas"]["Explanation"];
+        };
+        /**
+         * Advisor
+         * @description A free public adviser or office. `helps_with` is fixed text from code, not from the page.
+         */
+        Advisor: {
+            /** Distance Km */
+            distance_km?: number | null;
+            /**
+             * Email
+             * @description Written on the source page
+             */
+            email?: string | null;
+            /** Helps With */
+            helps_with: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "odr" | "wody_polskie" | "spolka_wodna" | "gmina";
+            /** Name */
+            name: string;
+            /**
+             * Phone
+             * @description Written on the source page
+             */
+            phone?: string | null;
+            /**
+             * Quote
+             * @description Verbatim fragment of the source page (checked in code)
+             */
+            quote?: string | null;
+            /** Source Domain */
+            source_domain?: string | null;
+            /** Town */
+            town?: string | null;
+            /**
+             * Url
+             * @description Source page with the contact details
+             */
+            url?: string | null;
+            /**
+             * Verified
+             * @description True when found on an official page that names the parcel's area; false for the static fallback (a general office link)
+             * @default false
+             */
+            verified: boolean;
+            /**
+             * Website
+             * @description Office site (http or https)
+             */
+            website?: string | null;
         };
         /** ApiError */
         ApiError: {
@@ -487,6 +601,172 @@ export interface components {
             yield_dt_ha_mean?: number | null;
         };
         /**
+         * EligibilityCheck
+         * @description Result of `GET /funding/eligibility/{run_id}`; poll while `status` is `running`.
+         */
+        EligibilityCheck: {
+            /**
+             * Analysis Date
+             * Format: date
+             */
+            analysis_date: string;
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Cost Usd */
+            cost_usd: number | null;
+            /** Criteria */
+            criteria: components["schemas"]["EligibilityCriterion"][];
+            /**
+             * Dropped
+             * @description Agent answers removed because the quote did not verify
+             */
+            dropped: number;
+            /**
+             * Historical
+             * @description Judged as of a past analysis date; otherwise the deadline follows today
+             * @default false
+             */
+            historical: boolean;
+            /** Note */
+            note: string | null;
+            /**
+             * Open From
+             * @description First day of applications (verified quote)
+             */
+            open_from: string | null;
+            /**
+             * Open To
+             * @description Last day of applications (verified quote)
+             */
+            open_to: string | null;
+            /** Run Id */
+            run_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "completed" | "failed" | "disabled";
+            /** Summary */
+            summary: string | null;
+            /** Target Title */
+            target_title: string;
+            /** Target Url */
+            target_url: string;
+        };
+        /**
+         * EligibilityCriterion
+         * @description One condition of the call.
+         *
+         *     `status`: `met` / `not_met` (a verified quote says so), `unknown` (no verified answer),
+         *     `needs_farmer` (only the farmer can confirm it, see `farmer_question`). `evidence` is a quote
+         *     found word for word in the page at `source_url` (untrusted web text, show as plain text).
+         */
+        EligibilityCriterion: {
+            /**
+             * Detail
+             * @description Plain Polish explanation from code
+             */
+            detail?: string | null;
+            /** Evidence */
+            evidence: string | null;
+            /** Farmer Question */
+            farmer_question: string | null;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Source Url */
+            source_url: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "met" | "not_met" | "unknown" | "needs_farmer";
+            /** Verified */
+            verified: boolean;
+        };
+        /**
+         * EligibilityFacts
+         * @description Optional facts copied from the report; gmina and voivodeship come from the parcel lookup.
+         */
+        EligibilityFacts: {
+            /**
+             * Action Kind
+             * @description Report action the subsidy would pay for
+             */
+            action_kind?: ("pond" | "weir" | "windbreak" | "depression" | "soil" | "drainage") | null;
+            /** Area Ha */
+            area_ha?: number | null;
+            /** Crop */
+            crop?: string | null;
+            /**
+             * Natura2000
+             * @description Parcel lies in a Natura 2000 site
+             */
+            natura2000?: boolean | null;
+            /** Pond Area M2 */
+            pond_area_m2?: number | null;
+            /** Windbreak Length M */
+            windbreak_length_m?: number | null;
+        };
+        /** EligibilityRequest */
+        EligibilityRequest: {
+            /**
+             * Date
+             * @description Data analizy (RRRR-MM-DD); dla daty z przeszłości oceniamy stan z dnia
+             */
+            date?: string | null;
+            facts?: components["schemas"]["EligibilityFacts"] | null;
+            /** Parcel Id */
+            parcel_id: string;
+            target: components["schemas"]["EligibilityTarget"];
+        };
+        /** EligibilityStart */
+        EligibilityStart: {
+            /** Criteria Preview */
+            criteria_preview: components["schemas"]["EligibilityCriterion"][];
+            /** Note */
+            note: string | null;
+            /** Run Id */
+            run_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "completed" | "failed" | "disabled";
+        };
+        /**
+         * EligibilityTarget
+         * @description The call or programme to check: a local call from 'Nabory w twojej okolicy' or an entry of
+         *     the static catalogue ('Dopłaty').
+         */
+        EligibilityTarget: {
+            /** Institution */
+            institution?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "local_call" | "catalogue";
+            /** Program */
+            program?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Topic
+             * @description Topic of a local call
+             */
+            topic?: ("studnia" | "retencja" | "deszczowka" | "spolka_wodna" | "melioracja" | "zadrzewienia" | "nawadnianie" | "inne") | null;
+            /**
+             * Url
+             * @description Call page (http or https)
+             */
+            url: string;
+        };
+        /**
          * Explanation
          * @description 'Skąd to wiemy?': shown collapsed under every conclusion.
          */
@@ -554,6 +834,57 @@ export interface components {
              */
             tone: "good" | "info" | "warning" | "alert";
             why: components["schemas"]["Explanation"];
+        };
+        /**
+         * Firm
+         * @description A firm whose own site says it offers the service. Text comes from that site.
+         */
+        Firm: {
+            /** Area Served */
+            area_served: string | null;
+            /**
+             * Distance Km
+             * @description From the parcel to the firm's town, rounded
+             */
+            distance_km: number | null;
+            /**
+             * Email
+             * @description Written on the firm's own page
+             */
+            email?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Nip
+             * @description Tax id written on the page (checksum ok)
+             */
+            nip?: string | null;
+            /**
+             * Phone
+             * @description Written on the firm's own page
+             */
+            phone?: string | null;
+            /**
+             * Quote
+             * @description Verbatim fragment proving the service (checked in code)
+             */
+            quote: string;
+            /** Services */
+            services: string[];
+            /** Source Domain */
+            source_domain: string;
+            /** Town */
+            town: string | null;
+            /**
+             * Url
+             * @description Page the quote comes from
+             */
+            url: string;
+            /**
+             * Website
+             * @description Firm's own site (http or https)
+             */
+            website: string;
         };
         /**
          * Funding
@@ -683,7 +1014,8 @@ export interface components {
          * @description A subsidy call ('nabór') found automatically on the web for the parcel's area.
          *
          *     Text fields come from web pages (untrusted, shown as plain text). `status` is computed in
-         *     code from `open_from` / `open_to` and the check date, never taken from the page.
+         *     code from `open_from` / `open_to` and the check date, never taken from the page. Dates,
+         *     `rate` and `cap` are kept only when the code found them in the page text Exa returned.
          */
         LocalCall: {
             /** Cap */
@@ -693,6 +1025,11 @@ export interface components {
              * @description Who can apply, as stated on the page
              */
             eligible: string | null;
+            /**
+             * Evidence
+             * @description Verbatim fragment of the source page (checked in code), up to ~300 chars
+             */
+            evidence?: string | null;
             /** Institution */
             institution: string | null;
             /**
@@ -727,6 +1064,12 @@ export interface components {
              * @description Source page (http or https)
              */
             url: string;
+            /**
+             * Verified
+             * @description True when the shown dates were found in the source page text
+             * @default false
+             */
+            verified: boolean;
         };
         /**
          * LocalFunding
@@ -829,6 +1172,50 @@ export interface components {
         ModeledStormRunoffVolume: {
             rainfall_mm: components["schemas"]["StormDepth"];
             runoff_m3: components["schemas"]["NonNegative"];
+        };
+        /**
+         * NearbyContractors
+         * @description `status`: `ok` (search ran, lists may be empty), `disabled` (no search key: `advisors`
+         *     holds the static ODR link only), `error` (search failed, `note` says so in Polish).
+         */
+        NearbyContractors: {
+            /** Advisors */
+            advisors: components["schemas"]["Advisor"][];
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Commune */
+            commune: string;
+            /** County */
+            county: string;
+            /**
+             * Disclaimer
+             * @default Lista do porównania, nie rekomendacja. Poproś 2–3 firmy o wycenę.
+             */
+            disclaimer: string;
+            /** Firms */
+            firms: components["schemas"]["Firm"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pond" | "weir" | "drainage" | "windbreak";
+            /** Note */
+            note: string | null;
+            /**
+             * Service
+             * @description What firms were searched for, in Polish
+             */
+            service: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "disabled" | "error";
+            /** Voivodeship */
+            voivodeship: string;
         };
         NonNegative: number;
         /** ParameterError */
@@ -1503,6 +1890,55 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getContractors: {
+        parameters: {
+            query: {
+                parcel_id: string;
+                /** @description Rodzaj działania z raportu */
+                kind: "pond" | "weir" | "drainage" | "windbreak";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NearbyContractors"];
+                };
+            };
+            /** @description Nie znaleziono działki. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Błędne parametry. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Źródło danych o działce nie odpowiada. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     listCrops: {
         parameters: {
             query?: never;
@@ -1590,6 +2026,95 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DemoReportNotFound"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    startEligibilityCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EligibilityRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EligibilityStart"];
+                };
+            };
+            /** @description Nie znaleziono działki. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Błędne parametry. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Źródło danych o działce nie odpowiada. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getEligibilityCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EligibilityCheck"];
+                };
+            };
+            /** @description Nie znaleziono sprawdzenia. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
                 };
             };
             /** @description Validation Error */

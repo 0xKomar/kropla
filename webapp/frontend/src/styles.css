@@ -1190,6 +1190,38 @@ button {
   color: var(--muted);
 }
 
+/*
+ * On a wide screen the badge sits next to the base map picker, clear of the report panel
+ * (the report header already says "dane przykładowe"). Between phone and wide layouts the
+ * open panel would cover it, so it gives way to that header.
+ */
+@media (min-width: 1000px) {
+  .demo-badge {
+    position: absolute;
+    top: 0;
+    left: calc(412px + 220px + 12px);
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    margin: 0;
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 999px) {
+  .app[data-panel="open"] .demo-badge {
+    display: none;
+  }
+}
+
+/* A phone report pulled up to full height reaches the badge row; its header says the same. */
+@media (max-width: 720px) {
+  .app[data-panel="open"]:has(.sheet[data-snap="full"]) .demo-badge {
+    display: none;
+  }
+}
+
 .spinner {
   flex: none;
   width: 18px;
@@ -1910,6 +1942,39 @@ button {
   font-size: 12.5px;
 }
 
+/* "Aktualny nabór w okolicy" inside an action's "Dofinansowanie". */
+.funding-local-call {
+  margin: 4px 0 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-small);
+  background: var(--info-bg);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.funding-local-call-label {
+  font-weight: 600;
+}
+
+.funding-local-call-link,
+.funding-hint-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.funding-local-call-date {
+  white-space: nowrap;
+}
+
 .funding {
   margin-top: 12px;
   padding-top: 10px;
@@ -2235,6 +2300,254 @@ button {
 
 .local-call-closed .local-call-title {
   color: var(--ink-2);
+}
+
+/* Verified deadline on a local call, and quotes from web pages (plain text). */
+
+.local-call-check {
+  margin-top: 6px;
+}
+
+.local-call-verified,
+.local-call-unverified {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.local-call-verified {
+  color: var(--good);
+  font-weight: 500;
+}
+
+.local-call-unverified {
+  color: var(--muted);
+}
+
+/* Money of a local call in one strong line, applicant below. */
+.local-call-money {
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.local-call-who {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* "Dotyczy: P1 – Zbiornik": jumps to the matching action. */
+.local-call-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 8px;
+}
+
+.local-call-actions-label {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.local-action-chip {
+  min-height: 28px;
+  border: 0;
+  background: var(--info-bg);
+  color: var(--accent-text);
+}
+
+.local-action-chip:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.local-rest-toggle {
+  justify-self: start;
+  min-height: 36px;
+  margin-left: -4px;
+  font-size: 13.5px;
+}
+
+.local-call:focus {
+  outline: none;
+}
+
+.local-call:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.source-quote .disclosure-button {
+  min-height: 32px;
+  font-size: 13px;
+}
+
+.quote {
+  margin: 2px 0 6px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--fill-strong);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.quote-source {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-style: normal;
+}
+
+.quote-source a {
+  color: var(--accent-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* "Sprawdź, czy moja działka spełnia warunki": checklist from the Exa agent. */
+
+.eligibility-start {
+  margin: -2px 0 4px;
+}
+
+.eligibility-start .link-button {
+  margin-left: -4px;
+  text-align: left;
+}
+
+/* Always inside a subsidy card: a divider instead of a nested card keeps the width on a phone. */
+.eligibility {
+  display: grid;
+  gap: 8px;
+  margin: 2px 0 10px;
+  padding: 10px 0 0;
+  border-top: 0.5px solid var(--hairline);
+}
+
+.eligibility-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.eligibility-progress .spinner {
+  width: 16px;
+  height: 16px;
+  border-color: var(--fill-strong);
+  border-top-color: var(--accent-text);
+}
+
+.eligibility-summary {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.eligibility-muted,
+.eligibility-footer {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.criteria-list {
+  display: grid;
+  gap: 8px;
+}
+
+.criterion {
+  --criterion-tone: var(--muted);
+  --criterion-bg: var(--fill);
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  align-items: start;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.criterion-met {
+  --criterion-tone: var(--good);
+  --criterion-bg: var(--good-bg);
+}
+
+.criterion-not_met {
+  --criterion-tone: var(--alert);
+  --criterion-bg: var(--alert-bg);
+}
+
+.criterion-needs_farmer {
+  --criterion-tone: var(--info);
+  --criterion-bg: var(--info-bg);
+}
+
+.criterion-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--criterion-bg);
+  color: var(--criterion-tone);
+}
+
+.criterion-pending .criterion-icon {
+  border: 1.5px dashed var(--fill-strong);
+  background: none;
+}
+
+.criteria-pending .criterion-label {
+  color: var(--muted);
+}
+
+.criterion-unknown-mark {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.criterion-body {
+  min-width: 0;
+}
+
+.criterion-status {
+  color: var(--criterion-tone);
+  font-weight: 600;
+}
+
+.criterion-label {
+  color: var(--ink-2);
+}
+
+.criterion-detail {
+  margin-top: 2px;
+  color: var(--ink-2);
+}
+
+.criterion-question {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-radius: var(--radius-small);
+  background: var(--info-bg);
+  color: var(--ink);
+  font-weight: 500;
 }
 
 /* Subsidy cards use the full card width instead of the pin indent: the panel is narrow. */
@@ -2967,7 +3280,8 @@ button {
   }
 
   .regional-swi,
-  .local-call {
+  .local-call,
+  .criterion {
     break-inside: avoid;
   }
 
@@ -3003,6 +3317,10 @@ button {
   .disclosure-body[hidden],
   .action-body[hidden] {
     display: block !important;
+  }
+
+  .local-call-rest[hidden] {
+    display: grid !important;
   }
 
   .section {
@@ -3293,10 +3611,152 @@ button {
   border-inline-start: 3px solid var(--color-text);
   padding-inline-start: 1rem;
 }
+/* One line under the decision: subsidy total and open calls, each a jump to its section. */
+.funding-hint {
+  margin: -0.4rem 0 1rem;
+  padding-inline-start: calc(1rem + 3px);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.funding-hint-label {
+  color: var(--muted);
+}
+
 .farm-decision h3 {
   font-size: 1.1rem;
   margin: 0;
 }
 .farm-decision p {
   margin: 0.4rem 0;
+}
+
+/* "Kto to zrobi w okolicy" inside an expanded action card. */
+.contractors {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 0.5px solid var(--hairline);
+}
+
+.contractors-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 4px 0 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.contractors-body {
+  display: grid;
+  gap: 8px;
+  padding: 2px 0 8px;
+  animation: view-in 0.24s var(--ease);
+}
+
+.contractors-heading {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.contractors-disclaimer {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.contractors-muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.contractor-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contractor {
+  min-width: 0;
+  padding: 10px 12px 4px;
+  border: 0.5px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+
+.contractor > p {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.contractor .contractor-tag {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.contractor .contractor-name {
+  color: var(--ink-2);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.contractor .contractor-help,
+.contractor .contractor-services {
+  color: var(--ink-2);
+}
+
+.contractor .contractor-where {
+  color: var(--muted);
+}
+
+.contractor-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.contractor-contact a,
+.contractor-source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--accent-text);
+}
+
+@media print {
+  .contractors-toggle {
+    min-height: 0;
+    color: var(--ink-2);
+  }
+
+  .contractors-toggle .chevron {
+    display: none;
+  }
+
+  .contractor {
+    break-inside: avoid;
+  }
 }
