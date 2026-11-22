@@ -53,33 +53,49 @@ def _placement(area, payload, resolution):
 
 
 async def _header(client, source):
-    async with client.stream(
-        "GET",
-        source,
-        headers={
-            "Range": f"bytes=0-{_HEADER_BYTES - 1}",
-            "Accept-Encoding": "identity",
-        },
-    ) as response:
-        match = _RANGE.fullmatch(response.headers.get("Content-Range", ""))
-        if (
-            response.status_code != 206
-            or match is None
-            or response.headers.get("Content-Encoding", "identity").lower()
-            != "identity"
-        ):
-            raise ValueError("The provider does not support a bounded ASC prefix")
-        end, size = map(int, match.groups())
-        if not 0 <= end < size or end != min(size, _HEADER_BYTES) - 1:
-            raise ValueError("Unexpected ASC prefix size")
-        result = bytearray()
-        async for chunk in response.aiter_raw():
-            if len(chunk) > end + 1 - len(result):
-                raise ValueError("Oversized ASC prefix")
-            result.extend(chunk)
-        if len(result) != end + 1:
-            raise ValueError("Truncated ASC prefix")
-        return result
+    from .nmt_archive import record
+
+    response = None
+    success = False
+    try:
+        async with client.stream(
+            "GET",
+            source,
+            headers={
+                "Range": f"bytes=0-{_HEADER_BYTES - 1}",
+                "Accept-Encoding": "identity",
+            },
+        ) as response:
+            match = _RANGE.fullmatch(response.headers.get("Content-Range", ""))
+            if (
+                response.status_code != 206
+                or match is None
+                or response.headers.get("Content-Encoding", "identity").lower()
+                != "identity"
+            ):
+                raise ValueError("The provider does not support a bounded ASC prefix")
+            end, size = map(int, match.groups())
+            if not 0 <= end < size or end != min(size, _HEADER_BYTES) - 1:
+                raise ValueError("Unexpected ASC prefix size")
+            result = bytearray()
+            async for chunk in response.aiter_raw():
+                if len(chunk) > end + 1 - len(result):
+                    raise ValueError("Oversized ASC prefix")
+                result.extend(chunk)
+            if len(result) != end + 1:
+                raise ValueError("Truncated ASC prefix")
+            success = True
+            return result
+    finally:
+        record(
+            source,
+            "prefix",
+            "GET",
+            response.status_code if response is not None else 0,
+            response.num_bytes_downloaded if response is not None else 0,
+            success,
+            f"bytes=0-{_HEADER_BYTES - 1}",
+        )
 
 
 async def _headers(urls):

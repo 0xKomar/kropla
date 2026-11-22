@@ -40,15 +40,15 @@ def official(url):
 def record(url, mode, method, status, count, ok, span=None):
     path = os.environ.get("KOWR_NMT_TRANSFER_LEDGER")
     if path:
-        row = dict(
-            url=url,
-            mode=mode,
-            method=method,
-            status=status,
-            bytes=count,
-            ok=ok,
-            range=span,
-        )
+        row = {
+            "url": url,
+            "mode": mode,
+            "method": method,
+            "status": status,
+            "bytes": count,
+            "ok": ok,
+            "range": span,
+        }
         with open(path, "ab", buffering=0) as log:
             log.write((json.dumps(row, separators=(",", ":")) + "\n").encode())
 
@@ -176,21 +176,26 @@ def fetch_archive(url, destination, replace_file):
     if use_parallel and not cached.is_file():
         try:
             _parallel(url, cached)
-        except (RangeUnavailable, ValueError, requests.RequestException):
+        except (ValueError, requests.RequestException):
             mode = "fallback"
     if cached.is_file():
         with cached.open("rb") as source:
             replace_file(destination, lambda target: shutil.copyfileobj(source, target))
         return
 
-    options = {}
-    if os.environ.get("KOWR_NMT_TRANSFER_LEDGER"):
-
-        def measured_get(url, **kwargs):
-            with _request(url, "GET", mode, {}, **kwargs) as response:
-                response.content
-                return response
-
-        options["transport"] = measured_get
-    content = sources.cached_get(url, binary=True, timeout=300, **options)
+    content = sources.cached_get(
+        url, binary=True, timeout=300, **transport_options(mode)
+    )
     replace_file(destination, lambda out: out.write(content))
+
+
+def transport_options(mode):
+    if not os.environ.get("KOWR_NMT_TRANSFER_LEDGER"):
+        return {}
+
+    def measured_get(url, **kwargs):
+        with _request(url, "GET", mode, {}, **kwargs) as response:
+            _ = response.content
+            return response
+
+    return {"transport": measured_get}

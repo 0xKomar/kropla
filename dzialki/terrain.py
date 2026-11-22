@@ -65,6 +65,8 @@ _NS = {"wfs": "http://www.opengis.net/wfs/2.0", "gml": "http://www.opengis.net/g
 
 
 def _index_sheets(bounds, year, *, regional=False):
+    from .nmt_archive import transport_options
+
     x0, y0, x1, y1 = bounds
     params = {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature",
               "TYPENAMES": f"gugik:SkorowidzNMT{year}", "COUNT": 50,
@@ -76,7 +78,7 @@ def _index_sheets(bounds, year, *, regional=False):
         if start:
             params["STARTINDEX"] = start
         xml = sources.cached_get(NMT_INDEX, params, min_interval=0.3, retries=2,
-                                 timeout=(5, 15), backoff=1.0)
+                                 timeout=(5, 15), backoff=1.0, **transport_options("index"))
         root = ET.fromstring(xml)
         if root.tag != f"{{{_NS['wfs']}}}FeatureCollection":
             raise ValueError(f"Unexpected NMT index response for {year}")
