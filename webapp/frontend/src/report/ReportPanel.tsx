@@ -177,7 +177,21 @@ export function ReportPanel({
           <button
             type="button"
             className="button button-secondary"
-            onClick={() => window.print()}
+            onClick={async () => {
+              const url = rootRef.current
+                ?.querySelector(".print-map image")
+                ?.getAttribute("href");
+              if (url) {
+                const image = new Image();
+                image.src = url;
+                try {
+                  await image.decode();
+                } catch {
+                  /* The vector map still prints. */
+                }
+              }
+              window.print();
+            }}
           >
             <PrintIcon size={16} />
             Drukuj / zapisz PDF

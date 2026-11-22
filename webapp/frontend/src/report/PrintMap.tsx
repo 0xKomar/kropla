@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Geometry, ParcelReport } from "../api/types";
 import { anchorOf, extentOf, type LonLat } from "../map/geo";
 import { layerColor } from "../map/layerColors";
@@ -51,8 +52,9 @@ function geometryPath(geometry: Geometry, project: Project): string {
   }
 }
 
-/** Static vector snapshot of the report map for the printed A4 report (no tiles needed). */
+/** Orthophoto and report geometry share a geographic bounding box. */
 export function PrintMap({ report, visibleLayers, priorityId }: PrintMapProps) {
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
   const focus = [
     report.parcel.geometry,
     ...report.actions.flatMap((a) => (a.location ? [a.location] : [])),
@@ -66,6 +68,25 @@ export function PrintMap({ report, visibleLayers, priorityId }: PrintMapProps) {
   const scale = Math.min(WIDTH / (spanX * 1.45), HEIGHT / (spanY * 1.45));
   const cx = ((extent.west + extent.east) / 2) * kx;
   const cy = (extent.south + extent.north) / 2;
+  const bounds = [
+    (cx - WIDTH / (2 * scale)) / kx,
+    cy - HEIGHT / (2 * scale),
+    (cx + WIDTH / (2 * scale)) / kx,
+    cy + HEIGHT / (2 * scale),
+  ];
+  const params = new URLSearchParams({
+    SERVICE: "WMS",
+    VERSION: "1.1.1",
+    REQUEST: "GetMap",
+    LAYERS: "Raster",
+    STYLES: "",
+    SRS: "EPSG:4326",
+    BBOX: bounds.join(","),
+    WIDTH: String(WIDTH * 2),
+    HEIGHT: String(HEIGHT * 2),
+    FORMAT: "image/jpeg",
+  });
+  const photoUrl = `https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution?${params}`;
   const project: Project = ([lon, lat]) => [
     WIDTH / 2 + (lon * kx - cx) * scale,
     HEIGHT / 2 - (lat - cy) * scale,
@@ -99,6 +120,15 @@ export function PrintMap({ report, visibleLayers, priorityId }: PrintMapProps) {
           </clipPath>
         </defs>
         <rect width={WIDTH} height={HEIGHT} fill="var(--color-surface)" />
+        <image
+          onLoad={() => setFailedPhoto(null)}
+          onError={() => setFailedPhoto(photoUrl)}
+          href={photoUrl}
+          width={WIDTH}
+          height={HEIGHT}
+          preserveAspectRatio="none"
+          opacity={0.8}
+        />
         <g clipPath="url(#print-map-clip)">
           {layers.map((layer) => {
             const fill = layer.style.kind === "fill";
@@ -220,6 +250,11 @@ export function PrintMap({ report, visibleLayers, priorityId }: PrintMapProps) {
             {layer.title}
           </span>
         ))}
+        <small>
+          {failedPhoto === photoUrl
+            ? "Podkład GUGiK niedostępny. Na mapie widoczne są warstwy raportu."
+            : "Ortofotomapa © GUGiK"}
+        </small>
       </figcaption>
     </figure>
   );
