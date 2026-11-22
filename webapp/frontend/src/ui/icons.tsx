@@ -39,6 +39,9 @@ export const SearchIcon = icon(
 export const CloseIcon = icon(<path d="M6 6l12 12M18 6 6 18" />);
 export const ChevronIcon = icon(<path d="m9 6 6 6-6 6" />);
 export const BackIcon = icon(<path d="m15 6-6 6 6 6" />);
+export const OverviewMapIcon = icon(
+  <path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3V5Zm7-3v17m6-14v17" />,
+);
 export const LayersIcon = icon(
   <>
     <path d="m12 3 9 5-9 5-9-5 9-5Z" />

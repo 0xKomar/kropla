@@ -158,24 +158,23 @@ describe("LocalFunding section body", () => {
     );
   });
 
-  it("lists calls open first with chips, terms, source and disclaimer", () => {
+  it("lists current calls first with chips, money, source and disclaimer", () => {
     render(
       <LocalFunding
         state={loaded(skalbmierzLocalFunding)}
         commune="Skalbmierz"
+        analysisDate="2026-11-22"
       />,
     );
-    const list = screen.getByRole("list", { name: "Znalezione nabory" });
+    const list = screen.getByRole("list", { name: "Aktualne nabory" });
     const items = within(list).getAllByRole("listitem");
-    expect(items).toHaveLength(4);
+    expect(items).toHaveLength(2);
     const chips = items.map(
       (item) => item.querySelector(".local-chip")?.textContent,
     );
     expect(chips).toEqual([
-      "Otwarty do 11.12.2026",
-      "Wkrótce od 12.01.2027",
-      "Zakończony 31.07.2026",
-      "Termin nieznany",
+      "Otwarty do 11.12.2026 · zostało 19 dni",
+      "Wkrótce od 12.01.2027 · za 51 dni",
     ]);
 
     const first = items[0] as HTMLElement;
@@ -189,14 +188,18 @@ describe("LocalFunding section body", () => {
     expect(
       within(first).getByText("Urząd Miasta i Gminy Skalbmierz"),
     ).toBeTruthy();
-    expect(within(first).getByText("Stawka")).toBeTruthy();
-    expect(within(first).getByText("50% kosztów")).toBeTruthy();
-    expect(within(first).getByText("Limit")).toBeTruthy();
-    expect(within(first).getByText("do 6000 zł")).toBeTruthy();
-    expect(within(first).getByText("Kto składa")).toBeTruthy();
+    // Rate and cap in one line, the złoty amount grouped like the rest of the report.
     expect(
-      within(first).getByText("właściciele gospodarstw rolnych z terenu gminy"),
+      first
+        .querySelector(".local-call-money")
+        ?.textContent?.replace(/\u00a0/g, " "),
+    ).toBe("50% kosztów · do 6 000 zł");
+    expect(
+      within(first).getByText(
+        "Kto: właściciele gospodarstw rolnych z terenu gminy",
+      ),
     ).toBeTruthy();
+    expect(within(first).queryByText("Stawka")).toBeNull();
     expect(within(first).getByText("opublikowano 28.10.2026")).toBeTruthy();
     const link = within(first).getByRole("link", {
       name: /Źródło: skalbmierz\.pl/,
@@ -205,22 +208,117 @@ describe("LocalFunding section body", () => {
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
 
-    const last = items[3] as HTMLElement;
-    expect(within(last).getByText("Województwo")).toBeTruthy();
-    expect(within(last).queryByText("Stawka")).toBeNull();
-    expect(within(last).queryByText("Kto składa")).toBeNull();
-
-    // The disclaimer leads the list, so it is read before the cards on a phone.
-    const lead = screen.getByText(/znalezione automatycznie w internecie/);
-    expect(lead.textContent).toContain("to nie jest obietnica dotacji");
+    // One short line on top, the full disclaimer once, in the footer.
+    const lead = screen.getByText(
+      "Ogłoszenia znalezione automatycznie dla gminy Skalbmierz i województwa świętokrzyskiego.",
+    );
     expect(
       lead.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(screen.getByText("Sprawdzono 20.11.2026, 09:30.")).toBeTruthy();
+    const disclaimers = screen.getAllByText(/to nie jest obietnica dotacji/);
+    expect(disclaimers).toHaveLength(1);
+    expect(disclaimers[0]?.textContent).toContain(
+      "Sprawdzono 20.11.2026, 09:30.",
+    );
     expect(screen.getByRole("status").textContent).toBe(
       "Znalezione nabory: 4.",
     );
     expect(screen.getByText(/Dane przykładowe/)).toBeTruthy();
+  });
+
+  it("folds closed and undated calls behind a toggle that still prints", () => {
+    render(
+      <LocalFunding
+        state={loaded(skalbmierzLocalFunding)}
+        commune="Skalbmierz"
+      />,
+    );
+    const toggle = screen.getByRole("button", {
+      name: "Pokaż zakończone i bez terminu (2)",
+    });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    const rest = document.getElementById(
+      toggle.getAttribute("aria-controls") ?? "",
+    ) as HTMLElement;
+    expect(rest.hidden).toBe(true);
+    // Hidden, not removed: the print stylesheet shows it.
+    expect(rest.querySelectorAll("li")).toHaveLength(2);
+    expect(
+      [...rest.querySelectorAll(".local-chip")].map((chip) => chip.textContent),
+    ).toEqual(["Zakończony 31.07.2026", "Termin nieznany"]);
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(toggle.textContent).toBe("Ukryj zakończone i bez terminu (2)");
+    expect(rest.hidden).toBe(false);
+    const last = within(rest).getAllByRole("listitem")[1] as HTMLElement;
+    expect(within(last).getByText("Województwo")).toBeTruthy();
+    expect(last.querySelector(".local-call-money")).toBeNull();
+    expect(last.querySelector(".local-call-who")).toBeNull();
+  });
+
+  it("says so in one line when nothing is open or announced", () => {
+    const past = skalbmierzLocalFunding.items.filter(
+      (call) => call.status === "closed",
+    );
+    render(
+      <LocalFunding
+        state={loaded({ ...skalbmierzLocalFunding, items: past })}
+        commune="Skalbmierz"
+      />,
+    );
+    const empty = screen.getByText(
+      "Teraz nie ma otwartych ani zapowiedzianych naborów.",
+    );
+    const toggle = screen.getByRole("button", {
+      name: "Pokaż zakończone (1)",
+    });
+    expect(
+      empty.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Aktualne nabory" })).toBeNull();
+  });
+
+  it("links a call to the actions on its topic", () => {
+    const onGoToAction = vi.fn();
+    render(
+      <LocalFunding
+        state={loaded(skalbmierzLocalFunding)}
+        commune="Skalbmierz"
+        actions={zakrzowReport.actions}
+        onGoToAction={onGoToAction}
+      />,
+    );
+    const list = screen.getByRole("list", { name: "Aktualne nabory" });
+    const [well, waterCompany] = within(list).getAllByRole("listitem") as [
+      HTMLElement,
+      HTMLElement,
+    ];
+    // A well grant does not pay for a pond, so the well call links to nothing.
+    expect(well.querySelectorAll(".local-action-chip")).toHaveLength(0);
+    fireEvent.click(
+      within(waterCompany).getByRole("button", { name: /Z1 – Zastawka/ }),
+    );
+    expect(onGoToAction).toHaveBeenCalledWith(
+      zakrzowReport.actions.find((action) => action.id === "Z1"),
+    );
+
+    // Closed calls keep the link; irrigation has no matching action.
+    fireEvent.click(screen.getByRole("button", { name: /Pokaż zakończone/ }));
+    expect(screen.getByRole("button", { name: /W – Pas drzew/ })).toBeTruthy();
+    // The retention call points at the ponds; the kind is named once per run.
+    const visible = (chip: Element) =>
+      [...chip.childNodes]
+        .filter((node) => node.nodeType === Node.TEXT_NODE)
+        .map((node) => node.textContent)
+        .join("")
+        .trim();
+    const pond = screen.getByRole("button", {
+      name: "P2 – Zbiornik, pokaż działanie i miejsce na mapie",
+    });
+    const chips =
+      pond.parentElement?.querySelectorAll(".local-action-chip") ?? [];
+    expect([...chips].map(visible)).toEqual(["P1 – Zbiornik", "P2", "P3"]);
   });
 
   it("renders web text as plain text and drops unsafe links", () => {

@@ -70,26 +70,25 @@ const neighbour = (id: string): FeatureCollection["features"][number] => {
  * conditions, source URLs and "as of" date from docs/knowledge-base/dotacje-woda.md.
  * The soil item is attached to action U here; a live report attaches it only to action S1.
  */
-const FUNDING_AS_OF = "2026-11-21";
+const FUNDING_AS_OF = "2026-11-22";
 
 const pondFunding = (parcelNumber: string): Funding => ({
   program: "PS WPR I.10.4",
   title: "Otwarty zbiornik w polu – bez dopłaty",
   status: "unavailable",
-  reason: `W programie I.10.4 (ARiMR) otwarte zbiorniki w polu nie są wymienione. Dopłata dotyczy tylko zamkniętych zbiorników na deszczówkę, np. przy budynkach, gdzie wodę zbiera dach. Innej dopłaty do takiego zbiornika nie znaleźliśmy. To miejsce leży na działce sąsiada ${parcelNumber}. Inwestycje wodne w I.10.4 są zwykle indywidualne, więc stawka 80% dla grupy co najmniej 3 rolników może nie mieć zastosowania nawet przy wspólnym zamkniętym zbiorniku – zapytaj w ARiMR.`,
-  rate: "tylko zbiornik zamknięty: 65% kosztów (80% w grupie co najmniej 3 rolników)",
+  reason: `W programie I.10.4 (ARiMR) otwarte zbiorniki w polu nie są wymienione. Dopłata dotyczy tylko zamkniętych zbiorników na deszczówkę, np. przy budynkach, gdzie wodę zbiera dach. Dotacje do stawów na polu dają niektóre urzędy marszałkowskie (np. wielkopolski, kujawsko-pomorski, małopolski); w twoim województwie takiej nie znaleźliśmy – zapytaj w urzędzie marszałkowskim lub ośrodku doradztwa rolniczego. To miejsce leży na działce sąsiada ${parcelNumber}. Wspólna inwestycja nie podnosi stawki: w I.10.4 stawka 80% dla grupy rolników dotyczy tylko maszyn i urządzeń.`,
+  rate: "tylko zbiornik zamknięty: 65% kosztów",
   cap: "tylko zbiornik zamknięty: do 200 tys. zł na gospodarstwo",
   estimate_pln: null,
   estimate_note: null,
   estimate_period: null,
-  applicant:
-    "rolnik (gospodarstwo do 300 ha użytków rolnych) albo grupa co najmniej 3 rolników",
+  applicant: "rolnik (gospodarstwo do 300 ha użytków rolnych)",
   conditions: [
     "Dotyczy zamkniętych zbiorników na deszczówkę (naziemnych lub podziemnych) oraz instalacji do obiegu i oszczędzania wody – nie otwartych stawów.",
     "Koszt inwestycji musi przekraczać 20 tys. zł.",
     "Gospodarstwo może mieć najwyżej 300 ha użytków rolnych.",
-    "Grupa to co najmniej 3 rolników z umową na co najmniej 7 lat.",
-    "Pierwszy nabór był w 2024 r.; nie wiadomo, czy będzie kolejny.",
+    "Stawka 80% dla grupy rolników dotyczy tylko maszyn i urządzeń, nie zbiorników.",
+    "Jedyny nabór był w 2024 r. (23 października – 20 listopada); kolejnego nie ogłoszono.",
   ],
   source_url:
     "https://www.gov.pl/web/arimr/i104-inwestycje-przyczyniajace-sie-do-ochrony-srodowiska-i-klimatu-",
@@ -101,21 +100,20 @@ const soilFunding: Funding = {
   title: "Ekoschemat za międzyplony i uprawę uproszczoną",
   status: "check",
   reason:
-    "Międzyplon na gruncie ornym to jedna z praktyk ekoschematu „Rolnictwo węglowe”. Stawkę z 2025 r. podaje portal branżowy, a warunki sprawdź we wniosku o dopłaty bezpośrednie. Jeśli już zgłaszasz międzyplon, to nie jest dodatkowa dopłata.",
-  rate: "międzyplony 437,60 zł/ha, uprawa uproszczona 262,56 zł/ha (stawki z 2025 r.)",
+    "Międzyplon na gruncie ornym to jedna z praktyk ekoschematu „Rolnictwo węglowe”. Stawkę zaliczkową na 2026 r. podaje rozporządzenie, a warunki sprawdź we wniosku o dopłaty bezpośrednie. Jeśli już zgłaszasz międzyplon, to nie jest dodatkowa dopłata.",
+  rate: "międzyplony 463,80 zł/ha, uprawa uproszczona 278,28 zł/ha (stawki zaliczkowe na 2026 r.; projekt stawek końcowych: 484,30 i 290,58 zł/ha)",
   cap: null,
-  estimate_pln: 430.0,
+  estimate_pln: 460.0,
   estimate_note:
-    "Międzyplon na całej działce: 0,99 ha × 437,60 zł/ha (stawka z 2025 r.) = 430 zł za rok. Nie dodajemy stawki za uprawę uproszczoną.",
+    "Międzyplon na całej działce: 0,99 ha × 463,80 zł/ha (stawka zaliczkowa na 2026 r.) = 460 zł za rok. Nie dodajemy stawki za uprawę uproszczoną.",
   estimate_period: "per_year",
   applicant: "rolnik, we wniosku obszarowym",
   conditions: [
     "Zgłaszasz praktykę we wniosku o dopłaty bezpośrednie (wniosek obszarowy).",
-    "Stawki podano dla 2025 r. według portalu branżowego; w kolejnych latach mogą być inne.",
+    "Stawki zaliczkowe na 2026 r. podaje rozporządzenie (Dz.U. 2026 poz. 1173); stawki końcowe ogłasza ministerstwo i mogą być wyższe.",
     "Jeśli już zgłaszasz międzyplon, to nie jest dodatkowa dopłata.",
   ],
-  source_url:
-    "https://agronews.com.pl/artykul/wyzsze-doplaty-w-ekoschematach-mrirw-wprowadza-korekty-stawek-na-2025-rok/",
+  source_url: "https://dziennikustaw.gov.pl/D2026000117301.pdf",
   as_of: FUNDING_AS_OF,
 };
 
@@ -909,7 +907,7 @@ export const zakrzowReport: ParcelReport = {
     "Dane pogodowe pochodzą ze stacji oddalonych o kilkadziesiąt kilometrów.",
     "Raport nie zastępuje uzgodnień z Wodami Polskimi ani projektu urządzeń wodnych.",
 
-    "Szacunek możliwego dofinansowania zaleceń: ok. 3 500 zł łącznie (tylko pozycje „prawdopodobnie kwalifikuje się”, bez kwot rocznych). Dofinansowanie podajemy według stanu na 21 listopada 2026: to orientacja, nie obietnica. Zasady i terminy naborów się zmieniają, a o przyznaniu pieniędzy decyduje ARiMR lub inna instytucja po ocenie wniosku.",
+    "Szacunek możliwego dofinansowania zaleceń: ok. 3 500 zł łącznie (tylko pozycje „prawdopodobnie kwalifikuje się”, bez kwot rocznych). Dofinansowanie podajemy według stanu na 22 listopada 2026: to orientacja, nie obietnica. Zasady i terminy naborów się zmieniają, a o przyznaniu pieniędzy decyduje ARiMR lub inna instytucja po ocenie wniosku.",
   ],
   compute_seconds: 14.3,
 };

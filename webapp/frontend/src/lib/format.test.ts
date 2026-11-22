@@ -3,8 +3,11 @@ import {
   formatDate,
   formatHectares,
   formatNumber,
+  formatMoneyText,
   formatPln,
   isTerytId,
+  localCallDeadlineLabel,
+  localCallTimeLeft,
   minAnalysisDay,
   pluralize,
   sourceNames,
@@ -63,5 +66,71 @@ describe("format helpers", () => {
       },
     ];
     expect(sourceNames(["nmt", "missing"], sources)).toEqual(["NMT"]);
+  });
+
+  it("groups złoty amounts inside text from the web, leaving other numbers alone", () => {
+    const plain = (text: string) => text.replace(/\u00a0/g, " ");
+    expect(plain(formatMoneyText("do 6000 zł"))).toBe("do 6 000 zł");
+    expect(plain(formatMoneyText("max 25 000 PLN"))).toBe("max 25 000 PLN");
+    expect(plain(formatMoneyText("1250000,50 złotych"))).toBe(
+      "1 250 000,50 złotych",
+    );
+    expect(plain(formatMoneyText("500 zł/ha"))).toBe("500 zł/ha");
+    expect(formatMoneyText("dotacja na 2027 r., 50% kosztów")).toBe(
+      "dotacja na 2027 r., 50% kosztów",
+    );
+    expect(formatMoneyText("10 892 zł/ha")).toBe("10\u00a0892\u00a0zł/ha");
+  });
+
+  it("counts days left on a call from the analysis date", () => {
+    const open = (openTo: string) =>
+      localCallTimeLeft(
+        { status: "open", open_from: null, open_to: openTo },
+        "2026-11-22",
+      );
+    expect(open("2026-12-11")).toBe("zostało 19 dni");
+    expect(open("2026-11-24")).toBe("zostały 2 dni");
+    expect(open("2026-12-14")).toBe("zostały 22 dni");
+    expect(open("2026-12-04")).toBe("zostało 12 dni");
+    expect(open("2026-11-23")).toBe("został 1 dzień");
+    expect(open("2026-11-22")).toBe("ostatni dzień");
+    expect(open("2026-11-21")).toBeNull();
+
+    const upcoming = (openFrom: string) =>
+      localCallTimeLeft(
+        { status: "upcoming", open_from: openFrom, open_to: null },
+        "2026-11-22",
+      );
+    expect(upcoming("2027-01-12")).toBe("za 51 dni");
+    expect(upcoming("2026-11-23")).toBe("od jutra");
+    expect(upcoming("2026-11-22")).toBeNull();
+    expect(
+      localCallTimeLeft(
+        { status: "closed", open_from: null, open_to: "2026-11-30" },
+        "2026-11-22",
+      ),
+    ).toBeNull();
+
+    expect(
+      localCallDeadlineLabel(
+        { status: "open", open_from: null, open_to: "2026-12-11" },
+        "2026-11-22",
+      ),
+    ).toBe("Otwarty do 11.12.2026 · zostało 19 dni");
+    expect(
+      localCallDeadlineLabel(
+        { status: "upcoming", open_from: "2027-01-12", open_to: null },
+        "2026-11-22",
+        2026,
+      ),
+    ).toBe("Wkrótce od 12.01.2027 · za 51 dni");
+    // Without a date only the status is shown.
+    expect(
+      localCallDeadlineLabel({
+        status: "open",
+        open_from: null,
+        open_to: "2026-12-11",
+      }),
+    ).toBe("Otwarty do 11.12.2026");
   });
 });

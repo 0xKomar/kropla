@@ -38,12 +38,19 @@ import type { TopographyId } from "./map/topography";
 import { ErrorNotice } from "./panel/Notices";
 import { ParcelCard } from "./panel/ParcelCard";
 import { ProgressSteps } from "./panel/ProgressSteps";
-import { useLocalFunding } from "./report/LocalFunding";
+import { hasLocalFundingSection, useLocalFunding } from "./report/LocalFunding";
 import { ContractorsContext } from "./report/NearbyContractors";
 import { ReportPanel } from "./report/ReportPanel";
 import { PolaChat } from "./report/PolaChat";
+import { Tour, TourOffer } from "./tour/Tour";
+import { initialTourMode, markTourSeen, readTourSeen } from "./tour/tourState";
+import {
+  buildTourSteps,
+  EXAMPLE_PARCEL_QUERY,
+  type TourControls,
+} from "./tour/tourSteps";
 import { BaseMapPicker } from "./ui/BaseMapPicker";
-import { LayersIcon, MapPinIcon } from "./ui/icons";
+import { LayersIcon, MapPinIcon, OverviewMapIcon } from "./ui/icons";
 import { LayersPanel } from "./ui/LayersPanel";
 import { MapControls } from "./ui/MapControls";
 import { LookupNotice, SearchBar } from "./ui/SearchBar";
@@ -140,6 +147,8 @@ export function App() {
   const [selectedParcels, setSelectedParcels] = useState<ParcelSummary[]>([]);
   const [addingParcel, setAddingParcel] = useState(false);
   const [report, setReport] = useState<ParcelReport | null>(null);
+  const reportRef = useRef(report);
+  reportRef.current = report;
   // Loaded only once a report is on screen, so it never delays the report itself.
   const localFunding = useLocalFunding(
     api.localFunding,
@@ -195,6 +204,16 @@ export function App() {
   const [expandedActionId, setExpandedActionId] = useState<string | null>(null);
   const [scrollRequest, setScrollRequest] = useState(0);
   const [snap, setSnap] = useState<SheetSnap>("half");
+  const [tourStart] = useState(() =>
+    initialTourMode({
+      search: window.location.search,
+      webdriver: navigator.webdriver === true,
+      seen: readTourSeen(),
+    }),
+  );
+  const [tourOpen, setTourOpen] = useState(tourStart === "start");
+  const [tourOffer, setTourOffer] = useState(tourStart === "offer");
+  const [tourRun, setTourRun] = useState(0);
 
   useEffect(() => {
     if (view.name !== "intro" && !panelCollapsed) {
@@ -654,6 +673,51 @@ export function App() {
     }
   })();
 
+  const startTour = () => {
+    markTourSeen();
+    setTourOffer(false);
+    setTourRun((run) => run + 1);
+    setTourOpen(true);
+  };
+
+  const tourControls: TourControls = {
+    showPola: (open) => {
+      returnToPola.current = false;
+      setPolaOpen(open);
+    },
+    showParcelForm: () => {
+      setPolaOpen(false);
+      setLayersOpen(false);
+      setPanelCollapsed(false);
+      setSnap("half");
+      setView((current) =>
+        current.name === "report" ? { name: "parcel" } : current,
+      );
+    },
+    showReport: () => {
+      setPolaOpen(false);
+      setLayersOpen(false);
+      setPanelCollapsed(false);
+      if (isMobile) setSnap("full");
+      setView((current) =>
+        current.name === "parcel" && reportRef.current
+          ? { name: "report" }
+          : current,
+      );
+    },
+    loadExample: () => handleSearch(EXAMPLE_PARCEL_QUERY),
+    runAnalysis: () => {
+      const target = selectedParcels[0] ?? parcel;
+      if (target)
+        runReport({
+          parcel: target,
+          parcels: selectedParcels,
+          crop,
+          day: date,
+        });
+    },
+  };
+
   return (
     <div
       className="app"
@@ -692,6 +756,7 @@ export function App() {
           onCadastreStatusChange={setCadastreStatus}
           topographyStatus={topographyStatus}
           onTopographyStatusChange={handleTopographyStatus}
+          onShowTour={startTour}
         />
 
         <header className="topbar no-print">
@@ -739,7 +804,7 @@ export function App() {
             title="Mapa przeglądowa"
             onClick={() => setOverviewOpen((open) => !open)}
           >
-            <LayersIcon />
+            <OverviewMapIcon />
           </button>
           {view.name !== "intro" ? (
             <button
@@ -880,7 +945,43 @@ export function App() {
             });
         }}
         onChat={api.chat}
+        onShowTour={startTour}
       />
+      {tourOffer && !tourOpen ? (
+        <TourOffer
+          onAccept={startTour}
+          onDismiss={() => {
+            markTourSeen();
+            setTourOffer(false);
+          }}
+        />
+      ) : null}
+      {tourOpen ? (
+        <Tour
+          key={tourRun}
+          steps={buildTourSteps(tourControls)}
+          context={{
+            mobile: isMobile,
+            hasParcel: parcel !== null,
+            loading: view.name === "loading",
+            hasReport: report !== null,
+            hasActions:
+              report !== null &&
+              report.actions.length > 0 &&
+              !report.water.assessment_unavailable_reason &&
+              report.water.status !== "unavailable",
+            hasLocalFunding: hasLocalFundingSection(localFunding),
+          }}
+          problem={
+            searchError?.message ??
+            (view.name === "error" ? view.message : null)
+          }
+          onClose={() => {
+            markTourSeen();
+            setTourOpen(false);
+          }}
+        />
+      ) : null}
     </div>
   );
 }
