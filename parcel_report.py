@@ -28,7 +28,7 @@ from pyproj.enums import TransformDirection
 from shapely import transform, wkt
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, mapping
 
-from dzialki import bdot, imgw, model, nmt_overview, risk, sources, waterhistory, webmap
+from dzialki import bdot, drought, imgw, model, nmt_overview, risk, sources, waterhistory, webmap
 
 ULDK_INFO = "teryt,voivodeship,county,commune,region,parcel,geom_wkt"
 
@@ -103,8 +103,20 @@ def soil_info(geom, lon: float, lat: float) -> dict:
                     "parent_rock": best.get("podloze"),
                     "complex_share": round(sum(s["kompleks"] == k for s in found) / len(found), 2)})
     k = out["complex"]
-    if k in waterhistory.AWC_BY_COMPLEX:
-        out["awc_mm"], out["awc_source"] = float(waterhistory.AWC_BY_COMPLEX[k]), "soil_map_complex"
+    # 1) mapped texture profile (same soil function as dzialki/drought.py); 2) SoilGrids;
+    # 3) hand-set complex lookup (labelled fallback); 4) default
+    layers = None
+    if found:
+        prof = Counter(tuple(L) for s in found if s["kompleks"] == k
+                       for L in [drought.profile_from_soil_map(s.get("textures"), s.get("markers"))] if L)
+        if prof:
+            layers = [list(x) for x in prof.most_common(1)[0][0]]
+    out["soil_layers"] = layers
+    if layers:
+        out["awc_mm"], out["awc_source"] = drought.taw_mm(layers, 100), "soil_map_texture"
+        out["awc_range_mm"] = [round(drought.taw_mm(layers, 100, fc_h=160), 1),
+                               round(drought.taw_mm(layers, 100) * waterhistory.TAW_HIGH_SCALE, 1)]
+        out["awc_mm"] = round(out["awc_mm"], 1)
     else:
         started = time.perf_counter()
         sg = _safe(sources.soilgrids_awc, lon, lat, retries=1, timeout=8.0)
@@ -114,8 +126,12 @@ def soil_info(geom, lon: float, lat: float) -> dict:
         out["soilgrids_s"] = round(time.perf_counter() - started, 2)
         if sg and sg.get("awc_mm"):
             out["awc_mm"], out["awc_source"] = float(sg["awc_mm"]), "soilgrids"
+        elif k in waterhistory.AWC_BY_COMPLEX:
+            out["awc_mm"], out["awc_source"] = float(waterhistory.AWC_BY_COMPLEX[k]), "soil_map_complex"
         else:
             out["awc_mm"], out["awc_source"] = waterhistory.AWC_DEFAULT, "default"
+        lo, hi = waterhistory.TAW_BAND.get(out["awc_source"], waterhistory.TAW_BAND["default"])
+        out["awc_range_mm"] = [round(out["awc_mm"] * lo, 1), round(out["awc_mm"] * hi, 1)]
     out["awc_class"] = waterhistory.awc_class(out["awc_mm"])
     return out
 
@@ -392,7 +408,9 @@ def run(
         t = time.perf_counter()
         try:
             soil = f_soil.result() or {}
-            res = waterhistory.history(lat, lon, crop, analysis, soil["awc_mm"])
+            res = waterhistory.history(lat, lon, crop, analysis, soil["awc_mm"],
+                                       layers=soil.get("soil_layers"),
+                                       awc_source=soil.get("awc_source", "default"))
         except Exception as e:
             log(traceback.format_exc())
             res = {

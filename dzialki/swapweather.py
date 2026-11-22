@@ -104,7 +104,11 @@ def weather_for_swap(stations_w: list[tuple[int, float]], years: list[int], lat:
     # SWAP needs every calendar day: fill rows missing from the station files
     df = df.reindex(pd.date_range(df.index.min(), df.index.max(), freq="D"))
     missing = (df.tmax.isna() | df.precip.isna()).to_numpy()
+    # temperatures / sunshine are interpolated across gaps; RAIN is not (an interpolated rain gap
+    # invents or removes storms): a missing rain day counts as 0 and is flagged in SRC_MET
+    rain = df.precip.fillna(0.0)
     df = df.interpolate(limit_direction="both")
+    df["precip"] = rain
     hr = pd.concat(hourly).reindex(df.index) if hourly else pd.DataFrame(index=df.index,
                                                                           columns=["wind10", "vp_kpa"])
     doy = df.index.dayofyear.values

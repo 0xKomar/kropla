@@ -186,3 +186,55 @@ class WeatherEvidenceTests(TestCase):
         self.assertTrue(estimated.gt(0).all())
         self.assertFalse(measured.any())
         self.assertTrue(absent.isna().all())
+
+
+class SharedModelTests(TestCase):
+    def test_live_report_uses_the_drought_crop_table(self):
+        from dzialki import drought as dr
+        for crop, c in waterhistory.CROPS.items():
+            g = dr.CROPS[c["group"]]
+            self.assertEqual(list(c["kc"]), list(g["kc"]), crop)
+            self.assertEqual([tuple(x) for x in c["stages"]], [tuple(x) for x in g["nodes"]], crop)
+            self.assertAlmostEqual(c["zr"] * 100, g["root_cm"])
+        self.assertEqual(waterhistory.KC_OFF, dr.OFFSEASON_KC)
+
+    def test_texture_profile_gives_the_drought_soil_capacity_with_a_band(self):
+        from dzialki import drought as dr
+        loess = [("pł", 0, 250)]
+        cap = waterhistory.root_zone_capacity("winter_wheat", 110.0, loess, "soil_map_texture")
+        self.assertAlmostEqual(cap["taw_mm"], dr.taw_mm(loess, 150))
+        self.assertLess(cap["taw_low_mm"], cap["taw_mm"])
+        self.assertLess(cap["taw_mm"], cap["taw_high_mm"])
+        # measured Polish loess (Bogdał et al. 2016): ~384 mm in 0-150 cm lies inside the band
+        self.assertLessEqual(cap["taw_low_mm"], 384)
+        self.assertGreaterEqual(cap["taw_high_mm"], 384)
+        lookup = waterhistory.root_zone_capacity("winter_wheat", 110.0, None, "soil_map_complex")
+        self.assertAlmostEqual(lookup["taw_mm"], 165.0)
+        self.assertEqual(lookup["source"], "soil_map_complex")
+
+    def test_season_deficit_range_brackets_the_central_value(self):
+        frame = WeatherEvidenceTests.frame()
+        frame["precip"] = 0.5
+        rep = WeatherEvidenceTests.mocked_history(frame, date(2024, 8, 1))
+        self.assertTrue(rep["seasons"])
+        for s in rep["seasons"]:
+            lo, hi = s["crop_deficit_range_mm"]
+            self.assertLessEqual(lo, s["crop_deficit_mm"] + 1e-6)
+            self.assertGreaterEqual(hi, s["crop_deficit_mm"] - 1e-6)
+        self.assertEqual(len(rep["taw_range_mm"]), 2)
+        for s in rep["seasons"]:
+            lo, hi = s["initial_condition_range_mm"]
+            self.assertLessEqual(lo, s["crop_deficit_mm"] + 1e-6)
+            self.assertGreaterEqual(hi, s["crop_deficit_mm"] - 1e-6)
+
+
+class ContinuousRunTests(TestCase):
+    def test_initial_condition_matters_less_after_the_first_season(self):
+        idx = pd.date_range("2021-01-01", "2024-08-01")
+        frame = pd.DataFrame({"precip": np.where(idx.month.isin([5, 6, 7]), 0.3, 1.5)}, index=idx)
+        rep = WeatherEvidenceTests.mocked_history(frame, date(2024, 8, 1))
+        spreads = [abs(s["initial_condition_range_mm"][1] - s["initial_condition_range_mm"][0])
+                   for s in rep["seasons"]]
+        self.assertEqual(len(spreads), 2)
+        self.assertLessEqual(spreads[-1], spreads[0] + 1e-6)
+        self.assertIn("continuous", rep["water_balance"])

@@ -1,0 +1,25 @@
+{
+ "headline": "W 6 z 10 ostatnich sezonów ziemniaków brakowało wody – najwięcej da zbiornik na działce sąsiada 54, który zatrzyma ok. 250 m³ wody po ulewie.",
+ "water_summary": "W 6 z ostatnich 10 sezonów ziemniaków brakowało wody (najgorzej 2019 i 2023). W suchym sezonie brakowało średnio 206 mm wody, czyli ok. 2 100 m³ na każdy hektar. Zależnie od tego, ile wody naprawdę mieści gleba, może to być od 197 mm do 221 mm.",
+ "actions": [
+  "Pas drzew i krzewów od wiatru",
+  "Mały zbiornik na wodę z groblą 1,5 m",
+  "Mały zbiornik na wodę z groblą 1,5 m",
+  "Mały zbiornik na wodę z groblą 1,5 m",
+  "Więcej próchnicy w glebie: międzyplony i resztki pożniwne",
+  "Odpływ sterowany z rowów i drenów",
+  "Zastawka na rowie",
+  "Zastawka na rowie"
+ ],
+ "limitations": [
+  "To wstępna ocena z modelu, nie projekt: przed budową zbiornika lub zastawki potrzebne są oględziny w terenie i projekt wykonany przez specjalistę.",
+  "Własność działek sąsiednich, dróg i lasów nie była sprawdzana – zarządców podajemy orientacyjnie na podstawie mapy topograficznej BDOT10k.",
+  "Przepisy (Prawo wodne, Prawo budowlane) podajemy orientacyjnie; wymagania potwierdź w Wodach Polskich i w starostwie.",
+  "Pogoda pochodzi ze stacji IMGW oddalonych o 39–65 km; lokalne opady, zwłaszcza burzowe, mogą być inne.",
+  "Bilans wody liczymy dla typowych terminów siewu i zbioru, bez nawadniania, bez spływu powierzchniowego i bez podsiąku wód gruntowych; korzenie sięgają w modelu do 0,6 m.",
+  "Glebę liczymy jako dwie warstwy (wierzchnia do 30 cm i głębsza) w sposób ciągły przez wszystkie sezony, więc sucha jesień i zima przechodzą na wiosnę. W porównaniu z sondami wilgotności IUNG model wciąż za słabo pokazuje przesychanie wierzchniej warstwy, więc w okresach suszy niedobór dla młodych i płytko ukorzenionych roślin może być większy, zwłaszcza na glebach, które mieszczą dużo wody.",
+  "Zapas wody w strefie korzeni jest szacunkiem: od ok. 75 do 110 mm. Przy mniejszym zapasie niedobory w sezonach są większe.",
+  "Ilość wody, którą zatrzymuje gleba, policzono z uziarnienia warstw mapy glebowo-rolniczej 1:5000 (do 1,5 m), a nie z pomiaru na działce.",
+  "Model terenu pochodzi z 2022 r.; późniejsze zmiany (nowe rowy, drogi, nasypy) nie są w nim widoczne."
+ ]
+}

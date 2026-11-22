@@ -37,11 +37,23 @@ import run as runmod
 TO_WGS = Transformer.from_crs(2180, 4326, always_xy=True)
 CAUSE_PL = {"climate": "weather (rain deficit / evaporative demand)", "soil": "low soil water storage",
             "runoff": "rain lost as surface runoff", "crop": "crop water demand / timing",
-            "groundwater": "no groundwater support"}
+            "groundwater": "no groundwater support", "none": "no significant dry-year deficit"}
+NO_DEFICIT_MM = 2.0      # dry-year deficit below this is "no significant deficit": no cause is named
+CAUSE_ORDER = ["climate", "soil", "runoff", "groundwater", "crop"]   # explicit tie-break order
 KNOWN = {"302406_3": "Pniewy", "260305_3": "Skalbmierz"}
-WTD_ERR_M = 2.1          # median abs error of the head model (leave-one-well-out)
-LOW = {"fc_h": 160, "wtd_shift_m": +WTD_ERR_M, "cn_shift": +5}       # less water than central
-HIGH = {"awc_scale": 1.15, "wtd_shift_m": -WTD_ERR_M, "cn_shift": -5}  # more water than central
+WTD_ERR_M = 2.1          # median abs error of the head model (leave-one-well-out), national
+# water-table shift of the low/high runs = the parcel's LOCAL error (gw.wtd_uncertainty: neighbour
+# wells' leave-one-out errors), not the national median (code review 2.7)
+# + ET0 (±5 %, Penman-Monteith with interpolated station weather), in-season Kc (±5 %) and the initial
+# soil state of the spin-up (80 / 20 % depleted) (code review 3.10)
+LOW = {"fc_h": 160, "wtd_err_mult": +1.0, "cn_shift": +5, "et0_scale": 1.05, "kc_scale": 1.05,
+       "d0_share": 0.8}                                                      # less water than central
+HIGH = {"awc_scale": 1.15, "wtd_err_mult": -1.0, "cn_shift": -5, "et0_scale": 0.95, "kc_scale": 0.95,
+        "d0_share": 0.2}                                                     # more water than central
+EXTRA_REGION_UNITS = {"łódzkie": "051010000000"}
+NO_CROP_SWITCH = (dr.REFERENCE_CROP, "winter_barley", "grass")
+REFERENCE_ALT = [("pł", 0, 250)]   # deep loess: the best-buffered mapped soil (sensitivity of the baseline)
+DITCH_M = 100.0                    # a ditch / stream within this distance: weirs can raise the water table
 MEASURES = {   # applied to the parcel's actual state; effect = deficit reduction in dry years
     "soil_organic_matter": ({"taw_add_mm": 10.0},
                             "+1 % SOM in the topsoil ~ +10 mm available water (ITP-PIB rule of thumb; hypothesis)"),
@@ -89,6 +101,12 @@ def weather_series(lat, lon, years, alt, rain="synop"):
         g = rg.idw_rain(D, rg.gauge_positions(rg.names()), lat, lon).reindex(w.index)
         w["precip"] = g.where(g.notna(), w.precip)
     w["et0"] = model.et0_penman_monteith(w, lat, alt=alt)
+    # a missing sunshine / humidity day would make ET0 NaN and poison the whole bucket run:
+    # fall back to Hargreaves (FAO-56 eq. 52), then to the 7-day mean (code review 3.12)
+    hg = model.et0_hargreaves(w.assign(tmean=(w.tmax + w.tmin) / 2), lat)
+    w["et0_fallback"] = w.et0.isna()
+    w["et0"] = w.et0.fillna(hg).fillna(w.et0.rolling(7, min_periods=1, center=True).mean())
+    w["precip"] = w.precip.fillna(0.0)
     return w, [STATIONS[c][0] for c, _ in nearest(lat, lon, 3)]
 
 
@@ -96,11 +114,18 @@ def region_yield_check(woj: str, years, ref_deficit: pd.Series):
     """Does the gmina's winter-wheat deficit track detrended GUS regional wheat yields?"""
     import yield_links
     name = VOIVODESHIPS.get(woj)
-    unit = yield_links.REGIONS.get(name, (None,))[0]
+    # GUS BDL units of voivodeships outside the calibration regions (yield_links.REGIONS feeds the
+    # calibration, so they are not added there)
+    unit = yield_links.REGIONS.get(name, (None,))[0] or EXTRA_REGION_UNITS.get(name)
     if unit is None:
         return {"note": f"no region unit for {name}"}
     y = pd.Series(sources.bdl_values(unit, 4332)).reindex(list(years)).dropna()
-    d = ref_deficit.reindex(y.index)
+    d = ref_deficit.reindex(y.index).dropna()
+    y = y.reindex(d.index)
+    if len(d) < 5 or float(d.std()) == 0.0:
+        return {"target": f"GUS {name} wheat yield (BDL 4332)", "n_years": int(len(d)),
+                "r_deficit_vs_detrended_yield": None,
+                "note": "the winter-cereal deficit does not vary between years here: no correlation can be computed"}
     t = (y.index - y.index.values.mean()).to_numpy(float)
     A = np.c_[np.ones(len(t)), t, t ** 2]
     det = y - A @ np.linalg.lstsq(A, y.to_numpy(), rcond=None)[0]
@@ -113,6 +138,45 @@ def region_yield_check(woj: str, years, ref_deficit: pd.Series):
                     "metric, not a test of the per-parcel cause split"}
 
 
+def ditch_distance(parcel_ids, parcels, commune) -> np.ndarray:
+    """Distance [m] from each parcel to the nearest BDOT10k ditch / stream / canal; NaN when the
+    BDOT10k archive of the powiat is not available (then weirs are not recommended)."""
+    try:
+        from shapely import STRtree
+        from dzialki import bdot
+        lines = []
+        for t in sorted({str(pid)[:4] for pid in parcel_ids}):
+            lines += [f["geom"] for f in bdot.watercourses(bdot.load(t, commune.buffer(500)))]
+        if not lines:
+            return np.full(len(parcel_ids), np.inf)
+        tree = STRtree(lines)
+        return np.array([float(parcels[pid]["geom"].distance(lines[tree.nearest(parcels[pid]["geom"])]))
+                         for pid in parcel_ids])
+    except Exception as e:
+        print(f"  ! BDOT10k ditches: {str(e)[:120]}")
+        return np.full(len(parcel_ids), np.nan)
+
+
+def main_cause_of(R: dict, dmask: np.ndarray) -> pd.Series:
+    """Main cause per parcel from one decomposition run R (dry-year means): the largest POSITIVE
+    contribution, explicit tie-break CAUSE_ORDER; "none" when the dry-year deficit is below
+    NO_DEFICIT_MM (code review 2.2: idxmax over all-zero rows labelled zero-deficit parcels "climate")."""
+    dm = lambda x: x[:, dmask].mean(axis=1)
+    m = pd.DataFrame({"climate": dm(R["baseline"]), **{f: dm(R[f]) for f in dr.FACTORS}})[CAUSE_ORDER]
+    top = m.clip(lower=0).idxmax(axis=1)              # first column wins a tie -> CAUSE_ORDER
+    return top.where(dm(R["deficit"]) >= NO_DEFICIT_MM, "none")
+
+
+def crop_switch_gain(R: dict, dmask: np.ndarray) -> np.ndarray:
+    """Dry-year deficit saved by growing winter cereal on the same parcel: SIMULATED counterfactual (run
+    with the crop factor off, soil / runoff / groundwater on), clipped per year to [0, actual deficit].
+    Replaces the Shapley crop term, an attribution that can exceed the deficit (code review 2.3)."""
+    full = 2 ** len(dr.FACTORS) - 1
+    no_crop = full ^ (1 << dr.FACTORS.index("crop"))
+    act, cf = R["all_runs"][:, full], R["all_runs"][:, no_crop]
+    return np.clip(act - cf, 0, act)[:, dmask].mean(axis=1)
+
+
 def recommend(r) -> list[dict]:
     """Retention-first recommendation chain for one parcel (screening level)."""
     rec = []
@@ -120,16 +184,28 @@ def recommend(r) -> list[dict]:
         gain = r[f"gain_{key}_mm"]
         if key == "raise_water_table_30cm" and not (r.wtd_m <= 3.0):
             continue
+        # weirs act through a ditch: require a BDOT10k ditch / stream near the parcel (code review 3.11)
+        if key == "raise_water_table_30cm" and not (r.ditch_m <= DITCH_M):
+            continue
         if key == "retain_runoff" and r.c_runoff < 3:
             continue
         if gain >= 3:
-            rec.append({"step": "retention", "measure": key, "dry_year_gain_mm": round(gain, 1), "basis": why})
+            item = {"step": "retention", "measure": key, "dry_year_gain_mm": round(gain, 1), "basis": why}
+            if key == "raise_water_table_30cm":
+                item["ditch_m"] = round(float(r.ditch_m), 0)
+            rec.append(item)
     rec.sort(key=lambda x: -x["dry_year_gain_mm"])
-    if r.c_crop >= 10:
+    # simulated counterfactual (same parcel, winter cereal), clipped to [0, actual deficit]; NOT the
+    # Shapley crop term, which is an attribution and can exceed the deficit (code review 2.3)
+    # not on grassland: ploughing permanent grassland is restricted (CAP GAEC 1) and is not a water measure
+    # not on grassland (ploughing permanent grassland is restricted, CAP GAEC 1) and not for winter barley,
+    # which is itself a winter cereal: its "gain" would only reflect different Kc tables, not agronomy
+    if r.crop_group not in NO_CROP_SWITCH and r.gain_crop_switch_mm >= 10:
         rec.append({"step": "agrotechnics", "measure": "winter_cereal_instead_of_" + r.crop_group,
-                    "dry_year_gain_mm": round(r.c_crop, 1),
-                    "basis": "winter cereals use winter-recharged soil water and are harvested before the "
-                             "July-August peak demand (FAO-56 calendars)"})
+                    "dry_year_gain_mm": round(r.gain_crop_switch_mm, 1), "estimate": "screening",
+                    "basis": "simulated: the same parcel and weather with winter cereal; winter cereals use "
+                             "winter-recharged soil water and are harvested before the July-August peak "
+                             "demand (FAO-56 calendars)"})
     if r.residual_after_retention_mm >= 20:
         rec.append({"step": "irrigation (last resort)", "measure": "supplementary irrigation",
                     "dry_year_need_m3_ha": round(r.residual_after_retention_mm * 10),
@@ -143,22 +219,51 @@ def why_text(r) -> str:
              f"({r.crop_group.replace('_', ' ')}). This is a water-stress index, not a yield loss: observed "
              f"drought-year losses of Polish winter wheat are ~6-8 % regionally (Oleksiak et al. 2022); the "
              f"FAO-33 single-Ky translation ({100 * r.dry_rel_yield_loss:.0f} %) is a scenario upper bound."]
+    if r.main_cause == "none":
+        parts.append("No significant dry-year deficit: no cause is named.")
+        offs = [f"{'+' if r[f'c_{f}'] > 0 else '−'}{abs(r[f'c_{f}']):.0f} mm {f}" for f in dr.FACTORS
+                if abs(r[f"c_{f}"]) >= 2]
+        if offs:
+            parts.append("Terms that offset each other: " + ", ".join(offs) + ".")
+        return " ".join(parts)
     parts.append(f"A well-buffered reference parcel would still lack {r.c_climate:.0f} mm (weather).")
     soil_desc = "/".join(f"{t}" for t, _, _ in r.layers)
     terms = {"soil": f"soil {soil_desc} holds {r.taw_mm:.0f} mm in the root zone vs "
                      f"{r.taw_ref_mm:.0f} mm for the reference loam",
              "runoff": f"slope {100 * r.slope:.1f} %, hydrologic group {r.hydro_group}: "
                        f"{r.dry_runoff_mm:.0f} mm of season rain runs off",
-             "groundwater": f"water table ~{r.wtd_m:.1f} m (±{WTD_ERR_M} m) supplies "
+             "groundwater": f"water table ~{r.wtd_m:.1f} m (±{r.wtd_err_m:.1f} m locally) supplies "
                             f"{r.dry_cr_mm:.0f} mm by capillary rise",
              "crop": f"{r.crop_group.replace('_', ' ')} vs winter cereal"}
     for f in sorted(dr.FACTORS, key=lambda f: -abs(r[f"c_{f}"])):
         v = r[f"c_{f}"]
         if abs(v) >= 2:
             parts.append(f"{'+' if v > 0 else '−'}{abs(v):.0f} mm {f}: {terms[f]}.")
-    parts.append(f"Main cause: {CAUSE_PL[r.main_cause]}"
+    cause_txt = CAUSE_PL[r.main_cause]
+    if r.main_cause == "crop" and r.crop_group == "grass":
+        cause_txt = "long-season water demand of grassland (permanent grassland: not a crop to switch)"
+    parts.append(f"Main cause: {cause_txt}"
                  f"{'' if r.main_cause_robust else ' (not robust to input uncertainty)'}.")
     return " ".join(parts)
+
+
+def clean_json(x):
+    """NaN / inf -> null (valid JSON), numpy scalars -> Python."""
+    if isinstance(x, dict):
+        return {str(k): clean_json(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [clean_json(v) for v in x]
+    if isinstance(x, (np.floating, float)):
+        return float(x) if math.isfinite(x) else None
+    if isinstance(x, np.integer):
+        return int(x)
+    if isinstance(x, np.bool_):
+        return bool(x)
+    return x
+
+
+def dumps(obj, **kw) -> str:
+    return json.dumps(clean_json(obj), ensure_ascii=False, allow_nan=False, default=str, **kw)
 
 
 def main():
@@ -199,7 +304,8 @@ def main():
         lon, lat = TO_WGS.transform(rp.x, rp.y)
         rows.append({"parcel_id": pid, "area_ha": p["geom"].area / 1e4, "n_points": len(p["points"]), "e": rp.x, "n": rp.y, "lon": lon,
                      "lat": lat, "kompleks": s.get("kompleks"), "soil_type": s.get("typ"),
-                     "texture_codes": "/".join(t or "-" for t in (s.get("textures") or [])), "layers": layers})
+                     "texture_codes": "/".join(t or "-" for t in (s.get("textures") or [])), "layers": layers,
+                     "topsoil_filled": dr.topsoil_unknown(s.get("textures"))})
     df = pd.DataFrame(rows)
     feats = [{"type": "Feature", "geometry": mapping(shp_transform(TO_WGS.transform, parcels[pid]["geom"])),
               "properties": {"parcel_id": pid}} for pid in df.parcel_id]
@@ -207,6 +313,14 @@ def main():
     df = df.merge(cr[["parcel_id", "crop_code", "share", "source"]].rename(
         columns={"share": "crop_share", "source": "crop_source"}), on="parcel_id", how="left")
     df["crop_group"] = df.crop_code.map(dr.CROP_GROUP)
+    try:      # previous campaign: the "crop" cause is the 2025 crop map, test it against the year before
+        prev = crop_for_parcels(feats, year=a.crop_year - 1, fallback_raster=False)   # declarations only
+        df = df.merge(prev[["parcel_id", "crop_code"]].rename(columns={"crop_code": "crop_code_prev"}),
+                      on="parcel_id", how="left")
+        df["crop_group_prev"] = df.crop_code_prev.map(dr.CROP_GROUP)
+    except Exception as e:
+        print(f"  ! crop declarations {a.crop_year - 1}: {str(e)[:120]}")
+        df["crop_group_prev"] = None
     keep = df.crop_group.notna() & df.layers.notna() & (df.crop_share.fillna(0) >= 0.5)
     print(f"{len(df)} parcels sampled; {int(keep.sum())} with a declared field crop and a mapped soil profile")
     d = df[keep].reset_index(drop=True).copy()
@@ -218,7 +332,11 @@ def main():
     d["smsr_category"] = d.top_texture.map(dr.CATEGORY)
     d["hydro_group"] = d.layers.map(dr.hydro_group)
     d["wtd_m"] = gw.wtd_head_model(d.e.to_numpy(), d.n.to_numpy())
+    unc = gw.wtd_uncertainty(d.e.to_numpy(), d.n.to_numpy())
+    d["wtd_err_m"], d["wtd_nearest_well_km"] = unc["err_m"], unc["nearest_km"]
+    d["wtd_flag"] = unc["flag"]
     d["taw_ref_mm"] = [dr.taw_mm(dr.REFERENCE_SOIL, dr.CROPS[g]["root_cm"]) for g in d.crop_group]
+    d["ditch_m"] = ditch_distance(d.parcel_id, parcels, commune)
 
     # --- weather ---------------------------------------------------------------------------
     c_lon, c_lat = TO_WGS.transform(commune.centroid.x, commune.centroid.y)
@@ -235,9 +353,14 @@ def main():
     res = {k: dr.run_decomposition(d, w, years, sc) for k, sc in (("c", None), ("lo", LOW), ("hi", HIGH))}
     C = res["c"]
     gm = pd.Series(np.average(C["deficit"], axis=0, weights=d.n_points), index=years)   # point-weighted = area share
-    dry = sorted(gm.sort_values(ascending=False).index[:max(3, len(years) // 3)])
+    # dry years from a WEATHER index, not from the model being evaluated (code review 3.9): the third of
+    # the seasons with the lowest 61-day climatic water balance (SMSR KBW, Apr-Sep minimum)
+    n_dry = max(3, len(years) // 3)
+    kbw = pd.Series({y: float(dr.kbw_61d(w, y).min()) for y in years})
+    dry = sorted(kbw.sort_values().index[:n_dry])
+    dry_model = sorted(gm.sort_values(ascending=False).index[:n_dry])
     dmask = np.isin(years, dry)
-    print("dry years (top third of gmina mean deficit):", dry)
+    print("dry years (lowest third of KBW-61):", dry, "| model-based top third:", dry_model)
 
     def dry_mean(x):
         return x[:, dmask].mean(axis=1)
@@ -257,16 +380,31 @@ def main():
         for k in ("lo", "hi"):
             d[f"c_{f}_{k}"] = dry_mean(res[k][f])
 
-    def main_cause(sfx=""):
-        cols = ["c_climate"] + [f"c_{f}{sfx}" for f in dr.FACTORS]
-        base = d["c_climate"] if not sfx else dry_mean(res[sfx.strip("_")]["baseline"])
-        m = d[cols].copy(); m["c_climate"] = base
-        return m.idxmax(axis=1).str.replace("c_", "").str.replace(sfx, "")
-    d["main_cause"] = main_cause()
-    d["main_cause_robust"] = (d.main_cause == main_cause("_lo")) & (d.main_cause == main_cause("_hi"))
+    d["main_cause"] = main_cause_of(C, dmask)
+    # robust = same cause in the low- and high-water runs AND with a deep-loess reference parcel, and
+    # the topsoil texture is mapped (not filled from the subsoil)
+    R_alt = dr.run_decomposition(d, w, years, {"reference_soil": REFERENCE_ALT})
+    d["main_cause_ref_loess"] = main_cause_of(R_alt, dmask)
+    d["main_cause_robust"] = ((d.main_cause == main_cause_of(res["lo"], dmask))
+                              & (d.main_cause == main_cause_of(res["hi"], dmask))
+                              & (d.main_cause == d.main_cause_ref_loess) & ~d.topsoil_filled.astype(bool))
+    d["dry_deficit_model_years_mm"] = C["deficit"][:, np.isin(years, dry_model)].mean(axis=1)
+    # crop history sensitivity: the same decomposition with the previous year's declared crop
+    has_prev = d.crop_group_prev.notna()
+    d["crop_changed_vs_prev"] = has_prev & (d.crop_group_prev != d.crop_group)
+    R_prev = None
+    if has_prev.any():
+        dp = d.copy(); dp["crop_group"] = d.crop_group_prev.where(has_prev, d.crop_group)
+        R_prev = dr.run_decomposition(dp, w, years)
+        d["dry_deficit_prev_crop_mm"] = dry_mean(R_prev["deficit"])
+        d["c_crop_prev_crop"] = dry_mean(R_prev["crop"])
     # largest structural (fixable on the parcel) cause, if it matters (>= 5 mm per dry season)
     st = d[[f"c_{f}" for f in dr.FACTORS]]
-    d["main_fixable_cause"] = st.idxmax(axis=1).str.replace("c_", "").where(st.max(axis=1) >= 5, "none significant")
+    # the crop term is not fixable where the crop cannot be switched (grassland, winter barley)
+    st = st.where(~(d.crop_group.isin(NO_CROP_SWITCH).to_numpy()[:, None] & (st.columns == "c_crop")), -np.inf)
+    d["main_fixable_cause"] = (st.idxmax(axis=1).str.replace("c_", "")
+                               .where((st.max(axis=1) >= 5) & (d.dry_deficit_mm >= NO_DEFICIT_MM), "none significant"))
+    d["gain_crop_switch_mm"] = crop_switch_gain(C, dmask)
 
     # --- measures (screening) ----------------------------------------------------------------
     for key, (sc, _) in MEASURES.items():
@@ -278,7 +416,6 @@ def main():
     d["recommendations"] = d.apply(recommend, axis=1)
 
     # --- consistency checks -------------------------------------------------------------------
-    kbw = pd.Series({y: float(dr.kbw_61d(w, y).min()) for y in years})
     wheat_ref = pd.Series(np.median(C["all_runs"][:, 15 ^ 8], axis=0), index=years)   # same parcels, winter cereal
     years_tab = pd.DataFrame({"mean_deficit_mm": gm.round(1), "median_climate_baseline_mm":
                               np.median(C["baseline"], axis=0).round(1), "kbw61_min_mm": kbw.round(0),
@@ -291,8 +428,34 @@ def main():
     # weighting parcels by their area again would double-count large parcels (review #5)
     share = lambda col: (d.groupby(col).n_points.sum() / d.n_points.sum()).round(3)
     shares = {f: W(f"c_{f}") for f in ["climate"] + dr.FACTORS}
+    dd = d[d.main_cause != "none"]
+    W_arr = lambda x: float(np.average(x, weights=d.n_points))
     summary = {
         "gmina": cname, "commune_id": a.commune, "years": f"{a.first}-{a.last}", "dry_years": dry,
+        "dry_years_definition": "lowest third of the Apr-Sep minimum 61-day climatic water balance (KBW, weather only)",
+        "dry_years_model_based": dry_model,
+        "dry_year_deficit_mm_by_definition": {"kbw_dry_years": round(W("dry_deficit_mm"), 1),
+                                              "model_dry_years": round(W("dry_deficit_model_years_mm"), 1),
+                                              "all_years": round(W("mean_deficit_mm"), 1)},
+        "reference_soil_sensitivity": {
+            "central (gl medium loam)": {k: round(v, 1) for k, v in shares.items()},
+            "deep loess pł": {f: round(W_arr(dry_mean(R_alt["baseline"] if f == "climate" else R_alt[f])), 1)
+                              for f in ["climate"] + dr.FACTORS},
+            "main_cause_changes_area_share": round(float(d[d.main_cause != d.main_cause_ref_loess].n_points.sum()
+                                                         / d.n_points.sum()), 3)},
+        "crop_history_sensitivity": ({
+            "parcels_with_previous_declaration": int(has_prev.sum()),
+            "crop_group_changed_area_share": round(float(d[d.crop_changed_vs_prev].n_points.sum() / d.n_points.sum()), 3),
+            "dry_deficit_mm": {"declared_crop": round(W("dry_deficit_mm"), 1),
+                               "previous_year_crop": round(W("dry_deficit_prev_crop_mm"), 1)},
+            "crop_term_mm": {"declared_crop": round(W("c_crop"), 1),
+                             "previous_year_crop": round(W("c_crop_prev_crop"), 1)},
+            "note": f"the crop factor is the {a.crop_year} declaration vs winter cereal, applied to every year"}
+            if R_prev is not None else {"note": f"no {a.crop_year - 1} declarations available"}),
+        "data_quality": {"topsoil_filled_from_subsoil_parcels": int(d.topsoil_filled.sum()),
+                         "et0_fallback_days": int(w.et0_fallback.sum()),
+                         "ditch_known": bool(np.isfinite(d.ditch_m).any()),
+                         "parcels_with_ditch_within_m": {str(int(DITCH_M)): int((d.ditch_m <= DITCH_M).sum())}},
         "seasons_left_out_gap_filled_weather": left_out,
         "weather_stations": st_names, "crop_declarations": f"ARiMR GSA {a.crop_year}",
         "sample": {"points": len(pts), "parcels": len(df), "modelled_parcels": len(d),
@@ -316,10 +479,23 @@ def main():
                                 "note": "deficit a well-buffered reference parcel (deep medium loam, no runoff, "
                                         "winter cereal) would still have under this weather"},
         "main_cause_area_share": share("main_cause").to_dict(),
-        "main_cause_robust_area_share": round(float(d[d.main_cause_robust].n_points.sum() / d.n_points.sum()), 3),
+        "no_significant_deficit_area_share": round(float(d[d.main_cause == "none"].n_points.sum() / d.n_points.sum()), 3),
+        "main_cause_area_share_of_parcels_with_deficit": (
+            dd.groupby("main_cause").n_points.sum() / max(dd.n_points.sum(), 1)).round(3).to_dict(),
+        "main_cause_robust_area_share_of_parcels_with_deficit": round(
+            float(dd[dd.main_cause_robust].n_points.sum() / max(dd.n_points.sum(), 1)), 3),
+        "water_table": {"local_error_m_median": round(float(d.wtd_err_m.median()), 2),
+                        "local_error_m_p90": round(float(d.wtd_err_m.quantile(0.9)), 2),
+                        "flags_area_share": share("wtd_flag").to_dict(),
+                        "note": "low/high runs shift the water table by each parcel's local error"},
         "main_fixable_cause_area_share": share("main_fixable_cause")
         .round(3).to_dict(),
-        "measure_gain_dry_year_mm_area_weighted": {k: round(W(f"gain_{k}_mm"), 1) for k in MEASURES},
+        "measure_gain_dry_year_mm_area_weighted": {**{k: round(W(f"gain_{k}_mm"), 1) for k in MEASURES},
+                                                   "crop_switch_to_winter_cereal (simulated, screening)":
+                                                       round(W("gain_crop_switch_mm"), 1),
+                                                   "crop_switch_arable_only (no grassland)": round(float(
+                                                       np.average(d.gain_crop_switch_mm.where(d.crop_group != "grass", 0.0),
+                                                                  weights=d.n_points)), 1)},
         "residual_after_all_retention_mm": round(W("residual_after_retention_mm"), 1),
         "checks": {
             "r_gmina_deficit_vs_kbw61_min (SMSR-style, NOT independent)": round(float(gm.corr(kbw)), 2),
@@ -338,15 +514,14 @@ def main():
                  for k, v in r.items() if k not in ("layers",)}
         props["layers"] = ";".join(f"{t}:{a_}-{b}" for t, a_, b in r.layers)
         fe.append({"type": "Feature", "geometry": mapping(g), "properties": props})
-    (out / "parcels.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": fe},
-                                                    ensure_ascii=False, default=str))
-    (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1, default=str))
-    print(json.dumps(summary, ensure_ascii=False, indent=1, default=str))
+    (out / "parcels.geojson").write_text(dumps({"type": "FeatureCollection", "features": fe}))
+    (out / "summary.json").write_text(dumps(summary, indent=1))
+    print(dumps(summary, indent=1))
     print(years_tab.to_string())
     figure(d, parcels, years_tab, summary, out, commune)
 
 
-COL = {"climate": "#9D9D9D", "soil": "#B07A3B", "runoff": "#4C78A8", "groundwater": "#54A24B", "crop": "#E45756"}
+COL = {"none": "#EEEEEE", "climate": "#9D9D9D", "soil": "#B07A3B", "runoff": "#4C78A8", "groundwater": "#54A24B", "crop": "#E45756"}
 
 
 def figure(d, parcels, years_tab, summary, out, commune=None):

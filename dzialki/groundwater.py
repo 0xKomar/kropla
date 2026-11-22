@@ -166,3 +166,68 @@ def smoothed_water_table(bounds, sigma_m: float = GW_SMOOTH_M, step: float = 20.
     # discharges (springs, wet valley floors) -> cap at ground level, depth 0
     Hs = np.where(ok, np.minimum(Hs, zc), Hs)
     return X, Y, zc, Hs, zc - Hs
+
+
+# ---------------------------------------------------------------------------------------------
+# LOCAL uncertainty of the head model (code review 2.7). The national leave-one-out median |error|
+# (2.1 m) is a median over Poland, not a per-parcel interval: errors are spatially clustered and the
+# tail is long (Brody, a shallow perched table: 9 m). The local error at a point is the inverse-
+# distance-weighted RMS of the EXACT leave-one-out errors of the same neighbour wells the model
+# uses (gw_heads.loo_head, column pred_H_z_fan), so it is large where the model fails on nearby
+# wells and falls back to the national spread where there are none.
+# ---------------------------------------------------------------------------------------------
+_UNC = {}
+NO_WELL_KM = 20.0        # no monitoring well this close: the local error cannot be checked
+LARGE_ERR_M = 5.0
+
+
+def _loo_errors():
+    if _UNC:
+        return _UNC
+    from scipy.spatial import cKDTree
+    u = pd.read_csv(sources.ROOT / "data" / "groundwater" / "wells_heads_loo.csv")
+    u = u[np.isfinite(u.obs) & np.isfinite(u.pred_H_z_fan)]
+    err = (u.pred_H_z_fan - u.obs).to_numpy(float)
+    xy = u[["e", "n"]].to_numpy(float)
+    _UNC.update(err=err, obs=u.obs.to_numpy(float), xy=xy, tree=cKDTree(xy),
+                global_err=float(np.median(np.abs(err))))
+    return _UNC
+
+
+def wtd_uncertainty(e, n, k=8, p=2.0, max_km=60, exclude_self=False) -> dict:
+    """Local error [m] of wtd_head_model at EPSG:2180 points, distance to the nearest well [km] and a
+    flag: "no_wells_nearby" (nearest well > NO_WELL_KM), "large_local_error" (> LARGE_ERR_M), "ok".
+    exclude_self=True drops a well at distance 0 (for calibrating the estimate on the wells)."""
+    u = _loo_errors()
+    e, n = np.atleast_1d(np.asarray(e, float)), np.atleast_1d(np.asarray(n, float))
+    d, j = u["tree"].query(np.c_[e, n], k=k + int(exclude_self))
+    if exclude_self:
+        d, j = d[:, 1:], j[:, 1:]
+    w = np.where(d < max_km * 1000, 1 / np.maximum(d, 50) ** p, 0)
+    has = w.sum(1) > 0
+    rms = np.sqrt((w * u["err"][j] ** 2).sum(1) / np.maximum(w.sum(1), 1e-12))
+    # shrink towards the national spread when the neighbours are few / far (effective sample size)
+    n_eff = np.where(has, w.sum(1) ** 2 / np.maximum((w ** 2).sum(1), 1e-30), 0)
+    g = 1.4826 * u["global_err"]                 # national robust SD
+    err = np.where(has, (n_eff * rms + 2 * g) / (n_eff + 2), g)
+    near = d[:, 0] / 1000
+    flag = np.where(near > NO_WELL_KM, "no_wells_nearby", np.where(err > LARGE_ERR_M, "large_local_error", "ok"))
+    return {"err_m": err, "nearest_km": near, "flag": flag}
+
+
+def wtd_uncertainty_check() -> dict:
+    """Calibration of wtd_uncertainty on the wells themselves (each well's own LOO error vs the local
+    error from its neighbours): share of wells inside +-1 local error (target ~68 %) and the same
+    for the constant national +-2.1 m band; shallow (< 2 m) wells reported separately."""
+    u = _loo_errors()
+    loc = wtd_uncertainty(u["xy"][:, 0], u["xy"][:, 1], exclude_self=True)["err_m"]
+    a = np.abs(u["err"])
+    sh = u["obs"] < 2.0
+    cov = lambda m, band: round(100 * float(np.mean(a[m] <= band[m] if np.ndim(band) else a[m] <= band)), 1)
+    allm = np.ones(len(a), bool)
+    return {"n_wells": int(len(a)), "national_median_abs_err_m": round(u["global_err"], 2),
+            "coverage_local_band_%": cov(allm, loc), "coverage_national_2.1m_%": cov(allm, 2.1),
+            "shallow_lt_2m": {"n": int(sh.sum()), "median_abs_err_m": round(float(np.median(a[sh])), 2),
+                              "median_bias_m (model - obs)": round(float(np.median(u["err"][sh])), 2),
+                              "coverage_local_band_%": cov(sh, loc), "coverage_national_2.1m_%": cov(sh, 2.1)},
+            "local_error_m_quantiles": {q: round(float(np.quantile(loc, q)), 2) for q in (0.1, 0.5, 0.9)}}

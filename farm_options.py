@@ -210,8 +210,10 @@ def run(gmina: str):
     pond_cost = {lab: round(c * ann / f, 2) for lab, c, f in
                  zip(("low", "central", "high"), POND_COST_ZL_M3, POND_YIELD_PER_M3)}
     summary = summarise(gmina, rows, pond_cost, G)
-    (OUT / f"options_{gmina}.json").write_text(json.dumps({"summary": summary, "parcels": rows}, indent=1,
-                                                          ensure_ascii=False, default=float))
+    from drought_causes import clean_json          # NaN -> null: strict JSON (code review P0 #7)
+    (OUT / f"options_{gmina}.json").write_text(json.dumps(clean_json({"summary": summary, "parcels": rows}),
+                                                          indent=1, ensure_ascii=False, default=float,
+                                                          allow_nan=False))
     figure(gmina, rows, summary)
     return summary
 

@@ -1,0 +1,25 @@
+{
+ "headline": "Na 15 lipca 2018 w glebie jest ok. 20% wody dostępnej dla roślin – najwięcej da zbiornik na działce sąsiada 54, który zatrzyma ok. 250 m³ wody po ulewie.",
+ "water_summary": "W 2 z ostatnich 10 sezonów pszenicy ozimej brakowało wody (najgorzej 2015 i 2018). W suchym sezonie brakowało średnio 47 mm wody, czyli ok. 470 m³ na każdy hektar. Zależnie od tego, ile wody naprawdę mieści gleba, może to być od 26 mm do 79 mm.",
+ "actions": [
+  "Mały zbiornik na wodę z groblą 1,5 m",
+  "Pas drzew i krzewów od wiatru",
+  "Mały zbiornik na wodę z groblą 1,5 m",
+  "Mały zbiornik na wodę z groblą 1,5 m",
+  "Odpływ sterowany z rowów i drenów",
+  "Zastawka na rowie",
+  "Zastawka na rowie"
+ ],
+ "limitations": [
+  "To wstępna ocena z modelu, nie projekt: przed budową zbiornika lub zastawki potrzebne są oględziny w terenie i projekt wykonany przez specjalistę.",
+  "Własność działek sąsiednich, dróg i lasów nie była sprawdzana – zarządców podajemy orientacyjnie na podstawie mapy topograficznej BDOT10k.",
+  "Przepisy (Prawo wodne, Prawo budowlane) podajemy orientacyjnie; wymagania potwierdź w Wodach Polskich i w starostwie.",
+  "Pogoda pochodzi ze stacji IMGW oddalonych o 39–65 km; lokalne opady, zwłaszcza burzowe, mogą być inne.",
+  "Bilans wody liczymy dla typowych terminów siewu i zbioru, bez nawadniania, bez spływu powierzchniowego i bez podsiąku wód gruntowych; korzenie sięgają w modelu do 1,5 m.",
+  "Glebę liczymy jako dwie warstwy (wierzchnia do 30 cm i głębsza) w sposób ciągły przez wszystkie sezony, więc sucha jesień i zima przechodzą na wiosnę. W porównaniu z sondami wilgotności IUNG model wciąż za słabo pokazuje przesychanie wierzchniej warstwy, więc w okresach suszy niedobór dla młodych i płytko ukorzenionych roślin może być większy, zwłaszcza na glebach, które mieszczą dużo wody.",
+  "Zapas wody w strefie korzeni jest szacunkiem: od ok. 210 do 300 mm. Przy mniejszym zapasie niedobory w sezonach są większe.",
+  "Ilość wody, którą zatrzymuje gleba, policzono z uziarnienia warstw mapy glebowo-rolniczej 1:5000 (do 1,5 m), a nie z pomiaru na działce.",
+  "Część modelu terenu pochodzi z okresu po dacie analizy. Warstwy terenu nie odtwarzają jego stanu w wybranym dniu.",
+  "Model terenu pochodzi z 2022 r.; późniejsze zmiany (nowe rowy, drogi, nasypy) nie są w nim widoczne."
+ ]
+}

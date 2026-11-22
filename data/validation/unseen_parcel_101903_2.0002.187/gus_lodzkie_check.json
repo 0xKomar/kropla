@@ -1,0 +1,62 @@
+{
+ "wheat": {
+  "years": "2009-2025",
+  "n": 17,
+  "r_deficit_vs_yield_anom": -0.57,
+  "r_rain_minus_et0_vs_yield_anom": 0.42,
+  "yield_anom_3_driest_model_years_%": -12.2,
+  "driest_model_years": [
+   2019,
+   2023,
+   2018
+  ]
+ },
+ "rye": {
+  "years": "2009-2025",
+  "n": 17,
+  "r_deficit_vs_yield_anom": -0.59,
+  "r_rain_minus_et0_vs_yield_anom": 0.38,
+  "yield_anom_3_driest_model_years_%": -11.8,
+  "driest_model_years": [
+   2019,
+   2023,
+   2018
+  ]
+ },
+ "triticale": {
+  "years": "2009-2025",
+  "n": 17,
+  "r_deficit_vs_yield_anom": -0.56,
+  "r_rain_minus_et0_vs_yield_anom": 0.43,
+  "yield_anom_3_driest_model_years_%": -10.6,
+  "driest_model_years": [
+   2019,
+   2023,
+   2018
+  ]
+ },
+ "maize_grain": {
+  "years": "2016-2024",
+  "n": 9,
+  "r_deficit_vs_yield_anom": -0.9,
+  "r_rain_minus_et0_vs_yield_anom": 0.73,
+  "yield_anom_3_driest_model_years_%": -15.2,
+  "driest_model_years": [
+   2019,
+   2018,
+   2023
+  ]
+ },
+ "potatoes": {
+  "years": "2016-2024",
+  "n": 9,
+  "r_deficit_vs_yield_anom": -0.68,
+  "r_rain_minus_et0_vs_yield_anom": 0.66,
+  "yield_anom_3_driest_model_years_%": -11.8,
+  "driest_model_years": [
+   2019,
+   2023,
+   2018
+  ]
+ }
+}

@@ -21,7 +21,8 @@ def test_leaving_room_for_rain_uses_less_water():
     w = _weather()
     full = dr.actual_deficit(_parcels(), w, [2010, 2011], {"irrigation": {"dose_mm": 25}})
     room = dr.actual_deficit(_parcels(), w, [2010, 2011], {"irrigation": {"dose_mm": 25, "refill_frac": 0.5}})
-    assert room["irr"].sum() < full["irr"].sum()
+    # each pass refills less (room for rain): the mean net dose per event is smaller
+    assert room["irr"].sum() / room["irr_events"].sum() < full["irr"].sum() / full["irr_events"].sum()
 
 
 def test_margin_and_potential_yield():

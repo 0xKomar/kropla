@@ -17,17 +17,17 @@ The confidence range is a block bootstrap over years. The test is leave-one-year
 
 | crop | Ky_emp (10–90 %) | FAO-33 Ky | r | revenue RMSE trend → model, zł/ha (skill %) | irrigation net mm, mean / 90 % | irrigation yield gain %, GUS fit / FAO-33 |
 |---|---|---|---|---|---|---|
-| wheat | 0.69 (0.47–0.89) | 1.05 | −0.54 | 332 → 318 (4.2) | 62 / 128 | 9.1 / 15.2 |
-| rye | 0.75 (0.56–0.93) | 1.05 | −0.60 | 188 → 177 (6.2) | 62 / 128 | 10.2 / 15.2 |
-| triticale | 0.73 (0.54–0.91) | 1.05 | −0.56 | 256 → 246 (4.0) | 62 / 128 | 9.8 / 15.2 |
-| barley | 0.64 (0.50–0.82) | 1.0 | −0.59 | 290 → 273 (5.7) | 79 / 142 | 14.3 / 25.0 |
-| oats | 0.79 (0.61–0.97) | 1.0 | −0.65 | 225 → 207 (7.9) | 79 / 142 | 18.2 / 25.0 |
-| maize (grain) | 0.97 (0.77–1.15) | 1.25 | −0.73 | 605 → 470 (22.3) | 88 / 174 | 21.0 / 29.7 |
-| potatoes | 0.59 (0.42–0.74) | 1.1 | −0.52 | 1845 → 1596 (13.5) | 178 / 253 | 24.0 / 63.0 |
-| sugar beet | 0.47 (0.39–0.57) | 1.1 | −0.33 | 1009 → 898 (11.0) | 113 / 217 | 8.4 / 22.7 |
-| rapeseed | 0.58 (0.26–0.86) | 1.0 | −0.43 | 567 → 568 (0.0) | 76 / 144 | 9.3 / 17.9 |
+| wheat | 0.75 (0.51–0.97) | 1.05 | −0.54 | 332 → 321 (3.4) | 57 / 117 | 8.3 / 12.1 |
+| rye | 0.83 (0.62–1.02) | 1.05 | −0.60 | 188 → 179 (5.2) | 57 / 117 | 9.2 / 12.1 |
+| triticale | 0.79 (0.58–1.00) | 1.05 | −0.56 | 256 → 248 (3.2) | 57 / 117 | 8.8 / 12.1 |
+| barley | 0.69 (0.54–0.87) | 1.0 | −0.60 | 290 → 273 (6.0) | 74 / 135 | 13.8 / 21.9 |
+| oats | 0.85 (0.66–1.04) | 1.0 | −0.66 | 225 → 207 (8.2) | 74 / 135 | 17.6 / 21.9 |
+| maize (grain) | 1.02 (0.81–1.21) | 1.25 | −0.74 | 605 → 470 (22.4) | 84 / 170 | 17.7 / 23.5 |
+| potatoes | 0.61 (0.44–0.76) | 1.1 | −0.53 | 1845 → 1587 (14.0) | 178 / 253 | 24.0 / 57.8 |
+| sugar beet | 0.48 (0.40–0.58) | 1.1 | −0.33 | 1009 → 901 (10.7) | 111 / 214 | 7.4 / 20.5 |
+| rapeseed | 0.61 (0.26–0.91) | 1.0 | −0.42 | 567 → 572 (−0.8) | 70 / 135 | 9.3 / 17.0 |
 
-The fit was rerun after the review fixes below. Removing the double-counted 2005 season and the gap-filled 2025 season raised the revenue skill for maize from 6.5 to 22 %, for potatoes from −0.5 to 13.5 % and for sugar beet from 4 to 11 %.
+Refitted on 2026-11-22 with the P1 water balance (two layers, snow, no rain interpolation; `docs/obs_validation.md`): revenue skill changed by −1.0 to +0.5 points against the previous fit. The fit was first rerun after the review fixes below. Removing the double-counted 2005 season and the gap-filled 2025 season raised the revenue skill for maize from 6.5 to 22 %, for potatoes from −0.5 to 13.5 % and for sugar beet from 4 to 11 %.
 
 What this means:
 
@@ -85,17 +85,17 @@ Every number above is a field in `economics.Assumptions` and `farm_economics.MEA
 | Irrigating up to harvest and before rain | No pass in the last 21 days of the season, nor on a day with ≥ 5 mm rain. Potato need fell from 218 to 178 mm (still above the ~110 mm mean in Bydgoszcz trials). |
 | Yield levels too high (Skalbmierz potatoes 365–420 dt/ha vs GUS 272–290) | Level = typical voivodeship yield (mean of the last 5 GUS years) moved by the GUS-fitted response for the parcel's deficit relative to its own voivodeship's mean. Only the option's effect uses the low, central or high Ky. Now 330–358 dt/ha, still ~20 % above the voivodeship mean on the well-watered loess. |
 
-## 4. Results on three areas (12 driest parcels with a priced crop each)
+## 4. Results on three areas (12 driest parcels with a priced crop each; rerun 2026-11-22 with the P1 water balance)
 
 | area | crop on the 12 parcels | irrigation, new reel: net zł/ha/yr (central) | NPV, central [low–high response; low–high price] | break-even price vs prudent price |
 |---|---|---|---|---|
-| Pniewy (sands) | maize, rye, barley, rapeseed, sugar beet | −3.7 to −4.8 k | −35 to −47 k zł/ha; positive in no variant | 2.5–8× the price |
-| Skalbmierz (loess) | potatoes | −1.1 to −2.6 k | −10 to −25 k [light-soil parcel −23 to +5.6 k; −15 to +3.6 k] | 100–125 zł/dt vs 78 (deep loess: 410) |
-| Kruszwica area (Kujawy, 2025 left out) | potatoes on sand / loam, maize, rapeseed, barley | potatoes −1.7 to −2.2 k; others −3.9 to −4.8 k | potatoes −16 to −22 k [sand: −33 to +3.6 k; −20 to +10 k] | potatoes 73–84 zł/dt vs 56 |
+| Pniewy (sands) | maize, rye, rapeseed, barley, sugar beet | −3.6 to −4.8 k | −35 to −47 k zł/ha; positive in no variant | 2.5–8× the price |
+| Skalbmierz (loess) | potatoes | −1.0 to −2.6 k | −10 to −25 k [light-soil parcel −22 to +5.0 k; −15 to +4.2 k] | 99–122 zł/dt vs 78 (deep loess: 410) |
+| Kruszwica (Kujawy, commune polygon sample, 2025 left out) | maize, sugar beet, potatoes | potatoes −2.2 k; others −3.6 to −4.3 k | potatoes −22 k [−34 to −6.6 k; −25 to +0.1 k] | potatoes 83 zł/dt vs 56 |
 
 What this means:
 - **Irrigating field crops pays nowhere** at prudent prices with a new reel.
-- **Potatoes on light soils in dry regions are close to break-even.** They pay with a potato contract above ~73–80 zł/dt (Kujawy sands), with the steep FAO-33 response, or in high-price years. This agrees with the review's hand estimate (≈ 0 at 57 zł/dt before tractor costs) and with the Polish literature: the payoff depends on the contract (chips, fries) and on drought.
+- **Potatoes on light soils in dry regions are close to break-even.** They pay with a potato contract above ~80–85 zł/dt (Kujawy sands), with the steep FAO-33 response, or in high-price years. This agrees with the review's hand estimate (≈ 0 at 57 zł/dt before tractor costs) and with the Polish literature: the payoff depends on the contract (chips, fries) and on drought.
 - **Previous version (before the fixes) for comparison:** Kruszwica potatoes NPV +40…64 k zł/ha, Skalbmierz +10…25 k zł/ha. Both were artefacts of the 2005/2025 weather bugs, the 2023–24 peak price and the missing costs.
 
 Figures: `data/economics/yield_response.png`, `parcels_Pniewy.png`, `parcels_Skalbmierz.png`, `parcels_Kruszwica.png`.

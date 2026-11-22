@@ -6,11 +6,64 @@
   2006,
   2013,
   2015,
+  2018,
+  2019,
+  2022,
+  2024
+ ],
+ "dry_years_definition": "lowest third of the Apr-Sep minimum 61-day climatic water balance (KBW, weather only)",
+ "dry_years_model_based": [
+  2006,
+  2013,
+  2015,
   2019,
   2022,
   2024,
   2025
  ],
+ "dry_year_deficit_mm_by_definition": {
+  "kbw_dry_years": 24.3,
+  "model_dry_years": 25.8,
+  "all_years": 13.8
+ },
+ "reference_soil_sensitivity": {
+  "central (gl medium loam)": {
+   "climate": 0.3,
+   "soil": -5.6,
+   "runoff": 0.3,
+   "groundwater": -6.1,
+   "crop": 35.4
+  },
+  "deep loess pł": {
+   "climate": 0.0,
+   "soil": 1.0,
+   "runoff": 0.2,
+   "groundwater": -5.2,
+   "crop": 28.3
+  },
+  "main_cause_changes_area_share": 0.0
+ },
+ "crop_history_sensitivity": {
+  "parcels_with_previous_declaration": 124,
+  "crop_group_changed_area_share": 0.643,
+  "dry_deficit_mm": {
+   "declared_crop": 24.3,
+   "previous_year_crop": 28.5
+  },
+  "crop_term_mm": {
+   "declared_crop": 35.4,
+   "previous_year_crop": 39.9
+  },
+  "note": "the crop factor is the 2025 declaration vs winter cereal, applied to every year"
+ },
+ "data_quality": {
+  "topsoil_filled_from_subsoil_parcels": 0,
+  "et0_fallback_days": 0,
+  "ditch_known": true,
+  "parcels_with_ditch_within_m": {
+   "100": 70
+  }
+ },
  "seasons_left_out_gap_filled_weather": [],
  "weather_stations": [
   "Kraków-Balice",
@@ -47,55 +100,69 @@
   "4: heavy (gs/gc/iły): weakly susceptible": 0.008
  },
  "dry_year_deficit_mm_area_weighted": {
-  "central": 25.4,
-  "low": 17.9,
-  "high": 37.6
+  "central": 24.3,
+  "low": 7.5,
+  "high": 56.1
  },
  "dry_year_cause_split_mm_area_weighted": {
-  "climate": 0.1,
-  "soil": -5.5,
-  "runoff": 0.2,
-  "groundwater": -6.0,
-  "crop": 36.6
+  "climate": 0.3,
+  "soil": -5.6,
+  "runoff": 0.3,
+  "groundwater": -6.1,
+  "crop": 35.4
  },
  "climate_baseline_mm": {
   "mean_all_years": 0.1,
-  "mean_dry_years": 0.1,
+  "mean_dry_years": 0.3,
   "note": "deficit a well-buffered reference parcel (deep medium loam, no runoff, winter cereal) would still have under this weather"
  },
  "main_cause_area_share": {
-  "climate": 0.317,
-  "crop": 0.667,
-  "soil": 0.016
+  "crop": 0.349,
+  "none": 0.643,
+  "soil": 0.008
  },
- "main_cause_robust_area_share": 0.992,
+ "no_significant_deficit_area_share": 0.643,
+ "main_cause_area_share_of_parcels_with_deficit": {
+  "crop": 0.978,
+  "soil": 0.022
+ },
+ "main_cause_robust_area_share_of_parcels_with_deficit": 0.822,
+ "water_table": {
+  "local_error_m_median": 3.7,
+  "local_error_m_p90": 3.75,
+  "flags_area_share": {
+   "ok": 1.0
+  },
+  "note": "low/high runs shift the water table by each parcel's local error"
+ },
  "main_fixable_cause_area_share": {
-  "crop": 0.571,
-  "none significant": 0.421,
+  "crop": 0.349,
+  "none significant": 0.643,
   "soil": 0.008
  },
  "measure_gain_dry_year_mm_area_weighted": {
   "soil_organic_matter": 1.7,
-  "retain_runoff": 0.3,
+  "retain_runoff": 0.4,
   "raise_water_table_30cm": 0.6,
-  "shelterbelt": 4.7
+  "shelterbelt": 4.7,
+  "crop_switch_to_winter_cereal (simulated, screening)": 24.2,
+  "crop_switch_arable_only (no grassland)": 22.8
  },
- "residual_after_all_retention_mm": 18.4,
+ "residual_after_all_retention_mm": 17.2,
  "checks": {
   "r_gmina_deficit_vs_kbw61_min (SMSR-style, NOT independent)": -0.74,
   "regional_yield": {
-   "target": "GUS świętokrzyskie wheat yield (BDL 4332), quadratic trend removed",
+   "target": "GUS świętokrzyskie wheat yield (BDL 4332)",
    "n_years": 21,
-   "r_deficit_vs_detrended_yield": NaN,
-   "loo_skill_vs_trend_%": 0.0,
-   "note": "gmina weather vs a whole-voivodeship yield: a consistency check of the deficit metric, not a test of the per-parcel cause split"
+   "r_deficit_vs_detrended_yield": null,
+   "note": "the winter-cereal deficit does not vary between years here: no correlation can be computed"
   }
  },
  "limitations": [
   "Single-bucket FAO-56 water balance (no Richards flow); capillary rise is an exponential approximation; runoff is SCS-CN on daily rain (no rainfall intensity, no run-on between parcels).",
   "The 2025 declared crop is applied to every year 2005-2025 (rotation history not used).",
   "Soil water from the 1960s-70s 1:5000 soil-map texture codes via assumed sand/silt/clay per code and Rosetta 3; texture purity of the map is 5-79% in field checks (Stępień et al. 2024).",
-  "Water-table depth from the head model (median abs error 2.1 m on held-out wells); drains and ditches are not represented.",
+  "Water-table depth from the head model (median abs error 2.1 m on held-out wells; the local error from the neighbouring wells is used for the uncertainty band). The wells tap the main aquifer: perched water above till (Brody: 1.7 m measured vs 10.7 m modelled) and the seasonal swing (~0.8 m at Brody) are not represented; drains and ditches are not represented.",
   "Weather: inverse-distance mix of the 3 nearest IMGW synop stations; local convective rain is missed.",
   "Cause shares are model attributions, not observations: no open dataset measures them per parcel.",
   "Measure effects are screening hypotheses (literature rules of thumb), not calibrated predictions."

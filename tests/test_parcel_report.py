@@ -57,7 +57,7 @@ class TerrainProgressTests(TestCase):
                 "source_url": parcel_report.sources.uldk_transport.EGIB_WFS_URL,
             }), encoding="utf-8")
 
-            def weather(*args):
+            def weather(*args, **kwargs):
                 deadline = time.monotonic() + 2
                 while not progress.exists() and time.monotonic() < deadline:
                     time.sleep(0.01)

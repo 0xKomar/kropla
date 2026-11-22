@@ -1,7 +1,81 @@
 # Validation against measured soil water (IUNG, Brody) and the "Improving parcel water models" experiments
 
-Scripts: `validate_obs.py` (IUNG + Brody), `obs_experiments.py` (model variants), data from
+Scripts: `validate_soil_moisture.py` (like-for-like harness), `validate_obs.py` (IUNG + Brody), `obs_experiments.py` (model variants), data from
 `feature/poland-obs` (`data/poland_obs/`, see `docs/poland_obs.md`). Results in `data/validation/`.
+
+## P1 model (2026-11-22): two layers, off-season evaporation, snow, continuous live report
+
+Changes (code review §3): a two-layer bucket (top 0–30 cm + subsoil to the rooting depth) in
+`dzialki.drought.simulate`. Rain fills the top layer first. Outside the season only soil evaporation
+acts, from the top layer and slowing as it dries (no longer emptying 1.5 m of soil, 3.2). Runoff CN
+follows the top-layer wetness (3.6). A degree-day snow store is added (3.3), and `daily_states`
+returns the root-zone and top-layer states (3.4). The live report (`waterhistory`) now runs on the same
+engine, continuously from about 14 months before the first season, with 20/50/80 % initial-depletion
+scenarios (3.1, E2). Station rain gaps are no longer interpolated and missing ET0 falls back to
+Hargreaves (3.12). Validation inputs were rebuilt with the corrected weather.
+
+| Variant (pF ≥ 3 days in 10–60 cm, obs mean 66; benchmarks RMSE ≈ 25) | days | RMSE | anomaly r | storage r |
+|---|---|---|---|---|
+| single_bucket | 12 | 62 | 0.18 | 0.50 |
+| current_default | 28 | 50 | 0.24 | 0.51 |
+| two_layer_root_weighted | 31 | 47 | 0.30 | 0.50 |
+| two_layer_root100 | 48 | 35 | 0.30 | 0.49 |
+
+Independent check, GUS regional wheat yields (leave-one-year-out skill vs trend; Pniewy / Kruszwica;
+Skalbmierz has no winter-cereal deficit, so no test is possible): single bucket 20.1 / 16.2 %, two
+layers 18.8 / 14.8 %, root-weighted uptake 18.0 / 12.4 %.
+
+Decision: the two-layer model is the default. It is clearly better against the probes, slightly worse
+on yields, and physically consistent (3.2/3.6). Root-weighted uptake (partial compensation,
+ω_c = 0.8) helps a little on the probes but hurts the yields, so it stays an option
+(`uptake="root_weighted"`). A 100 cm root zone fits the 0–100 cm probes best (held-out choice). That is
+probe depth, not evidence about wheat roots, so it is not adopted. The model still has **no skill** for
+topsoil stress days (RMSE about 2× the constant benchmark), and on deep loess it gives winter cereals
+almost no deficit. Treat it as a season water-balance screen, not a stress-day predictor.
+
+Cause analysis (`drought_causes.py`): dry years come from the weather index (lowest third of the
+Apr–Sep minimum KBW-61), with the model-based set reported alongside (3.9). The reference soil was
+compared against deep loess (3.5): the main cause changes on 63 % (Pniewy) and 42 % (Kruszwica) of the area,
+so "robust" now also requires the same cause under the loess reference. Unknown topsoil is flagged
+(3.7), and the previous-year crop declaration is run as a sensitivity: 64–70 % of the area changes crop group,
+the dry-year deficit changes 2–4 mm (3.8). The low/high band adds ET0 ±5 %, Kc ±5 % and the initial state (3.10).
+Ditch weirs are recommended only with a BDOT10k ditch or stream within 100 m (3.11).
+
+Not done: PTF ensemble / HYPRES (3.13); showing the measure gains of the cause analysis in the web app (P1 #11).
+
+## Like-for-like validation of the P0 single-bucket model (`validate_soil_moisture.py`, 2026-11-22) — supersedes the stress-day rows below
+
+The rows below compared different quantities: model available water over the whole 0–150 cm root
+zone against measured 10–100 cm storage, and model Ks < 1 (55 % depletion) against measured pF ≥ 4.
+They also treated 234 point-years from 14 stations as independent. The harness now compares:
+model water in **10–100 cm** with the measured 10–100 cm storage, model **pF** in 10–60 cm (from the
+same θ through each layer's van Genuchten curve, uniform relative depletion) with the measured pF
+class, and the **station-year** as the unit (mean of the points), with station-block bootstrap
+intervals, leave-one-station-out benchmarks and a held-out choice of the crop curve.
+
+| Test (68 station-years, 12 stations with a complete pF season) | Model (current default) | Best benchmark | Verdict |
+|---|---|---|---|
+| Days with pF ≥ 3 in 10–60 cm, Apr–Jul (obs mean 66) | 13 days; RMSE 62 (90 % CI 54–69); r -0.02; anomaly r 0.10 | site mean of other years: RMSE 25; constant: 26 | **No skill**: worse than a constant |
+| Days with pF ≥ 4 in 10–60 cm (obs mean 23) | 0 days | — | The single bucket **never** dries 10–60 cm to pF 4: uniform depletion of a 150 cm profile cannot represent a dry topsoil over a wet subsoil |
+| Old comparison (Ks < 1 vs pF ≥ 4) | 32 vs 23 days | — | Matched in number only, by tuning Kc; not a validation |
+| Held-out crop-curve choice (criterion pF ≥ 3 RMSE) | root100 chosen in 12 of 12 folds; held-out RMSE 48 vs in-sample default 62 | — | A 100 cm root zone is chosen; still far from the benchmarks |
+| Daily 10–100 cm storage, median r over stations | 0.51 (90 % CI 0.46–0.63) | KBW-61 0.57; LOYO climatology 0.14 | Not better than KBW |
+| … departures from each series' seasonal cycle | 0.48; beats KBW at 79 % of stations | KBW-61 0.43 | Small added skill for anomalies |
+| Storage in mm (pooled) | bias -54, ubRMSE 74 | site SD 27 | Probes are uncalibrated classes; amplitude too large in the model |
+
+Consequence: the bucket is usable for **season water deficits and anomalies**, not for topsoil
+stress days. The farmer report says so. The next structural step is a two-layer (topsoil/subsoil)
+reservoir with root growth (P1, `reports/Improving parcel water models.md` E7).
+
+## Groundwater: local uncertainty (`dzialki.groundwater.wtd_uncertainty`)
+
+The national median error (2.1 m) is no longer used as a per-parcel band. The local error is the
+distance-weighted RMS of the neighbouring wells' exact leave-one-out errors, shrunk to the national
+spread where wells are few. On the 812 wells (each scored from its neighbours only), ±1 local error
+holds **67 %** of the errors (target 68 %); the constant ±2.1 m band holds 50 %. Shallow wells
+(< 2 m, n = 114) are modelled **2.2 m too deep** (median). Brody gets a local error of 5.8 m and the
+flag `large_local_error` (actual error 9 m). `drought_causes.py` shifts the water table by each
+parcel's local error in its low/high runs and reports the flags in `summary.json`.
 
 ## IUNG-PIB soil-moisture network (14 located stations, 48 probe points, 2020–2025)
 

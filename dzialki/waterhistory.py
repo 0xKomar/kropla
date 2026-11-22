@@ -9,9 +9,17 @@ the daily synop file; daily mean wind and vapour pressure from its s_d_t file. T
 year is published monthly without wind/humidity: FAO-56 fallbacks are used there
 (ea = e0(Tmin), eq. 48; u2 = 2 m/s), and Hargreaves (eq. 52) on days without sunshine data.
 
-Bucket: starts on 1 November of the previous year half full (after harvest and autumn
-evaporation) and runs through winter with Kc 0.5, so a dry winter carries into spring.
-Rain above field capacity drains. No irrigation, no capillary rise from groundwater.
+Water balance: the SAME engine as the cause analysis (dzialki.drought.simulate): two-layer bucket
+(top 0-30 cm + subsoil to the rooting depth), soil evaporation only from the top layer outside the
+season, snow store, FAO-56 p adjustment. It runs CONTINUOUSLY from the first weather day (about 14
+months before the first season) through the analysis date, so a dry autumn or winter carries into
+the next season; there is no reset on 1 November. Initial-condition scenarios (20 / 50 / 80 %
+depleted at the start) show how much the first seasons still depend on the unknown start.
+No irrigation, no runoff, no capillary rise from groundwater.
+
+Crop parameters (Kc curve, rooting depth, p, Ky) and the soil function (texture profile of the
+1:5000 soil map -> Rosetta 3 -> TAW over the rooting depth) are shared with dzialki/drought.py.
+Each season is also run with the low and high root-zone capacity of the soil band.
 """
 from __future__ import annotations
 
@@ -20,40 +28,61 @@ from datetime import date
 import numpy as np
 import pandas as pd
 
-from . import imgw
+from . import drought as dr, imgw
 from .model import et0_hargreaves, et0_penman_monteith, extraterrestrial_radiation
 from .swapweather import daylength_h, sat_vp_kpa
 
-# FAO-56 Table 12 (Kc ini / mid / end), Table 22 (root depth, depletion fraction p),
-# FAO-33 Ky; growth stages as calendar dates typical for Poland (COBORU / IUNG calendars):
-# stages = (start, development, mid-season, late season, harvest).
-# Root depth is capped at 1 m because the soil water capacity below is given per 1 m profile.
+# ONE crop table for every water balance in the repository: Kc nodes, Kc (ini/mid/end), maximum
+# rooting depth, depletion fraction p and FAO-33 Ky come from dzialki/drought.py (calibrated there on
+# the IUNG soil-moisture probes and GUS regional yields; code review 2026-11-21, P0 #4/#5). The live
+# report keeps its own Polish labels only.
+# stages = (start, end of initial, end of development, end of mid-season, harvest).
+CROP_GROUP = {"winter_wheat": "winter_cereal", "winter_rapeseed": "winter_rapeseed",
+              "spring_barley": "spring_cereal", "maize": "maize", "potato": "potato",
+              "sugar_beet": "sugar_beet", "grassland": "grass"}
+CROP_LABEL = {"winter_wheat": "pszenica ozima", "winter_rapeseed": "rzepak ozimy",
+              "spring_barley": "jęczmień jary", "maize": "kukurydza", "potato": "ziemniak",
+              "sugar_beet": "burak cukrowy", "grassland": "łąka / pastwisko"}
 CROPS: dict[str, dict] = {
-    # winter cereals: season counted from spring regrowth, Kc_ini for a closed winter canopy
-    "winter_wheat": {"label": "pszenica ozima", "stages": ((3, 1), (4, 10), (5, 15), (6, 25), (7, 20)),
-                     "kc": (0.70, 1.15, 0.30), "zr": 1.0, "p": 0.55, "ky": 1.05},
-    "winter_rapeseed": {"label": "rzepak ozimy", "stages": ((3, 1), (3, 25), (4, 25), (6, 10), (7, 15)),
-                        "kc": (0.60, 1.10, 0.35), "zr": 1.0, "p": 0.60, "ky": 1.00},
-    "spring_barley": {"label": "jęczmień jary", "stages": ((4, 1), (4, 20), (5, 20), (6, 30), (7, 25)),
-                      "kc": (0.30, 1.15, 0.25), "zr": 1.0, "p": 0.55, "ky": 1.00},
-    "maize": {"label": "kukurydza", "stages": ((4, 25), (5, 20), (6, 30), (8, 15), (9, 30)),
-              "kc": (0.30, 1.20, 0.35), "zr": 1.0, "p": 0.55, "ky": 1.25},
-    "potato": {"label": "ziemniak", "stages": ((4, 20), (5, 15), (6, 15), (7, 31), (9, 10)),
-               "kc": (0.50, 1.15, 0.75), "zr": 0.6, "p": 0.35, "ky": 1.10},
-    "sugar_beet": {"label": "burak cukrowy", "stages": ((4, 5), (5, 15), (6, 30), (8, 31), (10, 15)),
-                   "kc": (0.35, 1.20, 0.70), "zr": 0.9, "p": 0.55, "ky": 1.00},
-    # meadow / pasture cut 2-3 times a year: FAO-56 'grass hay, averaged cutting effects'
-    "grassland": {"label": "łąka / pastwisko", "stages": ((4, 1), (4, 20), (5, 10), (9, 30), (10, 31)),
-                  "kc": (0.90, 1.00, 0.85), "zr": 0.6, "p": 0.60, "ky": 1.00},
+    k: {"label": CROP_LABEL[k], "group": g, "stages": tuple(tuple(x) for x in dr.CROPS[g]["nodes"]),
+        "kc": tuple(dr.CROPS[g]["kc"]), "zr": dr.CROPS[g]["root_cm"] / 100, "p": dr.CROPS[g]["p"],
+        "ky": dr.CROPS[g]["ky"]}
+    for k, g in CROP_GROUP.items()
 }
-KC_OFF = 0.5          # bare / winter-covered soil outside the season
+KC_OFF = dr.OFFSEASON_KC  # stubble / bare / dormant soil outside the season (same as drought.py)
 D0_SHARE = 0.5        # depletion of the bucket on 1 November
 
-# Plant-available water in 1 m of soil by soil-map complex [mm]. ASSUMPTION based on typical
-# textures of the complexes (IUNG): loess/heavy soils hold most, sands least.
+# FALLBACK ONLY (no texture on the 1:5000 soil map and no SoilGrids answer): plant-available water
+# in 1 m of soil by soil-map complex [mm], a hand-set ASSUMPTION from typical textures. It is not
+# correlated with the soil data (r = -0.05 against Rosetta on 137 parcels, code review §1), so the
+# report labels it and widens the uncertainty band.
 AWC_BY_COMPLEX = {"1": 190, "2": 170, "3": 110, "4": 150, "5": 120, "6": 85, "7": 55,
                   "8": 170, "9": 120, "1z": 170, "2z": 130, "3z": 90}
 AWC_DEFAULT = 140.0
+# Uncertainty band of the root-zone capacity (low, high multipliers) when it is not derived from the
+# mapped texture profile. For the texture profile the band is computed: field capacity at pF 2.2
+# instead of pF 2.0 (low) and x1.15 (high), the same LOW/HIGH runs as drought_causes.py.
+TAW_BAND = {"soilgrids": (0.8, 1.2), "soil_map_complex": (0.7, 1.3), "default": (0.6, 1.4)}
+TAW_HIGH_SCALE = 1.15
+
+
+def root_zone_capacity(crop: str, awc_mm: float, layers=None, source: str = "default") -> dict:
+    """Total available water in the crop's root zone [mm] with a low/high band.
+
+    layers = mapped texture profile [(texture, top_cm, bot_cm)] from the 1:5000 soil map: TAW from
+    dzialki/drought.py (Rosetta 3 per texture, pF 2.0 - pF 4.2), i.e. the same soil function as the
+    cause analysis. Without a profile awc_mm (per 1 m) is scaled to the rooting depth."""
+    root_cm = CROPS[crop]["zr"] * 100
+    if layers:
+        mid = dr.taw_mm(layers, root_cm)
+        lo, hi = dr.taw_mm(layers, root_cm, fc_h=160), mid * TAW_HIGH_SCALE
+        how = "soil_map_texture"
+    else:
+        mid = awc_mm * root_cm / 100
+        f_lo, f_hi = TAW_BAND.get(source, TAW_BAND["default"])
+        lo, hi = mid * f_lo, mid * f_hi
+        how = source
+    return {"taw_mm": mid, "taw_low_mm": lo, "taw_high_mm": hi, "root_depth_cm": root_cm, "source": how}
 
 
 def awc_class(awc_mm: float | None) -> str | None:
@@ -110,13 +139,17 @@ def kc_daily(index: pd.DatetimeIndex, crop: str) -> pd.Series:
     return pd.Series(out, index=index)
 
 
-def bucket(precip: np.ndarray, etc: np.ndarray, taw: float, p: float, d0: float):
+def bucket(precip: np.ndarray, etc: np.ndarray, taw: float, p: float, d0: float,
+           adjust_p: bool = True):
     """FAO-56 root-zone depletion Dr per day (eq. 85) with stress coefficient Ks (eq. 84)."""
     raw = p * taw
     dr = d0
     drs, ks_all, eta_all = np.empty(len(precip)), np.empty(len(precip)), np.empty(len(precip))
     for i, (pr, e) in enumerate(zip(precip, etc)):
-        ks = 1.0 if dr <= raw else max(0.0, (taw - dr) / (taw - raw))
+        if adjust_p:   # FAO-56 Table 22 footnote: p + 0.04 (5 - ETc), as in dzialki/drought.py
+            pt = min(max(p + 0.04 * (5 - e), 0.1), 0.8)
+            raw = pt * taw
+        ks = 1.0 if dr <= raw else max(0.0, (taw - dr) / max(taw - raw, 1e-6))
         eta = ks * e
         dr = min(max(dr - pr + eta, 0.0), taw)
         drs[i], ks_all[i], eta_all[i] = dr, ks, eta
@@ -163,7 +196,41 @@ def _complete_days(valid: pd.Series, start: pd.Timestamp, end: pd.Timestamp) -> 
     return bool(end >= start and len(window) == (end - start).days + 1 and window.all())
 
 
-def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n: int = 10) -> dict:
+IC_SHARES = (0.5, 0.2, 0.8)   # initial depletion: central, wet, dry start (E2 scenarios)
+
+
+def _runs(w: pd.DataFrame, et0: pd.Series, valid: pd.Series, crop: str, cap: dict, layers) -> dict:
+    """Continuous daily runs of dzialki.drought.simulate: [central, wet start, dry start, low TAW,
+    high TAW]. Missing rain counts as 0 and missing ET0 as the 7-day mean (such days are flagged;
+    seasons containing them are omitted by the caller)."""
+    c = CROPS[crop]
+    root = cap["root_depth_cm"]
+    top_cm = min(dr.TOP_CM, root)
+    taws = np.array([cap["taw_mm"]] * 3 + [cap["taw_low_mm"], cap["taw_high_mm"]])
+    if layers:
+        t_mid = dr.taw_mm(layers, top_cm)
+        tops = np.array([t_mid] * 3 + [dr.taw_mm(layers, top_cm, fc_h=160), t_mid * TAW_HIGH_SCALE])
+    else:
+        tops = taws * top_cm / root
+    d0 = np.array([IC_SHARES[0], IC_SHARES[1], IC_SHARES[2], IC_SHARES[0], IC_SHARES[0]])
+    P = w.precip.where(valid, 0.0).fillna(0.0).clip(lower=0).to_numpy(float)
+    e0 = et0.where(np.isfinite(et0)).fillna(et0.rolling(7, min_periods=1, center=True).mean()).fillna(1.0)
+    kc, season = dr.kc_matrix([c["group"]], w.index)
+    M = len(taws)
+    tmean = dr.weather_tmean(w)                      # None (no snow store) without temperatures
+    if tmean is not None:
+        tmean = pd.Series(tmean, index=w.index).interpolate(limit_direction="both").fillna(5.0).to_numpy(float)
+    r = dr.simulate(P, e0.to_numpy(float), w.index.year.to_numpy(), np.repeat(kc, M, 0), np.repeat(season, M, 0),
+                    taws, np.full(M, c["p"]), None, None, sorted(set(w.index.year)), record=True,
+                    taw_top=np.minimum(tops, taws), top_share=np.full(M, float(dr.top_uptake_share(root))),
+                    tmean=tmean, d0_share=d0)
+    return {"etc": kc[0] * e0.to_numpy(float), "eta": r["eta_daily"], "ks": r["ks_daily"], "dr": r["dr_daily"],
+            "dr_top": r["dr_top_daily"], "swe": r["swe_daily"], "taw": taws, "taw_top": np.minimum(tops, taws),
+            "season": season[0]}
+
+
+def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n: int = 10,
+            layers=None, awc_source: str = "default") -> dict:
     c = CROPS[crop]
     years = season_years(crop, analysis, n)
     w, used = imgw.weighted_daily(lat, lon, list(range(years[0] - 1, analysis.year + 1)), analysis)
@@ -173,12 +240,18 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
             "status": "unavailable", "reason": "no IMGW data", "crop": crop,
             "seasons": [], "omitted_season_years": years, "current": None,
         }
+    # a continuous run needs every calendar day: missing dates become missing values
+    w = w.reindex(pd.date_range(w.index.min(), w.index.max(), freq="D"))
     alt = float(np.mean([u["altitude_m"] for u in used]))
     et0, measured = daily_et0(w, lat, alt)
+    measured = measured.reindex(w.index).fillna(False)
     valid = np.isfinite(w.precip) & (w.precip >= 0) & np.isfinite(et0)
-    kc = kc_daily(w.index, crop)
-    taw = awc_mm * min(c["zr"], 1.0)
+    cap = root_zone_capacity(crop, awc_mm, layers, awc_source)
+    taw, taw_lo, taw_hi = cap["taw_mm"], cap["taw_low_mm"], cap["taw_high_mm"]
     data_until = w.index.max().date()
+    R = _runs(w, et0, valid, crop, cap, layers)
+    pos = {d: i for i, d in enumerate(w.index)}
+    first_day = w.index.min()
 
     seasons, raw_rows, omitted_years = [], [], []
     for y in years:
@@ -186,30 +259,31 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
         end = pd.Timestamp(y, *c["stages"][-1])
         spin = pd.Timestamp(y - 1, 11, 1)
         cut = min(end, pd.Timestamp(analysis), pd.Timestamp(data_until))
-        if cut < start or not _complete_days(valid, spin, cut):
+        if cut < start or spin < first_day or not _complete_days(valid, spin, cut):
             omitted_years.append(y)
             continue
-        sel = (w.index >= spin) & (w.index <= cut)
-        idx = w.index[sel]
-        d0 = D0_SHARE * taw
-        etc = (kc[sel] * et0[sel]).values
-        dr, ks, eta = bucket(w.precip[sel].values, etc, taw, c["p"], d0)
-        ins = idx >= start
-        days = int(ins.sum())
-        expected = (end - start).days + 1
-        etc_s, eta_s = float(etc[ins].sum()), float(eta[ins].sum())
-        rain, e0 = float(w.precip[sel][ins].sum()), float(et0[sel][ins].sum())
+        i0, i1 = pos[start], pos[cut] + 1
+        etc_s = float(R["etc"][i0:i1].sum())
+        defs = etc_s - R["eta"][:, i0:i1].sum(axis=1)       # per run
+        eta_s = etc_s - float(defs[0])
+        rain, e0 = float(w.precip.iloc[i0:i1].sum()), float(et0.iloc[i0:i1].sum())
         rel_et = eta_s / etc_s if etc_s else 1.0
+        before = valid.loc[spin - pd.Timedelta(days=365):spin - pd.Timedelta(days=1)]
         raw_rows.append({
             "year": y, "partial": bool(cut < end), "start": str(start.date()), "end": str(cut.date()),
-            "days": days, "expected_days": expected,
+            "days": i1 - i0, "expected_days": (end - start).days + 1,
             "rain_mm": round(rain, 1), "et0_mm": round(e0, 1), "balance_mm": round(rain - e0, 1),
             "etc_mm": round(etc_s, 1), "eta_mm": round(eta_s, 1),
-            "crop_deficit_mm": round(etc_s - eta_s, 1), "deficit_share": round(1 - rel_et, 3),
-            "stress_days": int((ks[ins] < 1).sum()),
+            "crop_deficit_mm": round(float(defs[0]), 1), "deficit_share": round(1 - rel_et, 3),
+            # soil band: min / max over the central, low- and high-capacity runs (in the oldest season a
+            # larger capacity can start with more missing water, so the order is not fixed)
+            "crop_deficit_range_mm": [round(float(defs[[0, 3, 4]].min()), 1), round(float(defs[[0, 3, 4]].max()), 1)],
+            "initial_condition_range_mm": [round(float(defs[:3].min()), 1), round(float(defs[:3].max()), 1)],
+            "stress_days": int((R["ks"][0, i0:i1] < 1).sum()),
             "rel_yield_water": round(max(0.0, 1 - c["ky"] * (1 - rel_et)), 3),
-            "soil_water_end_pct": round(100 * (1 - dr[-1] / taw), 0) if taw else None,
-            "measured_wind_humidity_pct": round(100 * float(measured[sel][ins].mean()), 0),
+            "soil_water_end_pct": round(100 * (1 - R["dr"][0, i1 - 1] / taw), 0) if taw else None,
+            "measured_wind_humidity_pct": round(100 * float(measured.iloc[i0:i1].mean()), 0),
+            "state_after_gap": bool(len(before) and not before.all()),
             "_doy_cut": (cut - start).days,
         })
     if not raw_rows:
@@ -237,18 +311,18 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
         r.pop("_doy_cut")
         seasons.append(r)
 
-    # state at the analysis date: bucket run continuously from 1 Nov before it
+    # state at the analysis date, from the same continuous run
     spin = pd.Timestamp(analysis.year - (0 if analysis.month >= 11 else 1), 11, 1)
     a_ts = min(pd.Timestamp(analysis), pd.Timestamp(data_until))
-    sel = (w.index >= spin) & (w.index <= a_ts)
     current = None
     last30_start = a_ts - pd.Timedelta(days=29)
     if (
-        _complete_days(valid, spin, a_ts)
+        spin >= first_day
+        and _complete_days(valid, spin, a_ts)
         and _complete_days(valid, last30_start, a_ts)
-        and sel.sum() > 10
+        and (a_ts - spin).days > 10
     ):
-        dr, ks, _ = bucket(w.precip[sel].values, (kc[sel] * et0[sel]).values, taw, c["p"], D0_SHARE * taw)
+        ia = pos[a_ts]
         last30 = (w.index > a_ts - pd.Timedelta(days=30)) & (w.index <= a_ts)
         clim = []
         for k in range(1, n + 1):
@@ -258,11 +332,16 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
                 clim.append(float(w.precip.loc[s_k:e_k].sum() - et0.loc[s_k:e_k].sum()))
         s0 = pd.Timestamp(analysis.year, *c["stages"][0])
         e0_ = pd.Timestamp(analysis.year, *c["stages"][-1])
+        in_season = bool(s0 <= pd.Timestamp(analysis) <= e0_)
+        sw = [100 * (1 - R["dr"][k, ia] / R["taw"][k]) for k in (0, 3, 4)]
         current = {
             "date": str(a_ts.date()), "requested_date": str(analysis),
-            "in_season": bool(s0 <= pd.Timestamp(analysis) <= e0_),
-            "soil_water_pct": round(100 * (1 - dr[-1] / taw), 0) if taw else None,
-            "stress_now": bool(ks[-1] < 1),
+            "in_season": in_season,
+            "soil_water_pct": round(100 * (1 - R["dr"][0, ia] / taw), 0) if taw else None,
+            "soil_water_range_pct": [round(float(min(sw)), 0), round(float(max(sw)), 0)],
+            "topsoil_water_pct": round(100 * (1 - R["dr_top"][0, ia] / R["taw_top"][0]), 0),
+            "snow_water_mm": round(float(R["swe"][0, ia]), 1),
+            "stress_now": bool(in_season and R["ks"][0, ia] < 1),
             "rain_30d_mm": round(float(w.precip[last30].sum()), 1),
             "et0_30d_mm": round(float(et0[last30].sum()), 1),
             "balance_30d_mm": round(float(w.precip[last30].sum() - et0[last30].sum()), 1),
@@ -271,7 +350,11 @@ def history(lat: float, lon: float, crop: str, analysis: date, awc_mm: float, n:
         }
     return {"status": "available", "crop": crop, "crop_label": c["label"],
             "season_stages": [f"{d:02d}-{m:02d}" for m, d in c["stages"]],
-            "kc": list(c["kc"]), "root_depth_m": c["zr"], "p": c["p"],
-            "taw_mm": round(taw, 0), "awc_mm": round(awc_mm, 0),
+            "kc": list(c["kc"]), "root_depth_m": c["zr"], "p": c["p"], "model_crop": c["group"],
+            "taw_mm": round(taw, 0), "taw_range_mm": [round(taw_lo, 0), round(taw_hi, 0)],
+            "taw_top_mm": round(float(R["taw_top"][0]), 0),
+            "taw_source": cap["source"], "awc_mm": round(awc_mm, 0),
+            "water_balance": "two-layer bucket (0-30 cm + subsoil), continuous from "
+                             f"{first_day.date()}, snow store; initial depletion 50 % (20 / 80 % scenarios)",
             "stations": used, "data_until": str(data_until), "et0_method": "FAO-56 Penman-Monteith",
             "seasons": seasons, "omitted_season_years": omitted_years, "current": current}

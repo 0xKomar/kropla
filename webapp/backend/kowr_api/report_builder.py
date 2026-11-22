@@ -1281,6 +1281,15 @@ def build_water(ctx: Ctx) -> WaterHistory:
             f" W suchym sezonie brakowało średnio {mm(mean_def)} wody, czyli ok. "
             f"{num(nice(mean_def * 10))} m³ na każdy hektar."
         )
+        ranges = [s.get("crop_deficit_range_mm") for s in ctx.dry]
+        if ranges and all(r and len(r) == 2 for r in ranges):
+            lo = sum(float(r[0]) for r in ranges) / len(ranges)
+            hi = sum(float(r[1]) for r in ranges) / len(ranges)
+            if hi - lo >= 5:
+                summary += (
+                    f" Zależnie od tego, ile wody naprawdę mieści gleba, może to być od {mm(lo)} "
+                    f"do {mm(hi)}."
+                )
     stages = w.get("season_stages") or []
     kc = w.get("kc") or []
     facts = [fact("Uprawa", CROPS[ctx.crop][0])]
@@ -1787,15 +1796,51 @@ def build_limitations(ctx: Ctx) -> list[str]:
             out.append("Nie policzono sezonów z brakującymi danymi opadu lub parowania wzorcowego.")
         if not g(ctx.raw, "wind", "stations"):
             out.append("Brakuje danych wiatrowych IMGW dla miejsca i okresu analizy.")
+    root = ctx.water.get("root_depth_m")
+    root_txt = f"; korzenie sięgają w modelu do {num(float(root), 1)} m" if root else ""
     out.append(
-        "Bilans wody liczymy dla typowych terminów siewu i zbioru, bez nawadniania i bez "
-        "podsiąku wód gruntowych; korzenie sięgają w modelu najwyżej 1 m."
+        "Bilans wody liczymy dla typowych terminów siewu i zbioru, bez nawadniania, bez spływu "
+        f"powierzchniowego i bez podsiąku wód gruntowych{root_txt}."
     )
+    out.append(
+        "Glebę liczymy jako dwie warstwy (wierzchnia do 30 cm i głębsza) w sposób ciągły przez "
+        "wszystkie sezony, więc sucha jesień i zima przechodzą na wiosnę. W porównaniu z sondami "
+        "wilgotności IUNG model wciąż za słabo pokazuje przesychanie wierzchniej warstwy, więc w "
+        "okresach suszy niedobór dla młodych i płytko ukorzenionych roślin może być większy, "
+        "zwłaszcza na glebach, które mieszczą dużo wody."
+    )
+    first = next((s for s in ctx.seasons if s.get("initial_condition_range_mm")), None)
+    if first:
+        lo, hi = (float(x) for x in first["initial_condition_range_mm"])
+        if abs(hi - lo) >= 5:
+            out.append(
+                f"Wynik najstarszego sezonu ({first['year']}) zależy od nieznanej wilgotności "
+                f"gleby na początku obliczeń: od {mm(min(lo, hi))} do {mm(max(lo, hi))} niedoboru."
+            )
     src = ctx.soil.get("awc_source")
-    if src == "soil_map_complex":
+    rng = ctx.water.get("taw_range_mm")
+    if rng and len(rng) == 2:
         out.append(
-            "Ilość wody, którą zatrzymuje gleba, oszacowano z kompleksu mapy glebowo-rolniczej "
-            "(wartość typowa, nie pomiar na działce)."
+            f"Zapas wody w strefie korzeni jest szacunkiem: od ok. {num(nice(float(rng[0])))} do "
+            f"{num(nice(float(rng[1])))} mm. Przy mniejszym zapasie niedobory w sezonach "
+            "są większe."
+        )
+    if src == "soil_map_texture":
+        out.append(
+            "Ilość wody, którą zatrzymuje gleba, policzono z uziarnienia warstw mapy "
+            "glebowo-rolniczej 1:5000 (do 1,5 m), a nie z pomiaru na działce."
+        )
+    elif src == "soilgrids":
+        out.append(
+            "Brak uziarnienia na mapie glebowej – ilość wody w glebie oszacowano z globalnej mapy "
+            "SoilGrids (rozdzielczość ok. 250 m) dla 1 m gleby i przyjęto tę samą wartość na "
+            "metr głębiej, więc niepewność jest większa."
+        )
+    elif src == "soil_map_complex":
+        out.append(
+            "Brak uziarnienia na mapie glebowej – ilość wody w glebie przyjęto jako wartość typową "
+            "dla kompleksu przydatności rolniczej (na 1 m, tak samo głębiej); to przybliżenie, "
+            "nie pomiar na działce."
         )
     elif src == "default":
         out.append("Brak danych glebowych – przyjęto typową ilość wody w glebie (140 mm na 1 m).")

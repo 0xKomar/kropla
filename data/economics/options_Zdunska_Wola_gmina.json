@@ -1,0 +1,5162 @@
+{
+ "summary": {
+  "gmina": "Zdunska_Wola_gmina",
+  "parcels": 52,
+  "weather": [
+   "Łódź",
+   "Wieluń",
+   "Kalisz"
+  ],
+  "seasons_left_out_gap_filled_weather": [],
+  "prices_zl_dt": {
+   "wheat": 83.78,
+   "rye": 65.47,
+   "triticale": 70.48,
+   "barley": 76.44,
+   "oats": 61.78,
+   "maize_grain": 57.45,
+   "potatoes": 64.89,
+   "sugar_beet": 13.11,
+   "rapeseed": 214.33
+  },
+  "pond_stored_water_cost_zl_m3": {
+   "low": 0.78,
+   "central": 3.13,
+   "high": 7.82
+  },
+  "crop_change_best": {
+   "share_of_area_still_better_at_low_prices_%": 67.0,
+   "share_of_area_gaining_200_zl_ha_or_more_%": 67.0,
+   "median_gain_zl_ha": 1594,
+   "most_often_best": {
+    "potatoes": 27,
+    "rye": 6,
+    "rapeseed": 5,
+    "oats": 4
+   }
+  },
+  "crop_change_best_without_root_crops": {
+   "share_of_area_still_better_at_low_prices_%": 52.0,
+   "share_of_area_gaining_200_zl_ha_or_more_%": 50.0,
+   "median_gain_zl_ha": 270,
+   "most_often_best": {
+    "rapeseed": 23,
+    "oats": 10,
+    "rye": 6,
+    "triticale": 4
+   }
+  },
+  "options": {
+   "catch_crops_som": {
+    "parcels": 47,
+    "dry_year_water_mm_median": 7.1,
+    "dry_year_deficit_share_change_pts_median": -1.8,
+    "water_part_zl_ha_yr_median": 39,
+    "net_zl_ha_yr_median": 39,
+    "net_zl_ha_yr_p10_p90": [
+     17,
+     63
+    ],
+    "share_of_area_paying_%": 100.0,
+    "share_paying_even_with_low_response_%": 100.0
+   },
+   "no_till_mulch": {
+    "parcels": 47,
+    "dry_year_water_mm_median": 3.9,
+    "dry_year_deficit_share_change_pts_median": -0.5,
+    "water_part_zl_ha_yr_median": 15,
+    "net_zl_ha_yr_median": 315,
+    "net_zl_ha_yr_p10_p90": [
+     304,
+     352
+    ],
+    "share_of_area_paying_%": 100.0,
+    "share_paying_even_with_low_response_%": 100.0
+   },
+   "subsoiling": {
+    "parcels": 40,
+    "dry_year_water_mm_median": 13.7,
+    "dry_year_deficit_share_change_pts_median": -3.2,
+    "water_part_zl_ha_yr_median": 64,
+    "net_zl_ha_yr_median": -26,
+    "net_zl_ha_yr_p10_p90": [
+     -41,
+     84
+    ],
+    "share_of_area_paying_%": 39.0,
+    "share_paying_even_with_low_response_%": 29.0
+   },
+   "retain_runoff": {
+    "parcels": 18,
+    "dry_year_water_mm_median": 0.0,
+    "dry_year_deficit_share_change_pts_median": 0.0,
+    "water_part_zl_ha_yr_median": 1,
+    "net_zl_ha_yr_median": -99,
+    "net_zl_ha_yr_p10_p90": [
+     -100,
+     -87
+    ],
+    "share_of_area_paying_%": 0.0,
+    "share_paying_even_with_low_response_%": 0.0
+   },
+   "earlier_sowing_10d": {
+    "parcels": 14,
+    "dry_year_water_mm_median": 6.8,
+    "dry_year_deficit_share_change_pts_median": -0.6,
+    "water_part_zl_ha_yr_median": -23,
+    "net_zl_ha_yr_median": -23,
+    "net_zl_ha_yr_p10_p90": [
+     -51,
+     39
+    ],
+    "share_of_area_paying_%": 36.0,
+    "share_paying_even_with_low_response_%": 36.0
+   }
+  },
+  "pond": {
+   "parcels_needing_water": 47,
+   "water_value_zl_m3_median": 0.51,
+   "water_value_zl_m3_p90": 0.82,
+   "pond_plus_pumping_cost_zl_m3": 3.87,
+   "share_where_value_exceeds_pond_plus_pumping_%": 0.0,
+   "share_where_value_exceeds_cheap_pond_%": 2.0,
+   "share_runoff_fed_pond_possible_%": 15.0
+  }
+ },
+ "parcels": [
+  {
+   "parcel_id": "101903_2.0010.575/1",
+   "area_ha": 0.93,
+   "n_points": 1,
+   "crop_code": "pulses",
+   "crop": null,
+   "complex": 7.0,
+   "soil": "pl:0-250",
+   "smsr_category": 1,
+   "slope_%": 0.2,
+   "suitable_crops": [
+    "rye"
+   ],
+   "margin_by_crop_zl_ha": {
+    "rye": -1607
+   },
+   "best": {
+    "crop": "rye",
+    "margin_zl_ha": -1607,
+    "margin_at_low_price_zl_ha": -1622,
+    "robust": true
+   },
+   "best_without_root_crops": {
+    "crop": "rye",
+    "margin_zl_ha": -1607,
+    "margin_at_low_price_zl_ha": -1622,
+    "robust": true
+   }
+  },
+  {
+   "parcel_id": "101903_2.0012.1388",
+   "area_ha": 2.19,
+   "n_points": 1,
+   "crop_code": "maize_grain",
+   "crop": "maize_grain",
+   "complex": null,
+   "soil": "ps:0-50;pl:50-250",
+   "smsr_category": 1,
+   "slope_%": 1.2,
+   "suitable_crops": [
+    "maize_grain"
+   ],
+   "margin_by_crop_zl_ha": {
+    "maize_grain": -4380
+   },
+   "best": {
+    "crop": "maize_grain",
+    "margin_zl_ha": -4380,
+    "margin_at_low_price_zl_ha": -4001,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "maize_grain",
+    "margin_zl_ha": -4380,
+    "margin_at_low_price_zl_ha": -4001,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -4380,
+   "current_margin_at_low_price_zl_ha": -4001,
+   "current_margin_worst_zl_ha": -5038,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.4,
+     "dry_year_deficit_share_change_pts": -1.9,
+     "water_part_zl_ha_yr": 62,
+     "net_zl_ha_yr": 62,
+     "range_zl_ha_yr": [
+      55,
+      70
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 5.3,
+     "dry_year_deficit_share_change_pts": -0.2,
+     "water_part_zl_ha_yr": 1,
+     "net_zl_ha_yr": 301,
+     "range_zl_ha_yr": [
+      301,
+      301
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.5,
+     "dry_year_deficit_share_change_pts": -1.9,
+     "water_part_zl_ha_yr": 62,
+     "net_zl_ha_yr": -28,
+     "range_zl_ha_yr": [
+      -35,
+      -20
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": -12.1,
+     "dry_year_deficit_share_change_pts": 1.4,
+     "water_part_zl_ha_yr": -45,
+     "net_zl_ha_yr": -45,
+     "range_zl_ha_yr": [
+      -50,
+      -40
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.58,
+    "water_value_range": [
+     0.55,
+     0.62
+    ],
+    "irrigation_need_m3_ha_yr": 1500,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0001.179/2",
+   "area_ha": 1.11,
+   "n_points": 1,
+   "crop_code": "oats",
+   "crop": "oats",
+   "complex": 7.0,
+   "soil": "pl:0-250",
+   "smsr_category": 1,
+   "slope_%": 3.4,
+   "suitable_crops": [
+    "rye",
+    "oats"
+   ],
+   "margin_by_crop_zl_ha": {
+    "oats": -841,
+    "rye": -1607
+   },
+   "best": {
+    "crop": "oats",
+    "margin_zl_ha": -841,
+    "margin_at_low_price_zl_ha": -460,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "oats",
+    "margin_zl_ha": -841,
+    "margin_at_low_price_zl_ha": -460,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -841,
+   "current_margin_at_low_price_zl_ha": -460,
+   "current_margin_worst_zl_ha": -1174,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.4,
+     "water_part_zl_ha_yr": 54,
+     "net_zl_ha_yr": 54,
+     "range_zl_ha_yr": [
+      49,
+      59
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 4.5,
+     "dry_year_deficit_share_change_pts": -0.0,
+     "water_part_zl_ha_yr": 4,
+     "net_zl_ha_yr": 304,
+     "range_zl_ha_yr": [
+      304,
+      305
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.8,
+     "dry_year_deficit_share_change_pts": -2.5,
+     "water_part_zl_ha_yr": 55,
+     "net_zl_ha_yr": -35,
+     "range_zl_ha_yr": [
+      -41,
+      -29
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.0,
+     "dry_year_deficit_share_change_pts": 0.0,
+     "water_part_zl_ha_yr": 0,
+     "net_zl_ha_yr": -100,
+     "range_zl_ha_yr": [
+      -100,
+      -100
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": 20.4,
+     "dry_year_deficit_share_change_pts": -2.1,
+     "water_part_zl_ha_yr": -1,
+     "net_zl_ha_yr": -1,
+     "range_zl_ha_yr": [
+      -1,
+      -1
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.54,
+    "water_value_range": [
+     0.5,
+     0.57
+    ],
+    "irrigation_need_m3_ha_yr": 1385,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0001.224",
+   "area_ha": 2.09,
+   "n_points": 1,
+   "crop_code": "rye",
+   "crop": "rye",
+   "complex": 7.0,
+   "soil": "pl:0-250",
+   "smsr_category": 1,
+   "slope_%": 4.5,
+   "suitable_crops": [
+    "rye"
+   ],
+   "margin_by_crop_zl_ha": {
+    "rye": -1607
+   },
+   "best": {
+    "crop": "rye",
+    "margin_zl_ha": -1607,
+    "margin_at_low_price_zl_ha": -1622,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rye",
+    "margin_zl_ha": -1607,
+    "margin_at_low_price_zl_ha": -1622,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -1607,
+   "current_margin_at_low_price_zl_ha": -1622,
+   "current_margin_worst_zl_ha": -1945,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 49,
+     "net_zl_ha_yr": 49,
+     "range_zl_ha_yr": [
+      42,
+      55
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.9,
+     "dry_year_deficit_share_change_pts": 0.1,
+     "water_part_zl_ha_yr": 4,
+     "net_zl_ha_yr": 304,
+     "range_zl_ha_yr": [
+      303,
+      304
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 49,
+     "net_zl_ha_yr": -41,
+     "range_zl_ha_yr": [
+      -48,
+      -35
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.0,
+     "dry_year_deficit_share_change_pts": 0.0,
+     "water_part_zl_ha_yr": 0,
+     "net_zl_ha_yr": -100,
+     "range_zl_ha_yr": [
+      -100,
+      -99
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.47,
+    "water_value_range": [
+     0.44,
+     0.49
+    ],
+    "irrigation_need_m3_ha_yr": 1369,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0014.279",
+   "area_ha": 2.93,
+   "n_points": 1,
+   "crop_code": "winter_wheat",
+   "crop": "wheat",
+   "complex": 5.0,
+   "soil": "pgl:0-50;pl:50-250",
+   "smsr_category": 2,
+   "slope_%": 0.4,
+   "suitable_crops": [
+    "rye",
+    "triticale",
+    "oats",
+    "maize_grain",
+    "potatoes",
+    "wheat"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2379,
+    "wheat": -204,
+    "oats": -631,
+    "triticale": -889,
+    "rye": -1408,
+    "maize_grain": -4229
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2379,
+    "margin_at_low_price_zl_ha": 2097,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2583,
+    "gain_range_zl_ha": [
+     2583,
+     2583
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "wheat",
+    "margin_zl_ha": -204,
+    "margin_at_low_price_zl_ha": -144,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -204,
+   "current_margin_at_low_price_zl_ha": -144,
+   "current_margin_worst_zl_ha": -745,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.5,
+     "dry_year_deficit_share_change_pts": -2.2,
+     "water_part_zl_ha_yr": 76,
+     "net_zl_ha_yr": 76,
+     "range_zl_ha_yr": [
+      62,
+      90
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 4.0,
+     "dry_year_deficit_share_change_pts": -0.2,
+     "water_part_zl_ha_yr": 17,
+     "net_zl_ha_yr": 317,
+     "range_zl_ha_yr": [
+      314,
+      320
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.5,
+     "dry_year_deficit_share_change_pts": -2.2,
+     "water_part_zl_ha_yr": 76,
+     "net_zl_ha_yr": -14,
+     "range_zl_ha_yr": [
+      -28,
+      0
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.75,
+    "water_value_range": [
+     0.67,
+     0.83
+    ],
+    "irrigation_need_m3_ha_yr": 1024,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0001.398",
+   "area_ha": 0.39,
+   "n_points": 1,
+   "crop_code": "rye",
+   "crop": "rye",
+   "complex": 5.0,
+   "soil": "pgl:0-100;gl:100-250",
+   "smsr_category": 2,
+   "slope_%": 2.3,
+   "suitable_crops": [
+    "rye",
+    "triticale",
+    "oats",
+    "maize_grain",
+    "potatoes"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2548,
+    "oats": -453,
+    "triticale": -461,
+    "rye": -1100,
+    "maize_grain": -3911
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2548,
+    "margin_at_low_price_zl_ha": 2263,
+    "robust": true,
+    "gain_vs_current_zl_ha": 3648,
+    "gain_range_zl_ha": [
+     3647,
+     3647
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "oats",
+    "margin_zl_ha": -453,
+    "margin_at_low_price_zl_ha": 24,
+    "robust": true,
+    "gain_vs_current_zl_ha": 647,
+    "gain_range_zl_ha": [
+     646,
+     646
+    ]
+   },
+   "current_margin_zl_ha": -1100,
+   "current_margin_at_low_price_zl_ha": -1119,
+   "current_margin_worst_zl_ha": -1303,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 5.5,
+     "dry_year_deficit_share_change_pts": -1.4,
+     "water_part_zl_ha_yr": 17,
+     "net_zl_ha_yr": 17,
+     "range_zl_ha_yr": [
+      14,
+      19
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.1,
+     "dry_year_deficit_share_change_pts": -0.5,
+     "water_part_zl_ha_yr": 11,
+     "net_zl_ha_yr": 311,
+     "range_zl_ha_yr": [
+      310,
+      313
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 19.9,
+     "dry_year_deficit_share_change_pts": -5.2,
+     "water_part_zl_ha_yr": 57,
+     "net_zl_ha_yr": -33,
+     "range_zl_ha_yr": [
+      -41,
+      -26
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.0,
+     "dry_year_deficit_share_change_pts": 0.0,
+     "water_part_zl_ha_yr": 0,
+     "net_zl_ha_yr": -100,
+     "range_zl_ha_yr": [
+      -100,
+      -100
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.25,
+    "water_value_range": [
+     0.22,
+     0.29
+    ],
+    "irrigation_need_m3_ha_yr": 440,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0010.2/2",
+   "area_ha": 1.61,
+   "n_points": 1,
+   "crop_code": "maize_grain",
+   "crop": "maize_grain",
+   "complex": 9.0,
+   "soil": "ps:0-50;pl:50-250",
+   "smsr_category": 1,
+   "slope_%": 1.8,
+   "suitable_crops": [
+    "rye",
+    "triticale",
+    "oats",
+    "maize_grain"
+   ],
+   "margin_by_crop_zl_ha": {
+    "oats": -754,
+    "triticale": -1050,
+    "rye": -1525,
+    "maize_grain": -4380
+   },
+   "best": {
+    "crop": "oats",
+    "margin_zl_ha": -754,
+    "margin_at_low_price_zl_ha": -352,
+    "robust": true,
+    "gain_vs_current_zl_ha": 3626,
+    "gain_range_zl_ha": [
+     3626,
+     3626
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "oats",
+    "margin_zl_ha": -754,
+    "margin_at_low_price_zl_ha": -352,
+    "robust": true,
+    "gain_vs_current_zl_ha": 3626,
+    "gain_range_zl_ha": [
+     3626,
+     3626
+    ]
+   },
+   "current_margin_zl_ha": -4380,
+   "current_margin_at_low_price_zl_ha": -4002,
+   "current_margin_worst_zl_ha": -5038,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.4,
+     "dry_year_deficit_share_change_pts": -1.9,
+     "water_part_zl_ha_yr": 62,
+     "net_zl_ha_yr": 62,
+     "range_zl_ha_yr": [
+      55,
+      70
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 5.3,
+     "dry_year_deficit_share_change_pts": -0.2,
+     "water_part_zl_ha_yr": 1,
+     "net_zl_ha_yr": 301,
+     "range_zl_ha_yr": [
+      301,
+      301
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.5,
+     "dry_year_deficit_share_change_pts": -1.9,
+     "water_part_zl_ha_yr": 62,
+     "net_zl_ha_yr": -28,
+     "range_zl_ha_yr": [
+      -35,
+      -20
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": -12.1,
+     "dry_year_deficit_share_change_pts": 1.4,
+     "water_part_zl_ha_yr": -45,
+     "net_zl_ha_yr": -45,
+     "range_zl_ha_yr": [
+      -50,
+      -40
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.58,
+    "water_value_range": [
+     0.55,
+     0.62
+    ],
+    "irrigation_need_m3_ha_yr": 1500,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0001.277",
+   "area_ha": 2.91,
+   "n_points": 1,
+   "crop_code": "maize_grain",
+   "crop": "maize_grain",
+   "complex": 7.0,
+   "soil": "ps:0-50;pl:50-250",
+   "smsr_category": 1,
+   "slope_%": 1.0,
+   "suitable_crops": [
+    "rye",
+    "maize_grain"
+   ],
+   "margin_by_crop_zl_ha": {
+    "rye": -1525,
+    "maize_grain": -4380
+   },
+   "best": {
+    "crop": "rye",
+    "margin_zl_ha": -1525,
+    "margin_at_low_price_zl_ha": -1541,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2855,
+    "gain_range_zl_ha": [
+     2855,
+     2855
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rye",
+    "margin_zl_ha": -1525,
+    "margin_at_low_price_zl_ha": -1541,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2855,
+    "gain_range_zl_ha": [
+     2855,
+     2855
+    ]
+   },
+   "current_margin_zl_ha": -4380,
+   "current_margin_at_low_price_zl_ha": -4001,
+   "current_margin_worst_zl_ha": -5038,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.4,
+     "dry_year_deficit_share_change_pts": -1.9,
+     "water_part_zl_ha_yr": 62,
+     "net_zl_ha_yr": 62,
+     "range_zl_ha_yr": [
+      55,
+      70
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 5.3,
+     "dry_year_deficit_share_change_pts": -0.2,
+     "water_part_zl_ha_yr": 1,
+     "net_zl_ha_yr": 301,
+     "range_zl_ha_yr": [
+      301,
+      301
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.5,
+     "dry_year_deficit_share_change_pts": -1.9,
+     "water_part_zl_ha_yr": 62,
+     "net_zl_ha_yr": -28,
+     "range_zl_ha_yr": [
+      -35,
+      -20
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": -12.1,
+     "dry_year_deficit_share_change_pts": 1.4,
+     "water_part_zl_ha_yr": -45,
+     "net_zl_ha_yr": -45,
+     "range_zl_ha_yr": [
+      -50,
+      -40
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.58,
+    "water_value_range": [
+     0.55,
+     0.62
+    ],
+    "irrigation_need_m3_ha_yr": 1500,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0002.605",
+   "area_ha": 1.1,
+   "n_points": 1,
+   "crop_code": "winter_wheat",
+   "crop": "wheat",
+   "complex": 4.0,
+   "soil": "pgm:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 1.1,
+   "suitable_crops": [
+    "wheat",
+    "rye",
+    "triticale",
+    "barley",
+    "oats",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2793,
+    "rapeseed": 1979,
+    "sugar_beet": 475,
+    "wheat": 386,
+    "oats": -368,
+    "triticale": -405,
+    "barley": -462,
+    "rye": -1060,
+    "maize_grain": -3831
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2793,
+    "margin_at_low_price_zl_ha": 2503,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2407,
+    "gain_range_zl_ha": [
+     2407,
+     2407
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1979,
+    "margin_at_low_price_zl_ha": 1974,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1593,
+    "gain_range_zl_ha": [
+     1593,
+     1593
+    ]
+   },
+   "current_margin_zl_ha": 386,
+   "current_margin_at_low_price_zl_ha": 455,
+   "current_margin_worst_zl_ha": 114,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 4.3,
+     "dry_year_deficit_share_change_pts": -1.1,
+     "water_part_zl_ha_yr": 20,
+     "net_zl_ha_yr": 20,
+     "range_zl_ha_yr": [
+      17,
+      24
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 2.6,
+     "dry_year_deficit_share_change_pts": -0.5,
+     "water_part_zl_ha_yr": 17,
+     "net_zl_ha_yr": 317,
+     "range_zl_ha_yr": [
+      314,
+      320
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 14.4,
+     "dry_year_deficit_share_change_pts": -3.8,
+     "water_part_zl_ha_yr": 64,
+     "net_zl_ha_yr": -26,
+     "range_zl_ha_yr": [
+      -38,
+      -14
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.37,
+    "water_value_range": [
+     0.31,
+     0.44
+    ],
+    "irrigation_need_m3_ha_yr": 321,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0010.146/1",
+   "area_ha": 1.72,
+   "n_points": 2,
+   "crop_code": "winter_triticale",
+   "crop": "triticale",
+   "complex": 9.0,
+   "soil": "ps:0-50;pl:50-100;gl:100-250",
+   "smsr_category": 1,
+   "slope_%": 1.4,
+   "suitable_crops": [
+    "rye",
+    "triticale",
+    "oats"
+   ],
+   "margin_by_crop_zl_ha": {
+    "triticale": -703,
+    "oats": -751,
+    "rye": -1274
+   },
+   "best": {
+    "crop": "triticale",
+    "margin_zl_ha": -703,
+    "margin_at_low_price_zl_ha": -712,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "triticale",
+    "margin_zl_ha": -703,
+    "margin_at_low_price_zl_ha": -712,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -703,
+   "current_margin_at_low_price_zl_ha": -712,
+   "current_margin_worst_zl_ha": -1109,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 7.7,
+     "dry_year_deficit_share_change_pts": -2.0,
+     "water_part_zl_ha_yr": 49,
+     "net_zl_ha_yr": 49,
+     "range_zl_ha_yr": [
+      41,
+      56
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.8,
+     "dry_year_deficit_share_change_pts": -0.3,
+     "water_part_zl_ha_yr": 16,
+     "net_zl_ha_yr": 316,
+     "range_zl_ha_yr": [
+      313,
+      318
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 29.0,
+     "dry_year_deficit_share_change_pts": -7.6,
+     "water_part_zl_ha_yr": 172,
+     "net_zl_ha_yr": 82,
+     "range_zl_ha_yr": [
+      56,
+      109
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.52,
+    "water_value_range": [
+     0.46,
+     0.58
+    ],
+    "irrigation_need_m3_ha_yr": 810,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0002.493",
+   "area_ha": 0.43,
+   "n_points": 1,
+   "crop_code": "potato",
+   "crop": "potatoes",
+   "complex": 7.0,
+   "soil": "pl:0-250",
+   "smsr_category": 1,
+   "slope_%": 0.9,
+   "suitable_crops": [
+    "rye",
+    "potatoes"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 1072,
+    "rye": -1607
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 1072,
+    "margin_at_low_price_zl_ha": 811,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "potatoes",
+    "margin_zl_ha": 1072,
+    "margin_at_low_price_zl_ha": 811,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": 1072,
+   "current_margin_at_low_price_zl_ha": 811,
+   "current_margin_worst_zl_ha": -1102,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 12.0,
+     "dry_year_deficit_share_change_pts": -2.4,
+     "water_part_zl_ha_yr": 685,
+     "net_zl_ha_yr": 685,
+     "range_zl_ha_yr": [
+      439,
+      992
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 6.0,
+     "dry_year_deficit_share_change_pts": -0.2,
+     "water_part_zl_ha_yr": 77,
+     "net_zl_ha_yr": 377,
+     "range_zl_ha_yr": [
+      349,
+      411
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 12.7,
+     "dry_year_deficit_share_change_pts": -2.5,
+     "water_part_zl_ha_yr": 725,
+     "net_zl_ha_yr": 635,
+     "range_zl_ha_yr": [
+      375,
+      959
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": -5.4,
+     "dry_year_deficit_share_change_pts": 0.9,
+     "water_part_zl_ha_yr": -121,
+     "net_zl_ha_yr": -121,
+     "range_zl_ha_yr": [
+      -176,
+      -78
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 3.69,
+    "water_value_range": [
+     2.37,
+     5.22
+    ],
+    "irrigation_need_m3_ha_yr": 1974,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0013.89",
+   "area_ha": 2.45,
+   "n_points": 1,
+   "crop_code": "winter_triticale",
+   "crop": "triticale",
+   "complex": null,
+   "soil": "gl:0-50;gs:50-250",
+   "smsr_category": 3,
+   "slope_%": 1.4,
+   "suitable_crops": [
+    "triticale"
+   ],
+   "margin_by_crop_zl_ha": {
+    "triticale": -402
+   },
+   "best": {
+    "crop": "triticale",
+    "margin_zl_ha": -402,
+    "margin_at_low_price_zl_ha": -411,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "triticale",
+    "margin_zl_ha": -402,
+    "margin_at_low_price_zl_ha": -411,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -402,
+   "current_margin_at_low_price_zl_ha": -411,
+   "current_margin_worst_zl_ha": -646,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 3.5,
+     "dry_year_deficit_share_change_pts": -0.9,
+     "water_part_zl_ha_yr": 13,
+     "net_zl_ha_yr": 13,
+     "range_zl_ha_yr": [
+      11,
+      15
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.5,
+     "dry_year_deficit_share_change_pts": -0.7,
+     "water_part_zl_ha_yr": 18,
+     "net_zl_ha_yr": 318,
+     "range_zl_ha_yr": [
+      316,
+      321
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.29,
+    "water_value_range": [
+     0.25,
+     0.34
+    ],
+    "irrigation_need_m3_ha_yr": 310,
+    "runoff_fed_pond_possible": true
+   }
+  },
+  {
+   "parcel_id": "101903_2.0016.137",
+   "area_ha": 3.08,
+   "n_points": 1,
+   "crop_code": "pulses",
+   "crop": null,
+   "complex": 9.0,
+   "soil": "ps:0-50;pl:50-250",
+   "smsr_category": 1,
+   "slope_%": 1.5,
+   "suitable_crops": [
+    "rye",
+    "triticale",
+    "oats"
+   ],
+   "margin_by_crop_zl_ha": {
+    "oats": -754,
+    "triticale": -1050,
+    "rye": -1525
+   },
+   "best": {
+    "crop": "oats",
+    "margin_zl_ha": -754,
+    "margin_at_low_price_zl_ha": -352,
+    "robust": true
+   },
+   "best_without_root_crops": {
+    "crop": "oats",
+    "margin_zl_ha": -754,
+    "margin_at_low_price_zl_ha": -352,
+    "robust": true
+   }
+  },
+  {
+   "parcel_id": "101903_2.0004.179",
+   "area_ha": 2.44,
+   "n_points": 1,
+   "crop_code": "winter_rapeseed",
+   "crop": "rapeseed",
+   "complex": 2.0,
+   "soil": "pgm:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 2.5,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2791,
+    "rapeseed": 1978,
+    "sugar_beet": 473,
+    "wheat": 386,
+    "triticale": -406,
+    "barley": -462,
+    "maize_grain": -3831
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2791,
+    "margin_at_low_price_zl_ha": 2501,
+    "robust": true,
+    "gain_vs_current_zl_ha": 813,
+    "gain_range_zl_ha": [
+     812,
+     812
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1978,
+    "margin_at_low_price_zl_ha": 1973,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": 1978,
+   "current_margin_at_low_price_zl_ha": 1973,
+   "current_margin_worst_zl_ha": 1379,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 3.5,
+     "dry_year_deficit_share_change_pts": -0.8,
+     "water_part_zl_ha_yr": 34,
+     "net_zl_ha_yr": 34,
+     "range_zl_ha_yr": [
+      25,
+      43
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 7.2,
+     "dry_year_deficit_share_change_pts": -1.7,
+     "water_part_zl_ha_yr": 60,
+     "net_zl_ha_yr": 360,
+     "range_zl_ha_yr": [
+      344,
+      377
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 13.4,
+     "dry_year_deficit_share_change_pts": -3.2,
+     "water_part_zl_ha_yr": 121,
+     "net_zl_ha_yr": 31,
+     "range_zl_ha_yr": [
+      -1,
+      66
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.4,
+     "dry_year_deficit_share_change_pts": -0.1,
+     "water_part_zl_ha_yr": 5,
+     "net_zl_ha_yr": -95,
+     "range_zl_ha_yr": [
+      -96,
+      -94
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.82,
+    "water_value_range": [
+     0.6,
+     1.04
+    ],
+    "irrigation_need_m3_ha_yr": 464,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0011.203",
+   "area_ha": 1.2,
+   "n_points": 1,
+   "crop_code": "winter_rapeseed",
+   "crop": "rapeseed",
+   "complex": 2.0,
+   "soil": "pgm:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 0.9,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2793,
+    "rapeseed": 1980,
+    "sugar_beet": 476,
+    "wheat": 386,
+    "triticale": -405,
+    "barley": -462,
+    "maize_grain": -3831
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2793,
+    "margin_at_low_price_zl_ha": 2504,
+    "robust": true,
+    "gain_vs_current_zl_ha": 813,
+    "gain_range_zl_ha": [
+     814,
+     814
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1980,
+    "margin_at_low_price_zl_ha": 1974,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": 1980,
+   "current_margin_at_low_price_zl_ha": 1974,
+   "current_margin_worst_zl_ha": 1384,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 3.4,
+     "dry_year_deficit_share_change_pts": -0.8,
+     "water_part_zl_ha_yr": 34,
+     "net_zl_ha_yr": 34,
+     "range_zl_ha_yr": [
+      25,
+      43
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 7.3,
+     "dry_year_deficit_share_change_pts": -1.7,
+     "water_part_zl_ha_yr": 60,
+     "net_zl_ha_yr": 360,
+     "range_zl_ha_yr": [
+      344,
+      376
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 13.4,
+     "dry_year_deficit_share_change_pts": -3.2,
+     "water_part_zl_ha_yr": 122,
+     "net_zl_ha_yr": 32,
+     "range_zl_ha_yr": [
+      -1,
+      66
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.82,
+    "water_value_range": [
+     0.6,
+     1.04
+    ],
+    "irrigation_need_m3_ha_yr": 464,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0001.531",
+   "area_ha": 0.67,
+   "n_points": 1,
+   "crop_code": "mixed_cereals",
+   "crop": "oats",
+   "complex": 6.0,
+   "soil": "ps:0-50;pl:50-250",
+   "smsr_category": 1,
+   "slope_%": 0.2,
+   "suitable_crops": [
+    "rye",
+    "triticale",
+    "oats",
+    "potatoes"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 1762,
+    "oats": -754,
+    "triticale": -1050,
+    "rye": -1525
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 1762,
+    "margin_at_low_price_zl_ha": 1490,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2516,
+    "gain_range_zl_ha": [
+     2516,
+     2516
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "oats",
+    "margin_zl_ha": -754,
+    "margin_at_low_price_zl_ha": -352,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -754,
+   "current_margin_at_low_price_zl_ha": -352,
+   "current_margin_worst_zl_ha": -1093,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.9,
+     "dry_year_deficit_share_change_pts": -2.5,
+     "water_part_zl_ha_yr": 50,
+     "net_zl_ha_yr": 50,
+     "range_zl_ha_yr": [
+      45,
+      55
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 4.6,
+     "dry_year_deficit_share_change_pts": -0.2,
+     "water_part_zl_ha_yr": 8,
+     "net_zl_ha_yr": 308,
+     "range_zl_ha_yr": [
+      307,
+      308
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.9,
+     "dry_year_deficit_share_change_pts": -2.5,
+     "water_part_zl_ha_yr": 50,
+     "net_zl_ha_yr": -40,
+     "range_zl_ha_yr": [
+      -45,
+      -34
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": 20.9,
+     "dry_year_deficit_share_change_pts": -2.6,
+     "water_part_zl_ha_yr": 8,
+     "net_zl_ha_yr": 8,
+     "range_zl_ha_yr": [
+      7,
+      9
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.55,
+    "water_value_range": [
+     0.5,
+     0.58
+    ],
+    "irrigation_need_m3_ha_yr": 1202,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0002.273",
+   "area_ha": 2.89,
+   "n_points": 1,
+   "crop_code": "winter_wheat",
+   "crop": "wheat",
+   "complex": 8.0,
+   "soil": "gl:0-50;gs:50-250",
+   "smsr_category": 3,
+   "slope_%": 1.2,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "oats",
+    "maize_grain",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "rapeseed": 1976,
+    "wheat": 391,
+    "oats": -353,
+    "triticale": -402,
+    "barley": -444,
+    "maize_grain": -3826
+   },
+   "best": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1976,
+    "margin_at_low_price_zl_ha": 1971,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1585,
+    "gain_range_zl_ha": [
+     1585,
+     1585
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1976,
+    "margin_at_low_price_zl_ha": 1971,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1585,
+    "gain_range_zl_ha": [
+     1585,
+     1585
+    ]
+   },
+   "current_margin_zl_ha": 391,
+   "current_margin_at_low_price_zl_ha": 460,
+   "current_margin_worst_zl_ha": 94,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 3.6,
+     "dry_year_deficit_share_change_pts": -0.9,
+     "water_part_zl_ha_yr": 17,
+     "net_zl_ha_yr": 17,
+     "range_zl_ha_yr": [
+      14,
+      20
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.4,
+     "dry_year_deficit_share_change_pts": -0.7,
+     "water_part_zl_ha_yr": 23,
+     "net_zl_ha_yr": 323,
+     "range_zl_ha_yr": [
+      319,
+      327
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.37,
+    "water_value_range": [
+     0.3,
+     0.43
+    ],
+    "irrigation_need_m3_ha_yr": 310,
+    "runoff_fed_pond_possible": true
+   }
+  },
+  {
+   "parcel_id": "101903_2.0010.43/1",
+   "area_ha": 1.04,
+   "n_points": 1,
+   "crop_code": "winter_triticale",
+   "crop": "triticale",
+   "complex": 4.0,
+   "soil": "pgl:0-50;pl:50-100;gs:100-250",
+   "smsr_category": 2,
+   "slope_%": 4.4,
+   "suitable_crops": [
+    "wheat",
+    "rye",
+    "triticale",
+    "barley",
+    "oats",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2373,
+    "rapeseed": 1630,
+    "sugar_beet": 256,
+    "wheat": 158,
+    "triticale": -592,
+    "oats": -631,
+    "barley": -784,
+    "rye": -1195,
+    "maize_grain": -4102
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2373,
+    "margin_at_low_price_zl_ha": 2091,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2965,
+    "gain_range_zl_ha": [
+     2966,
+     2966
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1630,
+    "margin_at_low_price_zl_ha": 1625,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2222,
+    "gain_range_zl_ha": [
+     2222,
+     2222
+    ]
+   },
+   "current_margin_zl_ha": -592,
+   "current_margin_at_low_price_zl_ha": -602,
+   "current_margin_worst_zl_ha": -959,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 7.0,
+     "dry_year_deficit_share_change_pts": -1.8,
+     "water_part_zl_ha_yr": 38,
+     "net_zl_ha_yr": 38,
+     "range_zl_ha_yr": [
+      32,
+      44
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.6,
+     "dry_year_deficit_share_change_pts": -0.4,
+     "water_part_zl_ha_yr": 17,
+     "net_zl_ha_yr": 317,
+     "range_zl_ha_yr": [
+      314,
+      319
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 26.1,
+     "dry_year_deficit_share_change_pts": -6.8,
+     "water_part_zl_ha_yr": 134,
+     "net_zl_ha_yr": 44,
+     "range_zl_ha_yr": [
+      24,
+      66
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.0,
+     "dry_year_deficit_share_change_pts": 0.0,
+     "water_part_zl_ha_yr": 1,
+     "net_zl_ha_yr": -99,
+     "range_zl_ha_yr": [
+      -99,
+      -99
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.46,
+    "water_value_range": [
+     0.41,
+     0.51
+    ],
+    "irrigation_need_m3_ha_yr": 679,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0006.300/5",
+   "area_ha": 5.99,
+   "n_points": 1,
+   "crop_code": "winter_wheat",
+   "crop": "wheat",
+   "complex": 4.0,
+   "soil": "pgm:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 2.1,
+   "suitable_crops": [
+    "wheat",
+    "rye",
+    "triticale",
+    "barley",
+    "oats",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2791,
+    "rapeseed": 1979,
+    "sugar_beet": 474,
+    "wheat": 386,
+    "oats": -368,
+    "triticale": -405,
+    "barley": -462,
+    "rye": -1060,
+    "maize_grain": -3831
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2791,
+    "margin_at_low_price_zl_ha": 2502,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2405,
+    "gain_range_zl_ha": [
+     2405,
+     2405
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1979,
+    "margin_at_low_price_zl_ha": 1974,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1593,
+    "gain_range_zl_ha": [
+     1593,
+     1593
+    ]
+   },
+   "current_margin_zl_ha": 386,
+   "current_margin_at_low_price_zl_ha": 455,
+   "current_margin_worst_zl_ha": 115,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 4.2,
+     "dry_year_deficit_share_change_pts": -1.1,
+     "water_part_zl_ha_yr": 20,
+     "net_zl_ha_yr": 20,
+     "range_zl_ha_yr": [
+      17,
+      24
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 2.6,
+     "dry_year_deficit_share_change_pts": -0.5,
+     "water_part_zl_ha_yr": 17,
+     "net_zl_ha_yr": 317,
+     "range_zl_ha_yr": [
+      314,
+      320
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 14.4,
+     "dry_year_deficit_share_change_pts": -3.8,
+     "water_part_zl_ha_yr": 64,
+     "net_zl_ha_yr": -26,
+     "range_zl_ha_yr": [
+      -38,
+      -14
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.0,
+     "dry_year_deficit_share_change_pts": 0.0,
+     "water_part_zl_ha_yr": 1,
+     "net_zl_ha_yr": -99,
+     "range_zl_ha_yr": [
+      -100,
+      -99
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.37,
+    "water_value_range": [
+     0.31,
+     0.44
+    ],
+    "irrigation_need_m3_ha_yr": 321,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0011.146/2",
+   "area_ha": 4.26,
+   "n_points": 1,
+   "crop_code": "other_arable",
+   "crop": null,
+   "complex": 2.0,
+   "soil": "pgm:0-50;gl:50-250",
+   "smsr_category": 2,
+   "slope_%": 0.8,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2790,
+    "rapeseed": 1974,
+    "sugar_beet": 473,
+    "wheat": 382,
+    "triticale": -408,
+    "barley": -465,
+    "maize_grain": -3834
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2790,
+    "margin_at_low_price_zl_ha": 2501,
+    "robust": true
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1974,
+    "margin_at_low_price_zl_ha": 1969,
+    "robust": true
+   }
+  },
+  {
+   "parcel_id": "101903_2.0019.51",
+   "area_ha": 0.98,
+   "n_points": 1,
+   "crop_code": "winter_triticale",
+   "crop": "triticale",
+   "complex": 6.0,
+   "soil": "ps:0-50;pl:50-250",
+   "smsr_category": 1,
+   "slope_%": 0.3,
+   "suitable_crops": [
+    "rye",
+    "triticale",
+    "oats",
+    "potatoes"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 1762,
+    "oats": -754,
+    "triticale": -1048,
+    "rye": -1523
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 1762,
+    "margin_at_low_price_zl_ha": 1490,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2810,
+    "gain_range_zl_ha": [
+     2810,
+     2810
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "oats",
+    "margin_zl_ha": -754,
+    "margin_at_low_price_zl_ha": -351,
+    "robust": true,
+    "gain_vs_current_zl_ha": 294,
+    "gain_range_zl_ha": [
+     294,
+     294
+    ]
+   },
+   "current_margin_zl_ha": -1048,
+   "current_margin_at_low_price_zl_ha": -1056,
+   "current_margin_worst_zl_ha": -1510,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 65,
+     "net_zl_ha_yr": 65,
+     "range_zl_ha_yr": [
+      55,
+      76
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.9,
+     "dry_year_deficit_share_change_pts": 0.0,
+     "water_part_zl_ha_yr": 9,
+     "net_zl_ha_yr": 309,
+     "range_zl_ha_yr": [
+      307,
+      310
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 65,
+     "net_zl_ha_yr": -25,
+     "range_zl_ha_yr": [
+      -35,
+      -14
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.64,
+    "water_value_range": [
+     0.6,
+     0.69
+    ],
+    "irrigation_need_m3_ha_yr": 1226,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0001.257/1",
+   "area_ha": 2.41,
+   "n_points": 1,
+   "crop_code": "rye",
+   "crop": "rye",
+   "complex": 7.0,
+   "soil": "ps:0-50;pl:50-250",
+   "smsr_category": 1,
+   "slope_%": 3.6,
+   "suitable_crops": [
+    "rye"
+   ],
+   "margin_by_crop_zl_ha": {
+    "rye": -1525
+   },
+   "best": {
+    "crop": "rye",
+    "margin_zl_ha": -1525,
+    "margin_at_low_price_zl_ha": -1541,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rye",
+    "margin_zl_ha": -1525,
+    "margin_at_low_price_zl_ha": -1541,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -1525,
+   "current_margin_at_low_price_zl_ha": -1541,
+   "current_margin_worst_zl_ha": -1859,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 46,
+     "net_zl_ha_yr": 46,
+     "range_zl_ha_yr": [
+      40,
+      53
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.9,
+     "dry_year_deficit_share_change_pts": 0.0,
+     "water_part_zl_ha_yr": 6,
+     "net_zl_ha_yr": 306,
+     "range_zl_ha_yr": [
+      305,
+      307
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 46,
+     "net_zl_ha_yr": -44,
+     "range_zl_ha_yr": [
+      -50,
+      -38
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.0,
+     "dry_year_deficit_share_change_pts": 0.0,
+     "water_part_zl_ha_yr": 1,
+     "net_zl_ha_yr": -99,
+     "range_zl_ha_yr": [
+      -99,
+      -99
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.46,
+    "water_value_range": [
+     0.43,
+     0.49
+    ],
+    "irrigation_need_m3_ha_yr": 1226,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0004.72",
+   "area_ha": 0.38,
+   "n_points": 1,
+   "crop_code": "winter_wheat",
+   "crop": "wheat",
+   "complex": 8.0,
+   "soil": "pgm:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 0.7,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "oats",
+    "maize_grain",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "rapeseed": 1980,
+    "wheat": 386,
+    "oats": -368,
+    "triticale": -405,
+    "barley": -462,
+    "maize_grain": -3831
+   },
+   "best": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1980,
+    "margin_at_low_price_zl_ha": 1975,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1594,
+    "gain_range_zl_ha": [
+     1593,
+     1593
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1980,
+    "margin_at_low_price_zl_ha": 1975,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1594,
+    "gain_range_zl_ha": [
+     1593,
+     1593
+    ]
+   },
+   "current_margin_zl_ha": 386,
+   "current_margin_at_low_price_zl_ha": 455,
+   "current_margin_worst_zl_ha": 114,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 4.3,
+     "dry_year_deficit_share_change_pts": -1.1,
+     "water_part_zl_ha_yr": 20,
+     "net_zl_ha_yr": 20,
+     "range_zl_ha_yr": [
+      17,
+      24
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 2.6,
+     "dry_year_deficit_share_change_pts": -0.5,
+     "water_part_zl_ha_yr": 17,
+     "net_zl_ha_yr": 317,
+     "range_zl_ha_yr": [
+      314,
+      320
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 14.4,
+     "dry_year_deficit_share_change_pts": -3.8,
+     "water_part_zl_ha_yr": 64,
+     "net_zl_ha_yr": -26,
+     "range_zl_ha_yr": [
+      -38,
+      -14
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.37,
+    "water_value_range": [
+     0.31,
+     0.44
+    ],
+    "irrigation_need_m3_ha_yr": 321,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0001.311/2",
+   "area_ha": 0.98,
+   "n_points": 1,
+   "crop_code": "winter_triticale",
+   "crop": "triticale",
+   "complex": 5.0,
+   "soil": "pgl:0-100;gl:100-250",
+   "smsr_category": 2,
+   "slope_%": 2.5,
+   "suitable_crops": [
+    "rye",
+    "triticale",
+    "oats",
+    "maize_grain",
+    "potatoes"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2548,
+    "oats": -453,
+    "triticale": -461,
+    "rye": -1100,
+    "maize_grain": -3911
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2548,
+    "margin_at_low_price_zl_ha": 2262,
+    "robust": true,
+    "gain_vs_current_zl_ha": 3009,
+    "gain_range_zl_ha": [
+     3008,
+     3008
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "oats",
+    "margin_zl_ha": -453,
+    "margin_at_low_price_zl_ha": 24,
+    "robust": true,
+    "gain_vs_current_zl_ha": 8,
+    "gain_range_zl_ha": [
+     7,
+     7
+    ]
+   },
+   "current_margin_zl_ha": -461,
+   "current_margin_at_low_price_zl_ha": -470,
+   "current_margin_worst_zl_ha": -743,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 5.5,
+     "dry_year_deficit_share_change_pts": -1.4,
+     "water_part_zl_ha_yr": 24,
+     "net_zl_ha_yr": 24,
+     "range_zl_ha_yr": [
+      20,
+      27
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.1,
+     "dry_year_deficit_share_change_pts": -0.5,
+     "water_part_zl_ha_yr": 16,
+     "net_zl_ha_yr": 316,
+     "range_zl_ha_yr": [
+      314,
+      319
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 19.9,
+     "dry_year_deficit_share_change_pts": -5.2,
+     "water_part_zl_ha_yr": 80,
+     "net_zl_ha_yr": -10,
+     "range_zl_ha_yr": [
+      -22,
+      3
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.0,
+     "dry_year_deficit_share_change_pts": 0.0,
+     "water_part_zl_ha_yr": 1,
+     "net_zl_ha_yr": -99,
+     "range_zl_ha_yr": [
+      -100,
+      -99
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.36,
+    "water_value_range": [
+     0.31,
+     0.41
+    ],
+    "irrigation_need_m3_ha_yr": 440,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0019.141",
+   "area_ha": 1.07,
+   "n_points": 1,
+   "crop_code": "winter_wheat",
+   "crop": "wheat",
+   "complex": 2.0,
+   "soil": "gl:0-50;gs:50-250",
+   "smsr_category": 3,
+   "slope_%": 2.9,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2846,
+    "rapeseed": 1971,
+    "sugar_beet": 424,
+    "wheat": 389,
+    "triticale": -403,
+    "barley": -444,
+    "maize_grain": -3829
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2846,
+    "margin_at_low_price_zl_ha": 2555,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2457,
+    "gain_range_zl_ha": [
+     2457,
+     2457
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1971,
+    "margin_at_low_price_zl_ha": 1966,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1582,
+    "gain_range_zl_ha": [
+     1582,
+     1582
+    ]
+   },
+   "current_margin_zl_ha": 389,
+   "current_margin_at_low_price_zl_ha": 458,
+   "current_margin_worst_zl_ha": 80,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 3.5,
+     "dry_year_deficit_share_change_pts": -0.9,
+     "water_part_zl_ha_yr": 17,
+     "net_zl_ha_yr": 17,
+     "range_zl_ha_yr": [
+      14,
+      20
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.7,
+     "dry_year_deficit_share_change_pts": -0.8,
+     "water_part_zl_ha_yr": 25,
+     "net_zl_ha_yr": 325,
+     "range_zl_ha_yr": [
+      321,
+      330
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 1.4,
+     "dry_year_deficit_share_change_pts": -0.3,
+     "water_part_zl_ha_yr": 13,
+     "net_zl_ha_yr": -87,
+     "range_zl_ha_yr": [
+      -90,
+      -85
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.37,
+    "water_value_range": [
+     0.31,
+     0.44
+    ],
+    "irrigation_need_m3_ha_yr": 310,
+    "runoff_fed_pond_possible": true
+   }
+  },
+  {
+   "parcel_id": "101903_2.0008.170",
+   "area_ha": 1.99,
+   "n_points": 1,
+   "crop_code": "spring_barley",
+   "crop": "barley",
+   "complex": 4.0,
+   "soil": "pgm:0-50;gl:50-250",
+   "smsr_category": 2,
+   "slope_%": 1.3,
+   "suitable_crops": [
+    "wheat",
+    "rye",
+    "triticale",
+    "barley",
+    "oats",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2789,
+    "rapeseed": 1974,
+    "sugar_beet": 472,
+    "wheat": 382,
+    "oats": -370,
+    "triticale": -409,
+    "barley": -465,
+    "rye": -1062,
+    "maize_grain": -3834
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2789,
+    "margin_at_low_price_zl_ha": 2500,
+    "robust": true,
+    "gain_vs_current_zl_ha": 3254,
+    "gain_range_zl_ha": [
+     3254,
+     3254
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1974,
+    "margin_at_low_price_zl_ha": 1969,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2439,
+    "gain_range_zl_ha": [
+     2439,
+     2439
+    ]
+   },
+   "current_margin_zl_ha": -465,
+   "current_margin_at_low_price_zl_ha": -466,
+   "current_margin_worst_zl_ha": -809,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 7.1,
+     "dry_year_deficit_share_change_pts": -2.0,
+     "water_part_zl_ha_yr": 40,
+     "net_zl_ha_yr": 40,
+     "range_zl_ha_yr": [
+      31,
+      48
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 4.3,
+     "dry_year_deficit_share_change_pts": -0.7,
+     "water_part_zl_ha_yr": 15,
+     "net_zl_ha_yr": 315,
+     "range_zl_ha_yr": [
+      312,
+      318
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 26.4,
+     "dry_year_deficit_share_change_pts": -7.3,
+     "water_part_zl_ha_yr": 141,
+     "net_zl_ha_yr": 51,
+     "range_zl_ha_yr": [
+      22,
+      82
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": 19.1,
+     "dry_year_deficit_share_change_pts": -4.0,
+     "water_part_zl_ha_yr": 42,
+     "net_zl_ha_yr": 42,
+     "range_zl_ha_yr": [
+      33,
+      51
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.51,
+    "water_value_range": [
+     0.41,
+     0.61
+    ],
+    "irrigation_need_m3_ha_yr": 631,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0019.155/1",
+   "area_ha": 3.34,
+   "n_points": 1,
+   "crop_code": "winter_rapeseed",
+   "crop": "rapeseed",
+   "complex": 2.0,
+   "soil": "gl:0-50;gs:50-250",
+   "smsr_category": 3,
+   "slope_%": 2.3,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2850,
+    "rapeseed": 1973,
+    "sugar_beet": 429,
+    "wheat": 390,
+    "triticale": -403,
+    "barley": -444,
+    "maize_grain": -3828
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2850,
+    "margin_at_low_price_zl_ha": 2559,
+    "robust": true,
+    "gain_vs_current_zl_ha": 877,
+    "gain_range_zl_ha": [
+     877,
+     877
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1973,
+    "margin_at_low_price_zl_ha": 1968,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": 1973,
+   "current_margin_at_low_price_zl_ha": 1968,
+   "current_margin_worst_zl_ha": 1307,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 3.4,
+     "dry_year_deficit_share_change_pts": -0.8,
+     "water_part_zl_ha_yr": 33,
+     "net_zl_ha_yr": 33,
+     "range_zl_ha_yr": [
+      24,
+      42
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 7.0,
+     "dry_year_deficit_share_change_pts": -1.6,
+     "water_part_zl_ha_yr": 67,
+     "net_zl_ha_yr": 367,
+     "range_zl_ha_yr": [
+      349,
+      386
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 2.8,
+     "dry_year_deficit_share_change_pts": -0.7,
+     "water_part_zl_ha_yr": 38,
+     "net_zl_ha_yr": -62,
+     "range_zl_ha_yr": [
+      -72,
+      -51
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.86,
+    "water_value_range": [
+     0.64,
+     1.09
+    ],
+    "irrigation_need_m3_ha_yr": 452,
+    "runoff_fed_pond_possible": true
+   }
+  },
+  {
+   "parcel_id": "101903_2.0019.309/13",
+   "area_ha": 4.36,
+   "n_points": 1,
+   "crop_code": "winter_rapeseed",
+   "crop": "rapeseed",
+   "complex": 5.0,
+   "soil": "ps:0-100;gl:100-250",
+   "smsr_category": 1,
+   "slope_%": 1.7,
+   "suitable_crops": [
+    "rye",
+    "triticale",
+    "oats",
+    "maize_grain",
+    "potatoes",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 1868,
+    "rapeseed": 1557,
+    "triticale": -631,
+    "oats": -672,
+    "rye": -1222,
+    "maize_grain": -4148
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 1868,
+    "margin_at_low_price_zl_ha": 1593,
+    "robust": true,
+    "gain_vs_current_zl_ha": 311,
+    "gain_range_zl_ha": [
+     311,
+     311
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1557,
+    "margin_at_low_price_zl_ha": 1552,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": 1557,
+   "current_margin_at_low_price_zl_ha": 1552,
+   "current_margin_worst_zl_ha": 828,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 7.0,
+     "dry_year_deficit_share_change_pts": -1.7,
+     "water_part_zl_ha_yr": 88,
+     "net_zl_ha_yr": 88,
+     "range_zl_ha_yr": [
+      64,
+      113
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.3,
+     "dry_year_deficit_share_change_pts": -0.7,
+     "water_part_zl_ha_yr": 20,
+     "net_zl_ha_yr": 320,
+     "range_zl_ha_yr": [
+      314,
+      325
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 25.7,
+     "dry_year_deficit_share_change_pts": -6.1,
+     "water_part_zl_ha_yr": 314,
+     "net_zl_ha_yr": 224,
+     "range_zl_ha_yr": [
+      141,
+      313
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 1.02,
+    "water_value_range": [
+     0.81,
+     1.24
+    ],
+    "irrigation_need_m3_ha_yr": 881,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0019.144",
+   "area_ha": 1.9,
+   "n_points": 1,
+   "crop_code": "winter_wheat",
+   "crop": "wheat",
+   "complex": 2.0,
+   "soil": "gl:0-50;gs:50-250",
+   "smsr_category": 3,
+   "slope_%": 2.8,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2846,
+    "rapeseed": 1971,
+    "sugar_beet": 425,
+    "wheat": 389,
+    "triticale": -403,
+    "barley": -444,
+    "maize_grain": -3829
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2846,
+    "margin_at_low_price_zl_ha": 2556,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2457,
+    "gain_range_zl_ha": [
+     2458,
+     2458
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1971,
+    "margin_at_low_price_zl_ha": 1966,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1582,
+    "gain_range_zl_ha": [
+     1582,
+     1582
+    ]
+   },
+   "current_margin_zl_ha": 389,
+   "current_margin_at_low_price_zl_ha": 458,
+   "current_margin_worst_zl_ha": 81,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 3.5,
+     "dry_year_deficit_share_change_pts": -0.9,
+     "water_part_zl_ha_yr": 17,
+     "net_zl_ha_yr": 17,
+     "range_zl_ha_yr": [
+      14,
+      20
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.6,
+     "dry_year_deficit_share_change_pts": -0.8,
+     "water_part_zl_ha_yr": 25,
+     "net_zl_ha_yr": 325,
+     "range_zl_ha_yr": [
+      321,
+      330
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 1.4,
+     "dry_year_deficit_share_change_pts": -0.3,
+     "water_part_zl_ha_yr": 12,
+     "net_zl_ha_yr": -88,
+     "range_zl_ha_yr": [
+      -90,
+      -85
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.37,
+    "water_value_range": [
+     0.31,
+     0.44
+    ],
+    "irrigation_need_m3_ha_yr": 310,
+    "runoff_fed_pond_possible": true
+   }
+  },
+  {
+   "parcel_id": "101903_2.0016.311",
+   "area_ha": 3.48,
+   "n_points": 1,
+   "crop_code": "winter_rapeseed",
+   "crop": "rapeseed",
+   "complex": 2.0,
+   "soil": "pgm:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 3.7,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2789,
+    "rapeseed": 1977,
+    "sugar_beet": 470,
+    "wheat": 386,
+    "triticale": -406,
+    "barley": -462,
+    "maize_grain": -3832
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2789,
+    "margin_at_low_price_zl_ha": 2499,
+    "robust": true,
+    "gain_vs_current_zl_ha": 812,
+    "gain_range_zl_ha": [
+     811,
+     811
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1977,
+    "margin_at_low_price_zl_ha": 1972,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": 1977,
+   "current_margin_at_low_price_zl_ha": 1972,
+   "current_margin_worst_zl_ha": 1376,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 3.5,
+     "dry_year_deficit_share_change_pts": -0.8,
+     "water_part_zl_ha_yr": 34,
+     "net_zl_ha_yr": 34,
+     "range_zl_ha_yr": [
+      25,
+      43
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 7.2,
+     "dry_year_deficit_share_change_pts": -1.7,
+     "water_part_zl_ha_yr": 61,
+     "net_zl_ha_yr": 361,
+     "range_zl_ha_yr": [
+      345,
+      378
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 13.4,
+     "dry_year_deficit_share_change_pts": -3.2,
+     "water_part_zl_ha_yr": 121,
+     "net_zl_ha_yr": 31,
+     "range_zl_ha_yr": [
+      -1,
+      66
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.5,
+     "dry_year_deficit_share_change_pts": -0.1,
+     "water_part_zl_ha_yr": 6,
+     "net_zl_ha_yr": -94,
+     "range_zl_ha_yr": [
+      -95,
+      -92
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.82,
+    "water_value_range": [
+     0.61,
+     1.05
+    ],
+    "irrigation_need_m3_ha_yr": 464,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0010.11/3",
+   "area_ha": 1.33,
+   "n_points": 1,
+   "crop_code": "winter_triticale",
+   "crop": "triticale",
+   "complex": 7.0,
+   "soil": "pl:0-250",
+   "smsr_category": 1,
+   "slope_%": 2.7,
+   "suitable_crops": [
+    "rye",
+    "triticale"
+   ],
+   "margin_by_crop_zl_ha": {
+    "triticale": -1164,
+    "rye": -1607
+   },
+   "best": {
+    "crop": "triticale",
+    "margin_zl_ha": -1164,
+    "margin_at_low_price_zl_ha": -1172,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "triticale",
+    "margin_zl_ha": -1164,
+    "margin_at_low_price_zl_ha": -1172,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -1164,
+   "current_margin_at_low_price_zl_ha": -1172,
+   "current_margin_worst_zl_ha": -1633,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 69,
+     "net_zl_ha_yr": 69,
+     "range_zl_ha_yr": [
+      59,
+      80
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.9,
+     "dry_year_deficit_share_change_pts": 0.1,
+     "water_part_zl_ha_yr": 5,
+     "net_zl_ha_yr": 305,
+     "range_zl_ha_yr": [
+      304,
+      306
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 69,
+     "net_zl_ha_yr": -21,
+     "range_zl_ha_yr": [
+      -31,
+      -10
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.0,
+     "dry_year_deficit_share_change_pts": 0.0,
+     "water_part_zl_ha_yr": 0,
+     "net_zl_ha_yr": -100,
+     "range_zl_ha_yr": [
+      -100,
+      -100
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.66,
+    "water_value_range": [
+     0.61,
+     0.7
+    ],
+    "irrigation_need_m3_ha_yr": 1369,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0012.281",
+   "area_ha": 0.34,
+   "n_points": 1,
+   "crop_code": "mixed_cereals",
+   "crop": "oats",
+   "complex": 7.0,
+   "soil": "pl:0-250",
+   "smsr_category": 1,
+   "slope_%": 0.4,
+   "suitable_crops": [
+    "rye",
+    "oats"
+   ],
+   "margin_by_crop_zl_ha": {
+    "oats": -841,
+    "rye": -1607
+   },
+   "best": {
+    "crop": "oats",
+    "margin_zl_ha": -841,
+    "margin_at_low_price_zl_ha": -460,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "oats",
+    "margin_zl_ha": -841,
+    "margin_at_low_price_zl_ha": -460,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -841,
+   "current_margin_at_low_price_zl_ha": -460,
+   "current_margin_worst_zl_ha": -1174,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.4,
+     "water_part_zl_ha_yr": 54,
+     "net_zl_ha_yr": 54,
+     "range_zl_ha_yr": [
+      49,
+      60
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 4.5,
+     "dry_year_deficit_share_change_pts": -0.0,
+     "water_part_zl_ha_yr": 4,
+     "net_zl_ha_yr": 304,
+     "range_zl_ha_yr": [
+      304,
+      305
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.8,
+     "dry_year_deficit_share_change_pts": -2.5,
+     "water_part_zl_ha_yr": 55,
+     "net_zl_ha_yr": -35,
+     "range_zl_ha_yr": [
+      -40,
+      -29
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": 20.4,
+     "dry_year_deficit_share_change_pts": -2.1,
+     "water_part_zl_ha_yr": -1,
+     "net_zl_ha_yr": -1,
+     "range_zl_ha_yr": [
+      -1,
+      -1
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.54,
+    "water_value_range": [
+     0.5,
+     0.57
+    ],
+    "irrigation_need_m3_ha_yr": 1385,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0007.157/3",
+   "area_ha": 0.47,
+   "n_points": 1,
+   "crop_code": "winter_wheat",
+   "crop": "wheat",
+   "complex": 9.0,
+   "soil": "pgl:0-50;ps:50-250",
+   "smsr_category": 2,
+   "slope_%": 1.5,
+   "suitable_crops": [
+    "rye",
+    "triticale",
+    "oats",
+    "wheat"
+   ],
+   "margin_by_crop_zl_ha": {
+    "wheat": 25,
+    "oats": -556,
+    "triticale": -701,
+    "rye": -1273
+   },
+   "best": {
+    "crop": "wheat",
+    "margin_zl_ha": 25,
+    "margin_at_low_price_zl_ha": 88,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "wheat",
+    "margin_zl_ha": 25,
+    "margin_at_low_price_zl_ha": 88,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": 25,
+   "current_margin_at_low_price_zl_ha": 88,
+   "current_margin_worst_zl_ha": -471,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 7.7,
+     "dry_year_deficit_share_change_pts": -2.0,
+     "water_part_zl_ha_yr": 61,
+     "net_zl_ha_yr": 61,
+     "range_zl_ha_yr": [
+      50,
+      73
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.8,
+     "dry_year_deficit_share_change_pts": -0.4,
+     "water_part_zl_ha_yr": 20,
+     "net_zl_ha_yr": 320,
+     "range_zl_ha_yr": [
+      316,
+      324
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 14.2,
+     "dry_year_deficit_share_change_pts": -3.7,
+     "water_part_zl_ha_yr": 110,
+     "net_zl_ha_yr": 20,
+     "range_zl_ha_yr": [
+      0,
+      41
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.66,
+    "water_value_range": [
+     0.57,
+     0.74
+    ],
+    "irrigation_need_m3_ha_yr": 798,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0011.160",
+   "area_ha": 4.11,
+   "n_points": 1,
+   "crop_code": "winter_wheat",
+   "crop": "wheat",
+   "complex": 2.0,
+   "soil": "pgm:0-50;gl:50-250",
+   "smsr_category": 2,
+   "slope_%": 0.7,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2790,
+    "rapeseed": 1974,
+    "sugar_beet": 473,
+    "wheat": 383,
+    "triticale": -408,
+    "barley": -465,
+    "maize_grain": -3834
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2790,
+    "margin_at_low_price_zl_ha": 2501,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2407,
+    "gain_range_zl_ha": [
+     2408,
+     2408
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1974,
+    "margin_at_low_price_zl_ha": 1969,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1591,
+    "gain_range_zl_ha": [
+     1592,
+     1592
+    ]
+   },
+   "current_margin_zl_ha": 383,
+   "current_margin_at_low_price_zl_ha": 452,
+   "current_margin_worst_zl_ha": 106,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 4.5,
+     "dry_year_deficit_share_change_pts": -1.2,
+     "water_part_zl_ha_yr": 21,
+     "net_zl_ha_yr": 21,
+     "range_zl_ha_yr": [
+      18,
+      25
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 2.7,
+     "dry_year_deficit_share_change_pts": -0.5,
+     "water_part_zl_ha_yr": 17,
+     "net_zl_ha_yr": 317,
+     "range_zl_ha_yr": [
+      314,
+      321
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 14.7,
+     "dry_year_deficit_share_change_pts": -3.8,
+     "water_part_zl_ha_yr": 66,
+     "net_zl_ha_yr": -24,
+     "range_zl_ha_yr": [
+      -36,
+      -12
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.37,
+    "water_value_range": [
+     0.31,
+     0.44
+    ],
+    "irrigation_need_m3_ha_yr": 333,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0001.458",
+   "area_ha": 2.26,
+   "n_points": 1,
+   "crop_code": "winter_triticale",
+   "crop": "triticale",
+   "complex": 2.0,
+   "soil": "pgm:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 6.3,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2787,
+    "rapeseed": 1985,
+    "sugar_beet": 476,
+    "wheat": 388,
+    "triticale": -404,
+    "barley": -461,
+    "maize_grain": -3832
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2787,
+    "margin_at_low_price_zl_ha": 2498,
+    "robust": true,
+    "gain_vs_current_zl_ha": 3191,
+    "gain_range_zl_ha": [
+     3191,
+     3191
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1985,
+    "margin_at_low_price_zl_ha": 1980,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2389,
+    "gain_range_zl_ha": [
+     2390,
+     2390
+    ]
+   },
+   "current_margin_zl_ha": -404,
+   "current_margin_at_low_price_zl_ha": -414,
+   "current_margin_worst_zl_ha": -626,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 4.2,
+     "dry_year_deficit_share_change_pts": -1.1,
+     "water_part_zl_ha_yr": 16,
+     "net_zl_ha_yr": 16,
+     "range_zl_ha_yr": [
+      14,
+      19
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 2.6,
+     "dry_year_deficit_share_change_pts": -0.5,
+     "water_part_zl_ha_yr": 13,
+     "net_zl_ha_yr": 313,
+     "range_zl_ha_yr": [
+      311,
+      315
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 14.3,
+     "dry_year_deficit_share_change_pts": -3.7,
+     "water_part_zl_ha_yr": 50,
+     "net_zl_ha_yr": -40,
+     "range_zl_ha_yr": [
+      -47,
+      -32
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.0,
+     "dry_year_deficit_share_change_pts": -0.0,
+     "water_part_zl_ha_yr": 1,
+     "net_zl_ha_yr": -99,
+     "range_zl_ha_yr": [
+      -99,
+      -99
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.3,
+    "water_value_range": [
+     0.25,
+     0.34
+    ],
+    "irrigation_need_m3_ha_yr": 310,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0003.103/3",
+   "area_ha": 0.26,
+   "n_points": 1,
+   "crop_code": "oats",
+   "crop": "oats",
+   "complex": null,
+   "soil": "ps:0-50;pl:50-100;gl:100-250",
+   "smsr_category": 1,
+   "slope_%": 0.7,
+   "suitable_crops": [
+    "oats"
+   ],
+   "margin_by_crop_zl_ha": {
+    "oats": -754
+   },
+   "best": {
+    "crop": "oats",
+    "margin_zl_ha": -754,
+    "margin_at_low_price_zl_ha": -352,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "oats",
+    "margin_zl_ha": -754,
+    "margin_at_low_price_zl_ha": -352,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -754,
+   "current_margin_at_low_price_zl_ha": -352,
+   "current_margin_worst_zl_ha": -1093,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.9,
+     "dry_year_deficit_share_change_pts": -2.5,
+     "water_part_zl_ha_yr": 50,
+     "net_zl_ha_yr": 50,
+     "range_zl_ha_yr": [
+      45,
+      55
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 4.6,
+     "dry_year_deficit_share_change_pts": -0.2,
+     "water_part_zl_ha_yr": 8,
+     "net_zl_ha_yr": 308,
+     "range_zl_ha_yr": [
+      307,
+      308
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 35.2,
+     "dry_year_deficit_share_change_pts": -9.8,
+     "water_part_zl_ha_yr": 194,
+     "net_zl_ha_yr": 104,
+     "range_zl_ha_yr": [
+      84,
+      123
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": 20.9,
+     "dry_year_deficit_share_change_pts": -2.6,
+     "water_part_zl_ha_yr": 8,
+     "net_zl_ha_yr": 8,
+     "range_zl_ha_yr": [
+      7,
+      9
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.55,
+    "water_value_range": [
+     0.5,
+     0.58
+    ],
+    "irrigation_need_m3_ha_yr": 1202,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0015.117/4",
+   "area_ha": 2.51,
+   "n_points": 1,
+   "crop_code": "mixed_cereals",
+   "crop": "oats",
+   "complex": 4.0,
+   "soil": "pgl:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 1.9,
+   "suitable_crops": [
+    "wheat",
+    "rye",
+    "triticale",
+    "barley",
+    "oats",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2612,
+    "rapeseed": 1950,
+    "sugar_beet": 455,
+    "wheat": 364,
+    "oats": -397,
+    "triticale": -423,
+    "barley": -498,
+    "rye": -1073,
+    "maize_grain": -3858
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2612,
+    "margin_at_low_price_zl_ha": 2326,
+    "robust": true,
+    "gain_vs_current_zl_ha": 3009,
+    "gain_range_zl_ha": [
+     3009,
+     3009
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1950,
+    "margin_at_low_price_zl_ha": 1945,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2347,
+    "gain_range_zl_ha": [
+     2347,
+     2347
+    ]
+   },
+   "current_margin_zl_ha": -397,
+   "current_margin_at_low_price_zl_ha": 94,
+   "current_margin_worst_zl_ha": -688,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 7.4,
+     "dry_year_deficit_share_change_pts": -2.1,
+     "water_part_zl_ha_yr": 32,
+     "net_zl_ha_yr": 32,
+     "range_zl_ha_yr": [
+      29,
+      35
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 4.4,
+     "dry_year_deficit_share_change_pts": -0.7,
+     "water_part_zl_ha_yr": 11,
+     "net_zl_ha_yr": 311,
+     "range_zl_ha_yr": [
+      310,
+      312
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 27.9,
+     "dry_year_deficit_share_change_pts": -7.8,
+     "water_part_zl_ha_yr": 115,
+     "net_zl_ha_yr": 25,
+     "range_zl_ha_yr": [
+      13,
+      36
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": 19.6,
+     "dry_year_deficit_share_change_pts": -4.0,
+     "water_part_zl_ha_yr": 31,
+     "net_zl_ha_yr": 31,
+     "range_zl_ha_yr": [
+      28,
+      34
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.4,
+    "water_value_range": [
+     0.36,
+     0.44
+    ],
+    "irrigation_need_m3_ha_yr": 667,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0001.380",
+   "area_ha": 1.73,
+   "n_points": 1,
+   "crop_code": "other_cereals",
+   "crop": null,
+   "complex": 7.0,
+   "soil": "ps:0-50;pl:50-250",
+   "smsr_category": 1,
+   "slope_%": 0.8,
+   "suitable_crops": [
+    "rye"
+   ],
+   "margin_by_crop_zl_ha": {
+    "rye": -1525
+   },
+   "best": {
+    "crop": "rye",
+    "margin_zl_ha": -1525,
+    "margin_at_low_price_zl_ha": -1540,
+    "robust": true
+   },
+   "best_without_root_crops": {
+    "crop": "rye",
+    "margin_zl_ha": -1525,
+    "margin_at_low_price_zl_ha": -1540,
+    "robust": true
+   }
+  },
+  {
+   "parcel_id": "101903_2.0011.221",
+   "area_ha": 1.0,
+   "n_points": 1,
+   "crop_code": "winter_wheat",
+   "crop": "wheat",
+   "complex": 8.0,
+   "soil": "pgm:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 1.3,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "oats",
+    "maize_grain",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "rapeseed": 1979,
+    "wheat": 386,
+    "oats": -368,
+    "triticale": -405,
+    "barley": -462,
+    "maize_grain": -3831
+   },
+   "best": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1979,
+    "margin_at_low_price_zl_ha": 1974,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1593,
+    "gain_range_zl_ha": [
+     1593,
+     1593
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1979,
+    "margin_at_low_price_zl_ha": 1974,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1593,
+    "gain_range_zl_ha": [
+     1593,
+     1593
+    ]
+   },
+   "current_margin_zl_ha": 386,
+   "current_margin_at_low_price_zl_ha": 455,
+   "current_margin_worst_zl_ha": 114,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 4.3,
+     "dry_year_deficit_share_change_pts": -1.1,
+     "water_part_zl_ha_yr": 20,
+     "net_zl_ha_yr": 20,
+     "range_zl_ha_yr": [
+      17,
+      24
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 2.6,
+     "dry_year_deficit_share_change_pts": -0.5,
+     "water_part_zl_ha_yr": 17,
+     "net_zl_ha_yr": 317,
+     "range_zl_ha_yr": [
+      314,
+      320
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 14.4,
+     "dry_year_deficit_share_change_pts": -3.8,
+     "water_part_zl_ha_yr": 64,
+     "net_zl_ha_yr": -26,
+     "range_zl_ha_yr": [
+      -38,
+      -14
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.37,
+    "water_value_range": [
+     0.31,
+     0.44
+    ],
+    "irrigation_need_m3_ha_yr": 321,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0018.213/1",
+   "area_ha": 0.48,
+   "n_points": 1,
+   "crop_code": "winter_triticale",
+   "crop": "triticale",
+   "complex": 6.0,
+   "soil": "ps:0-100;pl:100-250",
+   "smsr_category": 1,
+   "slope_%": 1.8,
+   "suitable_crops": [
+    "rye",
+    "triticale",
+    "oats",
+    "potatoes"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 1868,
+    "oats": -672,
+    "triticale": -942,
+    "rye": -1447
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 1868,
+    "margin_at_low_price_zl_ha": 1593,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2810,
+    "gain_range_zl_ha": [
+     2810,
+     2810
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "oats",
+    "margin_zl_ha": -672,
+    "margin_at_low_price_zl_ha": -249,
+    "robust": true,
+    "gain_vs_current_zl_ha": 270,
+    "gain_range_zl_ha": [
+     271,
+     271
+    ]
+   },
+   "current_margin_zl_ha": -942,
+   "current_margin_at_low_price_zl_ha": -950,
+   "current_margin_worst_zl_ha": -1394,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.6,
+     "dry_year_deficit_share_change_pts": -2.2,
+     "water_part_zl_ha_yr": 62,
+     "net_zl_ha_yr": 62,
+     "range_zl_ha_yr": [
+      53,
+      72
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.9,
+     "dry_year_deficit_share_change_pts": -0.1,
+     "water_part_zl_ha_yr": 12,
+     "net_zl_ha_yr": 312,
+     "range_zl_ha_yr": [
+      310,
+      314
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.6,
+     "dry_year_deficit_share_change_pts": -2.2,
+     "water_part_zl_ha_yr": 62,
+     "net_zl_ha_yr": -28,
+     "range_zl_ha_yr": [
+      -37,
+      -18
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.62,
+    "water_value_range": [
+     0.57,
+     0.67
+    ],
+    "irrigation_need_m3_ha_yr": 1095,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0004.131",
+   "area_ha": 1.97,
+   "n_points": 1,
+   "crop_code": "maize_grain",
+   "crop": "maize_grain",
+   "complex": 6.0,
+   "soil": "ps:0-50;pl:50-100;gs:100-250",
+   "smsr_category": 1,
+   "slope_%": 2.7,
+   "suitable_crops": [
+    "rye",
+    "triticale",
+    "oats",
+    "potatoes",
+    "maize_grain"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 1761,
+    "triticale": -705,
+    "oats": -754,
+    "rye": -1276,
+    "maize_grain": -4242
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 1761,
+    "margin_at_low_price_zl_ha": 1489,
+    "robust": true,
+    "gain_vs_current_zl_ha": 6003,
+    "gain_range_zl_ha": [
+     6003,
+     6003
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "triticale",
+    "margin_zl_ha": -705,
+    "margin_at_low_price_zl_ha": -714,
+    "robust": true,
+    "gain_vs_current_zl_ha": 3537,
+    "gain_range_zl_ha": [
+     3536,
+     3536
+    ]
+   },
+   "current_margin_zl_ha": -4242,
+   "current_margin_at_low_price_zl_ha": -3837,
+   "current_margin_worst_zl_ha": -4902,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.3,
+     "dry_year_deficit_share_change_pts": -1.8,
+     "water_part_zl_ha_yr": 58,
+     "net_zl_ha_yr": 58,
+     "range_zl_ha_yr": [
+      52,
+      66
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 5.4,
+     "dry_year_deficit_share_change_pts": -0.3,
+     "water_part_zl_ha_yr": 5,
+     "net_zl_ha_yr": 305,
+     "range_zl_ha_yr": [
+      304,
+      305
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 32.9,
+     "dry_year_deficit_share_change_pts": -7.3,
+     "water_part_zl_ha_yr": 225,
+     "net_zl_ha_yr": 135,
+     "range_zl_ha_yr": [
+      109,
+      162
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.0,
+     "dry_year_deficit_share_change_pts": -0.0,
+     "water_part_zl_ha_yr": 3,
+     "net_zl_ha_yr": -97,
+     "range_zl_ha_yr": [
+      -98,
+      -97
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": -12.3,
+     "dry_year_deficit_share_change_pts": 1.6,
+     "water_part_zl_ha_yr": -51,
+     "net_zl_ha_yr": -51,
+     "range_zl_ha_yr": [
+      -58,
+      -45
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.59,
+    "water_value_range": [
+     0.54,
+     0.63
+    ],
+    "irrigation_need_m3_ha_yr": 1250,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0002.323",
+   "area_ha": 5.47,
+   "n_points": 1,
+   "crop_code": "winter_wheat",
+   "crop": "wheat",
+   "complex": 8.0,
+   "soil": "gl:0-250",
+   "smsr_category": 3,
+   "slope_%": 3.7,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "oats",
+    "maize_grain",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "rapeseed": 1963,
+    "wheat": 384,
+    "oats": -356,
+    "triticale": -407,
+    "barley": -447,
+    "maize_grain": -3834
+   },
+   "best": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1963,
+    "margin_at_low_price_zl_ha": 1958,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1579,
+    "gain_range_zl_ha": [
+     1579,
+     1579
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1963,
+    "margin_at_low_price_zl_ha": 1958,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1579,
+    "gain_range_zl_ha": [
+     1579,
+     1579
+    ]
+   },
+   "current_margin_zl_ha": 384,
+   "current_margin_at_low_price_zl_ha": 454,
+   "current_margin_worst_zl_ha": 71,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 3.6,
+     "dry_year_deficit_share_change_pts": -0.9,
+     "water_part_zl_ha_yr": 17,
+     "net_zl_ha_yr": 17,
+     "range_zl_ha_yr": [
+      14,
+      21
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.7,
+     "dry_year_deficit_share_change_pts": -0.8,
+     "water_part_zl_ha_yr": 26,
+     "net_zl_ha_yr": 326,
+     "range_zl_ha_yr": [
+      322,
+      331
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 1.4,
+     "dry_year_deficit_share_change_pts": -0.4,
+     "water_part_zl_ha_yr": 14,
+     "net_zl_ha_yr": -86,
+     "range_zl_ha_yr": [
+      -89,
+      -84
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.39,
+    "water_value_range": [
+     0.32,
+     0.46
+    ],
+    "irrigation_need_m3_ha_yr": 310,
+    "runoff_fed_pond_possible": true
+   }
+  },
+  {
+   "parcel_id": "101903_2.0019.110",
+   "area_ha": 0.49,
+   "n_points": 1,
+   "crop_code": "winter_triticale",
+   "crop": "triticale",
+   "complex": 2.0,
+   "soil": "gl:0-50;gs:50-250",
+   "smsr_category": 3,
+   "slope_%": 1.9,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2852,
+    "rapeseed": 1974,
+    "sugar_beet": 431,
+    "wheat": 390,
+    "triticale": -402,
+    "barley": -444,
+    "maize_grain": -3827
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2852,
+    "margin_at_low_price_zl_ha": 2562,
+    "robust": true,
+    "gain_vs_current_zl_ha": 3254,
+    "gain_range_zl_ha": [
+     3255,
+     3255
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1974,
+    "margin_at_low_price_zl_ha": 1969,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2376,
+    "gain_range_zl_ha": [
+     2376,
+     2376
+    ]
+   },
+   "current_margin_zl_ha": -402,
+   "current_margin_at_low_price_zl_ha": -412,
+   "current_margin_worst_zl_ha": -650,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 3.5,
+     "dry_year_deficit_share_change_pts": -0.9,
+     "water_part_zl_ha_yr": 13,
+     "net_zl_ha_yr": 13,
+     "range_zl_ha_yr": [
+      11,
+      15
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.5,
+     "dry_year_deficit_share_change_pts": -0.7,
+     "water_part_zl_ha_yr": 19,
+     "net_zl_ha_yr": 319,
+     "range_zl_ha_yr": [
+      316,
+      322
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.29,
+    "water_value_range": [
+     0.25,
+     0.34
+    ],
+    "irrigation_need_m3_ha_yr": 310,
+    "runoff_fed_pond_possible": true
+   }
+  },
+  {
+   "parcel_id": "101903_2.0013.19/1",
+   "area_ha": 13.41,
+   "n_points": 1,
+   "crop_code": "maize_silage",
+   "crop": null,
+   "complex": 4.0,
+   "soil": "pgl:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 1.0,
+   "suitable_crops": [
+    "wheat",
+    "rye",
+    "triticale",
+    "barley",
+    "oats",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2614,
+    "rapeseed": 1951,
+    "sugar_beet": 456,
+    "wheat": 364,
+    "oats": -397,
+    "triticale": -423,
+    "barley": -498,
+    "rye": -1073,
+    "maize_grain": -3857
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2614,
+    "margin_at_low_price_zl_ha": 2327,
+    "robust": true
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1951,
+    "margin_at_low_price_zl_ha": 1946,
+    "robust": true
+   }
+  },
+  {
+   "parcel_id": "101903_2.0001.193/1",
+   "area_ha": 0.69,
+   "n_points": 1,
+   "crop_code": "rye",
+   "crop": "rye",
+   "complex": 7.0,
+   "soil": "pl:0-250",
+   "smsr_category": 1,
+   "slope_%": 3.1,
+   "suitable_crops": [
+    "rye"
+   ],
+   "margin_by_crop_zl_ha": {
+    "rye": -1607
+   },
+   "best": {
+    "crop": "rye",
+    "margin_zl_ha": -1607,
+    "margin_at_low_price_zl_ha": -1622,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rye",
+    "margin_zl_ha": -1607,
+    "margin_at_low_price_zl_ha": -1622,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -1607,
+   "current_margin_at_low_price_zl_ha": -1622,
+   "current_margin_worst_zl_ha": -1945,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 49,
+     "net_zl_ha_yr": 49,
+     "range_zl_ha_yr": [
+      42,
+      55
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.9,
+     "dry_year_deficit_share_change_pts": 0.1,
+     "water_part_zl_ha_yr": 4,
+     "net_zl_ha_yr": 304,
+     "range_zl_ha_yr": [
+      303,
+      304
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 49,
+     "net_zl_ha_yr": -41,
+     "range_zl_ha_yr": [
+      -47,
+      -34
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.0,
+     "dry_year_deficit_share_change_pts": 0.0,
+     "water_part_zl_ha_yr": 0,
+     "net_zl_ha_yr": -100,
+     "range_zl_ha_yr": [
+      -100,
+      -100
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.47,
+    "water_value_range": [
+     0.44,
+     0.49
+    ],
+    "irrigation_need_m3_ha_yr": 1369,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0019.77",
+   "area_ha": 1.92,
+   "n_points": 1,
+   "crop_code": "rye",
+   "crop": "rye",
+   "complex": 7.0,
+   "soil": "pl:0-250",
+   "smsr_category": 1,
+   "slope_%": 1.9,
+   "suitable_crops": [
+    "rye"
+   ],
+   "margin_by_crop_zl_ha": {
+    "rye": -1607
+   },
+   "best": {
+    "crop": "rye",
+    "margin_zl_ha": -1607,
+    "margin_at_low_price_zl_ha": -1622,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rye",
+    "margin_zl_ha": -1607,
+    "margin_at_low_price_zl_ha": -1622,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -1607,
+   "current_margin_at_low_price_zl_ha": -1622,
+   "current_margin_worst_zl_ha": -1945,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 49,
+     "net_zl_ha_yr": 49,
+     "range_zl_ha_yr": [
+      42,
+      56
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.9,
+     "dry_year_deficit_share_change_pts": 0.1,
+     "water_part_zl_ha_yr": 4,
+     "net_zl_ha_yr": 304,
+     "range_zl_ha_yr": [
+      303,
+      304
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 49,
+     "net_zl_ha_yr": -41,
+     "range_zl_ha_yr": [
+      -47,
+      -34
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.47,
+    "water_value_range": [
+     0.44,
+     0.49
+    ],
+    "irrigation_need_m3_ha_yr": 1369,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0002.70",
+   "area_ha": 5.13,
+   "n_points": 1,
+   "crop_code": "winter_rapeseed",
+   "crop": "rapeseed",
+   "complex": 8.0,
+   "soil": "pgl:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 1.6,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "oats",
+    "maize_grain",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "rapeseed": 1950,
+    "wheat": 364,
+    "oats": -397,
+    "triticale": -423,
+    "barley": -498,
+    "maize_grain": -3858
+   },
+   "best": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1950,
+    "margin_at_low_price_zl_ha": 1945,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1950,
+    "margin_at_low_price_zl_ha": 1945,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": 1950,
+   "current_margin_at_low_price_zl_ha": 1945,
+   "current_margin_worst_zl_ha": 1379,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 3.5,
+     "dry_year_deficit_share_change_pts": -0.9,
+     "water_part_zl_ha_yr": 35,
+     "net_zl_ha_yr": 35,
+     "range_zl_ha_yr": [
+      25,
+      44
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 6.6,
+     "dry_year_deficit_share_change_pts": -1.5,
+     "water_part_zl_ha_yr": 46,
+     "net_zl_ha_yr": 346,
+     "range_zl_ha_yr": [
+      334,
+      359
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 14.0,
+     "dry_year_deficit_share_change_pts": -3.3,
+     "water_part_zl_ha_yr": 131,
+     "net_zl_ha_yr": 41,
+     "range_zl_ha_yr": [
+      6,
+      78
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.83,
+    "water_value_range": [
+     0.61,
+     1.06
+    ],
+    "irrigation_need_m3_ha_yr": 512,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0006.81",
+   "area_ha": 1.27,
+   "n_points": 1,
+   "crop_code": "maize_grain",
+   "crop": "maize_grain",
+   "complex": 6.0,
+   "soil": "ps:0-100;pl:100-250",
+   "smsr_category": 1,
+   "slope_%": 0.1,
+   "suitable_crops": [
+    "rye",
+    "triticale",
+    "oats",
+    "potatoes",
+    "maize_grain"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 1868,
+    "oats": -672,
+    "triticale": -942,
+    "rye": -1447,
+    "maize_grain": -4279
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 1868,
+    "margin_at_low_price_zl_ha": 1594,
+    "robust": true,
+    "gain_vs_current_zl_ha": 6147,
+    "gain_range_zl_ha": [
+     6147,
+     6147
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "oats",
+    "margin_zl_ha": -672,
+    "margin_at_low_price_zl_ha": -249,
+    "robust": true,
+    "gain_vs_current_zl_ha": 3607,
+    "gain_range_zl_ha": [
+     3607,
+     3607
+    ]
+   },
+   "current_margin_zl_ha": -4279,
+   "current_margin_at_low_price_zl_ha": -3880,
+   "current_margin_worst_zl_ha": -4939,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.3,
+     "dry_year_deficit_share_change_pts": -1.8,
+     "water_part_zl_ha_yr": 60,
+     "net_zl_ha_yr": 60,
+     "range_zl_ha_yr": [
+      53,
+      67
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 5.4,
+     "dry_year_deficit_share_change_pts": -0.3,
+     "water_part_zl_ha_yr": 4,
+     "net_zl_ha_yr": 304,
+     "range_zl_ha_yr": [
+      303,
+      304
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.4,
+     "dry_year_deficit_share_change_pts": -1.9,
+     "water_part_zl_ha_yr": 60,
+     "net_zl_ha_yr": -30,
+     "range_zl_ha_yr": [
+      -37,
+      -23
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": -12.2,
+     "dry_year_deficit_share_change_pts": 1.5,
+     "water_part_zl_ha_yr": -50,
+     "net_zl_ha_yr": -50,
+     "range_zl_ha_yr": [
+      -56,
+      -44
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.59,
+    "water_value_range": [
+     0.55,
+     0.63
+    ],
+    "irrigation_need_m3_ha_yr": 1310,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0012.168",
+   "area_ha": 4.25,
+   "n_points": 1,
+   "crop_code": "winter_barley",
+   "crop": "barley",
+   "complex": 2.0,
+   "soil": "pgm:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 0.5,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2794,
+    "rapeseed": 1980,
+    "sugar_beet": 477,
+    "wheat": 386,
+    "triticale": -405,
+    "barley": -462,
+    "maize_grain": -3831
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2794,
+    "margin_at_low_price_zl_ha": 2504,
+    "robust": true,
+    "gain_vs_current_zl_ha": 3256,
+    "gain_range_zl_ha": [
+     3256,
+     3256
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1980,
+    "margin_at_low_price_zl_ha": 1975,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2442,
+    "gain_range_zl_ha": [
+     2442,
+     2442
+    ]
+   },
+   "current_margin_zl_ha": -462,
+   "current_margin_at_low_price_zl_ha": -463,
+   "current_margin_worst_zl_ha": -805,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 7.1,
+     "dry_year_deficit_share_change_pts": -2.0,
+     "water_part_zl_ha_yr": 39,
+     "net_zl_ha_yr": 39,
+     "range_zl_ha_yr": [
+      31,
+      48
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 4.3,
+     "dry_year_deficit_share_change_pts": -0.7,
+     "water_part_zl_ha_yr": 15,
+     "net_zl_ha_yr": 315,
+     "range_zl_ha_yr": [
+      312,
+      318
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 26.6,
+     "dry_year_deficit_share_change_pts": -7.4,
+     "water_part_zl_ha_yr": 141,
+     "net_zl_ha_yr": 51,
+     "range_zl_ha_yr": [
+      22,
+      82
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": 19.0,
+     "dry_year_deficit_share_change_pts": -4.0,
+     "water_part_zl_ha_yr": 42,
+     "net_zl_ha_yr": 42,
+     "range_zl_ha_yr": [
+      33,
+      51
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.51,
+    "water_value_range": [
+     0.41,
+     0.61
+    ],
+    "irrigation_need_m3_ha_yr": 631,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0004.133",
+   "area_ha": 0.84,
+   "n_points": 1,
+   "crop_code": "maize_grain",
+   "crop": "maize_grain",
+   "complex": 4.0,
+   "soil": "pgl:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 3.2,
+   "suitable_crops": [
+    "wheat",
+    "rye",
+    "triticale",
+    "barley",
+    "oats",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2610,
+    "rapeseed": 1949,
+    "sugar_beet": 452,
+    "wheat": 364,
+    "oats": -397,
+    "triticale": -423,
+    "barley": -498,
+    "rye": -1073,
+    "maize_grain": -3858
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2610,
+    "margin_at_low_price_zl_ha": 2324,
+    "robust": true,
+    "gain_vs_current_zl_ha": 6468,
+    "gain_range_zl_ha": [
+     6468,
+     6468
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 1949,
+    "margin_at_low_price_zl_ha": 1944,
+    "robust": true,
+    "gain_vs_current_zl_ha": 5807,
+    "gain_range_zl_ha": [
+     5807,
+     5807
+    ]
+   },
+   "current_margin_zl_ha": -3858,
+   "current_margin_at_low_price_zl_ha": -3380,
+   "current_margin_worst_zl_ha": -4423,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 6.5,
+     "dry_year_deficit_share_change_pts": -1.5,
+     "water_part_zl_ha_yr": 29,
+     "net_zl_ha_yr": 29,
+     "range_zl_ha_yr": [
+      26,
+      32
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 6.4,
+     "dry_year_deficit_share_change_pts": -0.9,
+     "water_part_zl_ha_yr": 15,
+     "net_zl_ha_yr": 315,
+     "range_zl_ha_yr": [
+      313,
+      317
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 25.7,
+     "dry_year_deficit_share_change_pts": -5.7,
+     "water_part_zl_ha_yr": 105,
+     "net_zl_ha_yr": 15,
+     "range_zl_ha_yr": [
+      3,
+      28
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    },
+    "retain_runoff": {
+     "dry_year_water_mm": 0.1,
+     "dry_year_deficit_share_change_pts": -0.0,
+     "water_part_zl_ha_yr": 4,
+     "net_zl_ha_yr": -96,
+     "range_zl_ha_yr": [
+      -97,
+      -96
+     ],
+     "cost_zl_ha_yr": 100.0,
+     "basis": "contour tillage / grass strips [U]; only parcels with slope >= 2 %"
+    },
+    "earlier_sowing_10d": {
+     "dry_year_water_mm": -10.8,
+     "dry_year_deficit_share_change_pts": 1.8,
+     "water_part_zl_ha_yr": -48,
+     "net_zl_ha_yr": -48,
+     "range_zl_ha_yr": [
+      -54,
+      -43
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "no cost; spring frost risk and soil trafficability limit it (IUNG: late sowing of spring barley costs >20 % yield in some years)"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.43,
+    "water_value_range": [
+     0.39,
+     0.47
+    ],
+    "irrigation_need_m3_ha_yr": 690,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0005.135",
+   "area_ha": 1.57,
+   "n_points": 1,
+   "crop_code": "rye",
+   "crop": "rye",
+   "complex": 7.0,
+   "soil": "pl:0-250",
+   "smsr_category": 1,
+   "slope_%": 0.3,
+   "suitable_crops": [
+    "rye"
+   ],
+   "margin_by_crop_zl_ha": {
+    "rye": -1606
+   },
+   "best": {
+    "crop": "rye",
+    "margin_zl_ha": -1606,
+    "margin_at_low_price_zl_ha": -1621,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rye",
+    "margin_zl_ha": -1606,
+    "margin_at_low_price_zl_ha": -1621,
+    "robust": true,
+    "gain_vs_current_zl_ha": 0,
+    "gain_range_zl_ha": [
+     0,
+     0
+    ]
+   },
+   "current_margin_zl_ha": -1606,
+   "current_margin_at_low_price_zl_ha": -1621,
+   "current_margin_worst_zl_ha": -1944,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 49,
+     "net_zl_ha_yr": 49,
+     "range_zl_ha_yr": [
+      42,
+      56
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 3.9,
+     "dry_year_deficit_share_change_pts": 0.1,
+     "water_part_zl_ha_yr": 4,
+     "net_zl_ha_yr": 304,
+     "range_zl_ha_yr": [
+      303,
+      304
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 8.7,
+     "dry_year_deficit_share_change_pts": -2.3,
+     "water_part_zl_ha_yr": 49,
+     "net_zl_ha_yr": -41,
+     "range_zl_ha_yr": [
+      -47,
+      -34
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.47,
+    "water_value_range": [
+     0.44,
+     0.49
+    ],
+    "irrigation_need_m3_ha_yr": 1369,
+    "runoff_fed_pond_possible": false
+   }
+  },
+  {
+   "parcel_id": "101903_2.0010.24/1",
+   "area_ha": 1.5,
+   "n_points": 1,
+   "crop_code": "winter_wheat",
+   "crop": "wheat",
+   "complex": 2.0,
+   "soil": "pgm:0-50;gs:50-250",
+   "smsr_category": 2,
+   "slope_%": 1.3,
+   "suitable_crops": [
+    "wheat",
+    "triticale",
+    "barley",
+    "maize_grain",
+    "potatoes",
+    "sugar_beet",
+    "rapeseed"
+   ],
+   "margin_by_crop_zl_ha": {
+    "potatoes": 2799,
+    "rapeseed": 2002,
+    "sugar_beet": 499,
+    "wheat": 391,
+    "triticale": -402,
+    "barley": -460,
+    "maize_grain": -3828
+   },
+   "best": {
+    "crop": "potatoes",
+    "margin_zl_ha": 2799,
+    "margin_at_low_price_zl_ha": 2510,
+    "robust": true,
+    "gain_vs_current_zl_ha": 2408,
+    "gain_range_zl_ha": [
+     2409,
+     2409
+    ]
+   },
+   "best_without_root_crops": {
+    "crop": "rapeseed",
+    "margin_zl_ha": 2002,
+    "margin_at_low_price_zl_ha": 1997,
+    "robust": true,
+    "gain_vs_current_zl_ha": 1611,
+    "gain_range_zl_ha": [
+     1611,
+     1611
+    ]
+   },
+   "current_margin_zl_ha": 391,
+   "current_margin_at_low_price_zl_ha": 460,
+   "current_margin_worst_zl_ha": 120,
+   "options": {
+    "catch_crops_som": {
+     "dry_year_water_mm": 4.4,
+     "dry_year_deficit_share_change_pts": -1.1,
+     "water_part_zl_ha_yr": 20,
+     "net_zl_ha_yr": 20,
+     "range_zl_ha_yr": [
+      17,
+      24
+     ],
+     "cost_zl_ha_yr": 0.0,
+     "basis": "catch crop ~450 zł/ha/yr offset by the 'międzyplony' eco-scheme (~464 zł/ha); +1 % SOM ~ +10 mm storage builds over years (hypothesis, ITP-PIB rule of thumb)"
+    },
+    "no_till_mulch": {
+     "dry_year_water_mm": 2.6,
+     "dry_year_deficit_share_change_pts": -0.5,
+     "water_part_zl_ha_yr": 14,
+     "net_zl_ha_yr": 314,
+     "range_zl_ha_yr": [
+      312,
+      317
+     ],
+     "cost_zl_ha_yr": -300.0,
+     "basis": "no ploughing saves ~137 zł/ha (WODR 2025 ploughing) + 'uproszczone systemy uprawy' eco-scheme ~263 zł/ha - extra herbicide ~100 zł/ha; evaporation -15 % at ~30 % residue cover (FAO-56). Polish trials: water storage not consistently higher (13-yr Jelcz-Laskowice)"
+    },
+    "subsoiling": {
+     "dry_year_water_mm": 14.6,
+     "dry_year_deficit_share_change_pts": -3.8,
+     "water_part_zl_ha_yr": 63,
+     "net_zl_ha_yr": -27,
+     "range_zl_ha_yr": [
+      -38,
+      -15
+     ],
+     "cost_zl_ha_yr": 90.0,
+     "basis": "deep loosening ~350 zł/ha every ~4 years [U]; yield gains reported on light soils only (Trzecki & Niemczyk), so offered only on SMSR soil categories 1-2"
+    }
+   },
+   "pond": {
+    "water_value_zl_per_m3": 0.36,
+    "water_value_range": [
+     0.3,
+     0.43
+    ],
+    "irrigation_need_m3_ha_yr": 310,
+    "runoff_fed_pond_possible": false
+   }
+  }
+ ]
+}
