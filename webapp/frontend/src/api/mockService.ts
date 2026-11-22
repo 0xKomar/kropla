@@ -83,6 +83,10 @@ export function createMockService(reportDelayMs = 6000): ApiService {
         note: null,
       };
     },
+    async contractors(_parcelId, kind, signal) {
+      await wait(Math.min(reportDelayMs, 900), signal);
+      return (await import("../mocks/contractors")).mockContractors(kind);
+    },
     chat(query, signal) {
       return createApiService(window.location.origin).chat(query, signal);
     },

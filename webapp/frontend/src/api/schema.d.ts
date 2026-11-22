@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+    "/api/contractors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Contractors
+         * @description Free public advisors and nearby firms for one report action. Always 200 for a known
+         *     parcel: `status` says whether the search ran. Loaded on demand, separate from the report.
+         */
+        get: operations["getContractors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/crops": {
         parameters: {
             query?: never;
@@ -265,6 +286,58 @@ export interface components {
              */
             where: string;
             why: components["schemas"]["Explanation"];
+        };
+        /**
+         * Advisor
+         * @description A free public adviser or office. `helps_with` is fixed text from code, not from the page.
+         */
+        Advisor: {
+            /** Distance Km */
+            distance_km?: number | null;
+            /**
+             * Email
+             * @description Written on the source page
+             */
+            email?: string | null;
+            /** Helps With */
+            helps_with: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "odr" | "wody_polskie" | "spolka_wodna" | "gmina";
+            /** Name */
+            name: string;
+            /**
+             * Phone
+             * @description Written on the source page
+             */
+            phone?: string | null;
+            /**
+             * Quote
+             * @description Verbatim fragment of the source page (checked in code)
+             */
+            quote?: string | null;
+            /** Source Domain */
+            source_domain?: string | null;
+            /** Town */
+            town?: string | null;
+            /**
+             * Url
+             * @description Source page with the contact details
+             */
+            url?: string | null;
+            /**
+             * Verified
+             * @description True when found on an official page that names the parcel's area; false for the static fallback (a general office link)
+             * @default false
+             */
+            verified: boolean;
+            /**
+             * Website
+             * @description Office site (http or https)
+             */
+            website?: string | null;
         };
         /** ApiError */
         ApiError: {
@@ -643,6 +716,57 @@ export interface components {
             why: components["schemas"]["Explanation"];
         };
         /**
+         * Firm
+         * @description A firm whose own site says it offers the service. Text comes from that site.
+         */
+        Firm: {
+            /** Area Served */
+            area_served: string | null;
+            /**
+             * Distance Km
+             * @description From the parcel to the firm's town, rounded
+             */
+            distance_km: number | null;
+            /**
+             * Email
+             * @description Written on the firm's own page
+             */
+            email?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Nip
+             * @description Tax id written on the page (checksum ok)
+             */
+            nip?: string | null;
+            /**
+             * Phone
+             * @description Written on the firm's own page
+             */
+            phone?: string | null;
+            /**
+             * Quote
+             * @description Verbatim fragment proving the service (checked in code)
+             */
+            quote: string;
+            /** Services */
+            services: string[];
+            /** Source Domain */
+            source_domain: string;
+            /** Town */
+            town: string | null;
+            /**
+             * Url
+             * @description Page the quote comes from
+             */
+            url: string;
+            /**
+             * Website
+             * @description Firm's own site (http or https)
+             */
+            website: string;
+        };
+        /**
          * Funding
          * @description A subsidy or cost-sharing rule that may pay for an action ('Dopłaty').
          *
@@ -893,6 +1017,50 @@ export interface components {
         ModeledStormRunoffVolume: {
             rainfall_mm: components["schemas"]["StormDepth"];
             runoff_m3: components["schemas"]["NonNegative"];
+        };
+        /**
+         * NearbyContractors
+         * @description `status`: `ok` (search ran, lists may be empty), `disabled` (no search key: `advisors`
+         *     holds the static ODR link only), `error` (search failed, `note` says so in Polish).
+         */
+        NearbyContractors: {
+            /** Advisors */
+            advisors: components["schemas"]["Advisor"][];
+            /**
+             * Checked At
+             * Format: date-time
+             */
+            checked_at: string;
+            /** Commune */
+            commune: string;
+            /** County */
+            county: string;
+            /**
+             * Disclaimer
+             * @default Lista do porównania, nie rekomendacja. Poproś 2–3 firmy o wycenę.
+             */
+            disclaimer: string;
+            /** Firms */
+            firms: components["schemas"]["Firm"][];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pond" | "weir" | "drainage" | "windbreak";
+            /** Note */
+            note: string | null;
+            /**
+             * Service
+             * @description What firms were searched for, in Polish
+             */
+            service: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "disabled" | "error";
+            /** Voivodeship */
+            voivodeship: string;
         };
         NonNegative: number;
         /** ParameterError */
@@ -1511,6 +1679,55 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getContractors: {
+        parameters: {
+            query: {
+                parcel_id: string;
+                /** @description Rodzaj działania z raportu */
+                kind: "pond" | "weir" | "drainage" | "windbreak";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NearbyContractors"];
+                };
+            };
+            /** @description Nie znaleziono działki. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Błędne parametry. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Źródło danych o działce nie odpowiada. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     listCrops: {
         parameters: {
             query?: never;
