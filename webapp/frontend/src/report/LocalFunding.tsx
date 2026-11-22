@@ -31,6 +31,7 @@ export type LocalFundingState =
 type Loader = (
   parcelId: string,
   signal?: AbortSignal,
+  analysisDate?: string,
 ) => Promise<LocalFundingData>;
 
 /**
@@ -40,6 +41,7 @@ type Loader = (
 export function useLocalFunding(
   load: Loader,
   parcelId: string | null,
+  analysisDate?: string,
 ): LocalFundingState | null {
   const [state, setState] = useState<{
     parcelId: string;
@@ -62,7 +64,7 @@ export function useLocalFunding(
           : current,
       );
     }, LOCAL_FUNDING_REVEAL_MS);
-    load(parcelId, controller.signal)
+    load(parcelId, controller.signal, analysisDate)
       .then(
         (data) => {
           if (!cancelled)
@@ -86,7 +88,7 @@ export function useLocalFunding(
       window.clearTimeout(reveal);
       controller.abort();
     };
-  }, [load, parcelId]);
+  }, [load, parcelId, analysisDate]);
 
   if (!parcelId) return null;
   if (state?.parcelId !== parcelId) return { phase: "loading", slow: false };

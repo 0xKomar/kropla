@@ -1234,6 +1234,8 @@ export interface operations {
         parameters: {
             query: {
                 parcel_id: string;
+                /** @description Data analizy (RRRR-MM-DD). Dla daty z przeszłości szukamy tylko naborów ogłoszonych do tego dnia. */
+                date?: string | null;
             };
             header?: never;
             path?: never;

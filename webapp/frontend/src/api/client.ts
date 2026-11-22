@@ -54,7 +54,11 @@ export interface ApiService {
   searchParcel(query: string, signal?: AbortSignal): Promise<ParcelSummary>;
   report(query: ReportQuery, signal?: AbortSignal): Promise<ReportResult>;
   /** Live search for subsidy calls near the parcel; loaded after the report. */
-  localFunding(parcelId: string, signal?: AbortSignal): Promise<LocalFunding>;
+  localFunding(
+    parcelId: string,
+    signal?: AbortSignal,
+    analysisDate?: string,
+  ): Promise<LocalFunding>;
 }
 
 function kindForStatus(status: number): ApiErrorKind {
@@ -141,10 +145,15 @@ export function createApiService(
         }),
         signal,
       ),
-    localFunding: (parcelId, signal) =>
+    localFunding: (parcelId, signal, analysisDate) =>
       unwrap<LocalFunding>(
         client.GET("/api/funding/local", {
-          params: { query: { parcel_id: parcelId } },
+          params: {
+            query: {
+              parcel_id: parcelId,
+              ...(analysisDate ? { date: analysisDate } : {}),
+            },
+          },
           signal: signal ?? null,
         }),
         signal,

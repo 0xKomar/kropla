@@ -647,3 +647,84 @@ def test_call_must_be_about_water_whatever_the_topic() -> None:
         topic="nawadnianie",
     )
     assert call(lgd) is None
+
+
+# --------------------------------------------------------------------------- analysis date
+
+
+def test_past_analysis_date_limits_publication_date_and_status() -> None:
+    plan = funding_search.query_plan(ZNIN, date(2026, 4, 10), historical=True)
+    assert all(s.end == date(2026, 4, 10) for s in plan)
+    assert all(s.end is None for s in funding_search.query_plan(ZNIN, TODAY))
+
+    out = funding_search.search_area(
+        ZNIN,
+        today=date(2026, 4, 10),
+        now=NOW,
+        searcher=fake_searcher({**ALL_OK, "gmina_woda": [WELL]}),
+    )
+    [well] = out.items
+    assert well.status == "open"  # open on the analysis day, closed today
+    assert out.note is not None and "10.04.2026" in out.note
+
+    before = funding_search.search_area(
+        ZNIN,
+        today=date(2026, 3, 1),
+        now=NOW,
+        searcher=fake_searcher({**ALL_OK, "gmina_woda": [WELL]}),
+    )
+    assert before.items == []  # published after the analysis date
+
+
+def test_exa_request_carries_end_date_only_for_past_dates() -> None:
+    bodies: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json={"results": []})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    spec = SearchSpec("gmina_woda", "q", date(2025, 1, 1))
+    funding_search.exa_search(client, "k", spec)
+    funding_search.exa_search(
+        client, "k", SearchSpec("gmina_woda", "q", date(2025, 1, 1), end=date(2026, 4, 10))
+    )
+    assert "endPublishedDate" not in bodies[0]
+    assert bodies[1]["endPublishedDate"].startswith("2026-04-10")
+
+
+def test_past_analysis_date_has_its_own_cache_entry() -> None:
+    search = fake_searcher({**ALL_OK, "gmina_woda": [WELL]})
+    funding_search.local_funding(PARCEL_ID, ZNIN, now=NOW, searcher=search)
+    runs = len(search.seen)
+    funding_search.local_funding(
+        PARCEL_ID, ZNIN, now=NOW, searcher=search, analysis_date=date(2026, 4, 10)
+    )
+    assert len(search.seen) == 2 * runs
+
+
+def test_route_rejects_future_analysis_date(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(analysis_runner, "resolve_parcel", lambda pid: parcel())
+    future = (datetime.now(UTC) + timedelta(days=3)).date().isoformat()
+    response = TestClient(app).get(
+        "/api/funding/local", params={"parcel_id": PARCEL_ID, "date": future}
+    )
+    assert response.status_code == 422
+
+
+def test_rate_word_is_not_a_pond() -> None:
+    assert not funding_search.water_related(
+        funding_search.norm("Stawka dotacji dla przedsiębiorców")
+    )
+    assert funding_search.water_related(funding_search.norm("Budowa stawu małej retencji"))
+
+
+def test_past_analysis_date_drops_undated_pages() -> None:
+    undated = result("https://bip.gminaznin.pl/artykul/studnie-bez-daty", published="")
+    out = funding_search.search_area(
+        ZNIN,
+        today=date(2026, 4, 10),
+        now=NOW,
+        searcher=fake_searcher({**ALL_OK, "gmina_woda": [undated]}),
+    )
+    assert out.items == []

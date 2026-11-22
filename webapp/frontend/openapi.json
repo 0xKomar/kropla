@@ -2604,6 +2604,25 @@
               "title": "Parcel Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Data analizy (RRRR-MM-DD). Dla daty z przeszłości szukamy tylko naborów ogłoszonych do tego dnia.",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Data analizy (RRRR-MM-DD). Dla daty z przeszłości szukamy tylko naborów ogłoszonych do tego dnia.",
+              "title": "Date"
+            }
           }
         ],
         "responses": {

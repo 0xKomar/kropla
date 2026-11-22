@@ -120,6 +120,7 @@ export function App() {
   const localFunding = useLocalFunding(
     api.localFunding,
     report?.parcel.id ?? null,
+    report?.analysis_date,
   );
   const [lookupPending, setLookupPending] = useState(false);
   const [searchError, setSearchError] = useState<{

@@ -25,7 +25,7 @@ import time
 import unicodedata
 from collections.abc import Callable, Iterable
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta, timezone, tzinfo
 from pathlib import Path
 from typing import Annotated, Any, Literal, cast
@@ -77,6 +77,10 @@ NOTE_OK = (
     "sprawdź szczegóły w źródle przed złożeniem wniosku."
 )
 NOTE_PARTIAL = " Część źródeł nie odpowiedziała, więc lista może być niepełna."
+NOTE_HISTORICAL = (
+    "Pokazujemy nabory ogłoszone do dnia analizy ({day}); status liczymy na ten dzień. "
+)
+
 NOTE_EMPTY = (
     "Nie znaleźliśmy ogłoszonych naborów dla tej okolicy. Zapytaj w urzędzie gminy, czy planuje "
     "dotacje do studni, retencji lub dla spółek wodnych."
@@ -204,6 +208,8 @@ class SearchSpec:
     query: str
     start: date
     include_domains: tuple[str, ...] = ()
+    # Set for a past analysis date: only pages published up to that day (no "future" data).
+    end: date | None = None
 
 
 def _voivode(voivodeship: str) -> str:
@@ -212,7 +218,7 @@ def _voivode(voivodeship: str) -> str:
     return v[:-1] if v.endswith("kie") else v
 
 
-def query_plan(area: Area, today: date) -> list[SearchSpec]:
+def query_plan(area: Area, today: date, *, historical: bool = False) -> list[SearchSpec]:
     year = today.year
     local = today - LOCAL_LOOKBACK
     gmina = f"Gmina {area.commune}"
@@ -257,6 +263,8 @@ def query_plan(area: Area, today: date) -> list[SearchSpec]:
             ("gov.pl",),
         ),
     ]
+    if historical:
+        plan = [replace(spec, end=today) for spec in plan]
     return plan[:MAX_SEARCHES]
 
 
@@ -501,7 +509,6 @@ ON_TOPIC = (
     "lesn",
     "nawadn",
     "zbiornik",
-    "staw",
 )
 # Hosts that publish the call themselves win over news sites and aggregators when deduplicating.
 OFFICIAL_HOST = re.compile(
@@ -529,10 +536,12 @@ def on_topic(name: str, level: LocalCallLevel, host: str) -> bool:
 
 
 _SPOLKA_WODNA = re.compile(r"\bspol\w* wodn")
+# "staw" (pond) but not "stawka" (rate), which appears on almost every grant page.
+_STAW = re.compile(r"\bstaw(?!k)")
 
 
 def water_related(text: str) -> bool:
-    return _has(text, ON_TOPIC) or bool(_SPOLKA_WODNA.search(text))
+    return _has(text, ON_TOPIC) or bool(_SPOLKA_WODNA.search(text)) or bool(_STAW.search(text))
 
 
 def _summary(result: dict[str, Any]) -> dict[str, Any] | None:
@@ -654,7 +663,9 @@ def farmer_can_apply(eligible: str | None) -> bool | None:
     return False if PUBLIC_APPLICANT.search(text) else None
 
 
-def to_call(result: dict[str, Any], area: Area, today: date) -> LocalCall | None:
+def to_call(
+    result: dict[str, Any], area: Area, today: date, *, historical: bool = False
+) -> LocalCall | None:
     """One Exa result as a `LocalCall`, or None when it is not a relevant call for this area."""
     url = safe_url(result.get("url"))
     data = _summary(result)
@@ -701,7 +712,11 @@ def to_call(result: dict[str, Any], area: Area, today: date) -> LocalCall | None
         open_from = None
     published = parse_date(result.get("publishedDate"))
     if published is not None and published > today:
+        if historical:
+            return None  # published after the analysis date: "future" data for that report
         published = None
+    if historical and published is None:
+        return None  # an undated page may come from after the analysis date
     if open_to is not None and open_to < today - CLOSED_KEEP:
         return None
     if open_to is None and published is not None and published < today - LOCAL_LOOKBACK:
@@ -849,6 +864,8 @@ def exa_search(client: httpx.Client, key: str, spec: SearchSpec) -> list[dict[st
     }
     if spec.include_domains:
         body["includeDomains"] = list(spec.include_domains)
+    if spec.end is not None:
+        body["endPublishedDate"] = f"{spec.end.isoformat()}T23:59:59.999Z"
     try:
         response = client.post(
             EXA_URL, headers={"x-api-key": key}, json=body, timeout=REQUEST_TIMEOUT_S
@@ -996,9 +1013,15 @@ def search_area(
     searcher: Searcher | None = None,
     key: str | None = None,
 ) -> LocalFunding:
-    """Search without cache. `searcher` replaces the Exa call in tests."""
+    """Search without cache. `searcher` replaces the Exa call in tests.
+
+    `today` is the analysis date. Before the real (Polish) today the search only looks at pages
+    published up to that date and statuses are computed for that day.
+    """
     now = now or datetime.now(UTC)
-    today = today or polish_date(now)
+    real_today = polish_date(now)
+    today = min(today or real_today, real_today)
+    historical = today < real_today
 
     def result(
         status: Literal["ok", "disabled", "error"], items: list[LocalCall], note: str | None
@@ -1024,7 +1047,7 @@ def search_area(
             return exa_search(client, exa_key, spec)
     else:
         client = None
-    specs = query_plan(area, today)
+    specs = query_plan(area, today, historical=historical)
     try:
         found, failed = run_searches(specs, searcher)
     finally:
@@ -1036,17 +1059,24 @@ def search_area(
         call
         for results in found.values()
         for r in results
-        if (call := to_call(r, area, today)) is not None
+        if (call := to_call(r, area, today, historical=historical)) is not None
     ]
     items = select_calls(calls, today)
     note = NOTE_OK if items else NOTE_EMPTY
+    if historical:
+        note = NOTE_HISTORICAL.format(day=today.strftime("%d.%m.%Y")) + note
     if failed:
         note += NOTE_PARTIAL
     return result("ok", items, note)
 
 
 def local_funding(
-    parcel_id: str, area: Area, *, now: datetime | None = None, searcher: Searcher | None = None
+    parcel_id: str,
+    area: Area,
+    *,
+    now: datetime | None = None,
+    searcher: Searcher | None = None,
+    analysis_date: date | None = None,
 ) -> LocalFunding:
     """Cached search for the parcel's gmina.
 
@@ -1054,17 +1084,20 @@ def local_funding(
     ones for `RETRY_TTL` in memory only. Uncached plans are capped per day.
     """
     now = now or datetime.now(UTC)
-    today = polish_date(now)
+    real_today = polish_date(now)
+    today = min(analysis_date or real_today, real_today)
     if searcher is None and api_key() is None:
         return search_area(area, now=now, searcher=None)
     key = commune_key(parcel_id)
+    if today < real_today:  # a past analysis date gets its own cache entry
+        key = f"{key}@{today.isoformat()}"
     with _memory_lock:
         lock = _key_locks.setdefault(key, threading.Lock())
     with lock:  # one search per gmina at a time keeps the cost bounded
         cached = _load_cached(key, now)
         if cached is not None:
             return cached.model_copy(update={"items": refresh_status(cached.items, today)})
-        if not _take_plan(today):
+        if not _take_plan(real_today):
             log.warning("funding search daily limit reached; %s not searched", key)
             return LocalFunding(
                 status="error",
@@ -1100,10 +1133,20 @@ router = APIRouter(tags=["funding"])
 )
 def get_local_funding(
     parcel_id: Annotated[str, Query(min_length=3, max_length=80)],
+    analysis_date: Annotated[
+        date | None,
+        Query(
+            alias="date",
+            description="Data analizy (RRRR-MM-DD). Dla daty z przeszłości szukamy tylko "
+            "naborów ogłoszonych do tego dnia.",
+        ),
+    ] = None,
 ) -> LocalFunding:
     """Subsidy calls ('nabory') found on the web for the parcel's gmina, powiat and region.
     Always 200 for a known parcel: `status` says whether the search ran."""
     parcel_id = parcel_id.strip()
+    if analysis_date is not None and analysis_date > polish_date(datetime.now(UTC)):
+        raise HTTPException(status_code=422, detail="Data analizy nie może być z przyszłości.")
     if not uldk.TERYT_RE.fullmatch(parcel_id):
         raise HTTPException(status_code=422, detail="Podaj pełny identyfikator działki.")
     try:
@@ -1112,7 +1155,7 @@ def get_local_funding(
         raise HTTPException(status_code=e.status, detail=e.detail) from e
     area = Area(commune=parcel.commune, county=parcel.county, voivodeship=parcel.voivodeship)
     try:
-        return local_funding(parcel_id, area)
+        return local_funding(parcel_id, area, analysis_date=analysis_date)
     except Exception:  # the report must never fail because of this extra section
         log.exception("local funding search failed for %s", parcel_id)
         return LocalFunding(

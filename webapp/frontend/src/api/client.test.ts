@@ -40,12 +40,13 @@ describe("API service", () => {
     const api = createApiService(baseUrl, request);
 
     await expect(
-      api.localFunding("260305_5.0022.271/2"),
+      api.localFunding("260305_5.0022.271/2", undefined, "2024-06-01"),
     ).resolves.toMatchObject({ status: "disabled" });
     const sent = request.mock.calls[0]?.[0] as Request;
     const url = new URL(sent.url);
     expect(url.pathname).toBe("/api/funding/local");
     expect(url.searchParams.get("parcel_id")).toBe("260305_5.0022.271/2");
+    expect(url.searchParams.get("date")).toBe("2024-06-01");
   });
 
   it("turns a 404 into a friendly not-found error", async () => {
