@@ -82,7 +82,9 @@ for (const viewport of [
         crop: "winter_wheat",
       });
       await page.getByRole("button", { name: "Przeanalizuj działkę" }).click();
-      await expect(page.getByText(/Analiza jest gotowa/)).toBeVisible();
+      await expect(
+        page.getByRole("status", { name: "Podsumowanie analizy" }),
+      ).toContainText("Pierwszy krok.");
       await page
         .getByRole("textbox", { name: "Twoja wiadomość" })
         .fill("Od czego zacząć, żeby zatrzymać wodę?");
@@ -178,7 +180,9 @@ test("Pola keeps checking until a delayed parcel analysis is ready", async ({
   await page.getByRole("button", { name: "Wyślij" }).click();
   await page.getByRole("button", { name: "Przeanalizuj działkę" }).click();
   await expect(page.getByText(/Przygotowuję analizę działki/)).toBeVisible();
-  await expect(page.getByText(/Analiza jest gotowa/)).toBeVisible();
+  const summary = page.getByRole("status", { name: "Podsumowanie analizy" });
+  await expect(summary).toContainText(report.headline);
+  await expect(summary).toContainText(reason);
   expect(polls).toBe(2);
   await page
     .getByRole("button", { name: "Od czego zacząć, żeby zatrzymać wodę?" })

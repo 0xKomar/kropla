@@ -174,6 +174,13 @@ export function PolaChat({
     }
   }, [messages.length, analysisStatus, open]);
 
+  const reason =
+    report?.water.assessment_unavailable_reason ??
+    (report?.water.status === "unavailable"
+      ? "Brakuje danych do oceny wody na wybrany dzień."
+      : null);
+  const decision = report ? fieldDecision(report, reason) : null;
+
   const send = async (question: string) => {
     const content = question.trim();
     if (!content || pending) return;
@@ -187,12 +194,6 @@ export function PolaChat({
     setDraft("");
     setError("");
     if (report && content === retentionQuestion) {
-      const reason =
-        report.water.assessment_unavailable_reason ??
-        (report.water.status === "unavailable"
-          ? "Brakuje danych do oceny wody na wybrany dzień."
-          : null);
-      const decision = fieldDecision(report, reason);
       const answer = [
         isDemo ? "Z raportu przykładowego" : "Z raportu dla wybranego obszaru",
         reason,
@@ -467,11 +468,19 @@ export function PolaChat({
                     </button>
                   </div>
                 ) : null}
-                {analysisStatus === "complete" ? (
-                  <p>
-                    Analiza jest gotowa. Możesz zapytać mnie o wyniki i
-                    dofinansowania.
-                  </p>
+                {analysisStatus === "complete" && report ? (
+                  <div role="status" aria-label="Podsumowanie analizy">
+                    <p>
+                      <strong>{isDemo ? "Wynik przykładowy" : "Wynik"}</strong>{" "}
+                      · {report.headline}
+                    </p>
+                    {reason && <p>{reason}</p>}
+                    {decision && (
+                      <p>
+                        <strong>Pierwszy krok.</strong> {decision.step}
+                      </p>
+                    )}
+                  </div>
                 ) : null}
               </div>
             ) : null}
