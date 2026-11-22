@@ -1,4 +1,5 @@
-import type { Action, Funding } from "../api/types";
+import { useMemo } from "react";
+import type { Action, EligibilityFacts, Funding } from "../api/types";
 import {
   estimatePeriodLabels,
   formatDate,
@@ -7,6 +8,7 @@ import {
   pluralize,
 } from "../lib/format";
 import { Disclosure } from "../ui/controls";
+import { EligibilityChecker } from "./Eligibility";
 
 /** "gov.pl" from a source URL, for a short, readable link label. */
 export function sourceHost(url: string): string {
@@ -17,7 +19,22 @@ export function sourceHost(url: string): string {
   }
 }
 
-function FundingItem({ item }: { item: Funding }) {
+function FundingItem({
+  item,
+  facts,
+}: {
+  item: Funding;
+  facts?: EligibilityFacts | undefined;
+}) {
+  const target = useMemo(
+    () => ({
+      kind: "catalogue" as const,
+      title: item.title,
+      url: item.source_url,
+      program: item.program,
+    }),
+    [item.title, item.source_url, item.program],
+  );
   const conditions = item.conditions ?? [];
   const terms: [string, string][] = [];
   // Terms of an "unavailable" item belong to a different investment (e.g. a closed tank),
@@ -89,6 +106,9 @@ function FundingItem({ item }: { item: Funding }) {
         <span aria-hidden="true"> · </span>
         <span>stan na {formatDate(item.as_of)}</span>
       </p>
+      {item.status !== "unavailable" ? (
+        <EligibilityChecker target={target} {...(facts ? { facts } : {})} />
+      ) : null}
     </li>
   );
 }
@@ -97,9 +117,12 @@ function FundingItem({ item }: { item: Funding }) {
 export function FundingList({
   funding,
   actionId,
+  eligibilityFacts,
 }: {
   funding: Funding[];
   actionId: string;
+  /** Facts of this action for "Sprawdź, czy moja działka spełnia warunki". */
+  eligibilityFacts?: EligibilityFacts;
 }) {
   const headingId = `funding-${actionId}`;
   return (
@@ -115,7 +138,11 @@ export function FundingList({
       ) : null}
       <ul className="funding-list" hidden={funding.length === 0}>
         {funding.map((item) => (
-          <FundingItem key={`${item.program}-${item.title}`} item={item} />
+          <FundingItem
+            key={`${item.program}-${item.title}`}
+            item={item}
+            facts={eligibilityFacts}
+          />
         ))}
       </ul>
     </section>

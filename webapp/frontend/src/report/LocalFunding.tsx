@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ApiRequestError } from "../api/client";
 import type {
   LocalCall,
@@ -12,6 +12,8 @@ import {
   localCallStatusLabel,
   localCallTopicLabels,
 } from "../lib/format";
+import { CheckIcon } from "../ui/icons";
+import { EligibilityChecker, SourceQuote } from "./Eligibility";
 
 /** The live search can take ~20 s on a cold gmina; give up a little later than the backend. */
 const LOCAL_FUNDING_TIMEOUT_MS = 40_000;
@@ -162,16 +164,31 @@ function LocalCallItem({
   referenceYear: number | undefined;
 }) {
   const href = safeHttpUrl(call.url);
+  // Dates the code could not find on the page are never shown (the backend already drops
+  // them; this keeps an old or odd answer from reading "Otwarty do …").
+  const shown: LocalCall = call.verified
+    ? call
+    : { ...call, status: "unknown", open_from: null, open_to: null };
+  const target = useMemo(
+    () => ({
+      kind: "local_call" as const,
+      title: call.title,
+      url: call.url,
+      institution: call.institution,
+      topic: call.topic,
+    }),
+    [call.title, call.url, call.institution, call.topic],
+  );
   // Same labels as the catalogue's "Dofinansowanie" cards.
   const terms: [string, string][] = [];
   if (call.rate) terms.push(["Stawka", call.rate]);
   if (call.cap) terms.push(["Limit", call.cap]);
   if (call.eligible) terms.push(["Kto składa", call.eligible]);
   return (
-    <li className={`local-call local-call-${call.status}`}>
+    <li className={`local-call local-call-${shown.status}`}>
       <div className="local-call-top">
-        <span className={`chip local-chip local-chip-${call.status}`}>
-          {localCallStatusLabel(call, referenceYear)}
+        <span className={`chip local-chip local-chip-${shown.status}`}>
+          {localCallStatusLabel(shown, referenceYear)}
         </span>
         <span className="local-call-tags">
           <span className="local-level">
@@ -185,6 +202,19 @@ function LocalCallItem({
       {call.institution ? (
         <p className="local-call-institution">{call.institution}</p>
       ) : null}
+      {call.verified ? (
+        <div className="local-call-check">
+          <p className="local-call-verified">
+            <CheckIcon size={14} />
+            Termin potwierdzony w treści ogłoszenia
+          </p>
+          {call.evidence ? (
+            <SourceQuote text={call.evidence} summary="Cytat z ogłoszenia" />
+          ) : null}
+        </div>
+      ) : (
+        <p className="local-call-unverified">Termin do sprawdzenia w źródle</p>
+      )}
       {terms.length > 0 ? (
         <dl className="funding-terms local-call-terms">
           {terms.map(([label, value]) => (
@@ -214,6 +244,7 @@ function LocalCallItem({
           </>
         ) : null}
       </p>
+      <EligibilityChecker target={target} />
     </li>
   );
 }

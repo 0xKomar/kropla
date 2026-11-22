@@ -2237,6 +2237,191 @@ button {
   color: var(--ink-2);
 }
 
+/* Verified deadline on a local call, and quotes from web pages (plain text). */
+
+.local-call-check {
+  margin-top: 6px;
+}
+
+.local-call-verified,
+.local-call-unverified {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.local-call-verified {
+  color: var(--good);
+  font-weight: 500;
+}
+
+.local-call-unverified {
+  color: var(--muted);
+}
+
+.source-quote .disclosure-button {
+  min-height: 32px;
+  font-size: 13px;
+}
+
+.quote {
+  margin: 2px 0 6px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--fill-strong);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  background: var(--fill);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.quote-source {
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-style: normal;
+}
+
+.quote-source a {
+  color: var(--accent-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* "Sprawdź, czy moja działka spełnia warunki": checklist from the Exa agent. */
+
+.eligibility-start {
+  margin: -2px 0 4px;
+}
+
+.eligibility {
+  display: grid;
+  gap: 8px;
+  margin: 2px 0 10px;
+  padding: 10px 12px;
+  border: 0.5px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.eligibility-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.eligibility-progress .spinner {
+  width: 16px;
+  height: 16px;
+  border-color: var(--fill-strong);
+  border-top-color: var(--accent-text);
+}
+
+.eligibility-summary {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.eligibility-muted,
+.eligibility-footer {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.criteria-list {
+  display: grid;
+  gap: 8px;
+}
+
+.criterion {
+  --criterion-tone: var(--muted);
+  --criterion-bg: var(--fill);
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  align-items: start;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.criterion-met {
+  --criterion-tone: var(--good);
+  --criterion-bg: var(--good-bg);
+}
+
+.criterion-not_met {
+  --criterion-tone: var(--alert);
+  --criterion-bg: var(--alert-bg);
+}
+
+.criterion-needs_farmer {
+  --criterion-tone: var(--info);
+  --criterion-bg: var(--info-bg);
+}
+
+.criterion-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--criterion-bg);
+  color: var(--criterion-tone);
+}
+
+.criterion-pending .criterion-icon {
+  border: 1.5px dashed var(--fill-strong);
+  background: none;
+}
+
+.criteria-pending .criterion-label {
+  color: var(--muted);
+}
+
+.criterion-unknown-mark {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.criterion-body {
+  min-width: 0;
+}
+
+.criterion-status {
+  color: var(--criterion-tone);
+  font-weight: 600;
+}
+
+.criterion-label {
+  color: var(--ink-2);
+}
+
+.criterion-detail {
+  margin-top: 2px;
+  color: var(--ink-2);
+}
+
+.criterion-question {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-radius: var(--radius-small);
+  background: var(--info-bg);
+  color: var(--ink);
+  font-weight: 500;
+}
+
 /* Subsidy cards use the full card width instead of the pin indent: the panel is narrow. */
 .action-body .funding {
   margin-left: -44px;
@@ -2765,7 +2950,8 @@ button {
   }
 
   .regional-swi,
-  .local-call {
+  .local-call,
+  .criterion {
     break-inside: avoid;
   }
 

@@ -2,6 +2,7 @@ import type { Action, Partner, Source } from "../api/types";
 import { effortDots, effortLabels } from "../lib/format";
 import { ChevronIcon, MapPinIcon } from "../ui/icons";
 import { BreakEven } from "./BreakEven";
+import { actionFacts } from "./Eligibility";
 import { FundingList, FundingSummary } from "./FundingList";
 import { Why } from "./Why";
 
@@ -104,6 +105,7 @@ export function Actions({
                 <FundingList
                   funding={action.funding ?? []}
                   actionId={action.id}
+                  eligibilityFacts={actionFacts(action)}
                 />
                 <div className="card-footer">
                   <Why why={action.why} sources={sources} />

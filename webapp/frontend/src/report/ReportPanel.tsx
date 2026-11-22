@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   Action,
   Crop,
@@ -20,6 +20,12 @@ import {
   LeafIcon,
 } from "../ui/icons";
 import { Actions } from "./Actions";
+import {
+  type EligibilityApi,
+  EligibilityContext,
+  type EligibilityEnv,
+  reportFacts,
+} from "./Eligibility";
 import { FarmDecision } from "./FarmDecision";
 import { Findings } from "./Findings";
 import {
@@ -66,6 +72,8 @@ export interface ReportPanelProps {
   isDemo: boolean;
   /** "Nabory w twojej okolicy", loaded separately after the report; absent hides it. */
   localFunding?: LocalFundingState | null;
+  /** "Czy się kwalifikuję?" checks; absent hides the buttons. */
+  eligibility?: EligibilityApi | null;
   onExpandAction: (id: string | null) => void;
   onShowAction: (action: Action) => void;
   onShowFinding: (finding: Finding) => void;
@@ -82,6 +90,7 @@ export function ReportPanel({
   scrollRequest,
   isDemo,
   localFunding,
+  eligibility,
   onExpandAction,
   onShowAction,
   onShowFinding,
@@ -148,200 +157,222 @@ export function ReportPanel({
     crops.find((crop) => crop.code === report.crop)?.label ??
     cropFallbackLabels[report.crop];
 
-  return (
-    <article className="report" ref={rootRef} aria-labelledby="report-title">
-      <header className="report-header">
-        <p className="eyebrow">
-          Raport wodny
-          {isDemo ? " · dane przykładowe" : ""}
-        </p>
-        <h2 id="report-title" className="report-title">
-          {multiple
-            ? `Wspólny obszar · ${memberIds.length} ${memberIds.length <= 4 ? "działki" : "działek"}`
-            : `Działka ${parcel.number}${parcel.precinct ? ` · ${parcel.precinct}` : ""}`}
-        </h2>
-        <p className="report-meta">
-          {district ? `${district} · ` : ""}
-          {formatHectares(parcel.area_ha)}
-        </p>
-        <p className="report-meta">
-          {cropLabel} · stan na {formatDate(report.analysis_date)}
-        </p>
-        <p className={multiple ? "report-meta" : "report-id print-only"}>
-          {multiple
-            ? `Działki: ${memberIds.join(", ")}`
-            : `Identyfikator działki: ${parcel.id}`}
-        </p>
-        <div className="report-actions no-print">
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={() => window.print()}
-          >
-            <PrintIcon size={16} />
-            Drukuj / zapisz PDF
-          </button>
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={onNewParcel}
-          >
-            <PlusIcon size={16} />
-            Nowa działka
-          </button>
-        </div>
-      </header>
-
-      <p className="headline">{report.headline}</p>
-      {report.terrain_mode === "overview" ? (
-        <p className="assessment-notice">
-          Podgląd terenu 5 m. Raport pomija lokalizacje zbiorników, zastawek i
-          pasów drzew.
-        </p>
-      ) : null}
-      {assessmentReason ? (
-        <p className="assessment-notice">{assessmentReason}</p>
-      ) : null}
-
-      <FarmDecision
-        report={report}
-        reason={assessmentReason}
-        onAction={(action) => {
-          toggle("actions")(true);
-          onExpandAction(action.id);
-          requestAnimationFrame(() =>
-            rootRef.current
-              ?.querySelector<HTMLButtonElement>(
-                `#action-${CSS.escape(action.id)} .action-head`,
-              )
-              ?.focus(),
-          );
-        }}
-        onRisk={(risk) => onToggleRisk(risk, true)}
-      />
-
-      <PrintMap report={report} visibleLayers={visibleLayers} />
-
-      {!assessmentReason && report.actions.length > 0 ? (
-        <Section
-          id="actions"
-          title="Co warto zrobić"
-          icon={<CheckIcon size={16} />}
-          count={report.actions.length}
-          open={open.actions}
-          onToggle={toggle("actions")}
-        >
-          <Actions
-            key={
-              report.generated_at +
-              parcel.id +
-              report.analysis_date +
-              report.crop
-            }
-            actions={report.actions}
-            partners={report.partners}
-            sources={report.sources}
-            expandedId={expandedActionId}
-            onExpand={onExpandAction}
-            onShow={onShowAction}
-          />
-        </Section>
-      ) : null}
-
-      {hasLocalFundingSection(localFunding) ? (
-        <Section
-          id="local"
-          title="Nabory w twojej okolicy"
-          icon={<MapPinIcon size={16} />}
-          {...(localCount > 0 ? { count: localCount } : {})}
-          open={localOpen}
-          onToggle={(value: boolean) =>
-            setLocalToggled({ parcelId: report.parcel.id, open: value })
+  // Checks use the same Exa key as the local search: when that is off, so are the buttons.
+  const [eligibilityOff, setEligibilityOff] = useState(false);
+  const searchOff =
+    localFunding?.phase === "loaded" && localFunding.data.status === "disabled";
+  const eligibilityEnv = useMemo<EligibilityEnv | null>(
+    () =>
+      eligibility
+        ? {
+            api: eligibility,
+            // A combined area has the id "combined"; its first parcel names the gmina.
+            parcelId: report.parcel.parcel_ids?.[0] ?? report.parcel.id,
+            analysisDate: report.analysis_date,
+            facts: reportFacts(report, cropLabel),
+            disabled: eligibilityOff || searchOff,
+            onDisabled: () => setEligibilityOff(true),
           }
-        >
-          <LocalFunding state={localFunding} commune={parcel.commune} />
-        </Section>
-      ) : null}
+        : null,
+    [eligibility, report, cropLabel, eligibilityOff, searchOff],
+  );
 
-      <Section
-        id="findings"
-        title={
-          assessmentReason
-            ? "Obserwacje do sprawdzenia w terenie"
-            : "Obserwacje z modelu"
-        }
-        icon={<InfoIcon size={16} />}
-        open={open.findings}
-        onToggle={toggle("findings")}
-      >
-        <Findings
-          findings={report.findings}
-          sources={report.sources}
-          onShow={onShowFinding}
+  return (
+    <EligibilityContext.Provider value={eligibilityEnv}>
+      <article className="report" ref={rootRef} aria-labelledby="report-title">
+        <header className="report-header">
+          <p className="eyebrow">
+            Raport wodny
+            {isDemo ? " · dane przykładowe" : ""}
+          </p>
+          <h2 id="report-title" className="report-title">
+            {multiple
+              ? `Wspólny obszar · ${memberIds.length} ${memberIds.length <= 4 ? "działki" : "działek"}`
+              : `Działka ${parcel.number}${parcel.precinct ? ` · ${parcel.precinct}` : ""}`}
+          </h2>
+          <p className="report-meta">
+            {district ? `${district} · ` : ""}
+            {formatHectares(parcel.area_ha)}
+          </p>
+          <p className="report-meta">
+            {cropLabel} · stan na {formatDate(report.analysis_date)}
+          </p>
+          <p className={multiple ? "report-meta" : "report-id print-only"}>
+            {multiple
+              ? `Działki: ${memberIds.join(", ")}`
+              : `Identyfikator działki: ${parcel.id}`}
+          </p>
+          <div className="report-actions no-print">
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={() => window.print()}
+            >
+              <PrintIcon size={16} />
+              Drukuj / zapisz PDF
+            </button>
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={onNewParcel}
+            >
+              <PlusIcon size={16} />
+              Nowa działka
+            </button>
+          </div>
+        </header>
+
+        <p className="headline">{report.headline}</p>
+        {report.terrain_mode === "overview" ? (
+          <p className="assessment-notice">
+            Podgląd terenu 5 m. Raport pomija lokalizacje zbiorników, zastawek i
+            pasów drzew.
+          </p>
+        ) : null}
+        {assessmentReason ? (
+          <p className="assessment-notice">{assessmentReason}</p>
+        ) : null}
+
+        <FarmDecision
+          report={report}
+          reason={assessmentReason}
+          onAction={(action) => {
+            toggle("actions")(true);
+            onExpandAction(action.id);
+            requestAnimationFrame(() =>
+              rootRef.current
+                ?.querySelector<HTMLButtonElement>(
+                  `#action-${CSS.escape(action.id)} .action-head`,
+                )
+                ?.focus(),
+            );
+          }}
+          onRisk={(risk) => onToggleRisk(risk, true)}
         />
-      </Section>
 
-      {!assessmentReason && report.partners.length > 0 ? (
-        <Section
-          id="partners"
-          title="Z kim się dogadać"
-          icon={<PersonIcon size={16} />}
-          count={report.partners.length}
-          open={open.partners}
-          onToggle={toggle("partners")}
-        >
-          <Partners
-            partners={report.partners}
-            actions={report.actions}
-            onShow={onShowPartner}
-          />
-        </Section>
-      ) : null}
+        <PrintMap report={report} visibleLayers={visibleLayers} />
 
-      {report.risks.length > 0 ? (
+        {!assessmentReason && report.actions.length > 0 ? (
+          <Section
+            id="actions"
+            title="Co warto zrobić"
+            icon={<CheckIcon size={16} />}
+            count={report.actions.length}
+            open={open.actions}
+            onToggle={toggle("actions")}
+          >
+            <Actions
+              key={
+                report.generated_at +
+                parcel.id +
+                report.analysis_date +
+                report.crop
+              }
+              actions={report.actions}
+              partners={report.partners}
+              sources={report.sources}
+              expandedId={expandedActionId}
+              onExpand={onExpandAction}
+              onShow={onShowAction}
+            />
+          </Section>
+        ) : null}
+
+        {hasLocalFundingSection(localFunding) ? (
+          <Section
+            id="local"
+            title="Nabory w twojej okolicy"
+            icon={<MapPinIcon size={16} />}
+            {...(localCount > 0 ? { count: localCount } : {})}
+            open={localOpen}
+            onToggle={(value: boolean) =>
+              setLocalToggled({ parcelId: report.parcel.id, open: value })
+            }
+          >
+            <LocalFunding state={localFunding} commune={parcel.commune} />
+          </Section>
+        ) : null}
+
         <Section
-          id="risks"
+          id="findings"
           title={
             assessmentReason
-              ? "Warstwy i obserwacje terenu"
-              : "Miejsca narażone"
+              ? "Obserwacje do sprawdzenia w terenie"
+              : "Obserwacje z modelu"
           }
-          icon={<ExclamationIcon size={16} />}
-          count={report.risks.length}
-          open={open.risks}
-          onToggle={toggle("risks")}
+          icon={<InfoIcon size={16} />}
+          open={open.findings}
+          onToggle={toggle("findings")}
         >
-          <Risks
-            risks={report.risks}
+          <Findings
+            findings={report.findings}
             sources={report.sources}
-            visibleLayers={visibleLayers}
-            onToggle={onToggleRisk}
+            onShow={onShowFinding}
           />
         </Section>
-      ) : null}
 
-      <Section
-        id="water"
-        title="Historia wody na działce"
-        icon={<DropIcon size={16} />}
-        open={open.water}
-        onToggle={toggle("water")}
-      >
-        <WaterSection water={report.water} sources={report.sources} />
-        {!isDemo && report.regional_swi ? (
-          <RegionalSwi swi={report.regional_swi} />
+        {!assessmentReason && report.partners.length > 0 ? (
+          <Section
+            id="partners"
+            title="Z kim się dogadać"
+            icon={<PersonIcon size={16} />}
+            count={report.partners.length}
+            open={open.partners}
+            onToggle={toggle("partners")}
+          >
+            <Partners
+              partners={report.partners}
+              actions={report.actions}
+              onShow={onShowPartner}
+            />
+          </Section>
         ) : null}
-      </Section>
 
-      <Section
-        id="sources"
-        title="Skąd są dane"
-        icon={<LeafIcon size={16} />}
-        open={open.sources}
-        onToggle={toggle("sources")}
-      >
-        <SourcesSection report={report} />
-      </Section>
-    </article>
+        {report.risks.length > 0 ? (
+          <Section
+            id="risks"
+            title={
+              assessmentReason
+                ? "Warstwy i obserwacje terenu"
+                : "Miejsca narażone"
+            }
+            icon={<ExclamationIcon size={16} />}
+            count={report.risks.length}
+            open={open.risks}
+            onToggle={toggle("risks")}
+          >
+            <Risks
+              risks={report.risks}
+              sources={report.sources}
+              visibleLayers={visibleLayers}
+              onToggle={onToggleRisk}
+            />
+          </Section>
+        ) : null}
+
+        <Section
+          id="water"
+          title="Historia wody na działce"
+          icon={<DropIcon size={16} />}
+          open={open.water}
+          onToggle={toggle("water")}
+        >
+          <WaterSection water={report.water} sources={report.sources} />
+          {!isDemo && report.regional_swi ? (
+            <RegionalSwi swi={report.regional_swi} />
+          ) : null}
+        </Section>
+
+        <Section
+          id="sources"
+          title="Skąd są dane"
+          icon={<LeafIcon size={16} />}
+          open={open.sources}
+          onToggle={toggle("sources")}
+        >
+          <SourcesSection report={report} />
+        </Section>
+      </article>
+    </EligibilityContext.Provider>
   );
 }

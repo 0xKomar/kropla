@@ -146,6 +146,10 @@ export function App() {
     report?.parcel.parcel_ids?.[0] ?? report?.parcel.id ?? null,
     report?.analysis_date,
   );
+  const eligibility = useMemo(
+    () => ({ start: api.startEligibility, poll: api.eligibility }),
+    [api],
+  );
   const [lookupPending, setLookupPending] = useState(false);
   const [searchError, setSearchError] = useState<{
     message: string;
@@ -550,6 +554,7 @@ export function App() {
   const reportPanel = report ? (
     <ReportPanel
       localFunding={localFunding}
+      eligibility={eligibility}
       key={`${report.parcel.id}:${report.parcel.parcel_ids?.join(",") ?? ""}:${report.crop}:${report.analysis_date}`}
       report={report}
       crops={crops}

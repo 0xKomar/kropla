@@ -18,7 +18,42 @@ ZNIN = Area("Żnin", "żniński", "kujawsko-pomorskie")
 PARCEL_ID = "040710_4.0001.12/3"
 
 
-def result(url: str, published: str = "2026-03-25T00:00:00.000Z", **summary: Any) -> dict[str, Any]:
+GENITIVE = (
+    "stycznia",
+    "lutego",
+    "marca",
+    "kwietnia",
+    "maja",
+    "czerwca",
+    "lipca",
+    "sierpnia",
+    "września",
+    "października",
+    "listopada",
+    "grudnia",
+)
+
+
+def page_for(data: dict[str, Any]) -> str:
+    """Synthetic page text that states the summary's dates and amounts in Polish forms."""
+    lines = [str(data.get("program") or "Ogłoszenie")]
+    start = funding_search.parse_date(data.get("open_from"))
+    end = funding_search.parse_date(data.get("open_to"))
+    if start:
+        lines.append(f"Nabór rozpoczyna się {start.strftime('%d.%m.%Y')} r.")
+    if end:
+        lines.append(f"Wnioski można składać do {end.day} {GENITIVE[end.month - 1]} {end.year} r.")
+    lines += [f"Dofinansowanie: {data.get('rate') or ''}, {data.get('cap') or ''}."]
+    return " ".join(lines)
+
+
+def result(
+    url: str,
+    published: str = "2026-03-25T00:00:00.000Z",
+    *,
+    text: str | None = None,
+    **summary: Any,
+) -> dict[str, Any]:
     data: dict[str, Any] = {
         "is_call": True,
         "farmer_relevant": True,
@@ -39,6 +74,7 @@ def result(url: str, published: str = "2026-03-25T00:00:00.000Z", **summary: Any
         "title": "Ogłoszenie",
         "publishedDate": published,
         "summary": json.dumps(data),
+        "text": page_for(data) if text is None else text,
     }
 
 
@@ -728,3 +764,224 @@ def test_past_analysis_date_drops_undated_pages() -> None:
         searcher=fake_searcher({**ALL_OK, "gmina_woda": [undated]}),
     )
     assert out.items == []
+
+
+# --------------------------------------------------------------------------- verification
+
+ZNIN_PAGE = (
+    "Burmistrz Żnina informuje. WNIOSKI MOŻNA SKŁADAĆ W TERMINIE OD 1 KWIETNIA DO 15 KWIETNIA "
+    "2026 r. Dotacja wynosi 50% nakładów, nie więcej niż 7 000,00 zł. Data publikacji: 25.03.2026"
+)
+
+
+def test_dates_quote_and_amounts_found_in_page_are_verified() -> None:
+    item = call(
+        result(
+            "https://bip.gminaznin.pl/a",
+            text=ZNIN_PAGE,
+            quote="wnioski można składać w terminie od 1 kwietnia do 15 kwietnia 2026 r.",
+            cap="do 7 000,00 zł",
+        )
+    )
+    assert item is not None and item.verified
+    assert (item.open_from, item.open_to) == (date(2026, 4, 1), date(2026, 4, 15))
+    assert item.rate == "50% kosztów" and item.cap == "do 7 000,00 zł"
+    assert item.evidence == "wnioski można składać w terminie od 1 kwietnia do 15 kwietnia 2026 r."
+
+
+def test_unverified_quote_falls_back_to_page_text_around_the_date() -> None:
+    item = call(
+        result(
+            "https://bip.gminaznin.pl/a",
+            text=ZNIN_PAGE,
+            quote="Wnioski przyjmujemy do 30 kwietnia 2026 r.",  # not on the page
+            cap="do 7 000,00 zł",
+        )
+    )
+    assert item is not None and item.verified
+    assert item.evidence is not None and "DO 15 KWIETNIA" in item.evidence
+    assert "30 kwietnia" not in item.evidence
+
+
+def test_date_missing_from_page_is_dropped_and_status_is_not_open() -> None:
+    # The model reads "15 grudnia" but the page states no deadline: never a green 'open'.
+    page = "Od 16 października 2026 rusza nabór wniosków na małą retencję. Gmina Żnin."
+    item = call(
+        result(
+            "https://bip.gminaznin.pl/a",
+            text=page,
+            program="Mała retencja",
+            topic="retencja",
+            open_from="2026-10-16",
+            open_to="2026-12-15",
+            quote="Od 16 października 2026 rusza nabór",
+        )
+    )
+    assert item is not None
+    assert (item.open_from, item.open_to) == (date(2026, 10, 16), None)
+    assert item.status == "unknown" and item.verified
+    assert item.rate is None and item.cap is None  # "50%" and "7 000" are not on the page
+
+
+def test_no_date_verifies_keeps_official_item_without_dates() -> None:
+    page = "Nabór wniosków o dotację na studnie. Termin minie z końcem stycznia. Gmina Żnin."
+    item = call(
+        result(
+            "https://bip.gminaznin.pl/a",
+            text=page,
+            open_from="2026-01-01",
+            open_to="2026-01-31",
+            quote="Termin minie z końcem stycznia.",
+        )
+    )
+    assert item is not None and not item.verified
+    assert (item.open_from, item.open_to, item.status) == (None, None, "unknown")
+    assert item.evidence == "Termin minie z końcem stycznia."
+
+
+def test_result_without_page_text_shows_no_dates_or_amounts() -> None:
+    item = call(result("https://bip.gminaznin.pl/a", text=""))
+    assert item is not None
+    assert (item.open_from, item.open_to, item.rate, item.cap) == (None, None, None, None)
+    assert item.evidence is None and not item.verified
+
+
+@pytest.mark.parametrize(
+    ("day", "text"),
+    [
+        (date(2026, 4, 15), "termin: 2026-04-15"),
+        (date(2026, 4, 15), "do 15.04.2026 r."),
+        (date(2026, 4, 5), "do 05/04/2026"),
+        (date(2026, 4, 15), "do 15 kwietnia 2026 r."),
+        (date(2026, 4, 15), "do 15 KWIETNIA 2026"),
+        (date(2026, 4, 1), "od 1 do 15 kwietnia 2026"),
+        (date(2026, 3, 1), "w dniach 1-31.03.2026"),
+        (date(2026, 3, 1), "od 01.03 do 31.03.2026"),
+        (date(2026, 9, 30), "Program na 2026 rok. Wniosek składa się do 30 września."),
+        (date(2026, 10, 10), "Nabór w październiku 2026: do 10 października."),
+        (date(2026, 12, 15), "do 15 XII 2026"),
+        (date(2026, 5, 4), "od 4 maja 2026"),
+        (date(2026, 9, 1), "od 1 września 2026"),
+        (date(2026, 10, 1), "od 1 pazdziernika 2026"),
+    ],
+)
+def test_find_date_accepts_polish_and_numeric_forms(day: date, text: str) -> None:
+    assert funding_search.find_date(day, text) is not None
+
+
+@pytest.mark.parametrize(
+    ("day", "text"),
+    [
+        (date(2026, 4, 15), "do 15 kwietnia 2025 r."),  # another year
+        (date(2026, 4, 15), "do 15.04.2025"),
+        (date(2026, 4, 15), "do 25 kwietnia 2026"),
+        (date(2026, 4, 5), "kwota 1 500 zł, 2026"),
+        (date(2026, 9, 30), "Program na 2025 rok. Wniosek składa się do 30 września."),
+        (date(2026, 12, 30), "Data ogłoszenia: 30.12.2026"),  # page metadata
+        (date(2026, 2, 6), "piątek, 6 lutego 2026 Zarząd Województwa ogłasza nabór"),
+        (date(2026, 12, 30), "Ostatnio zmieniany: 30.12.2026 - 13:53"),
+        (date(2026, 4, 15), ""),
+    ],
+)
+def test_find_date_rejects_other_dates(day: date, text: str) -> None:
+    assert funding_search.find_date(day, text) is None
+
+
+@pytest.mark.parametrize(
+    ("quote", "expected"),
+    [
+        ("wnioski można składać w terminie od 1 kwietnia", True),
+        ("Wnioski  można\nskładać – w terminie OD 1 KWIETNIA", True),  # whitespace, dash, case
+        ("WNIOSKI MOŻNA SKŁADAĆ … nie więcej niż 7 000,00 zł", True),  # parts from two places
+        ("Burmistrz Żnina informuje [...] Dotacja wynosi 50% nakładów", True),
+        ("WNIOSKI MOŻNA SKŁADAĆ ... nie więcej niż 9 000,00 zł", False),  # one part invented
+        ("od 1 do 30 kwietnia 2026", False),
+        ("2026 r.", False),  # too short to prove anything
+        ("", False),
+        (None, False),
+    ],
+)
+def test_quote_in(quote: str | None, expected: bool) -> None:
+    assert funding_search.quote_in(quote, ZNIN_PAGE) is expected
+
+
+@pytest.mark.parametrize(
+    ("value", "text", "expected"),
+    [
+        ("do 7 000 zł", "nie więcej niż 7 000,00 zł", True),
+        ("7000 zł", "do 7.000 zł", True),
+        ("50% kosztów", "50 % kosztów kwalifikowanych", True),
+        ("do 200 tys. euro", "maksymalnie 200 000 euro", True),
+        ("200 000 euro", "do 200 tys. euro", True),
+        ("do 8 000 zł", "nie więcej niż 7 000 zł", False),
+        ("50%, max 5 000 zł", "50% kosztów", False),
+        ("do 1,5 mln zł", "do 1,5 mln zł", True),
+    ],
+)
+def test_amount_in(value: str, text: str, expected: bool) -> None:
+    assert funding_search.amount_in(value, text) is expected
+
+
+def test_snippet_is_verbatim_and_clipped() -> None:
+    text = "x " * 300 + "Wnioski do 15.04.2026 r. " + "y " * 300
+    start = text.index("15.04")
+    piece = funding_search.snippet(text, (start, start + 10))
+    assert len(piece) <= funding_search.EVIDENCE_LIMIT + 2
+    assert piece.startswith("…") and piece.endswith("…") and "Wnioski do 15.04.2026 r." in piece
+    assert funding_search.quote_in(piece.strip("…"), text)
+
+
+def test_merged_dates_from_a_duplicate_are_marked_verified() -> None:
+    bip = result(
+        "https://bip.gminaznin.pl/studnie",
+        text="Dotacja do budowy studni wierconych 2026. Gmina Żnin.",
+        open_from="",
+        open_to="",
+    )
+    news = result("https://news.example.pl/studnie-znin")
+    calls = [c for r in (bip, news) if (c := call(r)) is not None]
+    selected = funding_search.select_calls(calls, TODAY)
+    assert [c.source_domain for c in selected] == ["bip.gminaznin.pl"]
+    assert selected[0].open_to == date(2026, 4, 15) and selected[0].verified
+
+
+def test_exa_request_asks_for_page_text_and_quote() -> None:
+    captured: dict[str, Any] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["body"] = json.loads(request.content)
+        return httpx.Response(200, json={"results": []})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    funding_search.exa_search(client, "k", funding_search.query_plan(ZNIN, TODAY)[0])
+    contents = captured["body"]["contents"]
+    assert contents["text"] == {"maxCharacters": funding_search.PAGE_TEXT_CHARS}
+    assert "quote" in contents["summary"]["schema"]["properties"]
+
+
+# --------------------------------------------------------------------------- review fixes
+
+
+def test_range_start_does_not_verify_an_end_date() -> None:
+    text = "Wnioski od 1 do 15 kwietnia 2026 r."
+    assert funding_search.find_date(date(2026, 4, 1), text) is not None
+    assert funding_search.find_date(date(2026, 4, 1), text, end=True) is None
+    assert funding_search.find_date(date(2026, 4, 15), text, end=True) is not None
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Zgodnie z § 1.3 regulaminu z 2026 r.", "pkt 3.4 uchwały nr XII/2026", "ust. 1.3 w 2026"],
+)
+def test_section_numbers_are_not_dates(text: str) -> None:
+    assert funding_search.find_date(date(2026, 3, 1), text) is None
+    assert funding_search.find_date(date(2026, 4, 3), text) is None
+
+
+def test_amounts_need_the_same_unit() -> None:
+    page = "ul. Polna 50, dotacja do 7 000 zł"
+    assert not funding_search.amount_in("50% kosztów", page)
+    assert funding_search.amount_in("do 7 000 zł", page)
+    assert funding_search.amount_in("50%", "dotacja w wysokości 50 procent kosztów")
+    assert funding_search.amount_in("200 000 euro", "do 200 tys. euro na grantobiorcę")
+    assert not funding_search.amount_in("do 50 zł", "50% kosztów")
