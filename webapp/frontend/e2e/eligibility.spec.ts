@@ -30,6 +30,9 @@ test("tryb pokazowy sprawdza warunki dopłaty i naboru bez sieci", async ({
   await expect(
     well.getByText("Termin potwierdzony w treści ogłoszenia"),
   ).toBeVisible();
+  await local
+    .getByRole("button", { name: /Pokaż zakończone i bez terminu/ })
+    .click();
   await expect(
     local.getByText("Termin do sprawdzenia w źródle").first(),
   ).toBeVisible();

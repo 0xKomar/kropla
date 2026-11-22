@@ -1,18 +1,27 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { ApiRequestError } from "../api/client";
 import type {
+  Action,
   LocalCall,
   LocalCallStatus,
   LocalFunding as LocalFundingData,
 } from "../api/types";
 import {
+  actionKindLabels,
+  formatMoneyText,
   formatShortDate,
   formatTimestamp,
+  localCallDeadlineLabel,
   localCallLevelLabels,
-  localCallStatusLabel,
   localCallTopicLabels,
 } from "../lib/format";
-import { CheckIcon } from "../ui/icons";
+import { CheckIcon, ChevronIcon } from "../ui/icons";
+import {
+  actionsForCall,
+  isCurrentCall,
+  localCallDomId,
+  shownCall,
+} from "./callLinks";
 import { EligibilityChecker, SourceQuote } from "./Eligibility";
 
 /** The live search can take ~20 s on a cold gmina; give up a little later than the backend. */
@@ -110,9 +119,7 @@ export function hasLocalFundingSection(
 /** Calls the farmer can still apply for (open or announced). */
 export function actionableCallCount(state: LocalFundingState): number {
   if (state.phase !== "loaded" || state.data.status !== "ok") return 0;
-  return state.data.items.filter(
-    (call) => call.status === "open" || call.status === "upcoming",
-  ).length;
+  return state.data.items.filter(isCurrentCall).length;
 }
 
 /** Open while searching or when something is actionable; a list of only past calls starts closed. */
@@ -159,16 +166,18 @@ export function safeHttpUrl(url: string): string | null {
 function LocalCallItem({
   call,
   referenceYear,
+  analysisDate,
+  actions,
+  onGoToAction,
 }: {
   call: LocalCall;
   referenceYear: number | undefined;
+  analysisDate: string | undefined;
+  actions: Action[];
+  onGoToAction: ((action: Action) => void) | undefined;
 }) {
   const href = safeHttpUrl(call.url);
-  // Dates the code could not find on the page are never shown (the backend already drops
-  // them; this keeps an old or odd answer from reading "Otwarty do …").
-  const shown: LocalCall = call.verified
-    ? call
-    : { ...call, status: "unknown", open_from: null, open_to: null };
+  const shown = shownCall(call);
   const target = useMemo(
     () => ({
       kind: "local_call" as const,
@@ -179,16 +188,20 @@ function LocalCallItem({
     }),
     [call.title, call.url, call.institution, call.topic],
   );
-  // Same labels as the catalogue's "Dofinansowanie" cards.
-  const terms: [string, string][] = [];
-  if (call.rate) terms.push(["Stawka", call.rate]);
-  if (call.cap) terms.push(["Limit", call.cap]);
-  if (call.eligible) terms.push(["Kto składa", call.eligible]);
+  const money = [call.rate, call.cap]
+    .filter((part): part is string => Boolean(part))
+    .map(formatMoneyText)
+    .join(" · ");
+  const related = onGoToAction ? actionsForCall(call, actions) : [];
   return (
-    <li className={`local-call local-call-${shown.status}`}>
+    <li
+      id={localCallDomId(call)}
+      className={`local-call local-call-${shown.status}`}
+      tabIndex={-1}
+    >
       <div className="local-call-top">
         <span className={`chip local-chip local-chip-${shown.status}`}>
-          {localCallStatusLabel(shown, referenceYear)}
+          {localCallDeadlineLabel(shown, analysisDate, referenceYear)}
         </span>
         <span className="local-call-tags">
           <span className="local-level">
@@ -201,6 +214,10 @@ function LocalCallItem({
       <p className="local-call-title">{call.title}</p>
       {call.institution ? (
         <p className="local-call-institution">{call.institution}</p>
+      ) : null}
+      {money ? <p className="local-call-money">{money}</p> : null}
+      {call.eligible ? (
+        <p className="local-call-who">Kto: {call.eligible}</p>
       ) : null}
       {call.verified ? (
         <div className="local-call-check">
@@ -215,15 +232,34 @@ function LocalCallItem({
       ) : (
         <p className="local-call-unverified">Termin do sprawdzenia w źródle</p>
       )}
-      {terms.length > 0 ? (
-        <dl className="funding-terms local-call-terms">
-          {terms.map(([label, value]) => (
-            <div className="funding-term" key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
+      {related.length > 0 && onGoToAction ? (
+        <div className="local-call-actions">
+          <span className="local-call-actions-label">Dotyczy:</span>
+          {related.map((action, index) => (
+            <button
+              key={action.id}
+              type="button"
+              className="chip local-action-chip"
+              onClick={() => onGoToAction(action)}
+            >
+              {action.id}
+              {/* "P1 – Zbiornik, P2, P3": the kind once per run of the same kind. */}
+              {related[index - 1]?.kind === action.kind ? (
+                <>
+                  {" "}
+                  <span className="visually-hidden">
+                    – {actionKindLabels[action.kind]}
+                  </span>
+                </>
+              ) : (
+                ` – ${actionKindLabels[action.kind]}`
+              )}
+              <span className="visually-hidden">
+                , pokaż działanie i miejsce na mapie
+              </span>
+            </button>
           ))}
-        </dl>
+        </div>
       ) : null}
       <p className="funding-source local-call-source">
         {href ? (
@@ -249,9 +285,92 @@ function LocalCallItem({
   );
 }
 
+/** Label of the toggle for calls that are over or have no confirmed date. */
+function restToggleLabel(rest: LocalCall[], open: boolean): string {
+  const closed = rest.some((call) => shownCall(call).status === "closed");
+  const undated = rest.some((call) => shownCall(call).status === "unknown");
+  const what =
+    closed && undated
+      ? "zakończone i bez terminu"
+      : closed
+        ? "zakończone"
+        : "nabory bez terminu";
+  return `${open ? "Ukryj" : "Pokaż"} ${what} (${rest.length})`;
+}
+
+/** Current calls first; past and undated ones behind a toggle (they still print). */
+function LocalCallList({
+  items,
+  referenceYear,
+  analysisDate,
+  actions,
+  onGoToAction,
+}: {
+  items: LocalCall[];
+  referenceYear: number | undefined;
+  analysisDate: string | undefined;
+  actions: Action[];
+  onGoToAction: ((action: Action) => void) | undefined;
+}) {
+  const [showRest, setShowRest] = useState(false);
+  const restId = useId();
+  const current = items.filter(isCurrentCall);
+  const rest = items.filter((call) => !isCurrentCall(call));
+  const item = (call: LocalCall) => (
+    <LocalCallItem
+      key={call.url + call.title}
+      call={call}
+      referenceYear={referenceYear}
+      analysisDate={analysisDate}
+      actions={actions}
+      onGoToAction={onGoToAction}
+    />
+  );
+  return (
+    <>
+      {current.length > 0 ? (
+        <ul className="local-call-list" aria-label="Aktualne nabory">
+          {current.map(item)}
+        </ul>
+      ) : (
+        <p className="local-funding-empty">
+          Teraz nie ma otwartych ani zapowiedzianych naborów.
+        </p>
+      )}
+      {rest.length > 0 ? (
+        <>
+          <button
+            type="button"
+            className="link-button local-rest-toggle no-print"
+            aria-expanded={showRest}
+            aria-controls={restId}
+            onClick={() => setShowRest(!showRest)}
+          >
+            <ChevronIcon className="chevron" size={14} />
+            {restToggleLabel(rest, showRest)}
+          </button>
+          <ul
+            id={restId}
+            className="local-call-list local-call-rest"
+            aria-label="Zakończone i bez terminu"
+            hidden={!showRest}
+          >
+            {rest.map(item)}
+          </ul>
+        </>
+      ) : null}
+    </>
+  );
+}
+
 /** "świętokrzyskie" -> "świętokrzyskim" (every voivodeship name is an adjective in -ie). */
 function voivodeshipLocative(name: string): string {
   return name.replace(/ie$/, "im");
+}
+
+/** "świętokrzyskie" -> "świętokrzyskiego". */
+function voivodeshipGenitive(name: string): string {
+  return name.replace(/ie$/, "iego");
 }
 
 function placeName(commune: string): string {
@@ -272,10 +391,18 @@ function liveMessage(state: LocalFundingState, commune: string): string {
 export function LocalFunding({
   state,
   commune,
+  analysisDate,
+  actions,
+  onGoToAction,
 }: {
   state: LocalFundingState;
   /** Gmina from the report, used before the search answers. */
   commune: string | null | undefined;
+  /** Report date: days left on a call are counted from it. */
+  analysisDate?: string;
+  /** Actions of the report, linked from calls on the same topic. */
+  actions?: Action[];
+  onGoToAction?: (action: Action) => void;
 }) {
   const place =
     state.phase === "loaded" && state.data.commune
@@ -323,9 +450,9 @@ export function LocalFunding({
     <div className="local-funding">
       {live}
       <p className="local-funding-lead">
-        Ogłoszenia o naborach wniosków {placeName(data.commune)}, w województwie
-        i w ARiMR, znalezione automatycznie w internecie. Sprawdź szczegóły w
-        źródle – to nie jest obietnica dotacji.
+        Ogłoszenia znalezione automatycznie dla{" "}
+        {data.commune ? `gminy ${data.commune} i ` : ""}województwa{" "}
+        {voivodeshipGenitive(data.voivodeship)}.
       </p>
       {items.length === 0 ? (
         <p className="local-funding-empty">
@@ -334,19 +461,20 @@ export function LocalFunding({
           miesiącach.
         </p>
       ) : (
-        <ul className="local-call-list" aria-label="Znalezione nabory">
-          {items.map((call) => (
-            <LocalCallItem
-              key={call.url + call.title}
-              call={call}
-              referenceYear={checkedYear}
-            />
-          ))}
-        </ul>
+        <LocalCallList
+          items={items}
+          referenceYear={checkedYear}
+          analysisDate={analysisDate}
+          actions={actions ?? []}
+          onGoToAction={onGoToAction}
+        />
       )}
       {data.note ? <p className="local-funding-muted">{data.note}</p> : null}
       <p className="local-funding-footer">
-        Sprawdzono {formatTimestamp(data.checked_at)}.
+        Ogłoszenia o naborach wniosków {placeName(data.commune)}, w województwie
+        i w ARiMR, znalezione automatycznie w internecie. Sprawdź szczegóły w
+        źródle – to nie jest obietnica dotacji. Sprawdzono{" "}
+        {formatTimestamp(data.checked_at)}.
       </p>
     </div>
   );

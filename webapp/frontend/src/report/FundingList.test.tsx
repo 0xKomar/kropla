@@ -6,10 +6,11 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Action, Funding } from "../api/types";
 import { formatPln } from "../lib/format";
 import { zakrzowReport } from "../mocks/zakrzowReport";
+import { CallLinksContext } from "./callLinks";
 import {
   FundingList,
   FundingSummary,
@@ -178,5 +179,48 @@ describe("sourceHost", () => {
       "agronews.com.pl",
     );
     expect(sourceHost("nie-url")).toBe("nie-url");
+  });
+});
+
+describe("FundingList with local calls", () => {
+  it("points at the most urgent matching call and scrolls to it", () => {
+    const onGoToCall = vi.fn();
+    const byAction = new Map([
+      [
+        "P1",
+        [
+          {
+            domId: "local-call-a",
+            title: "Dotacja do studni",
+            label: "Otwarty do 11.12.2026 · zostało 19 dni",
+          },
+          { domId: "local-call-b", title: "Inny nabór", label: "Wkrótce" },
+        ],
+      ],
+    ]);
+    render(
+      <CallLinksContext.Provider value={{ byAction, onGoToCall }}>
+        <FundingList funding={fundingOf("P1")} actionId="P1" />
+        <FundingList funding={fundingOf("W")} actionId="W" />
+      </CallLinksContext.Provider>,
+    );
+    const [pond, windbreak] = screen.getAllByRole("region", {
+      name: "Dofinansowanie",
+    }) as [HTMLElement, HTMLElement];
+    const line = pond.querySelector(".funding-local-call");
+    expect(line?.textContent).toBe(
+      "Aktualny nabór w okolicy: Dotacja do studni (Otwarty do 11.12.2026 · zostało 19 dni)",
+    );
+    expect(within(pond).queryByText("Inny nabór")).toBeNull();
+    fireEvent.click(
+      within(pond).getByRole("button", { name: "Dotacja do studni" }),
+    );
+    expect(onGoToCall).toHaveBeenCalledWith("local-call-a");
+    expect(windbreak.querySelector(".funding-local-call")).toBeNull();
+  });
+
+  it("shows nothing without local calls", () => {
+    render(<FundingList funding={fundingOf("P1")} actionId="P1" />);
+    expect(screen.queryByText(/Aktualny nabór w okolicy/)).toBeNull();
   });
 });

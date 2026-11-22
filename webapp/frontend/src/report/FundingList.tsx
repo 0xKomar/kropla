@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useContext, useMemo } from "react";
 import type { Action, EligibilityFacts, Funding } from "../api/types";
 import {
   estimatePeriodLabels,
@@ -8,6 +8,7 @@ import {
   pluralize,
 } from "../lib/format";
 import { Disclosure } from "../ui/controls";
+import { CallLinksContext } from "./callLinks";
 import { EligibilityChecker } from "./Eligibility";
 
 /** "gov.pl" from a source URL, for a short, readable link label. */
@@ -125,11 +126,29 @@ export function FundingList({
   eligibilityFacts?: EligibilityFacts;
 }) {
   const headingId = `funding-${actionId}`;
+  const callLinks = useContext(CallLinksContext);
+  // The most urgent matching call only: one line, the rest are in "Nabory w twojej okolicy".
+  const localCall = callLinks?.byAction.get(actionId)?.[0];
   return (
     <section className="funding" aria-labelledby={headingId}>
       <h4 id={headingId} className="funding-heading">
         Dofinansowanie
       </h4>
+      {localCall && callLinks ? (
+        <p className="funding-local-call">
+          <span className="funding-local-call-label">
+            Aktualny nabór w okolicy:
+          </span>{" "}
+          <button
+            type="button"
+            className="funding-local-call-link"
+            onClick={() => callLinks.onGoToCall(localCall.domId)}
+          >
+            {localCall.title}
+          </button>{" "}
+          <span className="funding-local-call-date">({localCall.label})</span>
+        </p>
+      ) : null}
       {funding.length === 0 ? (
         <p className="funding-empty">
           W naszym przeglądzie programów nie znaleźliśmy dofinansowania do tego
