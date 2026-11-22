@@ -42,7 +42,7 @@ import { useLocalFunding } from "./report/LocalFunding";
 import { ReportPanel } from "./report/ReportPanel";
 import { PolaChat } from "./report/PolaChat";
 import { BaseMapPicker } from "./ui/BaseMapPicker";
-import { LayersIcon, MapPinIcon } from "./ui/icons";
+import { LayersIcon, MapPinIcon, OverviewMapIcon } from "./ui/icons";
 import { LayersPanel } from "./ui/LayersPanel";
 import { MapControls } from "./ui/MapControls";
 import { LookupNotice, SearchBar } from "./ui/SearchBar";
@@ -721,7 +721,7 @@ export function App() {
             title="Mapa przeglądowa"
             onClick={() => setOverviewOpen((open) => !open)}
           >
-            <LayersIcon />
+            <OverviewMapIcon />
           </button>
           {view.name !== "intro" ? (
             <button
