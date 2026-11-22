@@ -30,7 +30,7 @@ SELECTION_TTL_S = 15 * 60
 SELECTION_LIMIT = 128
 
 type Raw = dict[str, Any]
-type Key = tuple[str, str, str, TerrainMode]
+type Key = tuple[tuple[str, ...], str, str, TerrainMode]
 type Result = tuple[Raw, float]
 
 log = logging.getLogger(__name__)
@@ -95,7 +95,12 @@ def _resolve_parcel(parcel_id: str) -> uldk.Parcel:
 
 
 def _run(
-    parcel_id: str, analysis_date: date, crop: str, parcel_path: Path, terrain_mode: TerrainMode
+    parcel_id: str,
+    analysis_date: date,
+    crop: str,
+    parcel_path: Path,
+    terrain_mode: TerrainMode,
+    member_ids: tuple[str, ...] | None = None,
 ) -> Result:
     cmd = [
         python_path(),
@@ -109,8 +114,12 @@ def _run(
         terrain_mode,
     ]
     started = time.monotonic()
-    parcel = _resolve_parcel(parcel_id)
-    parcel_path.write_text(json.dumps(asdict(parcel), allow_nan=False), encoding="utf-8")
+    parcels = [_resolve_parcel(pid) for pid in (member_ids or (parcel_id,))]
+    parcel = parcels[0]
+    selection = asdict(parcel)
+    if member_ids is not None:
+        selection["members"] = [asdict(member) for member in parcels]
+    parcel_path.write_text(json.dumps(selection, allow_nan=False), encoding="utf-8")
     cmd.extend(("--selected-parcel", str(parcel_path)))
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
         try:
@@ -165,6 +174,8 @@ def _run(
                 if terrain_mode == "native"
                 else "Brakuje zgodnych danych wysokościowych dla całej działki i jej otoczenia.",
             )
+        if raw.get("error") == "invalid_selection":
+            raise AnalysisError(422, str(raw.get("message") or "Nie można połączyć tych działek."))
         if raw.get("error") == "terrain_failed":
             raise AnalysisError(502, "Nie udało się przygotować danych o terenie działki.")
         if raw.get("source") == "uldk":
@@ -200,10 +211,15 @@ def _finish(key: Key, job: _Job) -> None:
 
 
 def run_report(
-    parcel_id: str, analysis_date: date, crop: str, terrain_mode: TerrainMode = "native"
+    parcel_id: str,
+    analysis_date: date,
+    crop: str,
+    terrain_mode: TerrainMode = "native",
+    member_ids: tuple[str, ...] | None = None,
 ) -> Result | PendingAnalysis:
     """Wait briefly for a new job, or poll an active job with the same parcel, date and crop."""
-    key = (parcel_id, analysis_date.isoformat(), crop, terrain_mode)
+    ids = tuple(sorted(member_ids)) if member_ids is not None else (parcel_id,)
+    key = (ids, analysis_date.isoformat(), crop, terrain_mode)
     with _lock:
         cached = _cache.get(key)
         if cached is not None:
@@ -223,7 +239,11 @@ def run_report(
                 raise AnalysisError(503, "Trwa zbyt wiele analiz. Spróbuj ponownie za chwilę.")
             workspace = tempfile.TemporaryDirectory(prefix="kowr-report-")
             parcel_path = Path(workspace.name) / "parcel.json"
-            future = _pool.submit(_run, parcel_id, analysis_date, crop, parcel_path, terrain_mode)
+            future = (
+                _pool.submit(_run, ids[0], analysis_date, crop, parcel_path, terrain_mode, ids)
+                if member_ids is not None
+                else _pool.submit(_run, parcel_id, analysis_date, crop, parcel_path, terrain_mode)
+            )
             job = _Job(future, workspace)
             _jobs[key] = job
     if first_request:

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
 from pathlib import Path
 
@@ -51,9 +52,12 @@ def raster_mask(geom, x0, ytop, cell, shape):
     X, Y = np.meshgrid(xs, ys)
     m = np.zeros(shape, bool)
     polys = getattr(geom, "geoms", [geom])
+    points = np.c_[X.ravel(), Y.ravel()]
     for p in polys:
-        m |= MPath(np.asarray(p.exterior.coords)).contains_points(
-            np.c_[X.ravel(), Y.ravel()]).reshape(shape)
+        mask = MPath(np.asarray(p.exterior.coords)).contains_points(points).reshape(shape)
+        for hole in p.interiors:
+            mask &= ~MPath(np.asarray(hole.coords)).contains_points(points).reshape(shape)
+        m |= mask
     return m, X, Y
 
 
@@ -211,7 +215,7 @@ def windbreak(geom, prev_deg):
     u = np.array([np.sin(th), np.cos(th)])        # unit vector pointing upwind
     perp = np.array([u[1], -u[0]])
     c = np.array(geom.centroid.coords[0])
-    pts = np.asarray(geom.exterior.coords if hasattr(geom, "exterior") else geom.geoms[0].exterior.coords)
+    pts = np.concatenate([np.asarray(part.exterior.coords) for part in getattr(geom, "geoms", [geom])])
     base = c + u * (((pts - c) @ u).max() + 5)
     half = max(np.ptp((pts - c) @ perp) / 2 + 20, 60)
     wb = np.array([base - perp * half, base + perp * half])
@@ -245,7 +249,7 @@ def inflow_points(area_m2, rec, pmask, x0, ytop, cell, n=3, min_ha=0.3, min_sep=
 
 
 def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdot: bool = False,
-            wind=None, geom=None, terrain_mode="native") -> dict:
+            wind=None, geom=None, terrain_mode="native", county_prefixes=None, own_geometries=None) -> dict:
     """Run the whole terrain analysis without writing files.
 
     Returns {"stats": JSON-ready numbers (what the CLI writes to <parcel>.json), and the
@@ -269,7 +273,10 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     t_dem = time.time()
 
     # --- BDOT10k: exclusion zone + watercourses burnt into the DEM -----------------
-    feats = [] if no_bdot else bdot.load(parcel_id[:4], window)
+    counties = county_prefixes or [parcel_id[:4]]
+    if os.environ.get(bdot.PREPARED_ENV) or os.environ.get(bdot.PACKS_ENV):
+        counties = counties[:1]  # National prepared sources already cover the whole window.
+    feats = [] if no_bdot else [f for county in counties for f in bdot.load(county, window)]
     excl_geom = bdot.exclusion(feats)
     excl = bdot.rasterize([excl_geom], x0, ytop, cell, z.shape)
     wcs = bdot.watercourses(feats)
@@ -319,9 +326,13 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
         runoff = {f"{p}mm": round(terrain.scs_runoff_mm(p, CN) / 1000 * ca_ha * 1e4, 1) for p in STORMS}
         bas = pond_basin(z, rec, i, cell, excl)
         inside = bool(geom.contains(p))
-        candidate_parcel = parcel_id if inside else None
+        candidate_parcel = (
+            next((pid for pid, own in own_geometries if own.covers(p)), None)
+            if inside and own_geometries else (parcel_id if inside else None)
+        )
         hit = hits.get((x, y))
-        if hit and hit[0] != parcel_id:
+        own_ids = {pid for pid, _ in own_geometries} if own_geometries else {parcel_id}
+        if hit and hit[0] not in own_ids:
             candidate_parcel = hit[0]
             neighbours.setdefault(hit[0], hit[1])
         ponds.append({

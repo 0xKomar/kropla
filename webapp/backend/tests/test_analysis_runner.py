@@ -1,6 +1,7 @@
 import os
 import sys
 import time
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -167,5 +168,36 @@ def test_verified_parcel_reaches_report_worker_at_full_precision(
         assert raw["commune"] == "Czyżew"
         assert raw["source_url"] == uldk_transport.EGIB_WFS_URL
         assert lookups == ([] if selected else [PARCEL.id])
+    finally:
+        analysis_runner.clear_cache()
+
+
+def test_combined_report_passes_all_selections_and_reuses_order_independent_job(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    other = replace(PARCEL, id="200702_2.0006.119", number="119")
+    parcels = {PARCEL.id: PARCEL, other.id: other}
+    script = tmp_path / "worker.py"
+    script.write_text(
+        "from pathlib import Path\nimport sys\n"
+        "path = sys.argv[sys.argv.index('--selected-parcel') + 1]\n"
+        "print(Path(path).read_text(encoding='utf-8'))\n",
+        encoding="utf-8",
+    )
+    configure_worker(monkeypatch, script)
+    monkeypatch.setattr(analysis_runner, "WAIT_S", 3.0)
+    monkeypatch.setattr(uldk, "by_id", lambda parcel_id: parcels[parcel_id])
+    try:
+        result = analysis_runner.run_report(
+            other.id, DAY, "maize", "overview", (other.id, PARCEL.id)
+        )
+        assert not isinstance(result, analysis_runner.PendingAnalysis)
+        raw, elapsed = result
+        assert raw["id"] == PARCEL.id
+        assert [member["id"] for member in raw["members"]] == [PARCEL.id, other.id]
+        again = analysis_runner.run_report(
+            PARCEL.id, DAY, "maize", "overview", (PARCEL.id, other.id)
+        )
+        assert again == (raw, elapsed)
     finally:
         analysis_runner.clear_cache()

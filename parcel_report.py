@@ -30,6 +30,7 @@ import numpy as np
 from pyproj.enums import TransformDirection
 from shapely import transform, wkt
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, mapping
+from shapely.ops import unary_union
 
 from dzialki import bdot, imgw, model, natura2000, nmt_overview, nmt_tiles, risk, soilgrids, sources, terrain, waterhistory, webmap
 
@@ -59,23 +60,67 @@ def parcel_info(parcel_id: str) -> dict | None:
             "precinct": region, "number": number, "geom": geom}
 
 
-def selected_parcel_info(parcel_id: str, path: Path) -> dict:
+MAX_COMBINED_WINDOW_M2 = 4_000_000
+
+
+class CombinedAreaError(ValueError):
+    """The selected parcels cannot safely be analyzed in one terrain window."""
+
+
+def selected_parcel_info(parcel_id: str, path: Path, buffer: float = 300.0) -> dict:
     """Restore the API's authoritative WGS84 selection for the metre-based model."""
     selection = json.loads(path.read_text(encoding="utf-8"))
     if selection["id"] != parcel_id:
         raise ValueError("Selected parcel ID does not match the requested ID")
-    polygons = [Polygon(shell, holes) for shell, *holes in selection["polygons"]]
-    geometry = polygons[0] if len(polygons) == 1 else MultiPolygon(polygons)
-    if geometry.is_empty or not geometry.is_valid:
-        raise ValueError("Selected parcel does not have a valid polygon")
-    projected = transform(
-        geometry,
-        lambda x, y: webmap.TO_WGS.transform(x, y, direction=TransformDirection.INVERSE),
-        interleaved=False,
-    )
-    if not np.isfinite(projected.bounds).all() or not projected.is_valid:
-        raise ValueError("Selected parcel could not be projected to EPSG:2180")
-    return {**selection, "geom": projected}
+    members = selection.get("members")
+    selected = members if members is not None else [selection]
+    if not isinstance(selected, list) or not selected:
+        raise ValueError("Selected parcels are missing")
+    projected_members = []
+    for member in selected:
+        polygons = [Polygon(shell, holes) for shell, *holes in member["polygons"]]
+        geometry = polygons[0] if len(polygons) == 1 else MultiPolygon(polygons)
+        if geometry.is_empty or not geometry.is_valid:
+            raise ValueError("Selected parcel does not have a valid polygon")
+        projected = transform(
+            geometry,
+            lambda x, y: webmap.TO_WGS.transform(x, y, direction=TransformDirection.INVERSE),
+            interleaved=False,
+        )
+        if not np.isfinite(projected.bounds).all() or not projected.is_valid:
+            raise ValueError("Selected parcel could not be projected to EPSG:2180")
+        projected_members.append((member["id"], projected))
+    if members is None:
+        return {**selection, "geom": projected_members[0][1]}
+
+    ids = [member["id"] for member in selected]
+    if len(ids) < 2 or len(ids) != len(set(ids)) or ids[0] != parcel_id:
+        raise CombinedAreaError("Wybierz co najmniej dwie różne działki.")
+    combined = unary_union([geom for _, geom in projected_members])
+    if combined.is_empty or not combined.is_valid or combined.geom_type not in {"Polygon", "MultiPolygon"}:
+        raise CombinedAreaError("Nie udało się połączyć granic wybranych działek.")
+    x0, y0, x1, y1 = combined.bounds
+    if (x1 - x0 + 2 * buffer) * (y1 - y0 + 2 * buffer) > MAX_COMBINED_WINDOW_M2:
+        raise CombinedAreaError(
+            "Wybrane działki zajmują zbyt duży obszar do jednej analizy. "
+            "Wybierz działki położone bliżej siebie."
+        )
+
+    def common(field: str) -> str:
+        values = {str(member.get(field) or "") for member in selected}
+        return values.pop() if len(values) == 1 else ""
+
+    return {
+        **selection,
+        "number": ", ".join(str(member.get("number") or member["id"]) for member in selected),
+        "precinct": common("precinct"),
+        "commune": common("commune"),
+        "county": common("county"),
+        "voivodeship": common("voivodeship"),
+        "parcel_ids": ids,
+        "member_geometries": projected_members,
+        "geom": combined,
+    }
 
 
 def number_of(parcel_id: str) -> str:
@@ -283,14 +328,21 @@ def bdot_objects(r: dict, radius: float) -> list[dict]:
 
 
 def sources_used(info, r, soil, water, bdot_version, today, *, overview=False) -> list[dict]:
-    selected_source = info.get("source_url")
-    cadastral_url = selected_source or sources.ULDK
-    cadastral_name = ("Usługa Lokalizacji Działek Katastralnych (ULDK)" if cadastral_url == sources.ULDK
-                      else "Ewidencja gruntów i budynków (EGiB)")
-    lpis = cadastral_url == sources.uldk_transport.LPIS_WFS_URL
-    out = [{"id": "lpis" if lpis else "uldk", "name": "Działki referencyjne LPIS" if lpis else cadastral_name,
-            "provider": "ARiMR" if lpis else "GUGiK", "url": cadastral_url,
-            "data_date": "" if selected_source else str(today), "used_for": "parcel geometry"}]
+    selected_members = info.get("members") or [info]
+    cadastral_urls = list(dict.fromkeys(member.get("source_url") or sources.ULDK for member in selected_members))
+    out = []
+    ids_used: Counter = Counter()
+    for cadastral_url in cadastral_urls:
+        cadastral_name = ("Usługa Lokalizacji Działek Katastralnych (ULDK)" if cadastral_url == sources.ULDK
+                          else "Ewidencja gruntów i budynków (EGiB)")
+        lpis = cadastral_url == sources.uldk_transport.LPIS_WFS_URL
+        base_id = "lpis" if lpis else "uldk"
+        ids_used[base_id] += 1
+        source_id = base_id if ids_used[base_id] == 1 else f"{base_id}_{ids_used[base_id]}"
+        explicit = any(member.get("source_url") == cadastral_url for member in selected_members)
+        out.append({"id": source_id, "name": "Działki referencyjne LPIS" if lpis else cadastral_name,
+                    "provider": "ARiMR" if lpis else "GUGiK", "url": cadastral_url,
+                    "data_date": "" if explicit else str(today), "used_for": "parcel geometry"})
     if overview:
         if r["dem_meta"].get("overview_source") == "mapterhorn":
             out.append({"id": "nmt_mapterhorn_5m", "name": "Kafle wysokościowe Mapterhorn, przeliczone na siatkę 5 m",
@@ -318,10 +370,17 @@ def sources_used(info, r, soil, water, bdot_version, today, *, overview=False) -
         bdot_name = "BDOT10k, klasy krajowe GeoParquet w przygotowanych pakietach przestrzennych"
         bdot_url = bdot.bdot_packs.SOURCE_URL
     else:
-        bdot_name = f"BDOT10k, powiat {info['id'][:4]}"
-        bdot_url = bdot.URL.format(woj=info["id"][:2], pow=info["id"][:4])
-    out.append({"id": "bdot10k", "name": bdot_name, "provider": "GUGiK", "url": bdot_url,
-                "data_date": bdot_version or "", "used_for": "roads, ditches, forest, buildings"})
+        bdot_name = bdot_url = None
+    if bdot_name:
+        out.append({"id": "bdot10k", "name": bdot_name, "provider": "GUGiK", "url": bdot_url,
+                    "data_date": bdot_version or "", "used_for": "roads, ditches, forest, buildings"})
+    else:
+        counties = sorted({pid[:4] for pid in info.get("parcel_ids", [info["id"]])})
+        for index, county in enumerate(counties):
+            out.append({"id": "bdot10k" if index == 0 else f"bdot10k_{county}",
+                        "name": f"BDOT10k, powiat {county}", "provider": "GUGiK",
+                        "url": bdot.URL.format(woj=county[:2], pow=county),
+                        "data_date": bdot_version or "", "used_for": "roads, ditches, forest, buildings"})
     if water.get("stations"):
         yrs = sorted({y for s in water["stations"] for y in s["years"]})
         out.append({"id": "imgw_daily", "name": "IMGW-PIB, dane synoptyczne dobowe", "provider": "IMGW-PIB",
@@ -401,7 +460,9 @@ def run(
     timing: dict[str, float] = {"terrain_import": round(time.perf_counter() - t0, 3)}
     overview = terrain_mode == "overview"
     try:
-        info = selected_parcel_info(parcel_id, selected_parcel) if selected_parcel else parcel_info(parcel_id)
+        info = selected_parcel_info(parcel_id, selected_parcel, buffer) if selected_parcel else parcel_info(parcel_id)
+    except CombinedAreaError as e:
+        return 6, {"error": "invalid_selection", "message": str(e)}
     except sources.uldk_transport.UldkError as e:
         return 5, {"error": "source_failed", "source": "uldk", "http_status": e.status}
     except Exception as e:
@@ -428,7 +489,9 @@ def run(
 
     f_wind = ex.submit(timed, "wind", wind_job)
     f_soil = ex.submit(timed, "soil", soil_info, geom, lon, lat)
-    ex.submit(timed, "bdot_prepare", bdot.prepare, info["id"][:4])
+    counties = sorted({pid[:4] for pid in info.get("parcel_ids", [info["id"]])})
+    for county in counties:
+        ex.submit(timed, "bdot_prepare" if len(counties) == 1 else f"bdot_prepare_{county}", bdot.prepare, county)
     f_natura = ex.submit(timed, "natura2000", natura2000.check, geom)
 
     def water_job():
@@ -451,10 +514,10 @@ def run(
 
     t = time.perf_counter()
     try:
-        r = parcel_terrain.analyze(
-            info["id"], radius, buffer, wind=lambda: (None, None, [], []), geom=geom,
-            terrain_mode=terrain_mode,
-        )
+        terrain_options = {"wind": lambda: (None, None, [], []), "geom": geom, "terrain_mode": terrain_mode}
+        if info.get("parcel_ids"):
+            terrain_options.update({"county_prefixes": counties, "own_geometries": info["member_geometries"]})
+        r = parcel_terrain.analyze(info["id"], radius, buffer, **terrain_options)
     except LookupError:
         ex.shutdown(wait=False, cancel_futures=True)
         return 3, {"error": "not_found", "parcel_id": parcel_id}
@@ -492,7 +555,7 @@ def run(
     inflow = [] if overview else [dict(p) for p in st.get("inflow_points", [])]
     hits = list(ex.map(lambda p: parcel_terrain.neighbouring_parcel_at(p["x"], p["y"]), inflow))
     for p, hit in zip(inflow, hits):
-        if hit and hit[0] != info["id"]:
+        if hit and hit[0] not in info.get("parcel_ids", [info["id"]]):
             p["from_parcel"] = hit[0]
             neighbours.setdefault(hit[0], (hit[1], "inflow"))
     timing["neighbours"] = round(time.perf_counter() - t, 2)
@@ -527,6 +590,7 @@ def run(
         "analysis_date": str(analysis), "crop": crop,
         "parcel": {"id": info["id"], "number": info["number"], "precinct": info["precinct"],
                    "commune": info["commune"], "county": info["county"], "voivodeship": info["voivodeship"],
+                   **({"parcel_ids": info["parcel_ids"]} if info.get("parcel_ids") else {}),
                    "area_ha": round(geom.area / 1e4, 4), "geometry": wgs_geom(geom),
                    "centroid": [round(lon, 6), round(lat, 6)]},
         "terrain": {k: st[k] for k in ("elev_min_max_m", "mean_slope_deg", "inflow_from_upslope_ha",
@@ -582,7 +646,7 @@ def run(
                       "mean_speed_ms": round(float(row["mean"]), 2),
                       "power": round(float(row.power), 4)} for i, row in rose.iterrows()],
         }
-        if not overview:
+        if not overview and not (info.get("parcel_ids") and geom.geom_type == "MultiPolygon"):
             wb, shelter, _, _ = parcel_terrain.windbreak(geom, prev_deg)
             wb_geom, shelter_geom = LineString(wb), Polygon(shelter)
             result["windbreak"] = {

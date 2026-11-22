@@ -24,6 +24,11 @@ Aplikacja udostępnia następujące trasy. Wynik analizy zależy od dostępnośc
 - `GET /api/parcels/at?lon=…&lat=…` – działka w punkcie (WGS84) z ULDK.
 - `GET /api/parcels/search?q=…` – pełny identyfikator TERYT (np. `260305_5.0022.271/2`) albo nazwa obrębu i numer (np. `Zakrzów Skalbmierz 271/2`; gmina może stać przed albo po obrębie). Gdy sama nazwa obrębu i numer pasują do działek w kilku gminach (np. `Zakrzów 271/2`), API zwraca `404` z listą gmin do wyboru.
 - `GET /api/report?parcel_id=…&crop=…&date=RRRR-MM-DD` – raport `ParcelReport`. Data jest opcjonalna, domyślnie dzisiejsza. Daty z przyszłości i starsze niż 10 lat dają `422`. Nieznana działka daje `404`. Po 30 s API zwraca `202` ze stanem przetwarzania i czasem do ponowienia. Ponowienie z tą samą działką, datą i uprawą kontynuuje odczyt tego samego zadania.
+- Aby przeanalizować kilka działek jako jeden obszar, podaj `parcel_id=combined` oraz powtarzany parametr `parcel_ids` z pełnymi identyfikatorami wszystkich wybranych działek. Przykład: `?parcel_id=combined&parcel_ids=ID1&parcel_ids=ID2&crop=maize`. Kolejność identyfikatorów nie zmienia zadania ani klucza pamięci podręcznej. Dla pojedynczej działki dotychczasowy kontrakt pozostaje bez zmian. Osobna wartość `combined` sprawia, że starszy serwer odrzuci takie żądanie zamiast niepostrzeżenie przeanalizować jedną działkę.
+
+W interfejsie po wybraniu pierwszej działki użyj przycisku **Dodaj kolejną działkę**, a następnie wskaż ją na mapie lub wyszukaj po identyfikatorze. Można usunąć działkę z listy i wybrać maksymalnie 10 różnych działek. Granice są łączone geometrycznie przed uruchomieniem jednego modelu; wspólne fragmenty nie powiększają powierzchni dwukrotnie. Jedna wybrana uprawa dotyczy całego obszaru. Dane pogodowe i glebowe są w tej analizie wspólne, dlatego mogą nie oddawać różnic między działkami; raport podaje to ograniczenie.
+
+Ze względu na rozmiar siatki terenu wspólne okno analizy (prostokąt otaczający granice wraz z 300 m buforu z każdej strony) może zajmować maksymalnie 4 km². Przy bardziej oddalonych lub bardzo dużych działkach API zwraca `422` z prośbą o wybranie mniejszego obszaru. Oddzielone działki mogą tworzyć geometrię wieloczęściową; dla niej nie jest wyznaczany jeden wspólny pas zadrzewień.
 
 Raport liczy moduł analityczny Parcels (`parcel_report.py` w katalogu głównym repozytorium). Backend uruchamia go jako osobny proces interpreterem ze zmiennej `PARCELS_PYTHON`. Domyślnie jest to `<repozytorium>/.venv/bin/python`, czyli środowisko z numpy, scipy, shapely, rasterio i pyproj. Wynik trafia do pamięci podręcznej według działki, daty i uprawy.
 
@@ -48,6 +53,16 @@ Opcjonalne dane regionalne przygotuj według [instrukcji NMT, BDOT10k i IMGW](..
 Wspólny, opcjonalny katalog danych można wskazać przez `--data-root /srv/parcels`. Launcher rozpoznaje `egib.sqlite3`, `bdot.sqlite3`, `imgw/`, `swi.sqlite3` i `nmt/`. Zmienne środowiskowe mają pierwszeństwo. Bazy i partycje służą jako dane wejściowe. Raport powstaje na żądanie dla działki, daty i uprawy.
 
 Interfejs i domyślne wywołanie API korzystają z dokładnego NMT w siatce 1 m, także przy analizie lokalizacji zbiorników. Klienci API mogą jawnie zamówić podgląd 5 m przez `terrain_mode=overview`. Obraz Docker zawiera skompilowane obliczenia przepływu. Lokalnie można je zbudować z katalogu głównego poleceniem `c++ -std=c++17 -O3 -fPIC -shared dzialki/terrain_flow.cpp -o dzialki/_terrain_flow.so`. Przy braku biblioteki działa implementacja Python.
+
+## Asystentka Pola
+
+Pola jest dostępna z przycisku w prawym dolnym rogu mapy; na telefonie rozmowa jest ekranem startowym, a przycisk **Mapa** otwiera mapę. Można rozmawiać bez gotowego raportu. Pola pyta o działkę: w rozmowie można podać pełny identyfikator albo nazwę obrębu i numer, ewentualnie wybrać działkę na mapie. Po wyborze uprawy przycisk **Przeanalizuj działkę** uruchamia raport i automatycznie czeka na wynik. Po analizie Pola uwzględnia go w dalszej rozmowie o wodzie i wsparciu.
+
+Backend przekazuje do OpenAI wiadomości, numer i obręb wybranej działki, gminę, powierzchnię i uprawę oraz, gdy istnieje, wybrane podsumowanie raportu. Nie przesyła współrzędnych ani geometrii; tekst wiadomości może zawierać pełny identyfikator TERYT, jeżeli użytkownik go wpisał. Wyszukiwanie dofinansowań korzysta ze źródeł urzędowych, a cytowania są klikalne. Pola wskazuje brakujące informacje i nie rozstrzyga prawa do wsparcia.
+
+Aby uruchomić czat, ustaw `OPENAI_API_KEY` w środowisku **przed** uruchomieniem `webapp/dev.py` lub w konfiguracji sekretów usługi. Nie dodawaj klucza do repozytorium ani kodu przeglądarki. Opcjonalny `OPENAI_MODEL` zmienia model (domyślnie `gpt-6.2-sol`; musi obsługiwać Responses API i `web_search`). Model i wyszukiwanie generują koszt OpenAI. Bez klucza pozostałe funkcje aplikacji działają, ale czat zwraca komunikat o niedostępności.
+
+Endpoint `POST /api/pola/chat` ma ograniczenia długości rozmowy i podstawowy limit żądań w pamięci procesu. Wystawiając usługę publicznie, należy dodatkowo zapewnić uwierzytelnienie i odpowiednie limity kosztów. Tryb demonstracyjny również wymaga backendu i klucza, jeśli ma odpowiadać Pola.
 
 ## Interfejs
 

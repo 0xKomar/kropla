@@ -4,6 +4,8 @@ import type {
   Crop,
   CropCode,
   ParcelSummary,
+  PolaChatRequest,
+  PolaChatResponse,
   ReportResult,
   TerrainMode,
 } from "./types";
@@ -36,6 +38,7 @@ export class ApiRequestError extends Error {
 
 export interface ReportQuery {
   parcelId: string;
+  parcelIds?: string[];
   crop: CropCode;
   /** ISO date (YYYY-MM-DD); omitted means today. */
   date?: string;
@@ -52,6 +55,7 @@ export interface ApiService {
   ): Promise<ParcelSummary>;
   searchParcel(query: string, signal?: AbortSignal): Promise<ParcelSummary>;
   report(query: ReportQuery, signal?: AbortSignal): Promise<ReportResult>;
+  chat(query: PolaChatRequest, signal?: AbortSignal): Promise<PolaChatResponse>;
 }
 
 function kindForStatus(status: number): ApiErrorKind {
@@ -87,7 +91,7 @@ async function unwrap<T>(
   const { data, error, response } = result;
   if (data !== undefined && response.ok) return data as T;
   const showDetail =
-    [404, 422, 503, 504].includes(response.status) ||
+    [404, 422, 429, 503, 504].includes(response.status) ||
     (lookup && response.status === 502);
   const detail = showDetail ? detailOf(error) : undefined;
   throw new ApiRequestError(kindForStatus(response.status), detail);
@@ -123,19 +127,28 @@ export function createApiService(
         signal,
         true,
       ),
-    report: ({ parcelId, crop, date, terrainMode }, signal) =>
+    report: ({ parcelId, parcelIds, crop, date, terrainMode }, signal) =>
       unwrap<ReportResult>(
         client.GET("/api/report", {
           params: {
             query: {
-              parcel_id: parcelId,
+              parcel_id:
+                parcelIds && parcelIds.length > 1 ? "combined" : parcelId,
               crop,
               ...(date ? { date } : {}),
               ...(terrainMode ? { terrain_mode: terrainMode } : {}),
+              ...(parcelIds && parcelIds.length > 1
+                ? { parcel_ids: parcelIds }
+                : {}),
             },
           },
           signal: signal ?? null,
         }),
+        signal,
+      ),
+    chat: (query, signal) =>
+      unwrap<PolaChatResponse>(
+        client.POST("/api/pola/chat", { body: query, signal: signal ?? null }),
         signal,
       ),
   };

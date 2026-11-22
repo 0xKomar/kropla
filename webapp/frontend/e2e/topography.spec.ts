@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openMap } from "./open-map";
 
 const image = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEElEQVR4nGPgr3j2nwEZAAAj/QJtwc46xgAAAABJRU5ErkJggg==",
@@ -30,6 +31,7 @@ for (const width of [1400, 390]) {
       },
     );
     await page.goto("/?mock=1&delay=0");
+    await openMap(page);
     const button = page.getByRole("button", { name: "Warstwy mapy" });
     const legend = page.getByRole("dialog", { name: "Warstwy i legenda" });
     const label = (name: string) => legend.getByText(name, { exact: true });

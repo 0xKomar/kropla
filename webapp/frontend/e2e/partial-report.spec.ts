@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { openMap } from "./open-map";
 import type { ParcelReport, ReportPending } from "../src/api/types";
 const zakrzowReport = JSON.parse(
   readFileSync(
@@ -89,6 +90,7 @@ test("a mobile user automatically receives the complete native report after two 
   });
 
   await page.goto("/");
+  await openMap(page);
   await page
     .getByRole("searchbox", { name: "Numer działki" })
     .fill("260305_5.0022.271/2");
@@ -169,6 +171,7 @@ test("a pending report without terrain keeps the selected parcel visible", async
   );
 
   await page.goto("/");
+  await openMap(page);
   await page
     .getByRole("searchbox", { name: "Numer działki" })
     .fill("260305_5.0022.271/2");

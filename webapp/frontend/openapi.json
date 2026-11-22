@@ -1277,6 +1277,14 @@
             "title": "Number",
             "type": "string"
           },
+          "parcel_ids": {
+            "description": "Member parcel IDs when the geometry represents a combined area",
+            "items": {
+              "type": "string"
+            },
+            "title": "Parcel Ids",
+            "type": "array"
+          },
           "precinct": {
             "description": "Obręb ewidencyjny",
             "title": "Precinct",
@@ -1367,6 +1375,296 @@
           "reason"
         ],
         "title": "Partner",
+        "type": "object"
+      },
+      "PolaChatRequest": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/PolaMessage"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Messages",
+            "type": "array"
+          },
+          "parcel": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolaParcelContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PolaReportContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "messages"
+        ],
+        "title": "PolaChatRequest",
+        "type": "object"
+      },
+      "PolaChatResponse": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "checked_on": {
+            "title": "Checked On",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/PolaCitation"
+            },
+            "title": "Citations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answer",
+          "citations",
+          "checked_on"
+        ],
+        "title": "PolaChatResponse",
+        "type": "object"
+      },
+      "PolaCitation": {
+        "properties": {
+          "end_index": {
+            "title": "End Index",
+            "type": "integer"
+          },
+          "start_index": {
+            "title": "Start Index",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_index",
+          "end_index",
+          "title",
+          "url"
+        ],
+        "title": "PolaCitation",
+        "type": "object"
+      },
+      "PolaMessage": {
+        "properties": {
+          "content": {
+            "maxLength": 6000,
+            "minLength": 1,
+            "title": "Content",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "PolaMessage",
+        "type": "object"
+      },
+      "PolaParcelContext": {
+        "description": "A selected parcel before analysis; not an assessment of its conditions.",
+        "properties": {
+          "area_ha": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Area Ha",
+            "type": "number"
+          },
+          "commune": {
+            "default": "",
+            "maxLength": 150,
+            "title": "Commune",
+            "type": "string"
+          },
+          "county": {
+            "default": "",
+            "maxLength": 150,
+            "title": "County",
+            "type": "string"
+          },
+          "crop": {
+            "maxLength": 80,
+            "title": "Crop",
+            "type": "string"
+          },
+          "number": {
+            "maxLength": 100,
+            "title": "Number",
+            "type": "string"
+          },
+          "precinct": {
+            "default": "",
+            "maxLength": 150,
+            "title": "Precinct",
+            "type": "string"
+          },
+          "voivodeship": {
+            "default": "",
+            "maxLength": 150,
+            "title": "Voivodeship",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "area_ha",
+          "crop"
+        ],
+        "title": "PolaParcelContext",
+        "type": "object"
+      },
+      "PolaReportContext": {
+        "description": "Only the report data needed to discuss funding; no geometry or parcel IDs.",
+        "properties": {
+          "actions": {
+            "default": [],
+            "items": {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Actions",
+            "type": "array"
+          },
+          "analysis_date": {
+            "maxLength": 32,
+            "title": "Analysis Date",
+            "type": "string"
+          },
+          "area_ha": {
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Area Ha",
+            "type": "number"
+          },
+          "commune": {
+            "default": "",
+            "maxLength": 150,
+            "title": "Commune",
+            "type": "string"
+          },
+          "county": {
+            "default": "",
+            "maxLength": 150,
+            "title": "County",
+            "type": "string"
+          },
+          "crop": {
+            "maxLength": 80,
+            "title": "Crop",
+            "type": "string"
+          },
+          "findings": {
+            "default": [],
+            "items": {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Findings",
+            "type": "array"
+          },
+          "headline": {
+            "maxLength": 1200,
+            "title": "Headline",
+            "type": "string"
+          },
+          "is_demo": {
+            "default": false,
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "limitations": {
+            "default": [],
+            "items": {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            "maxItems": 15,
+            "title": "Limitations",
+            "type": "array"
+          },
+          "parcel_count": {
+            "default": 1,
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Parcel Count",
+            "type": "integer"
+          },
+          "risks": {
+            "default": [],
+            "items": {
+              "maxLength": 1200,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Risks",
+            "type": "array"
+          },
+          "soil_summary": {
+            "default": "",
+            "maxLength": 1200,
+            "title": "Soil Summary",
+            "type": "string"
+          },
+          "terrain_mode": {
+            "maxLength": 32,
+            "title": "Terrain Mode",
+            "type": "string"
+          },
+          "voivodeship": {
+            "default": "",
+            "maxLength": 150,
+            "title": "Voivodeship",
+            "type": "string"
+          },
+          "water_summary": {
+            "default": "",
+            "maxLength": 1200,
+            "title": "Water Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "area_ha",
+          "crop",
+          "analysis_date",
+          "terrain_mode",
+          "headline"
+        ],
+        "title": "PolaReportContext",
         "type": "object"
       },
       "Position": {
@@ -2561,15 +2859,58 @@
         ]
       }
     },
+    "/api/pola/chat": {
+      "post": {
+        "operationId": "chatWithPola",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolaChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolaChatResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Chat With Pola",
+        "tags": [
+          "pola"
+        ]
+      }
+    },
     "/api/report": {
       "get": {
         "operationId": "getParcelReport",
         "parameters": [
           {
+            "description": "TERYT albo 'combined' dla wielu działek",
             "in": "query",
             "name": "parcel_id",
             "required": true,
             "schema": {
+              "description": "TERYT albo 'combined' dla wielu działek",
               "maxLength": 80,
               "minLength": 3,
               "title": "Parcel Id",
@@ -2624,6 +2965,26 @@
               ],
               "title": "Terrain Mode",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parcel_ids",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Parcel Ids"
             }
           }
         ],
