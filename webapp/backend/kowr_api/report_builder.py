@@ -600,7 +600,12 @@ def pond_actions(ctx: Ctx) -> list[ActionDraft]:
             "benefit": benefit,
             "effort": "high" if area_m2 > 1000 else "medium",
             "permits": permits,
-            "funding": funding.pond_funding(own, None if own else on_number),
+            "funding": funding.pond_funding(
+                own,
+                None if own else on_number,
+                str(g(ctx.raw, "parcel", "voivodeship", default="")),
+                area_m2,
+            ),
             "location": point(p.get("lonlat")),
             "in_own_parcel": own,
             "on_parcel_id": on_parcel or None,

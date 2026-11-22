@@ -248,6 +248,31 @@ def inflow_points(area_m2, rec, pmask, x0, ytop, cell, n=3, min_ha=0.3, min_sep=
     return picks
 
 
+class PredominantlyNonAgricultural(ValueError):
+    """Mapped non-agricultural cover occupies most of the selection."""
+
+
+def check_land_cover(geom, features):
+    labels = {"water": "wody powierzchniowe", "builtup": "zabudowa",
+              "building": "zabudowa", "forest": "teren leśny lub zadrzewiony"}
+    parts = []
+    covers = set()
+    for feature in features:
+        label = labels.get(feature["kind"])
+        if label and feature["geom"].intersects(geom):
+            part = feature["geom"].intersection(geom)
+            if part.area > 0:
+                parts.append(part)
+                covers.add(label)
+    if parts and geom.area > 0:
+        covered = unary_union(parts).area / geom.area
+        if covered > 0.5:
+            raise PredominantlyNonAgricultural(
+                f"Według BDOT10k ok. {covered:.0%} wybranego obszaru to "
+                f"{', '.join(sorted(covers))}. Wybierz pole uprawne, aby przygotować raport."
+            )
+
+
 def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdot: bool = False,
             wind=None, geom=None, terrain_mode="native", county_prefixes=None, own_geometries=None) -> dict:
     """Run the whole terrain analysis without writing files.
@@ -277,6 +302,7 @@ def analyze(parcel_id: str, radius: float = 150.0, buffer: float = 300.0, no_bdo
     if os.environ.get(bdot.PREPARED_ENV) or os.environ.get(bdot.PACKS_ENV):
         counties = counties[:1]  # National prepared sources already cover the whole window.
     feats = [] if no_bdot else [f for county in counties for f in bdot.load(county, window)]
+    check_land_cover(geom, feats)
     excl_geom = bdot.exclusion(feats)
     excl = bdot.rasterize([excl_geom], x0, ytop, cell, z.shape)
     wcs = bdot.watercourses(feats)

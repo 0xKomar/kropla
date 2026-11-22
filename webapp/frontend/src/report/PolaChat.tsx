@@ -1,3 +1,4 @@
+import { fieldDecision } from "./fieldDecision";
 import { useEffect, useRef, useState } from "react";
 import { ApiRequestError, type ApiService } from "../api/client";
 import type {
@@ -9,6 +10,12 @@ import type {
   PolaMessage,
   PolaReportContext,
 } from "../api/types";
+import {
+  estimatePeriodLabels,
+  fundingStatusLabels,
+  formatPln,
+} from "../lib/format";
+import { parcelQueryFromMessage } from "./parcelQuery";
 import polaAvatar from "../assets/pola.png";
 
 type ChatEntry = PolaMessage & {
@@ -17,9 +24,10 @@ type ChatEntry = PolaMessage & {
   checkedOn?: string;
 };
 
+const retentionQuestion = "Od czego zacząć, żeby zatrzymać wodę?";
 const suggested = [
   "Jakie dofinansowanie pasuje do tego obszaru?",
-  "Od czego zacząć, żeby zatrzymać wodę?",
+  retentionQuestion,
 ];
 
 function reportContext(
@@ -43,9 +51,18 @@ function reportContext(
     risks: report.risks
       .slice(0, 10)
       .map((item) => text(`${item.title}: ${item.text}`)),
-    actions: report.actions
-      .slice(0, 10)
-      .map((item) => text(`${item.title}: ${item.benefit}`)),
+    actions: report.actions.slice(0, 10).map((item) => {
+      const programmes = (item.funding ?? []).map((f) => {
+        const amount =
+          f.status !== "unavailable" &&
+          f.estimate_pln != null &&
+          f.estimate_period
+            ? `, szacunek ${formatPln(f.estimate_pln)} ${estimatePeriodLabels[f.estimate_period]}`
+            : "";
+        return `${f.program} — ${fundingStatusLabels[f.status]}${amount} (stan na ${f.as_of}). ${f.reason}`;
+      });
+      return text([item.title, item.benefit, ...programmes].join(" · "));
+    }),
     water_summary: text(
       [report.water.assessment_unavailable_reason, report.water.summary]
         .filter(Boolean)
@@ -119,6 +136,7 @@ export function PolaChat({
   onCropChange,
   onAnalyze,
   onChat,
+  onShowTour,
 }: {
   open: boolean;
   mobile: boolean;
@@ -136,6 +154,8 @@ export function PolaChat({
   onCropChange: (crop: CropCode) => void;
   onAnalyze: () => void;
   onChat: ApiService["chat"];
+  /** Restarts the guided tour of the app. */
+  onShowTour?: () => void;
 }) {
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<ChatEntry[]>([]);
@@ -157,6 +177,13 @@ export function PolaChat({
     }
   }, [messages.length, analysisStatus, open]);
 
+  const reason =
+    report?.water.assessment_unavailable_reason ??
+    (report?.water.status === "unavailable"
+      ? "Brakuje danych do oceny wody na wybrany dzień."
+      : null);
+  const decision = report ? fieldDecision(report, reason) : null;
+
   const send = async (question: string) => {
     const content = question.trim();
     if (!content || pending) return;
@@ -169,14 +196,27 @@ export function PolaChat({
     setMessages(next);
     setDraft("");
     setError("");
+    if (report && content === retentionQuestion) {
+      const answer = [
+        isDemo ? "Z raportu przykładowego" : "Z raportu dla wybranego obszaru",
+        reason,
+        decision?.title ?? report.headline,
+        decision?.benefit,
+        decision?.step ??
+          "Raport nie wskazuje konkretnego działania. Po deszczu sprawdź, gdzie woda zostaje na polu.",
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+      setMessages([
+        ...next,
+        { id: nextId.current++, role: "assistant", content: answer },
+      ]);
+      return;
+    }
     const current = new AbortController();
     controller.current = current;
 
-    const identifier = content.match(/\b\d{6}_\d\.\d{4}\.[a-zA-Z0-9/-]+/u)?.[0];
-    const namedParcel =
-      !parcel &&
-      /^[\p{L}][\p{L}\p{M} .'-]{1,60}\s+\d+[a-zA-Z]?(?:\/\d+)?$/u.test(content);
-    const query = identifier ?? (namedParcel ? content : null);
+    const query = parcelQueryFromMessage(content, !parcel);
     setPending(query ? "parcel" : "chat");
     let timedOut = false;
     const deadline = query
@@ -307,6 +347,15 @@ export function PolaChat({
                     identyfikator albo nazwę obrębu i numer.
                   </p>
                 ) : null}
+                {onShowTour ? (
+                  <button
+                    type="button"
+                    className="link-button pola-tour-link"
+                    onClick={onShowTour}
+                  >
+                    Jak to działa? Pokażę Ci w minutę
+                  </button>
+                ) : null}
               </div>
             </div>
 
@@ -431,11 +480,19 @@ export function PolaChat({
                     </button>
                   </div>
                 ) : null}
-                {analysisStatus === "complete" ? (
-                  <p>
-                    Analiza jest gotowa. Możesz zapytać mnie o wyniki i
-                    dofinansowania.
-                  </p>
+                {analysisStatus === "complete" && report ? (
+                  <div role="status" aria-label="Podsumowanie analizy">
+                    <p>
+                      <strong>{isDemo ? "Wynik przykładowy" : "Wynik"}</strong>{" "}
+                      · {report.headline}
+                    </p>
+                    {reason && <p>{reason}</p>}
+                    {decision && (
+                      <p>
+                        <strong>Pierwszy krok.</strong> {decision.step}
+                      </p>
+                    )}
+                  </div>
                 ) : null}
               </div>
             ) : null}
