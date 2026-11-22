@@ -307,6 +307,16 @@
   line-height: 22px;
 }
 
+.ws-summary-detail {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--k-ink-muted);
+}
+.ws-summary-detail p + p {
+  margin-top: 5px;
+}
+
 .ws-agent-answer {
   margin: 0;
   padding: 10px 12px;

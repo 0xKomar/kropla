@@ -13,7 +13,7 @@ import {
   formatHectares,
   isoDay,
   minAnalysisDay,
-  pluralize,
+  formatDate,
 } from "../lib/format";
 import {
   downloadText,
@@ -29,6 +29,7 @@ import {
   toggleStep,
   togglePlanned,
 } from "../lib/plan";
+import { fieldDecision } from "../report/fieldDecision";
 import { Actions } from "../report/Actions";
 import {
   CausesCard,
@@ -294,14 +295,18 @@ function PulpitPage(props: WorkspaceProps) {
       ) : null}
       <div className="ws-side">
         <AgentCard {...props} />
-        {now ? (
+        {now && now.date === report.analysis_date ? (
           <WaterGauge now={now} />
         ) : (
           <section className="k-card ws-quiet">
             <div className="k-card-head">
               <h2 className="k-card-title">Woda w glebie</h2>
-              <span className="k-badge k-badge-muted">Brak danych</span>
+              <span className="k-unit">{formatDate(report.analysis_date)}</span>
             </div>
+            <p className="ws-summary-detail">
+              {report.water.assessment_unavailable_reason ||
+                "Model nie wyliczył wilgotności gleby na ten dzień."}
+            </p>
           </section>
         )}
         {money ? (
@@ -376,9 +381,13 @@ function AgentCard({
     ? `${progress.next.step.label} (${progress.next.action.title.toLowerCase()})`
     : current === "done"
       ? "Plan wykonany."
-      : report.actions.length
-        ? `Raport gotowy: ${report.actions.length} ${pluralize(report.actions.length, "działanie", "działania", "działań")} do wyboru.`
-        : "Raport gotowy.";
+      : report.headline;
+  const decision = fieldDecision(
+    report,
+    report.water.assessment_unavailable_reason ??
+      (report.water.status === "unavailable" ? "unavailable" : null),
+  );
+  const showDecision = !progress.next && current !== "done" && decision;
   return (
     <section className="k-agent ws-agent" aria-label="Pola – asystentka">
       <div className="k-agent-row">
@@ -386,6 +395,19 @@ function AgentCard({
         <div className="ws-agent-copy">
           <span className="ws-agent-name">Pola</span>
           <p className="k-agent-text">{status}</p>
+          {showDecision && (
+            <div className="ws-summary-detail">
+              {decision.action && (
+                <p>
+                  <strong>{decision.action.title}</strong>
+                  {decision.benefit && <> · {decision.benefit}</>}
+                </p>
+              )}
+              <p>
+                <strong>Pierwszy krok.</strong> {decision.step}
+              </p>
+            </div>
+          )}
         </div>
       </div>
       <ol className="ws-stages" aria-label="Etap">
@@ -410,7 +432,9 @@ function AgentCard({
         >
           {progress.total
             ? `Mój plan · ${progress.done}/${progress.total}`
-            : "Wybierz działania"}
+            : report.actions.length
+              ? `Wybierz działania (${report.actions.length})`
+              : "Działania i wnioski"}
         </button>
         {!isMobile ? (
           <button

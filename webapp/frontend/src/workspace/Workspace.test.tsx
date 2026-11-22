@@ -53,9 +53,9 @@ describe("Workspace", () => {
     const props = renderWorkspace();
     expect(screen.getByRole("main", { name: "Pulpit" })).toBeTruthy();
     expect(
-      screen.getByText(
-        `Raport gotowy: ${zakrzowReport.actions.length} działań do wyboru.`,
-      ),
+      within(
+        screen.getByRole("region", { name: "Pola – asystentka" }),
+      ).getByText(zakrzowReport.headline),
     ).toBeTruthy();
     expect(
       screen.queryByRole("heading", { name: "Zastawki na rowach" }),
@@ -65,6 +65,17 @@ describe("Workspace", () => {
     );
     expect(props.onPage).toHaveBeenCalledWith("dzialania");
     expect(props.onMapSlot).toHaveBeenCalled();
+    expect(screen.getByText("Pierwszy krok.")).toBeTruthy();
+  });
+
+  it("does not present a historical soil value as current", () => {
+    renderWorkspace({
+      report: { ...zakrzowReport, analysis_date: "2026-11-22" },
+    });
+    expect(
+      screen.getByText("Model nie wyliczył wilgotności gleby na ten dzień."),
+    ).toBeTruthy();
+    expect(screen.queryByRole("img", { name: /^Woda w glebie:/ })).toBeNull();
   });
 
   it("the actions page shows the weir procedure and adds steps to the plan", () => {
