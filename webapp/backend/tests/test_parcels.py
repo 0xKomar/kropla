@@ -352,9 +352,7 @@ def test_runner_cache(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_pending_without_a_completed_stage_and_timeout_are_typed(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(
-        analysis_runner, "run_report", lambda *_: analysis_runner.PendingAnalysis()
-    )
+    monkeypatch.setattr(analysis_runner, "run_report", lambda *_: analysis_runner.PendingAnalysis())
     pending = client.get("/api/report", params={"parcel_id": "260305_5.0022.271/2"})
     assert pending.status_code == 202
     assert pending.headers["Retry-After"] == "3"

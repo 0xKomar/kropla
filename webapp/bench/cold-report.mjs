@@ -1,6 +1,7 @@
 // Run with Playwright installed in the benchmark environment.
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { performance } from "node:perf_hooks";
 const require = createRequire(import.meta.url);
 const { chromium } = (() => {
   try { return require("playwright"); } catch (error) {
@@ -8,7 +9,6 @@ const { chromium } = (() => {
     return createRequire(new URL("../frontend/package.json", import.meta.url))("@playwright/test");
   }
 })();
-import { performance } from "node:perf_hooks";
 const [base, parcel, mode = "native", caseFile] = process.argv.slice(2);
 if (mode !== "native") throw Error("The browser submits native 1 m reports");
 const expected = caseFile && JSON.parse(readFileSync(caseFile)).find(row => row.parcel_id === parcel);
@@ -41,11 +41,8 @@ try {
     const reportStart = performance.now();
     await submit.click();
     const complete = page.locator(".report").filter({ has: page.getByText("Raport wodny", { exact: true }) });
-    const final = mode === "overview"
-      ? complete.filter({ hasText: "Podgląd terenu 5 m" })
-      : complete.filter({ hasNotText: "Podgląd terenu 5 m" });
-    await final.getByRole("heading", {name: /^Działka /}).waitFor({timeout: 180000});
-    await final.waitFor({ timeout: 180000 });
+    const final = complete.filter({ hasNotText: "Podgląd terenu 5 m" });
+    await final.getByRole("heading", { name: /^Działka / }).waitFor({ timeout: 180000 });
     const end = performance.now();
     result.selectionToVisibleSeconds = (end - start) / 1000;
     result.submitToVisibleSeconds = (end - reportStart) / 1000;

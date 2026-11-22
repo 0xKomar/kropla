@@ -286,6 +286,11 @@ def load_dem(bounds, buffer=300.0):
     catalog_path = os.environ.get("KOWR_NMT_COG_CATALOG")
     manifest_path = os.environ.get("KOWR_NMT_COG_MANIFEST")
     cog_base = os.environ.get("KOWR_NMT_COG_BASE_URL")
+    require_transfer = os.environ.get("KOWR_NMT_REQUIRE_TRANSFER") == "1"
+    if require_transfer and (
+        not cog_base or os.environ.get("KOWR_NMT_TRANSFER") not in {"cog", "gzip"}
+    ):
+        raise ValueError("A required NMT transfer needs a prepared origin and an explicit arm")
     if cog_base:
         from . import nmt_cog
 
@@ -302,7 +307,10 @@ def load_dem(bounds, buffer=300.0):
             if data is not None:
                 return data
         except (KeyError, TypeError, ValueError, OSError, nmt_cog.CogSourceError):
-            pass
+            if require_transfer:
+                raise
+        if require_transfer:
+            raise nmt_cog.CogSourceError("Required prepared NMT source left a coverage gap")
     region_path = os.environ.get("KOWR_NMT_REGION")
     if region_path:
         directory = Path(region_path)

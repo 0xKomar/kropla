@@ -45,3 +45,38 @@ def test_gzip_source_reads_identical_window_and_rejects_damage(tmp_path, monkeyp
         nmt_cog._read_part(
             sheet, "https://example.test/release", (11, 20, 13, 22), (2, 2)
         )
+
+
+@pytest.mark.parametrize(
+    "failure", [KeyError("gzip_bytes"), ValueError("checksum"), None]
+)
+def test_prepared_delivery_failure_uses_archive_except_in_strict_trials(
+    monkeypatch, failure
+):
+    from dzialki import nmt_cog_catalog
+
+    def prepared(*args, **kwargs):
+        if failure:
+            raise failure
+
+    retrieved = []
+
+    def native(area):
+        retrieved.append(area)
+        return []
+
+    monkeypatch.setenv("KOWR_NMT_COG_BASE_URL", "https://example.test/fixture")
+    monkeypatch.setenv("KOWR_NMT_TRANSFER", "gzip")
+    monkeypatch.delenv("KOWR_NMT_COG_MANIFEST", raising=False)
+    monkeypatch.delenv("KOWR_NMT_REQUIRE_TRANSFER", raising=False)
+    monkeypatch.delenv("KOWR_NMT_REGION", raising=False)
+    monkeypatch.setattr(nmt_cog_catalog, "load_window", prepared)
+    monkeypatch.setattr(terrain, "find_sheets", native)
+    area = (0, 0, 1, 1)
+    with pytest.raises(terrain.NmtCoverageUnavailable):
+        terrain.load_dem(area, buffer=0)
+    assert retrieved == [area]
+    monkeypatch.setenv("KOWR_NMT_REQUIRE_TRANSFER", "1")
+    with pytest.raises(type(failure) if failure else nmt_cog.CogSourceError):
+        terrain.load_dem(area, buffer=0)
+    assert retrieved == [area]
