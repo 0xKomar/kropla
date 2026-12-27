@@ -1,12 +1,14 @@
-# Parcels (*Kropla* / *"Woda na polu"*)
+# Kropla
 
-Per-parcel agricultural water-retention screening, LiDAR terrain flow modeling, subsidy matching, and conversational farm advisory for Polish farmland — built exclusively on open public datasets for **HackNation 2026** (KOWR challenge *"Zatrzymaj wodę, chroń plony"*).
+**HackNation 2026 · KOWR**
+
+Select a farm parcel to see where rainwater flows and where it might collect. Explore the terrain map, compare retention options and ask Pola about available subsidies.
 
 ![Kropla / Parcels web dashboard — LiDAR water flow and retention map, subsidy overview, and docked Pola assistant for parcel 271/2 in Zakrzów](docs/screenshot-dashboard-pola.png)
 
 ---
 
-## Concept
+## How it works
 
 **The problem.** Polish farmers lose yield to seasonal droughts in roughly 6 out of 10 seasons, yet the public data needed to diagnose where water runs off, where small retention ponds or windbreaks make physical and financial sense, and which ARiMR/regional subsidies apply is scattered across incompatible geoportals, hydrological records, and legal PDFs.
 
@@ -19,7 +21,7 @@ Per-parcel agricultural water-retention screening, LiDAR terrain flow modeling, 
 
 ---
 
-## Achieved Prototype
+## Features
 
 Parcels combines a Python geospatial/hydrological modeling core with a full-stack web application (**React 19 + TypeScript + Leaflet** frontend and **FastAPI** backend):
 
@@ -56,18 +58,6 @@ swap_parcel.py            SWAP 4 + WOFOST physics simulation for winter wheat
 docs/                     KOWR task brief, Polish knowledge base, validation notes, design decisions
 data/                     Public validation & regional summary datasets (COBORU, GUS, IUNG, Skalbmierz/Pniewy/Kruszwica)
 ```
-
----
-
-## Igor Komar's Contribution (Verifiable Git Evidence)
-
-All contributions below are preserved in this repository's git history (author `komar`, GitHub `@0xKomar`):
-
-| Commit | Date | Scope | Evidence & Impact |
-|---|---|---|---|
-| `0041f3e` & `7e7c3c0` | 2026-11-22 | `main` (PR #34) | **`Add Pola assistant and combined parcel analysis`** — Major end-to-end feature spanning **34 files (+2,999 / -277 lines)** across the analysis engine, FastAPI backend, OpenAPI contract, and React frontend: <br>• **Pola AI Assistant:** Built backend orchestration (`webapp/backend/kowr_api/pola.py`, +261 lines) and the interactive React chat experience (`webapp/frontend/src/report/PolaChat.tsx`, +509 lines, `pola.png` avatar, `styles.css`).<br>• **Combined multi-parcel analysis:** Extended `parcel_report.py`, `parcel_terrain.py`, `analysis_runner.py`, `parcels.py`, `report_builder.py`, `App.tsx`, `MapView.tsx`, `MapOverview.tsx`, and `ParcelCard.tsx` to let farmers select up to 10 parcels, union their geometries without double-counting shared edges, and run a unified terrain/water model (`parcel_id=combined&parcel_ids=...`) with a 4 km² safety guard.<br>• **Automated test coverage:** Added backend unit tests (`webapp/backend/tests/test_pola.py`, `test_parcels.py`, `test_analysis_runner.py`, `tests/test_parcel_report.py`) and Playwright E2E specs (`webapp/frontend/e2e/pola.spec.ts`, `multiple-parcels.spec.ts`). |
-
-**Verified tests for Igor's modules:** `webapp/backend/tests/test_pola.py` and `test_parcels.py` pass **37/37 tests** (part of the **316/316 passing** backend suite).
 
 ---
 
